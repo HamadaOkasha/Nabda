@@ -1,0 +1,357 @@
+using Nabda.Scheduling;
+using Shouldly;
+using System;
+using System.Linq;
+using Xunit;
+using static Nabda.Tests.Scheduling.ScheduleTestData;
+
+namespace Nabda.Tests.Scheduling;
+
+public class SlotCalculator_Tests
+{
+    private static readonly DateOnly Thursday = Monday.AddDays(3);
+
+    [Theory]
+    [InlineData(ScheduleMode.Duration, null)]
+    [InlineData(ScheduleMode.Hybrid, 10)]
+    public void Spec_10_3_Example_Has_Ten_Places(ScheduleMode mode, int? capacity)
+    {
+        var session = Session("09:00", "13:00", 20, mode, capacity, breaks: ("11:00", "11:30"));
+
+        var slots = Request(session, duration: 20).SlotsOn(Monday);
+
+        slots.Available().ShouldBe(
+        [
+            "09:00", "09:20", "09:40", "10:00", "10:20", "10:40", "11:30", "11:50", "12:10", "12:30"
+        ]);
+        slots.Count.ShouldBe(10);
+        session.GetError().ShouldBeNull();
+    }
+
+    [Fact]
+    public void Service_Longer_Than_The_Slot_Must_Avoid_Breaks_And_The_Session_End()
+    {
+        var session = Session("09:00", "12:00", breaks: ("10:00", "10:30"));
+
+        var slots = Request(session, duration: 60).SlotsOn(Monday);
+
+        slots.At("09:00").IsAvailable.ShouldBeTrue();
+        slots.At("09:30").Reason.ShouldBe(SlotUnavailableReason.Break);
+        slots.At("10:30").IsAvailable.ShouldBeTrue();
+        slots.At("11:30").Reason.ShouldBe(SlotUnavailableReason.DoesNotFit);
+    }
+
+    [Fact]
+    public void Buffer_May_Run_Past_The_Session_End()
+    {
+        var slot = Request(Session("09:00", "10:00"), buffer: 30).SlotsOn(Monday).At("09:30");
+
+        slot.IsAvailable.ShouldBeTrue();
+        slot.BlockedUntilUtc.ShouldBe(Utc(Monday, "10:30"));
+    }
+
+    [Fact]
+    public void Breaks_After_Midnight_Belong_To_The_Session_Of_The_Day_Before()
+    {
+        var session = Session("22:00", "02:00", day: DayOfWeek.Thursday, breaks: ("00:30", "01:00"));
+        var request = Request(session);
+        var friday = Thursday.AddDays(1);
+
+        SlotCalculator.GetSlots(request, Thursday, friday).Times().ShouldBe(
+            ["22:00", "22:30", "23:00", "23:30", "00:00", "01:00", "01:30"]);
+
+        var afterMidnight = request.SlotsOn(friday);
+        afterMidnight.Times().ShouldBe(["00:00", "01:00", "01:30"]);
+        afterMidnight.ShouldAllBe(s => s.SessionDate == Thursday && s.Date == friday);
+    }
+
+    [Fact]
+    public void Spring_Forward_Skips_The_Missing_Hour()
+    {
+        // Clocks jump from 00:00 to 01:00 on Friday 30 April 2027.
+        var session = Session("20:00", "02:00", 20, day: DayOfWeek.Thursday);
+        var date = new DateOnly(2027, 4, 29);
+
+        var request = Request(session, duration: 20) with { NowUtc = Utc(date.AddDays(-2), "12:00") };
+
+        var slots = SlotCalculator.GetSlots(request, date, date.AddDays(1));
+
+        slots.Count.ShouldBe(15);
+        slots.ShouldAllBe(s => s.IsAvailable);
+        slots.ShouldNotContain(s => s.StartTime.Value.Hour == 0);
+        slots.At("20:00").StartUtc.ShouldBe(new DateTime(2027, 4, 29, 18, 0, 0, DateTimeKind.Utc));
+        slots.At("23:40").EndUtc.ShouldBe(slots.At("01:00").StartUtc);
+        slots.At("01:40").EndUtc.ShouldBe(new DateTime(2027, 4, 29, 23, 0, 0, DateTimeKind.Utc));
+    }
+
+    [Fact]
+    public void Fall_Back_Uses_The_First_Of_The_Repeated_Hour()
+    {
+        // Clocks go back from 00:00 to 23:00 on Thursday 28 October 2027.
+        var session = Session("20:00", "02:00", 20, day: DayOfWeek.Thursday);
+        var date = new DateOnly(2027, 10, 28);
+
+        var request = Request(session, duration: 20) with { NowUtc = Utc(date.AddDays(-2), "12:00") };
+
+        var slots = SlotCalculator.GetSlots(request, date, date.AddDays(1));
+
+        slots.Count.ShouldBe(18);
+        slots.ShouldAllBe(s => s.IsAvailable);
+        slots.At("23:00").StartUtc.ShouldBe(new DateTime(2027, 10, 28, 20, 0, 0, DateTimeKind.Utc));
+        slots.At("23:40").EndUtc.ShouldBe(new DateTime(2027, 10, 28, 21, 0, 0, DateTimeKind.Utc));
+        slots.At("00:00").StartUtc.ShouldBe(new DateTime(2027, 10, 28, 22, 0, 0, DateTimeKind.Utc));
+        slots.At("01:40").EndUtc.ShouldBe(new DateTime(2027, 10, 29, 0, 0, 0, DateTimeKind.Utc));
+    }
+
+    [Fact]
+    public void Reserved_Places_Stay_Free_Even_For_A_Long_Service()
+    {
+        var session = Session("09:00", "12:00", reserved: 2);
+
+        var online = Request(session, duration: 60).SlotsOn(Monday);
+        online.At("10:00").IsAvailable.ShouldBeTrue();
+        online.At("10:30").Reason.ShouldBe(SlotUnavailableReason.Reserved);
+        online.At("11:00").Reason.ShouldBe(SlotUnavailableReason.Reserved);
+
+        var clinic = Request(session, duration: 60, channel: SlotChannel.Clinic).SlotsOn(Monday);
+        clinic.At("10:30").IsAvailable.ShouldBeTrue();
+        clinic.At("10:30").UsesReservedSlot.ShouldBeFalse();
+        clinic.At("11:00").IsAvailable.ShouldBeTrue();
+        clinic.At("11:00").UsesReservedSlot.ShouldBeTrue();
+    }
+
+    [Fact]
+    public void An_Online_Buffer_Does_Not_Take_A_Reserved_Place()
+    {
+        var slots = Request(Session("09:00", "11:00", reserved: 1), buffer: 10).SlotsOn(Monday);
+
+        slots.At("09:30").IsAvailable.ShouldBeTrue();
+        slots.At("10:00").Reason.ShouldBe(SlotUnavailableReason.Reserved);
+    }
+
+    [Fact]
+    public void Duration_Mode_Is_Limited_To_The_Number_Of_Places()
+    {
+        // Three places, one of them reserved. Walk-ins have no time but count.
+        var request = Request(Session("09:00", "10:30", reserved: 1)) with
+        {
+            Bookings = [Untimed(Monday), Untimed(Monday)]
+        };
+
+        request.SlotsOn(Monday).At("09:00").Reason.ShouldBe(SlotUnavailableReason.Full);
+        (request with { Channel = SlotChannel.Clinic }).SlotsOn(Monday).At("09:00").IsAvailable.ShouldBeTrue();
+
+        var full = request with { Channel = SlotChannel.Clinic, Bookings = [.. request.Bookings, Untimed(Monday)] };
+        full.SlotsOn(Monday).ShouldAllBe(s => s.Reason == SlotUnavailableReason.Full);
+    }
+
+    [Fact]
+    public void Daily_Capacity_Keeps_The_Reserved_Places_For_The_Clinic()
+    {
+        var session = Session("09:00", "13:00", 0, ScheduleMode.DailyCapacity, capacity: 10, reserved: 3);
+        var online = Request(session) with { Bookings = [.. Enumerable.Range(0, 6).Select(_ => Untimed(Monday))] };
+
+        var slot = online.SlotsOn(Monday).ShouldHaveSingleItem();
+        slot.StartUtc.ShouldBeNull();
+        slot.IsAvailable.ShouldBeTrue();
+        SlotCalculator.GetSlot(online, 1, Monday, null).ShouldBe(slot);
+
+        online = online with { Bookings = [.. online.Bookings, Untimed(Monday)] };
+        online.SlotsOn(Monday).Single().Reason.ShouldBe(SlotUnavailableReason.Full);
+
+        // The clinic uses the reserved places first.
+        var clinic = (online with { Channel = SlotChannel.Clinic }).SlotsOn(Monday).Single();
+        clinic.IsAvailable.ShouldBeTrue();
+        clinic.UsesReservedSlot.ShouldBeTrue();
+
+        var reservedUsed = online with
+        {
+            Channel = SlotChannel.Clinic,
+            Bookings = [.. online.Bookings, .. Enumerable.Range(0, 3).Select(_ => Untimed(Monday, reserved: true))]
+        };
+        reservedUsed.SlotsOn(Monday).Single().Reason.ShouldBe(SlotUnavailableReason.Full);
+        reservedUsed.SlotsOn(Monday).Single().UsesReservedSlot.ShouldBeFalse();
+    }
+
+    [Fact]
+    public void Hybrid_Limits_The_Total_As_Well_As_The_Times()
+    {
+        var session = Session("09:00", "17:00", mode: ScheduleMode.Hybrid, capacity: 4, reserved: 1);
+        var request = Request(session) with
+        {
+            Bookings =
+            [
+                Booking(Monday, "09:00", "09:30"), Booking(Monday, "09:30", "10:00"), Booking(Monday, "10:00", "10:30")
+            ]
+        };
+
+        var online = request.SlotsOn(Monday);
+        online.At("09:00").Reason.ShouldBe(SlotUnavailableReason.Busy);
+        online.At("10:30").Reason.ShouldBe(SlotUnavailableReason.Full);
+        (request with { Channel = SlotChannel.Clinic }).SlotsOn(Monday).At("10:30").IsAvailable.ShouldBeTrue();
+    }
+
+    [Fact]
+    public void A_Booking_In_Another_Branch_Blocks_The_Time_With_Its_Buffer()
+    {
+        var request = Request(Session("09:00", "11:00")) with
+        {
+            Bookings = [Booking(Monday, "08:45", "09:40", sessionId: 9)]
+        };
+
+        var slots = request.SlotsOn(Monday);
+
+        slots.At("09:00").Reason.ShouldBe(SlotUnavailableReason.Busy);
+        slots.At("09:30").Reason.ShouldBe(SlotUnavailableReason.Busy);
+        slots.At("10:00").IsAvailable.ShouldBeTrue();
+    }
+
+    [Fact]
+    public void Touching_Intervals_Do_Not_Overlap()
+    {
+        var request = Request(Session("09:00", "10:30")) with
+        {
+            Bookings = [Booking(Monday, "09:00", "09:30", sessionId: 9), Booking(Monday, "10:00", "10:30", sessionId: 9)]
+        };
+
+        request.SlotsOn(Monday).Available().ShouldBe(["09:30"]);
+    }
+
+    [Fact]
+    public void Notice_Applies_To_Online_Booking_Only()
+    {
+        var request = Request(Session("08:00", "10:00")) with { NowUtc = Utc(Monday, "08:15") };
+
+        var online = request.SlotsOn(Monday);
+        online.At("08:00").Reason.ShouldBe(SlotUnavailableReason.Past);
+        online.At("08:30").Reason.ShouldBe(SlotUnavailableReason.TooSoon);
+        online.At("09:30").IsAvailable.ShouldBeTrue();
+
+        (request with { Channel = SlotChannel.Clinic }).SlotsOn(Monday).Available()
+            .ShouldBe(["08:30", "09:00", "09:30"]);
+    }
+
+    [Theory]
+    [InlineData(SlotChannel.Online)]
+    [InlineData(SlotChannel.Clinic)]
+    public void Horizon_Applies_To_Every_Channel(SlotChannel channel)
+    {
+        var request = Request(Session("09:00", "10:00"), channel: channel) with
+        {
+            NowUtc = Utc(Monday, "07:00"),
+            Settings = new DoctorSettings { MaxDaysAhead = 7 }
+        };
+
+        request.SlotsOn(Monday.AddDays(7)).ShouldAllBe(s => s.IsAvailable);
+        request.SlotsOn(Monday.AddDays(14)).ShouldAllBe(s => s.Reason == SlotUnavailableReason.BeyondHorizon);
+    }
+
+    [Fact]
+    public void An_Extra_Session_Replaces_A_Cancelled_One()
+    {
+        var weekly = Session("09:00", "10:00");
+        var extra = Session("14:00", "15:00", id: 2);
+        extra.ValidFrom = Monday;
+        extra.ValidTo = Monday;
+        var request = Request(weekly) with
+        {
+            Sessions = [weekly, extra],
+            Exceptions = [new ScheduleException { FromDate = Monday, ToDate = Monday, ScheduleSessionId = 1 }]
+        };
+
+        request.SlotsOn(Monday).Available().ShouldBe(["14:00", "14:30"]);
+        request.SlotsOn(Monday).At("09:00").Reason.ShouldBe(SlotUnavailableReason.Away);
+        request.SlotsOn(Monday.AddDays(7)).Available().ShouldBe(["09:00", "09:30"]);
+    }
+
+    [Fact]
+    public void Exceptions_Respect_Branch_And_Times()
+    {
+        var request = Request(Session("09:00", "11:00"));
+        ScheduleException Leave(int? branchId, string start = null, string end = null) => new()
+        {
+            FromDate = Monday,
+            ToDate = Monday,
+            BranchId = branchId,
+            StartTime = start == null ? null : At(start),
+            EndTime = end == null ? null : At(end)
+        };
+
+        (request with { Exceptions = [Leave(2)] }).SlotsOn(Monday).ShouldAllBe(s => s.IsAvailable);
+        (request with { Exceptions = [Leave(null)] }).SlotsOn(Monday).Available().ShouldBeEmpty();
+        (request with { Exceptions = [Leave(BranchId, "09:30", "10:15")] }).SlotsOn(Monday).Available()
+            .ShouldBe(["09:00", "10:30"]);
+    }
+
+    [Fact]
+    public void Timed_Leave_Of_The_Next_Calendar_Day_Reaches_A_Session_Past_Midnight()
+    {
+        var friday = Thursday.AddDays(1);
+        var request = Request(Session("23:00", "01:00", day: DayOfWeek.Thursday)) with
+        {
+            Exceptions =
+            [
+                new ScheduleException { FromDate = friday, ToDate = friday, StartTime = At("00:00"), EndTime = At("00:30") }
+            ]
+        };
+
+        SlotCalculator.GetSlots(request, Thursday, friday).Available().ShouldBe(["23:00", "23:30", "00:30"]);
+    }
+
+    [Fact]
+    public void Daily_Capacity_Session_Is_Away_When_Leave_Covers_It()
+    {
+        var request = Request(Session("09:00", "11:00", 0, ScheduleMode.DailyCapacity, capacity: 5));
+        ScheduleException Leave(string end) => new()
+        {
+            FromDate = Monday, ToDate = Monday, StartTime = At("08:00"), EndTime = At(end)
+        };
+
+        (request with { Exceptions = [Leave("10:00")] }).SlotsOn(Monday).Single().IsAvailable.ShouldBeTrue();
+        (request with { Exceptions = [Leave("10:45")] }).SlotsOn(Monday).Single().Reason
+            .ShouldBe(SlotUnavailableReason.Away);
+    }
+
+    [Fact]
+    public void Unoffered_Places_Are_Not_Listed()
+    {
+        var session = Session("09:00", "10:00");
+        var request = Request(session);
+
+        (request with { Branch = request.Branch with { IsActive = false } }).SlotsOn(Monday).ShouldBeEmpty();
+        (request with { Branch = request.Branch with { IsPublished = false } }).SlotsOn(Monday).ShouldBeEmpty();
+        (request with { Service = request.Service with { IsActive = false } }).SlotsOn(Monday).ShouldBeEmpty();
+        (request with { Service = request.Service with { BranchIds = [2] } }).SlotsOn(Monday).ShouldBeEmpty();
+
+        var notBookable = request with { Service = request.Service with { BookingEnabled = false } };
+        notBookable.SlotsOn(Monday).ShouldBeEmpty();
+        (notBookable with { Channel = SlotChannel.Clinic }).SlotsOn(Monday).Count.ShouldBe(2);
+
+        session.OnlineBookingEnabled = false;
+        request.SlotsOn(Monday).ShouldBeEmpty();
+        (request with { Channel = SlotChannel.Clinic }).SlotsOn(Monday).Count.ShouldBe(2);
+        SlotCalculator.GetSlot(request, 1, Monday, Utc(Monday, "09:00")).ShouldBeNull();
+
+        session.OnlineBookingEnabled = true;
+        session.Services = [new SessionService { ServiceId = ServiceId + 1 }];
+        request.SlotsOn(Monday).ShouldBeEmpty();
+        session.Services = [new SessionService { ServiceId = ServiceId }];
+        request.SlotsOn(Monday).Count.ShouldBe(2);
+    }
+
+    [Fact]
+    public void Checking_One_Place_Gives_The_Same_Answer_As_The_List()
+    {
+        var request = Request(Session("22:00", "01:00", reserved: 1)) with
+        {
+            Bookings = [Booking(Monday, "22:30", "23:00", sessionId: 9)]
+        };
+
+        foreach (var slot in SlotCalculator.GetSlots(request, Monday, Monday.AddDays(1)))
+        {
+            SlotCalculator.GetSlot(request, 1, slot.SessionDate, slot.StartUtc).ShouldBe(slot);
+        }
+
+        SlotCalculator.GetSlot(request, 1, Monday, Utc(Monday, "22:10")).ShouldBeNull();
+    }
+}

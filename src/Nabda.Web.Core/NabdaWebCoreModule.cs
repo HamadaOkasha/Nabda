@@ -15,6 +15,7 @@ using Nabda.Authentication.JwtBearer;
 using Nabda.Configuration;
 using Nabda.EntityFrameworkCore;
 using Nabda.Files;
+using Nabda.Notifications;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.ApplicationParts;
 using Microsoft.Extensions.Configuration;
@@ -73,6 +74,8 @@ namespace Nabda
 
             IocManager.IocContainer.Register(
                 Component.For<LoginOptions>().Instance(LoginOptions.Create(_appConfiguration, _env.IsDevelopment())));
+            IocManager.IocContainer.Register(Component.For<NotificationSettings>()
+                .Instance(NotificationSettings.Read(_appConfiguration, _env.IsDevelopment())));
         }
 
         private void ConfigureFileStorage()
@@ -101,6 +104,12 @@ namespace Nabda
         public override void Initialize()
         {
             IocManager.RegisterAssemblyByConvention(typeof(NabdaWebCoreModule).GetAssembly());
+
+            // Here rather than in PostInitialize, so that a wrong setting stops startup before the database is used
+            using (var senders = IocManager.ResolveAsDisposable<NotificationSenderSelector>())
+            {
+                senders.Object.EnsureConfigured();
+            }
         }
 
         public override void PostInitialize()

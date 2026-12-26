@@ -3,6 +3,7 @@ using Abp.Authorization;
 using Abp.Authorization.Users;
 using Abp.Domain.Repositories;
 using Abp.Runtime.Security;
+using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Nabda.Authorization.Login;
@@ -100,27 +101,13 @@ public class Login_Tests : ApiTestBase
     {
         var tenant = await CreateTenantAsync();
         var phone = NewPhone();
-        await CreateUserAsync(tenant.Id, UserType.Doctor, phone);
-
-        await GuessAndExpectLockoutAsync(phone, phone, "+2" + phone, "0 " + phone.Substring(1));
-    }
-
-    [Fact]
-    public async Task Other_Spellings_Of_A_Staff_Name_Should_Not_Avoid_The_Lockout()
-    {
-        var staff = await CreateUserAsync(null, UserType.PlatformStaff);
-        // The database takes the full-width letter for the plain one
-        var wide = "\uFF55" + staff.UserName.Substring(1);
-
-        await GuessAndExpectLockoutAsync(staff.UserName, staff.UserName, staff.EmailAddress, wide);
-    }
-
-    private async Task GuessAndExpectLockoutAsync(string login, params string[] spellings)
-    {
+        var user = await CreateUserAsync(tenant.Id, UserType.Doctor, phone);
         var expected = await FailAsync("PortalLogin", new { login = NewPhone(), password = Password });
+        var spellings = new[] { phone, "+2" + phone, "0 " + phone.Substring(1) };
 
-        // Two rounds: an attempt that waits too long for the lock is refused without being counted
-        for (var round = 0; round < 2; round++)
+        // In rounds: an attempt that waits too long for the lock is refused without being counted
+        for (var round = 0; round < 20 && !(await LoginAttemptsAsync())
+                 .Any(a => a.UserId == user.Id && a.Result == AbpLoginResultType.LockedOut); round++)
         {
             var attempts = await Task.WhenAll(Enumerable.Range(0, 5).Select(i =>
                 FailAsync("PortalLogin", new { login = spellings[i % spellings.Length], password = "Wrong-passw0rd" })));
@@ -128,7 +115,43 @@ public class Login_Tests : ApiTestBase
             attempts.Distinct().ShouldBe(new[] { expected });
         }
 
-        (await FailAsync("PortalLogin", new { login, password = Password })).ShouldBe(expected);
+        // Every counted guess is recorded: the limit was reached after five, not after many more
+        (await LoginAttemptsAsync())
+            .Count(a => a.UserId == user.Id && a.Result == AbpLoginResultType.InvalidPassword)
+            .ShouldBe(5);
+        (await FailAsync("PortalLogin", new { login = phone, password = Password })).ShouldBe(expected);
+    }
+
+    [Fact]
+    public async Task Every_Spelling_Of_A_Name_Should_Wait_For_The_Lock_Of_The_Account()
+    {
+        var staff = await CreateUserAsync(null, UserType.PlatformStaff);
+        // The database takes the full-width letter for the plain one
+        var spellings = new[] { staff.UserName, staff.EmailAddress, "\uFF55" + staff.UserName.Substring(1) };
+        var expected = await FailAsync("PortalLogin", new { login = NewPhone(), password = Password });
+
+        await using (var connection = new SqlConnection(Api.ConnectionString))
+        {
+            await connection.OpenAsync();
+            await using var transaction = (SqlTransaction)await connection.BeginTransactionAsync();
+            await using var command = new SqlCommand(
+                "EXEC sp_getapplock @Resource = @name, @LockMode = 'Exclusive', @LockOwner = 'Transaction'",
+                connection, transaction);
+            command.Parameters.AddWithValue("@name", "Login:user:" + staff.Id);
+            await command.ExecuteNonQueryAsync();
+
+            // Even the right password is not checked while another attempt on the account is
+            foreach (var login in spellings)
+            {
+                (await FailAsync("PortalLogin", new { login, password = Password })).ShouldBe(expected);
+            }
+        }
+
+        foreach (var login in spellings)
+        {
+            using var response = await PortalLoginAsync(login);
+            (await ResultAsync(response)).GetProperty("userId").GetInt64().ShouldBe(staff.Id);
+        }
     }
 
     [Fact]

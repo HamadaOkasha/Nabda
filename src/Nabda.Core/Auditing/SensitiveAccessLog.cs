@@ -3,6 +3,7 @@ using Abp.Domain.Entities.Auditing;
 using Abp.Timing;
 using System;
 using System.ComponentModel.DataAnnotations;
+using Nabda.Data;
 
 namespace Nabda.Auditing;
 
@@ -10,6 +11,7 @@ namespace Nabda.Auditing;
 /// Who looked at documents and patient data. Platform data, append only:
 /// NabdaDbContext refuses to update or delete a row.
 /// </summary>
+[PlatformData]
 public class SensitiveAccessLog : Entity<long>, IHasCreationTime
 {
     public const string Download = "Download";

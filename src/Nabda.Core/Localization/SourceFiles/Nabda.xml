@@ -2,6 +2,7 @@
 <localizationDictionary culture="en">
   <texts>
     <text name="HomePage" value="Home page" />
+    <text name="OtpMessage" value="Your Nabda code is {0}. Do not share it." />
     <text name="About" value="About" />
     <text name="WelcomeMessage" value="Welcome to Nabda!" />
     <text name="FormIsNotValidMessage" value="Form is not valid. Please check and fix errors." />
@@ -34,7 +35,6 @@
     <text name="Save" value="Save" />
     <text name="Cancel" value="Cancel" />
     <text name="TenantName_Regex_Description" value="Tenant name must be at least 2 chars, starts with a letter and continue with letter, number, dash or underscore." />
-    <text name="DefaultPasswordIs" value="Default password is {0}" />
     <text name="CanBeEmptyToLoginAsHost" value="Can be empty to login as host." />
     <text name="Register" value="Register" />
     <text name="OrLoginWith" value="Or login with" />
@@ -101,6 +101,8 @@
     <text name="ConfirmNewPassword">Confirm New Password</text>
     <text name="PasswordsDoNotMatch">Passwords do not match</text>
     <text name="PasswordsMustBeAtLeast8CharactersContainLowercaseUppercaseNumber">Passwords must be at least 8 characters, contain a lowercase, uppercase, and number</text>
+    <text name="TooManyRequests">Too many requests. Please try again later.</text>
+    <text name="TooManyRequestsRetryAfter">Too many requests. Please try again in {0} seconds.</text>
     <text name="UserDeleteWarningMessage">User {0} will be deleted.</text>
     <text name="RoleDeleteWarningMessage">Role {0} will be deleted and unassigned from all assigned users.</text>
     <text name="TenantDeleteWarningMessage">Tenant {0} will be deleted.</text>
@@ -158,5 +160,12 @@
     <text name="Clinic.Queue" value="Manage the waiting queue" />
     <text name="LoginFailedOrLocked" value="Incorrect details, or the account is temporarily locked." />
     <text name="InvalidPhoneNumber" value="Enter a valid Egyptian mobile number." />
+    <text name="NameRequired" value="The name is required." />
+    <text name="SpecialtyNameAlreadyExists" value="A specialty with this name already exists." />
+    <text name="SpecialtyInUse" value="This specialty is in use. Deactivate it instead." />
+    <text name="GeoUnitParentInvalid" value="The parent is not of the right level." />
+    <text name="GeoUnitNameAlreadyExists" value="A unit with this name already exists here." />
+    <text name="GeoUnitHasChildren" value="This unit has sub-units. Deactivate it instead." />
+    <text name="GeoUnitInUse" value="This unit is in use. Deactivate it instead." />
   </texts>
 </localizationDictionary>

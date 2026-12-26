@@ -1,4 +1,4 @@
-﻿using Abp.Zero.EntityFrameworkCore;
+﻿﻿﻿using Abp.Zero.EntityFrameworkCore;
 using Nabda.Auditing;
 using Nabda.Authorization.Login;
 using Nabda.Authorization.Roles;
@@ -6,6 +6,10 @@ using Nabda.Authorization.Users;
 using Nabda.Files;
 using Nabda.MultiTenancy;
 using Nabda.Outbox;
+using Nabda.Geography;
+using Nabda.Specialties;
+using Nabda.Notifications;
+using Nabda.Otp;
 using Microsoft.EntityFrameworkCore;
 
 namespace Nabda.EntityFrameworkCore;
@@ -23,6 +27,16 @@ public partial class NabdaDbContext : AbpZeroDbContext<Tenant, Role, User, Nabda
     public DbSet<StoredFile> StoredFiles { get; set; }
 
     public DbSet<SensitiveAccessLog> SensitiveAccessLogs { get; set; }
+
+    public DbSet<GeoUnit> GeoUnits { get; set; }
+
+    public DbSet<Specialty> Specialties { get; set; }
+
+    public DbSet<NotificationTemplate> NotificationTemplates { get; set; }
+
+    public DbSet<NotificationLog> NotificationLogs { get; set; }
+
+    public DbSet<OtpCode> OtpCodes { get; set; }
 
     public NabdaDbContext(DbContextOptions<NabdaDbContext> options)
         : base(options)

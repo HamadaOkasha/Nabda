@@ -2,11 +2,13 @@
 using Nabda.Sessions.Dto;
 using System.Collections.Generic;
 using System.Threading.Tasks;
+using Abp.Authorization;
 
 namespace Nabda.Sessions;
 
 public class SessionAppService : NabdaAppServiceBase, ISessionAppService
 {
+    [AbpAllowAnonymous]
     [DisableAuditing]
     public async Task<GetCurrentLoginInformationsOutput> GetCurrentLoginInformations()
     {

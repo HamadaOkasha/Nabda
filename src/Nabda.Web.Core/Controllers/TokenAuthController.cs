@@ -23,6 +23,7 @@ using System.IdentityModel.Tokens.Jwt;
 using System.Linq;
 using System.Security.Claims;
 using System.Threading.Tasks;
+using Microsoft.AspNetCore.Authorization;
 
 namespace Nabda.Controllers
 {
@@ -33,6 +34,7 @@ namespace Nabda.Controllers
     /// </summary>
     [Route("api/[controller]/[action]")]
     [DisableAuditing]
+    [AllowAnonymous] // Signing in, and acting on the refresh cookie, happen without an access token
     [IgnoreAntiforgeryToken] // JSON bodies, and RefreshHeader where a cookie acts, already stop cross-site requests
     public class TokenAuthController : NabdaControllerBase
     {
@@ -345,7 +347,7 @@ namespace Nabda.Controllers
 
         private string CreateAccessToken(IEnumerable<Claim> claims, TimeSpan? expiration = null)
         {
-            var now = Clock.Now.ToUniversalTime();
+            var now = Clock.Now;
 
             var jwtSecurityToken = new JwtSecurityToken(
                 issuer: _configuration.Issuer,
@@ -369,7 +371,7 @@ namespace Nabda.Controllers
             {
                 new Claim(JwtRegisteredClaimNames.Sub, nameIdClaim.Value),
                 new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString()),
-                new Claim(JwtRegisteredClaimNames.Iat, DateTimeOffset.Now.ToUnixTimeSeconds().ToString(), ClaimValueTypes.Integer64)
+                new Claim(JwtRegisteredClaimNames.Iat, new DateTimeOffset(Clock.Now).ToUnixTimeSeconds().ToString(), ClaimValueTypes.Integer64)
             });
 
             return claims;

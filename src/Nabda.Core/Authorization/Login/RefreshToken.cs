@@ -1,6 +1,7 @@
 using Abp.Domain.Entities.Auditing;
 using System;
 using System.ComponentModel.DataAnnotations;
+using Nabda.Data;
 
 namespace Nabda.Authorization.Login;
 
@@ -8,6 +9,7 @@ namespace Nabda.Authorization.Login;
 /// One refresh token of a session. A session is a family: each use replaces the token with a new one.
 /// Platform data.
 /// </summary>
+[PlatformData]
 public class RefreshToken : CreationAuditedEntity<long>
 {
     public const int MaxDeviceNameLength = 128;

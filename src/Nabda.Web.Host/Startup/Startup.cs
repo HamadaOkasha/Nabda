@@ -69,6 +69,7 @@ namespace Nabda.Web.Host.Startup
                         .AllowAnyHeader()
                         .AllowAnyMethod()
                         .AllowCredentials()
+                        .WithExposedHeaders("Retry-After") // Lets the client say how long to wait after a 429
                 )
             );
 
@@ -120,6 +121,7 @@ namespace Nabda.Web.Host.Startup
                 endpoints.MapHealthChecks("/health/ready", new HealthCheckOptions { Predicate = check => check.Tags.Contains("ready") });
                 // A hub connection must not outlive the access token it was opened with
                 endpoints.MapHub<AbpCommonHub>("/signalr", options => options.CloseOnAuthenticationExpiration = true);
+                DevelopmentInboxEndpoint.Map(endpoints, env);
                 endpoints.MapControllerRoute("default", "{controller=Home}/{action=Index}/{id?}");
                 endpoints.MapControllerRoute("defaultWithArea", "{area}/{controller=Home}/{action=Index}/{id?}");
             });

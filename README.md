@@ -63,6 +63,8 @@ Run the tests, which use an in-memory database:
 dotnet test test/Nabda.Tests/Nabda.Tests.csproj
 ```
 
+`test/Nabda.Tests/Architecture` guards rules over the whole code. It fails when a service or controller does not declare who may call it, when an entity has no data type (`IClinicData`, `IHasOwnerDoctor` or `[PlatformData]`), or when code bypasses data isolation or reads the system clock outside the allowlist in `SourceCode_Tests`.
+
 Tests that need real locks, indexes or SQL are in `test/Nabda.SqlTests`. They create a temporary `NabdaTests_*` database on LocalDB and drop it afterwards. To use another server, set `NABDA_TEST_SQL` to a connection string without a database.
 
 ```bash
@@ -74,6 +76,27 @@ Tests that start the whole API are in `test/Nabda.Api.Tests`, with the same data
 ```bash
 dotnet test test/Nabda.Api.Tests/Nabda.Api.Tests.csproj
 ```
+
+## CI
+
+`.github/workflows/ci.yml` runs on every pull request and on pushes to `main` and to `phase-*` branches.
+
+| Check | Fails when |
+| --- | --- |
+| `Backend build and tests` | The solution does not build, or `Nabda.Tests` or `Nabda.Web.Host.Tests` fail |
+| `SQL Server tests` | `Nabda.SqlTests` or `Nabda.Api.Tests` fail against SQL Server 2022 |
+| `Client lint and build` | The lock file is out of date, lint reports an error, or the production build fails |
+| `Dependency audit` | A NuGet package (also transitive) or a runtime client package has a high or critical advisory. Accepted NuGet risks are listed in `Directory.Build.props` |
+| `Docker images` | The compose file is invalid, or an image does not build. Nothing is pushed |
+
+A failing check blocks a merge only after this is set up in GitHub. Do it after the workflow has run once, so that the check names can be selected.
+
+1. In **Settings > Rules > Rulesets**, add a branch ruleset for `main` and set it to **Active**, with an empty bypass list.
+2. Turn on **Require a pull request before merging**.
+3. Turn on **Require status checks to pass**, add the five checks above, and turn on **Require branches to be up to date before merging**.
+4. Turn on **Block force pushes** and **Restrict deletions**.
+
+GitHub does not enforce rulesets on private repositories of free accounts and organizations.
 
 ## Health checks, HTTPS and rate limits
 
@@ -110,6 +133,54 @@ Uploaded documents, images and receipts are stored on the API server's disk, and
 | `App.Files.MaxSizeBytes` (application setting, in the database) | 5242880 (5 MB) | The largest accepted file. |
 
 Only JPG, PNG and PDF are accepted (profile images: JPG or PNG), recognized by their content. There is no general upload endpoint: services call `StoredFileManager.SaveAsync`. Signed-in users download with `GET /api/files/{id}`, which is allowed only by the `IFileAccessPolicy` of the file's category, and is recorded in `SensitiveAccessLogs`. A category without a policy is closed; none has one yet.
+
+## Docker
+
+The API and the client are separate images. `docker/ng/docker-compose.yml` builds both from source and serves the client on http://localhost:4144 and the API on http://localhost:44144. It runs over plain HTTP, for local use only.
+
+Set these variables, then run `docker compose up -d --build` in `docker/ng`. The database must already be migrated, and reachable from the container.
+
+| Variable | Value |
+| --- | --- |
+| `NABDA_DB_CONNECTION` | SQL Server connection string |
+| `NABDA_JWT_KEY` | Signing key, at least 32 characters |
+| `NABDA_ENCRYPTION_PASSPHRASE` | Pass phrase for encrypted settings |
+| `NABDA_INITIAL_ADMIN_PASSWORD` | Password of the admin users that seeding creates |
+
+The API listens on port 8080 in its container and runs without root rights. Uploaded files are kept in the `host-files` volume, at `FileStorage__RootPath`. The client reads the addresses in `docker/ng/appconfig.json`.
+
+## Notifications
+
+`NotificationManager` sends SMS and email, and keeps one `NotificationLogs` row per message with the masked recipient, the provider and the cost. For a message caused by a change, derive a handler from `NotificationOutboxHandler`: it fills the `NotificationTemplates` row of its event type, channel and language (`{Name}` placeholders), and sends once per outbox message. OTP codes are sent with `SendAsync` directly, after the transaction has committed.
+
+The API checks these settings at startup. Set them with environment variables such as `Notifications__Email__Smtp__Password`, or user secrets in `Development`; never put a password in `appsettings.json`.
+
+| Setting | Meaning |
+| --- | --- |
+| `Notifications:Sms:Provider` | `Disabled` or `Fake`. No real SMS provider has been chosen yet. |
+| `Notifications:Email:Provider` | `Smtp`, `Disabled` or `Fake`. |
+| `Notifications:Email:Smtp:Host`, `Port` | The SMTP server. The port is 587 unless set. |
+| `Notifications:Email:Smtp:UserName`, `Password` | Leave empty for a server without sign-in. |
+| `Notifications:Email:Smtp:FromAddress`, `FromName` | The sender. |
+| `Notifications:Email:Smtp:EnableSsl` | `true` unless set. STARTTLS; implicit TLS (port 465) is not supported. `false` is allowed only in `Development`. |
+
+`Fake` sends nothing, and is used when no provider is set in `Development`. Outside `Development` it is refused, and a missing or unknown value stops startup.
+
+`Disabled` lets the API start without a provider: it logs a warning at startup, and every send of that channel fails. **No SMS can be sent, so nothing that needs an OTP code works**, until a real SMS provider has been added. It is never the default.
+
+To add a provider, implement `INotificationSender` in a class in `Nabda.Core`: return its `Channel`, a `Provider` name and, from `SendAsync`, the provider's message ID and cost. Read its settings in `NotificationSettings.Read` and check them in `EnsureConfigured`, then put the name in the configuration. It is registered automatically.
+
+## One-time codes
+
+`OtpManager` sends six-digit codes by SMS and checks them. It does not look at accounts and has no endpoint of its own.
+
+1. `RequestAsync(phone, purpose)` gives a reference. Call it outside a transaction: on an app service use `[UnitOfWork(IsDisabled = true)]`.
+2. `VerifyAsync(reference, phone, purpose, code)` gives a proof, or null.
+3. `ConsumeAsync(proof, purpose)`, inside the transaction of the next step, gives the verified phone, or null. A rollback leaves the proof usable.
+
+Put `[DisableAuditing]` on every service that takes a code or a proof. The limits are the `App.Otp.*` settings in `AppSettingProvider`. `IOtpAlert` writes to the log when half of the platform's hourly limit is used, or when few codes are verified.
+
+In `Development`, the `Fake` provider sends nothing, and `GET /dev/inbox` shows its last messages with their codes. The endpoint does not exist in other environments.
 
 ## Solution structure
 
@@ -425,8 +496,6 @@ Each heading links to the full documentation.
 
 ## Known issues
 
-- `test/Nabda.Web.Tests` does not compile, because it references a `Nabda.Web.Mvc` project that is not in this repository. It is not part of `Nabda.sln`.
-- The scripts in `build/`, the `docker/mvc` setup and `rename.ps1` refer to folders that do not exist here.
 - `Nabda.Web.Core` and `Nabda.Web.Host` are limited to C# 7.2 by `LangVersion`.
 
 ## Screenshots

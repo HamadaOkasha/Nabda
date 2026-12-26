@@ -19,6 +19,8 @@ public class NabdaConsts
     /// <summary>Needed only when seeding has to create an admin user.</summary>
     public const string InitialAdminPasswordKey = "App:InitialAdminPassword";
 
+    public const int MaxPageSize = 100;
+
     /// <summary>For every user, unless a tenant's password settings say otherwise.</summary>
     public const int MinPasswordLength = 8;
 }

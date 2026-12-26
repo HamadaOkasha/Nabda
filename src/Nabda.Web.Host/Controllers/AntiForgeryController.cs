@@ -1,6 +1,7 @@
 using Abp.Web.Security.AntiForgery;
 using Nabda.Controllers;
 using Microsoft.AspNetCore.Antiforgery;
+using Microsoft.AspNetCore.Authorization;
 
 namespace Nabda.Web.Host.Controllers
 {
@@ -15,11 +16,13 @@ namespace Nabda.Web.Host.Controllers
             _antiForgeryManager = antiForgeryManager;
         }
 
+        [AllowAnonymous]
         public void GetToken()
         {
             _antiforgery.SetCookieTokenAndHeader(HttpContext);
         }
 
+        [AllowAnonymous]
         public void SetCookie()
         {
             _antiForgeryManager.SetCookie(HttpContext);

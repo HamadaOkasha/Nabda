@@ -81,6 +81,8 @@ public sealed class ApiFixture : IAsyncLifetime
 
     public IServiceProvider Services => _host.Services;
 
+    public string ConnectionString => _database.ConnectionString;
+
     public async Task InitializeAsync()
     {
         try
@@ -114,7 +116,9 @@ public sealed class ApiFixture : IAsyncLifetime
             ["RateLimiting__Global__PermitLimit"] = "100000",
             ["RateLimiting__TokenAuth__PermitLimit"] = "100000",
             ["RateLimiting__Refresh__PermitLimit"] = "100000",
-            ["FileStorage__RootPath"] = _files
+            ["FileStorage__RootPath"] = _files,
+            ["Notifications__Sms__Provider"] = "Disabled",
+            ["Notifications__Email__Provider"] = "Disabled"
         };
 
         // The host reads its configuration from the environment, over appsettings.json

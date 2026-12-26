@@ -9,7 +9,6 @@ import { ServiceProxyModule } from '@shared/service-proxies/service-proxy.module
 import { SharedModule } from '@shared/shared.module';
 import { AccountComponent } from './account.component';
 import { LoginComponent } from './login/login.component';
-import { RegisterComponent } from './register/register.component';
 import { AccountLanguagesComponent } from './layout/account-languages.component';
 import { AccountHeaderComponent } from './layout/account-header.component';
 import { AccountFooterComponent } from './layout/account-footer.component';
@@ -30,7 +29,6 @@ import { TenantChangeDialogComponent } from './tenant/tenant-change-dialog.compo
         ModalModule,
         AccountComponent,
         LoginComponent,
-        RegisterComponent,
         AccountLanguagesComponent,
         AccountHeaderComponent,
         AccountFooterComponent,

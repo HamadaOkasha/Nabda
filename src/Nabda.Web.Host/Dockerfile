@@ -1,6 +1,7 @@
 FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 
 WORKDIR /src
+COPY ["Directory.Build.props", "NuGet.Config", "./"]
 COPY ["src/Nabda.Web.Host/Nabda.Web.Host.csproj", "src/Nabda.Web.Host/"]
 COPY ["src/Nabda.Web.Core/Nabda.Web.Core.csproj", "src/Nabda.Web.Core/"]
 COPY ["src/Nabda.Application/Nabda.Application.csproj", "src/Nabda.Application/"]
@@ -19,7 +20,12 @@ WORKDIR "/src/src/Nabda.Web.Host"
 RUN dotnet publish -c Release -o /publish --no-restore
 
 FROM mcr.microsoft.com/dotnet/aspnet:10.0
-EXPOSE 80
+# Port 8080, because a user without root rights cannot be relied on to open port 80
+ENV Kestrel__Endpoints__Http__Url=http://+:8080
+EXPOSE 8080
 WORKDIR /app
 COPY --from=build /publish .
+# The API writes only to the log folder and the folder of uploaded files (FileStorage__RootPath)
+RUN mkdir -p App_Data/Logs /nabda-files && chown -R $APP_UID App_Data /nabda-files
+USER $APP_UID
 ENTRYPOINT ["dotnet", "Nabda.Web.Host.dll"]

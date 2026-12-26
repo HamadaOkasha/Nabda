@@ -30,6 +30,7 @@ public static class NabdaDataFilters
 {
     public const string OwnerDoctor = "OwnerDoctor";
     public const string ClinicData = "ClinicData";
+    public const string AssignOwnerToClinic = "AssignOwnerToClinic"; // Off by default, see the write guard
 }
 
 /// <summary>Data a doctor can create before a tenant exists.</summary>
@@ -54,6 +55,8 @@ public interface ICurrentDoctor
 ```csharp
 Configuration.UnitOfWork.RegisterFilter(NabdaDataFilters.OwnerDoctor, true);
 Configuration.UnitOfWork.RegisterFilter(NabdaDataFilters.ClinicData, true);
+Configuration.UnitOfWork.RegisterFilter(NabdaDataFilters.AssignOwnerToClinic, false);
+Clock.Provider = ClockProviders.Utc;
 Configuration.UnitOfWork.IsolationLevel = System.Transactions.IsolationLevel.ReadCommitted;
 ```
 
@@ -78,8 +81,8 @@ protected override Expression<Func<TEntity, bool>> CreateFilterExpression<TEntit
     {
         Expression<Func<TEntity, bool>> ownerFilter = e =>
             !IsOwnerDoctorFilterEnabled
-            || ((IHasOwnerDoctor)e).TenantId != null
-            || ((IHasOwnerDoctor)e).OwnerDoctorId == CurrentOwnerDoctorId;
+            || (((IHasOwnerDoctor)e).TenantId != null && ((IHasOwnerDoctor)e).TenantId == CurrentTenantId)
+            || (((IHasOwnerDoctor)e).TenantId == null && ((IHasOwnerDoctor)e).OwnerDoctorId == CurrentOwnerDoctorId);
 
         expression = expression == null ? ownerFilter : CombineExpressions(expression, ownerFilter);
     }
@@ -95,6 +98,16 @@ protected override Expression<Func<TEntity, bool>> CreateFilterExpression<TEntit
     return expression;
 }
 ```
+
+**Write guard.** Filters only cover reads, so `SaveChanges` checks every added, changed or deleted row:
+
+- `IClinicData`: the row belongs to the current tenant, and its `TenantId` does not change.
+- `IHasOwnerDoctor`: the same tenant rules, the owner does not change, and a row with no tenant is written only by its own doctor.
+- `SensitiveAccessLog` rows are added only, never changed or deleted.
+- The one exception: while tenant provisioning has `AssignOwnerToClinic` enabled on its unit of work, an owned row may move from no tenant to a tenant.
+- `ExecuteUpdate`, `ExecuteDelete` and raw SQL are not checked.
+
+**Time.** `Clock` uses UTC: timestamps are stored, compared and returned by the API in UTC (values end in `Z`). Use `Clock.Now`, never `DateTime.Now`.
 
 Rules for using them:
 

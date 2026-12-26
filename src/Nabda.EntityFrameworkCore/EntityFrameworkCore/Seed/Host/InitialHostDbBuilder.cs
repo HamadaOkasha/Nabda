@@ -1,4 +1,6 @@
-﻿namespace Nabda.EntityFrameworkCore.Seed.Host;
+﻿using Nabda.EntityFrameworkCore.Seed.Geography;
+
+namespace Nabda.EntityFrameworkCore.Seed.Host;
 
 public class InitialHostDbBuilder
 {
@@ -18,7 +20,10 @@ public class InitialHostDbBuilder
         new DefaultLanguagesCreator(_context).Create();
         new HostRoleAndUserCreator(_context, _initialAdminPassword).Create();
         new DefaultSettingsCreator(_context).Create();
+        new DefaultSpecialtiesCreator(_context).Create();
 
         _context.SaveChanges();
+
+        new GeographyImporter(_context).ImportAll();
     }
 }

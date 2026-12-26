@@ -18,6 +18,8 @@ Phases 1 to 4 are broken into tasks that can start now. Phases 5 to 13 list scop
 | Refunds | Original method where possible, otherwise cash with a signed receipt |
 | Patient file retention | **Open.** Waiting for the legal adviser. Do not build automatic deletion |
 
+Questions still open, and what to use meanwhile, are in [Open_Decisions.md](Open_Decisions.md).
+
 ## 2. Rules for every task
 
 **A task is done when:**

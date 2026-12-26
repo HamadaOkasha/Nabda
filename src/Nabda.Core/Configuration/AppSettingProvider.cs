@@ -22,7 +22,21 @@ public class AppSettingProvider : SettingProvider
             new SettingDefinition(AppSettingNames.OutboxMaxRetryDelaySeconds, "3600"),
 
             // For the whole platform, so tenants cannot raise it
-            new SettingDefinition(AppSettingNames.MaxFileSizeBytes, (5 * 1024 * 1024).ToString(), scopes: SettingScopes.Application)
+            new SettingDefinition(AppSettingNames.MaxFileSizeBytes, (5 * 1024 * 1024).ToString(), scopes: SettingScopes.Application),
+
+            new SettingDefinition(AppSettingNames.OtpCodeMinutes, "5"),
+            new SettingDefinition(AppSettingNames.OtpMaxAttempts, "5"),
+            new SettingDefinition(AppSettingNames.OtpProofMinutes, "15"),
+            new SettingDefinition(AppSettingNames.OtpResendSeconds, "60"),
+            new SettingDefinition(AppSettingNames.OtpPerPhonePerHour, "5"),
+            new SettingDefinition(AppSettingNames.OtpPerPhonePerDay, "10"),
+            new SettingDefinition(AppSettingNames.OtpPerIpPerMinute, "5"),
+            new SettingDefinition(AppSettingNames.OtpPerIpPerHour, "20"),
+            new SettingDefinition(AppSettingNames.OtpPlatformPerHour, "300"),
+            new SettingDefinition(AppSettingNames.OtpPlatformPerDay, "2000"),
+            // The alert about few verified codes needs at least this many codes.
+            new SettingDefinition(AppSettingNames.OtpAlertMinSample, "20"),
+            new SettingDefinition(AppSettingNames.OtpAlertVerifiedPercent, "30")
         };
     }
 }

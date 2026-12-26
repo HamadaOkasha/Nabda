@@ -14,6 +14,12 @@
   </PropertyGroup>
   <ItemGroup>
     <Content Remove="wwwroot\swagger\ui\index.html" />
+    <!-- The client's sources and settings are no part of the API -->
+    <Content Remove="e2e\**;node_modules\**;src\**;angular.json;package.json;package-lock.json;tsconfig.json;tslint.json" />
+    <!-- Never published: local settings, and the client build, which is served from its own image -->
+    <Content Update="appsettings.Development.json" CopyToPublishDirectory="Never" />
+    <Content Update="wwwroot\dist\**" CopyToPublishDirectory="Never" />
+    <Content Remove="**\secrets.json" />
   </ItemGroup>
   <ItemGroup>
     <None Update="Dockerfile">
@@ -54,16 +60,6 @@
     <None Remove="external_libs\**" />
     <None Remove="node_modules\**" />
   </ItemGroup>
-  <Target Name="PrepublishScript" BeforeTargets="ComputeFilesToPublish">
-    <Exec Command="ng build --prod" />
-    <ItemGroup>
-      <DistFiles Include="wwwroot\**\*" />
-      <ResolvedFileToPublish Include="@(DistFiles-&gt;'%(FullPath)')" Exclude="@(ResolvedFileToPublish)">
-        <RelativePath>%(DistFiles.Identity)</RelativePath>
-        <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
-      </ResolvedFileToPublish>
-    </ItemGroup>
-  </Target>
   <PropertyGroup>
     <TypeScriptCompileBlocked>true</TypeScriptCompileBlocked>
   </PropertyGroup>

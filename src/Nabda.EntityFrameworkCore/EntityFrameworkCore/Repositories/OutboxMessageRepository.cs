@@ -20,11 +20,12 @@ public class OutboxMessageRepository : NabdaRepositoryBase<OutboxMessage, long>,
         var context = await GetContextAsync();
 
         // UPDLOCK and READPAST make concurrent claims take different rows instead of waiting or taking the same.
+        // Reading in index order locks only the rows taken. A scan and sort would lock every due row.
         return await context.OutboxMessages
             .FromSql($"""
                 WITH Due AS (
                     SELECT TOP ({maxCount}) *
-                    FROM OutboxMessages WITH (UPDLOCK, READPAST, ROWLOCK)
+                    FROM OutboxMessages WITH (UPDLOCK, READPAST, ROWLOCK, INDEX(IX_OutboxMessages_NextAttemptAt))
                     WHERE ProcessedAt IS NULL AND FailedAt IS NULL
                         AND NextAttemptAt <= {now} AND (LockedUntil IS NULL OR LockedUntil <= {now})
                     ORDER BY NextAttemptAt

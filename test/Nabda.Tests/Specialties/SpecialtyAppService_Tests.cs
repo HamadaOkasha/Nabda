@@ -6,6 +6,7 @@ using Castle.MicroKernel.Registration;
 using Microsoft.EntityFrameworkCore;
 using Nabda.Specialties;
 using Nabda.Specialties.Dto;
+using NSubstitute;
 using Shouldly;
 using System.Linq;
 using System.Threading.Tasks;
@@ -105,7 +106,7 @@ public class SpecialtyAppService_Tests : NabdaTestBase
     {
         var created = await _service.CreateAsync(Input("مستخدم", "Used"));
         LocalIocManager.IocContainer.Register(
-            Component.For<ISpecialtyUsage>().Instance(new FakeUsage(created.Id)));
+            Component.For<ISpecialtyUsage>().Instance(UsageOf(created.Id)));
 
         await Should.ThrowAsync<UserFriendlyException>(() => _service.DeleteAsync(new EntityDto(created.Id)));
         await _service.DeactivateAsync(new EntityDto(created.Id));
@@ -118,23 +119,32 @@ public class SpecialtyAppService_Tests : NabdaTestBase
         });
     }
 
+    [Fact]
+    public async Task A_Usage_Check_Should_Be_Found_Whatever_It_Is_Called()
+    {
+        var created = await _service.CreateAsync(Input("مرتبط", "Linked"));
+        LocalIocManager.RegisterAssemblyByConvention(typeof(RecordsOfSomething).Assembly);
+
+        await Should.ThrowAsync<UserFriendlyException>(() => _service.DeleteAsync(new EntityDto(created.Id)));
+    }
+
     private static CreateSpecialtyDto Input(string nameAr, string nameEn, int sortOrder = 0)
     {
         return new CreateSpecialtyDto { NameAr = nameAr, NameEn = nameEn, SortOrder = sortOrder };
     }
 
-    private class FakeUsage : ISpecialtyUsage
+    private class RecordsOfSomething : ISpecialtyUsage
     {
-        private readonly int _usedId;
-
-        public FakeUsage(int usedId)
-        {
-            _usedId = usedId;
-        }
-
         public Task<bool> IsInUseAsync(int specialtyId)
         {
-            return Task.FromResult(specialtyId == _usedId);
+            return Task.FromResult(true);
         }
+    }
+
+    private static ISpecialtyUsage UsageOf(int usedId)
+    {
+        var usage = Substitute.For<ISpecialtyUsage>();
+        usage.IsInUseAsync(usedId).Returns(true);
+        return usage;
     }
 }

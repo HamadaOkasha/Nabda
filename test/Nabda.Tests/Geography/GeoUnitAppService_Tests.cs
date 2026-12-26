@@ -5,6 +5,7 @@ using Castle.MicroKernel.Registration;
 using Microsoft.EntityFrameworkCore;
 using Nabda.Geography;
 using Nabda.Geography.Dto;
+using NSubstitute;
 using Shouldly;
 using System.Linq;
 using System.Threading.Tasks;
@@ -113,11 +114,12 @@ public class GeoUnitAppService_Tests : NabdaTestBase
         await Should.ThrowAsync<UserFriendlyException>(() => _service.DeleteAsync(new EntityDto(markaz)));
         await _service.DeactivateAsync(new EntityDto(markaz));
 
-        var usage = new FakeUsage(village);
+        var usage = Substitute.For<IGeoUnitUsage>();
+        usage.IsInUseAsync(village).Returns(true);
         LocalIocManager.IocContainer.Register(Component.For<IGeoUnitUsage>().Instance(usage));
         await Should.ThrowAsync<UserFriendlyException>(() => _service.DeleteAsync(new EntityDto(village)));
 
-        usage.UsedId = 0;
+        usage.IsInUseAsync(village).Returns(false);
         await _service.DeleteAsync(new EntityDto(village));
         await _service.DeleteAsync(new EntityDto(markaz));
     }
@@ -175,20 +177,5 @@ public class GeoUnitAppService_Tests : NabdaTestBase
     {
         return (await _service.GetActiveChildrenAsync(new GetActiveChildrenInput { ParentId = parentId }))
             .Items.Select(u => u.NameEn).ToArray();
-    }
-
-    private class FakeUsage : IGeoUnitUsage
-    {
-        public FakeUsage(int usedId)
-        {
-            UsedId = usedId;
-        }
-
-        public int UsedId { get; set; }
-
-        public Task<bool> IsInUseAsync(int geoUnitId)
-        {
-            return Task.FromResult(geoUnitId == UsedId);
-        }
     }
 }

@@ -51,8 +51,18 @@ public class GeographyImporter
         var units = _context.Set<GeoUnit>().IgnoreQueryFilters().ToList();
         var byCode = units.Where(u => u.Code != null).ToDictionary(u => u.Code);
 
+        // Codes seen so far in this file, including those not loaded because an admin removed their parent.
+        var earlier = new HashSet<string>();
+
         foreach (var entry in file.Units)
         {
+            if (entry.ParentCode != null && !byCode.ContainsKey(entry.ParentCode) && !earlier.Contains(entry.ParentCode))
+            {
+                throw new InvalidDataException($"Unit {entry.Code} has an unknown parent {entry.ParentCode}.");
+            }
+
+            earlier.Add(entry.Code);
+
             if (byCode.ContainsKey(entry.Code))
             {
                 continue;

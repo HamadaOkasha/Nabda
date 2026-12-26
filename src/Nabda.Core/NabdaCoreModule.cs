@@ -19,6 +19,8 @@ public class NabdaCoreModule : AbpModule
 {
     public override void PreInitialize()
     {
+        IocManager.AddConventionalRegistrar(new UsageRegistrar());
+
         Configuration.Auditing.IsEnabledForAnonymousUsers = true;
 
         // Declare entity types

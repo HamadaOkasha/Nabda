@@ -68,6 +68,12 @@ public class Geography_Tests : NabdaSqlTestBase
                 .CountAsync(u => u.Code == "T-M" && u.Parent.Parent.Code == "EG")))
             .ShouldBe(1);
 
+        const string mistyped = """
+            {"units":[{"code":"T-X","parentCode":"T-NONE","level":"Markaz","nameAr":"خطأ","nameEn":"Typo"}]}
+            """;
+        await Should.ThrowAsync<InvalidDataException>(
+            () => ImportAsync(i => i.Import(new MemoryStream(Encoding.UTF8.GetBytes(mistyped)))));
+
         await Should.ThrowAsync<DbUpdateException>(() => InUnitOfWorkAsync(async () =>
         {
             var units = Resolve<IRepository<GeoUnit>>();

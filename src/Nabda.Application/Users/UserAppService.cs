@@ -79,7 +79,7 @@ public class UserAppService : AsyncCrudAppService<User, UserDto, long, PagedUser
     {
         CheckUpdatePermission();
 
-        var user = await _userManager.GetUserByIdAsync(input.Id);
+        var user = await GetEntityByIdAsync(input.Id);
 
         if (!input.IsActive)
         {
@@ -100,7 +100,7 @@ public class UserAppService : AsyncCrudAppService<User, UserDto, long, PagedUser
 
     public override async Task DeleteAsync(EntityDto<long> input)
     {
-        var user = await _userManager.GetUserByIdAsync(input.Id);
+        var user = await GetEntityByIdAsync(input.Id);
         await _refreshTokenManager.RevokeAllForUserAsync(user.Id, RefreshTokenRevokeReason.UserInactive);
         await _userManager.DeleteAsync(user);
     }
@@ -108,20 +108,15 @@ public class UserAppService : AsyncCrudAppService<User, UserDto, long, PagedUser
     [AbpAuthorize(PermissionNames.Pages_Users_Activation)]
     public async Task Activate(EntityDto<long> user)
     {
-        await Repository.UpdateAsync(user.Id, async (entity) =>
-        {
-            entity.IsActive = true;
-        });
+        (await GetEntityByIdAsync(user.Id)).IsActive = true;
     }
 
     [AbpAuthorize(PermissionNames.Pages_Users_Activation)]
     public async Task DeActivate(EntityDto<long> user)
     {
-        await _refreshTokenManager.RevokeAllForUserAsync(user.Id, RefreshTokenRevokeReason.UserInactive);
-        await Repository.UpdateAsync(user.Id, async (entity) =>
-        {
-            entity.IsActive = false;
-        });
+        var entity = await GetEntityByIdAsync(user.Id);
+        await _refreshTokenManager.RevokeAllForUserAsync(entity.Id, RefreshTokenRevokeReason.UserInactive);
+        entity.IsActive = false;
     }
 
     public async Task<ListResultDto<RoleDto>> GetRoles()
@@ -157,14 +152,24 @@ public class UserAppService : AsyncCrudAppService<User, UserDto, long, PagedUser
 
     protected override IQueryable<User> CreateFilteredQuery(PagedUserResultRequestDto input)
     {
-        return Repository.GetAllIncluding(x => x.Roles)
+        return ManageableUsers()
             .WhereIf(!input.Keyword.IsNullOrWhiteSpace(), x => x.UserName.Contains(input.Keyword) || x.Name.Contains(input.Keyword) || x.EmailAddress.Contains(input.Keyword))
             .WhereIf(input.IsActive.HasValue, x => x.IsActive == input.IsActive);
     }
 
+    /// <summary>
+    /// The users this session may manage: without a tenant, platform staff only, as applicants and patients are not
+    /// managed here. Every list and every user id goes through this query.
+    /// </summary>
+    private IQueryable<User> ManageableUsers()
+    {
+        return Repository.GetAllIncluding(x => x.Roles)
+            .WhereIf(AbpSession.TenantId == null, x => x.UserType == UserType.PlatformStaff);
+    }
+
     protected override async Task<User> GetEntityByIdAsync(long id)
     {
-        var user = await Repository.GetAllIncluding(x => x.Roles).FirstOrDefaultAsync(x => x.Id == id);
+        var user = await ManageableUsers().FirstOrDefaultAsync(x => x.Id == id);
 
         if (user == null)
         {
@@ -209,14 +214,11 @@ public class UserAppService : AsyncCrudAppService<User, UserDto, long, PagedUser
             throw new UserFriendlyException("Only administrators may reset passwords.");
         }
 
-        var user = await _userManager.GetUserByIdAsync(input.UserId);
-        if (user != null)
-        {
-            await _refreshTokenManager.RevokeAllForUserAsync(user.Id, RefreshTokenRevokeReason.PasswordChanged);
-            await _userManager.InitializeOptionsAsync(AbpSession.TenantId);
-            CheckErrors(await _userManager.ChangePasswordAsync(user, input.NewPassword));
-            await CurrentUnitOfWork.SaveChangesAsync();
-        }
+        var user = await GetEntityByIdAsync(input.UserId);
+        await _refreshTokenManager.RevokeAllForUserAsync(user.Id, RefreshTokenRevokeReason.PasswordChanged);
+        await _userManager.InitializeOptionsAsync(AbpSession.TenantId);
+        CheckErrors(await _userManager.ChangePasswordAsync(user, input.NewPassword));
+        await CurrentUnitOfWork.SaveChangesAsync();
 
         return true;
     }

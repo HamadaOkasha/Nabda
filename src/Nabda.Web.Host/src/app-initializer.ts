@@ -117,7 +117,7 @@ export class AppInitializer {
         const token = abp.auth.getToken();
 
         const requestHeaders = {
-            'Abp.TenantId': `${abp.multiTenancy.getTenantIdCookie()}`,
+            'Abp-TenantId': `${abp.multiTenancy.getTenantIdCookie()}`,
             '.AspNetCore.Culture': `c=${cookieLangValue}|uic=${cookieLangValue}`,
         };
 
@@ -150,7 +150,7 @@ export class AppInitializer {
         this._httpClient
             .get<any>(`${appRootUrl}assets/${environment.appConfig}`, {
                 headers: {
-                    'Abp.TenantId': `${abp.multiTenancy.getTenantIdCookie()}`,
+                    'Abp-TenantId': `${abp.multiTenancy.getTenantIdCookie()}`,
                 },
             })
             .subscribe((response) => {

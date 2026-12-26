@@ -1,7 +1,7 @@
 import { platformBrowserDynamic } from '@angular/platform-browser-dynamic';
 import {
     enableProdMode,
-    provideExperimentalZonelessChangeDetection,
+    provideZonelessChangeDetection,
     APP_INITIALIZER,
     LOCALE_ID,
     importProvidersFrom,
@@ -46,7 +46,7 @@ const bootstrap = () => {
                 ServiceProxyModule,
                 RootRoutingModule
             ),
-            provideExperimentalZonelessChangeDetection(),
+            provideZonelessChangeDetection(),
             provideClientHydration(),
             { provide: HTTP_INTERCEPTORS, useClass: AbpHttpInterceptor, multi: true },
             {

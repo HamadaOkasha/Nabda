@@ -43,7 +43,7 @@ export class AppInitializer {
                                     const angularLocale = this.convertAbpLocaleToAngularLocale(
                                         abp.localization.currentLanguage.name
                                     );
-                                    import(`../node_modules/@angular/common/locales/${angularLocale}.mjs`).then(
+                                    import(`../node_modules/@angular/common/locales/${angularLocale}.js`).then(
                                         (module) => {
                                             registerLocaleData(module.default);
                                             resolve(result);

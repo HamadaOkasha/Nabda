@@ -9,7 +9,7 @@
         "mapRoot": "./",
         "module": "esnext",
         "skipLibCheck": true,
-        "moduleResolution": "node",
+        "moduleResolution": "bundler",
         "outDir": "../dist/out-tsc",
         "sourceMap": true,
         "target": "ES2022",

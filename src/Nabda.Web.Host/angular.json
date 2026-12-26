@@ -176,11 +176,31 @@
     "@schematics/angular:component": {
       "prefix": "app",
       "style": "css",
-      "project": "Nabda"
+      "project": "Nabda",
+      "type": "component"
     },
     "@schematics/angular:directive": {
       "prefix": "app",
-      "project": "Nabda"
+      "project": "Nabda",
+      "type": "directive"
+    },
+    "@schematics/angular:service": {
+      "type": "service"
+    },
+    "@schematics/angular:guard": {
+      "typeSeparator": "."
+    },
+    "@schematics/angular:interceptor": {
+      "typeSeparator": "."
+    },
+    "@schematics/angular:module": {
+      "typeSeparator": "."
+    },
+    "@schematics/angular:pipe": {
+      "typeSeparator": "."
+    },
+    "@schematics/angular:resolver": {
+      "typeSeparator": "."
     }
   },
   "cli": {

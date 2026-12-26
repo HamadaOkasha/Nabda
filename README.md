@@ -90,6 +90,12 @@ These settings are in `src/Nabda.Web.Host/appsettings.json`. Override them with 
 | `RateLimiting:TokenAuth` | 10 per 60 s | Requests to `/api/TokenAuth` per client IP. |
 | `RateLimiting:ChangePassword` | 10 per 60 s | Requests to `/api/services/app/Profile/ChangePassword` per client IP. |
 
+## Outbox
+
+To do something outside the database after a change, such as sending a message, call `IOutbox.EnqueueAsync(eventType, payload)` in the same transaction as the change, and implement `IOutboxHandler` for that event type. The payload holds IDs only. A handler can get the same message twice, so it must use the message ID to avoid repeating its effect.
+
+The API processes the outbox in the background. Set `App:OutboxWorkerEnabled` to `false` to turn that off. Failed messages are retried with doubling delays, controlled by the `App.Outbox.*` settings in `AppSettingProvider`. After the last attempt, `FailedAt` is set and `IOutboxAlert` writes an error log.
+
 For the IP limits, an IPv6 client is its /64 prefix. Behind a proxy that terminates TLS, set `App:KnownProxies`. Without it, requests are redirected in a loop, and all callers share the proxy's IP limit.
 
 Each `RateLimiting` group has a `PermitLimit` and a `WindowSeconds`. A request over a limit gets status 429 with a `Retry-After` header. To add a group, add it in `RateLimitingConfigurer` and in the settings. Limits are counted in memory, so each instance of the API counts its own.

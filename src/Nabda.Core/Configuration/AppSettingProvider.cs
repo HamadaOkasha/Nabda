@@ -14,7 +14,12 @@ public class AppSettingProvider : SettingProvider
             new SettingDefinition(AppSettingNames.PortalRememberedIdleDays, "7"),
             new SettingDefinition(AppSettingNames.PortalRememberedMaxDays, "30"),
             new SettingDefinition(AppSettingNames.PatientSessionIdleDays, "30"),
-            new SettingDefinition(AppSettingNames.PatientSessionMaxDays, "90")
+            new SettingDefinition(AppSettingNames.PatientSessionMaxDays, "90"),
+
+            // Each retry waits twice as long as the one before, up to the maximum.
+            new SettingDefinition(AppSettingNames.OutboxMaxAttempts, "8"),
+            new SettingDefinition(AppSettingNames.OutboxFirstRetryDelaySeconds, "60"),
+            new SettingDefinition(AppSettingNames.OutboxMaxRetryDelaySeconds, "3600")
         };
     }
 }

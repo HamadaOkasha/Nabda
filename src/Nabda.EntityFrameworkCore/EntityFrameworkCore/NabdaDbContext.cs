@@ -3,6 +3,7 @@ using Nabda.Authorization.Login;
 using Nabda.Authorization.Roles;
 using Nabda.Authorization.Users;
 using Nabda.MultiTenancy;
+using Nabda.Outbox;
 using Microsoft.EntityFrameworkCore;
 
 namespace Nabda.EntityFrameworkCore;
@@ -15,6 +16,8 @@ public partial class NabdaDbContext : AbpZeroDbContext<Tenant, Role, User, Nabda
 
     public DbSet<LoginTicket> LoginTickets { get; set; }
 
+    public DbSet<OutboxMessage> OutboxMessages { get; set; }
+
     public NabdaDbContext(DbContextOptions<NabdaDbContext> options)
         : base(options)
     {
@@ -24,10 +27,8 @@ public partial class NabdaDbContext : AbpZeroDbContext<Tenant, Role, User, Nabda
     {
         base.OnModelCreating(modelBuilder);
 
-        modelBuilder.ApplyConfiguration(new UserConfiguration());
-        modelBuilder.ApplyConfiguration(new RefreshTokenConfiguration());
-        modelBuilder.ApplyConfiguration(new LoginTicketConfiguration());
+        modelBuilder.ApplyConfigurationsFromAssembly(typeof(NabdaDbContext).Assembly);
 
-        ConfigureDataIsolation(modelBuilder);
+        ConfigureDataIsolation(modelBuilder); // Last: it looks at every configured entity
     }
 }

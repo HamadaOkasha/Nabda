@@ -82,6 +82,7 @@ public class HostRoleAndUserCreator
             };
 
             user.Password = InitialAdminPassword.Hash(user, _initialAdminPassword);
+            user.IsLockoutEnabled = true;
             user.SetNormalizedNames();
 
             adminUserForHost = _context.Users.Add(user).Entity;

@@ -1,12 +1,23 @@
 ﻿using Abp;
 using Nabda.EntityFrameworkCore.Seed.Tenants;
+using Microsoft.EntityFrameworkCore;
 using Shouldly;
+using System.Linq;
 using Xunit;
 
 namespace Nabda.Tests.Seed;
 
 public class InitialAdminPassword_Tests : NabdaTestBase
 {
+    [Fact]
+    public void Seeded_Admins_Should_Have_Lockout_Enabled()
+    {
+        var admins = UsingDbContext(context => context.Users.IgnoreQueryFilters().Where(u => u.UserName == "admin").ToList());
+
+        admins.Count.ShouldBe(2);
+        admins.ShouldAllBe(u => u.IsLockoutEnabled);
+    }
+
     [Fact]
     public void Should_Not_Need_A_Password_When_The_Admin_Exists()
     {

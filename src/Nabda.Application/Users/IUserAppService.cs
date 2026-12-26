@@ -11,4 +11,5 @@ public interface IUserAppService : IAsyncCrudAppService<UserDto, long, PagedUser
     Task DeActivate(EntityDto<long> user);
     Task Activate(EntityDto<long> user);
     Task<ListResultDto<RoleDto>> GetRoles();
+    Task<bool> ResetPassword(ResetPasswordDto input);
 }

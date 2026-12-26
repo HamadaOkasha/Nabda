@@ -28,7 +28,6 @@ public class UserAppService : AsyncCrudAppService<User, UserDto, long, PagedUser
     private readonly UserManager _userManager;
     private readonly RoleManager _roleManager;
     private readonly IRepository<Role> _roleRepository;
-    private readonly IPasswordHasher<User> _passwordHasher;
     private readonly IAbpSession _abpSession;
     private readonly LogInManager _logInManager;
 
@@ -37,7 +36,6 @@ public class UserAppService : AsyncCrudAppService<User, UserDto, long, PagedUser
         UserManager userManager,
         RoleManager roleManager,
         IRepository<Role> roleRepository,
-        IPasswordHasher<User> passwordHasher,
         IAbpSession abpSession,
         LogInManager logInManager)
         : base(repository)
@@ -45,7 +43,6 @@ public class UserAppService : AsyncCrudAppService<User, UserDto, long, PagedUser
         _userManager = userManager;
         _roleManager = roleManager;
         _roleRepository = roleRepository;
-        _passwordHasher = passwordHasher;
         _abpSession = abpSession;
         _logInManager = logInManager;
     }
@@ -203,7 +200,8 @@ public class UserAppService : AsyncCrudAppService<User, UserDto, long, PagedUser
         var user = await _userManager.GetUserByIdAsync(input.UserId);
         if (user != null)
         {
-            user.Password = _passwordHasher.HashPassword(user, input.NewPassword);
+            await _userManager.InitializeOptionsAsync(AbpSession.TenantId);
+            CheckErrors(await _userManager.ChangePasswordAsync(user, input.NewPassword));
             await CurrentUnitOfWork.SaveChangesAsync();
         }
 

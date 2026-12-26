@@ -14,7 +14,7 @@ internal static class InitialAdminPassword
     public static string Hash(User user, string password)
     {
         var problem = string.IsNullOrWhiteSpace(password) ? "missing"
-            : password.Length < NabdaConsts.MinInitialAdminPasswordLength ? $"shorter than {NabdaConsts.MinInitialAdminPasswordLength} characters"
+            : password.Length < NabdaConsts.MinPasswordLength ? $"shorter than {NabdaConsts.MinPasswordLength} characters"
             : password.Length > AbpUserBase.MaxPlainPasswordLength ? $"longer than {AbpUserBase.MaxPlainPasswordLength} characters"
             : null;
 

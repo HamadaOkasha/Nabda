@@ -7,6 +7,8 @@ using Microsoft.Extensions.DependencyInjection;
 using System;
 using System.Globalization;
 using System.Linq;
+using System.Net;
+using System.Net.Sockets;
 using System.Threading;
 using System.Threading.RateLimiting;
 using System.Threading.Tasks;
@@ -29,6 +31,7 @@ namespace Nabda.Web.Host.Startup
                 // Path groups come first, so a request they reject does not use up the global limit.
                 // To limit another part of the API, add a line here and its RateLimiting settings.
                 CreatePathLimiter(configuration, "TokenAuth", "/api/TokenAuth"),
+                CreatePathLimiter(configuration, "ChangePassword", "/api/services/app/Profile/ChangePassword"),
                 CreateGlobalLimiter(configuration)
             };
 
@@ -97,7 +100,26 @@ namespace Nabda.Web.Host.Startup
 
         private static string GetIp(HttpContext context)
         {
-            return context.Connection.RemoteIpAddress?.ToString() ?? "unknown";
+            var address = context.Connection.RemoteIpAddress;
+            if (address == null)
+            {
+                return "unknown";
+            }
+
+            if (address.IsIPv4MappedToIPv6)
+            {
+                return address.MapToIPv4().ToString();
+            }
+
+            if (address.AddressFamily != AddressFamily.InterNetworkV6)
+            {
+                return address.ToString();
+            }
+
+            // One client usually holds a whole /64, so the last 64 bits are ignored
+            var bytes = address.GetAddressBytes();
+            Array.Clear(bytes, 8, 8);
+            return new IPAddress(bytes) + "/64";
         }
 
         private static ValueTask OnRejected(OnRejectedContext context, CancellationToken cancellationToken)

@@ -74,6 +74,7 @@ public class TenantRoleAndUserBuilder
         {
             adminUser = User.CreateTenantAdminUser(_tenantId, "admin@defaulttenant.com");
             adminUser.Password = InitialAdminPassword.Hash(adminUser, _initialAdminPassword);
+            adminUser.IsLockoutEnabled = true;
             adminUser.IsEmailConfirmed = true;
             adminUser.IsActive = true;
 

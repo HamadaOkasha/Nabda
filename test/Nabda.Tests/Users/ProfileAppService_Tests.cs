@@ -1,6 +1,7 @@
 ﻿using Abp.Authorization;
 using Abp.Localization;
 using Abp.Runtime.Session;
+using Abp.UI;
 using Nabda.Authorization.Users;
 using Nabda.Users;
 using Nabda.Users.Dto;
@@ -49,6 +50,35 @@ public class ProfileAppService_Tests : NabdaTestBase
             var language = await context.Settings.SingleAsync(s => s.UserId == userId && s.Name == LocalizationSettingNames.DefaultLanguage);
             language.Value.ShouldBe("fr");
         });
+    }
+
+    [Fact]
+    public async Task Wrong_Current_Password_Should_Be_Refused()
+    {
+        var oldHash = (await GetCurrentUserAsync()).Password;
+
+        await Should.ThrowAsync<UserFriendlyException>(() => _profileAppService.ChangePassword(new ChangePasswordDto
+        {
+            CurrentPassword = "not-the-password",
+            NewPassword = "Another-Passw0rd"
+        }));
+
+        (await GetCurrentUserAsync()).Password.ShouldBe(oldHash);
+    }
+
+    [Fact]
+    public async Task Host_User_Should_Change_Own_Password()
+    {
+        LoginAsHostAdmin();
+        var oldHash = (await GetCurrentUserAsync()).Password;
+
+        await _profileAppService.ChangePassword(new ChangePasswordDto
+        {
+            CurrentPassword = TestAdminPassword,
+            NewPassword = "Another-Passw0rd"
+        });
+
+        (await GetCurrentUserAsync()).Password.ShouldNotBe(oldHash);
     }
 
     [Fact]

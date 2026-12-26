@@ -28,6 +28,9 @@ namespace Nabda.Web.Host.Startup
             {
                 options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
 
+                // No hop limit: every hop is checked against the known proxies
+                options.ForwardLimit = null;
+
                 // Drop the loopback defaults: only the configured proxies are trusted
                 options.KnownIPNetworks.Clear();
                 options.KnownProxies.Clear();

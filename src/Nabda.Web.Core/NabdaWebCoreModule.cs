@@ -1,11 +1,14 @@
 ﻿using Abp.AspNetCore;
 using Abp.AspNetCore.Configuration;
 using Abp.AspNetCore.SignalR;
+using Abp.Auditing;
 using Abp.Configuration.Startup;
+using Abp.Dependency;
 using Abp.Modules;
 using Abp.Reflection.Extensions;
 using Abp.Runtime.Security;
 using Abp.Zero.Configuration;
+using Nabda.Auditing;
 using Nabda.Authentication.JwtBearer;
 using Nabda.Configuration;
 using Nabda.EntityFrameworkCore;
@@ -45,6 +48,9 @@ namespace Nabda
 
             // Read by seeding, only when an admin user has to be created
             Configuration.Set(NabdaConsts.InitialAdminPasswordKey, _appConfiguration[NabdaConsts.InitialAdminPasswordKey]);
+
+            // The client IP in audit logs and login attempts must not come from request headers
+            Configuration.ReplaceService<IClientInfoProvider, ConnectionClientInfoProvider>(DependencyLifeStyle.Transient);
 
             // Use database for language management
             Configuration.Modules.Zero().LanguageManagement.EnableDbLocalization();

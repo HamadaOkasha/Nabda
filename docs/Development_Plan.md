@@ -34,6 +34,7 @@ Questions still open, and what to use meanwhile, are in [Open_Decisions.md](Open
 - The acceptance criteria are met, with automated tests for the rules.
 - CI passes: build, tests, client build and lint.
 - New texts exist in Arabic and English, and screens work right-to-left.
+- Texts that users see say "doctor", never "tenant". Code keeps the name `Tenant`, because the framework uses it. A doctor's place of work can still be called a clinic.
 - Screens work on phones, tablets and computers. See "All devices" below.
 - New entities have a data type (Platform, Owned or Clinic) and an isolation test.
 - Someone else has reviewed the change.

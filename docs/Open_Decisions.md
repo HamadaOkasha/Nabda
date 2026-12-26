@@ -116,3 +116,4 @@ These come from the plan for phase 4. Each needs an answer before doctors can re
 | 27 December 2026 | A trial release for 3 to 5 doctors comes before the rest of Release 1. See section 9 of the development plan |
 | 27 December 2026 | The public site must support SEO. It is built with Razor Pages in `Nabda.Web.Host`, separate from the Angular portal |
 | 27 December 2026 | Arabic and English are the only languages |
+| 27 December 2026 | Users see the word "doctor" instead of "tenant", in both languages |

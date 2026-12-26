@@ -29,6 +29,7 @@ public class SourceCode_Tests
 
     private static readonly (string File, string Call, string Reason)[] AllowedBypasses =
     {
+        ("Nabda.Core/Branches/BranchGeoUnitUsage.cs", "DisableFilter", "Platform staff delete geography; returns only whether any branch uses it"),
         ("Nabda.Core/Authorization/Login/LoginTicketManager.cs", "ExecuteUpdate",
             "A login ticket, platform data, is consumed in one statement so that it works only once"),
         ("Nabda.EntityFrameworkCore/EntityFrameworkCore/Repositories/OutboxMessageRepository.cs", "raw SQL",

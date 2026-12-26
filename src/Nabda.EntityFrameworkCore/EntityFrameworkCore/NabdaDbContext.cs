@@ -11,6 +11,10 @@ using Nabda.Geography;
 using Nabda.Specialties;
 using Nabda.Notifications;
 using Nabda.Otp;
+using Nabda.Services;
+using Nabda.Scheduling;
+using Nabda.Payments;
+using Nabda.Branches;
 using Microsoft.EntityFrameworkCore;
 
 namespace Nabda.EntityFrameworkCore;
@@ -45,6 +49,17 @@ public partial class NabdaDbContext : AbpZeroDbContext<Tenant, Role, User, Nabda
     public DbSet<NotificationLog> NotificationLogs { get; set; }
 
     public DbSet<OtpCode> OtpCodes { get; set; }
+
+    public DbSet<Branch> Branches { get; set; }
+    public DbSet<Service> Services { get; set; }
+    public DbSet<ProcedureRequirement> ProcedureRequirements { get; set; }
+    public DbSet<ServiceBranch> ServiceBranches { get; set; }
+    public DbSet<ScheduleSession> ScheduleSessions { get; set; }
+    public DbSet<ScheduleBreak> ScheduleBreaks { get; set; }
+    public DbSet<SessionService> SessionServices { get; set; }
+    public DbSet<ScheduleException> ScheduleExceptions { get; set; }
+    public DbSet<DoctorSettings> DoctorSettings { get; set; }
+    public DbSet<ClinicPaymentAccount> ClinicPaymentAccounts { get; set; }
 
     public NabdaDbContext(DbContextOptions<NabdaDbContext> options)
         : base(options)

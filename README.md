@@ -57,6 +57,12 @@ Run the tests, which use an in-memory database:
 dotnet test test/Nabda.Tests/Nabda.Tests.csproj
 ```
 
+Tests that need real locks, indexes or SQL are in `test/Nabda.SqlTests`. They create a temporary `NabdaTests_*` database on LocalDB and drop it afterwards. To use another server, set `NABDA_TEST_SQL` to a connection string without a database.
+
+```bash
+dotnet test test/Nabda.SqlTests/Nabda.SqlTests.csproj
+```
+
 ## Solution structure
 
 | Project | Role | Contains |

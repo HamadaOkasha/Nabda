@@ -31,7 +31,7 @@ export class SidebarMenuComponent extends AppComponentBase implements OnInit {
         this.menuItems = this.getMenuItems();
         this.patchMenuItems(this.menuItems);
 
-        this.router.events.subscribe((event: NavigationEnd) => {
+        this.router.events.pipe(filter((e) => e instanceof NavigationEnd)).subscribe((event: NavigationEnd) => {
             const currentUrl = event.url !== '/' ? event.url : this.homeRoute;
             const primaryUrlSegmentGroup = this.router.parseUrl(currentUrl).root.children[PRIMARY_OUTLET];
             if (primaryUrlSegmentGroup) {

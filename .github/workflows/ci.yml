@@ -41,8 +41,13 @@ jobs:
           key: nuget-${{ runner.os }}-${{ hashFiles('**/*.csproj', 'Directory.Build.props', 'NuGet.Config') }}
           restore-keys: nuget-${{ runner.os }}-
       - run: dotnet build Nabda.sln
-      - run: dotnet test test/Nabda.Tests/Nabda.Tests.csproj --no-build
-      - run: dotnet test test/Nabda.Web.Host.Tests/Nabda.Web.Host.Tests.csproj --no-build
+      - run: dotnet test test/Nabda.Tests/Nabda.Tests.csproj --no-build --logger trx
+      - run: dotnet test test/Nabda.Web.Host.Tests/Nabda.Web.Host.Tests.csproj --no-build --logger trx
+      - name: Name the failed tests
+        if: failure()
+        run: |
+          find . -name '*.trx' -exec grep -hoE 'testName="[^"]*".*outcome="Failed"' {} + \
+            | sed -E 's/testName="([^"]*)".*/::error title=Failed test::\1/' | sort -u
 
   sql:
     name: SQL Server tests
@@ -74,8 +79,13 @@ jobs:
           path: ~/.nuget/packages
           key: nuget-${{ runner.os }}-${{ hashFiles('**/*.csproj', 'Directory.Build.props', 'NuGet.Config') }}
           restore-keys: nuget-${{ runner.os }}-
-      - run: dotnet test test/Nabda.SqlTests/Nabda.SqlTests.csproj
-      - run: dotnet test test/Nabda.Api.Tests/Nabda.Api.Tests.csproj
+      - run: dotnet test test/Nabda.SqlTests/Nabda.SqlTests.csproj --logger trx
+      - run: dotnet test test/Nabda.Api.Tests/Nabda.Api.Tests.csproj --logger trx
+      - name: Name the failed tests
+        if: failure()
+        run: |
+          find . -name '*.trx' -exec grep -hoE 'testName="[^"]*".*outcome="Failed"' {} + \
+            | sed -E 's/testName="([^"]*)".*/::error title=Failed test::\1/' | sort -u
 
   client:
     name: Client lint and build

@@ -160,6 +160,12 @@ public class StoredFileDownload_Tests : FileStorage_TestBase
     [InlineData("/etc/passwd")]
     public void The_Store_Should_Not_Leave_Its_Folder(string path)
     {
+        if (path.StartsWith("C:") && !OperatingSystem.IsWindows())
+        {
+            // Not a drive there, but an ordinary name inside the folder
+            return;
+        }
+
         var store = Resolve<IFileStore>();
 
         Should.Throw<ArgumentException>(() => store.OpenRead(path));

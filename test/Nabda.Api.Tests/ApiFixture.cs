@@ -1,5 +1,8 @@
 using Abp.AspNetCore.Dependency;
 using Abp.Dependency;
+using Castle.MicroKernel.Registration;
+using Nabda.Authorization.Users;
+using Nabda.Data;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.Hosting;
@@ -13,6 +16,12 @@ using System.Threading.Tasks;
 using Xunit;
 
 namespace Nabda.Api.Tests;
+
+/// <summary>Stands in for the doctor profiles, for any account type, so that the token code decides who gets one.</summary>
+public class UserIdAsDoctorId : IDoctorIdLookup
+{
+    public Task<int?> FindAsync(User user) => Task.FromResult<int?>((int)user.Id);
+}
 
 /// <summary>One API for all test classes: ABP registers in a static container, so it can start only once.</summary>
 [CollectionDefinition(Name)]
@@ -82,6 +91,10 @@ public sealed class ApiFixture : IAsyncLifetime
                 .UseStartup<Startup>())
             .UseCastleWindsor(IocManager.Instance.IocContainer)
             .StartAsync();
+
+        // There are no doctor profiles yet: every account that may have one gets its user ID
+        IocManager.Instance.IocContainer.Register(
+            Component.For<IDoctorIdLookup>().ImplementedBy<UserIdAsDoctorId>().LifestyleTransient().IsDefault());
 
         Client = _host.GetTestClient();
         Client.BaseAddress = new Uri("https://localhost");

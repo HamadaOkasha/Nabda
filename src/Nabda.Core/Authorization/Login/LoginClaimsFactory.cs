@@ -1,7 +1,9 @@
 using Abp.Domain.Services;
 using Abp.Domain.Uow;
 using Nabda.Authorization.Users;
+using Nabda.Data;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using System.Security.Claims;
 using System.Threading.Tasks;
@@ -14,8 +16,12 @@ public class LoginClaimsFactory : DomainService
     private readonly UserManager _userManager;
     private readonly UserClaimsPrincipalFactory _principalFactory;
 
-    public LoginClaimsFactory(UserManager userManager, UserClaimsPrincipalFactory principalFactory)
+    private readonly IDoctorIdLookup _doctorIdLookup;
+
+    public LoginClaimsFactory(
+        UserManager userManager, UserClaimsPrincipalFactory principalFactory, IDoctorIdLookup doctorIdLookup)
     {
+        _doctorIdLookup = doctorIdLookup;
         _userManager = userManager;
         _principalFactory = principalFactory;
     }
@@ -33,6 +39,12 @@ public class LoginClaimsFactory : DomainService
                 .Where(c => c.Type != _userManager.Options.ClaimsIdentity.SecurityStampClaimType)
                 .ToList();
             claims.Add(new Claim(NabdaClaimTypes.UserType, user.UserType.ToString()));
+
+            if (user.UserType is UserType.Doctor or UserType.Applicant &&
+                await _doctorIdLookup.FindAsync(user) is { } doctorId)
+            {
+                claims.Add(new Claim(NabdaClaimTypes.DoctorId, doctorId.ToString(CultureInfo.InvariantCulture)));
+            }
 
             return claims;
         }

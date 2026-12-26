@@ -4,4 +4,7 @@ namespace Nabda.Authorization.Login;
 public static class NabdaClaimTypes
 {
     public const string UserType = "nabda_user_type";
+
+    /// <summary>Only in the tokens of doctors and applicants who have a doctor profile.</summary>
+    public const string DoctorId = "nabda_doctor_id";
 }

@@ -156,6 +156,26 @@ public class Login_Tests : ApiTestBase
         (await ResultAsync(refreshed)).GetProperty("userType").GetString().ShouldBe("Patient");
     }
 
+    [Theory]
+    [InlineData(UserType.Doctor, true, true)]
+    [InlineData(UserType.Applicant, false, true)]
+    [InlineData(UserType.Receptionist, true, false)]
+    [InlineData(UserType.PlatformStaff, false, false)]
+    public async Task Only_Doctors_And_Applicants_Should_Carry_A_Doctor_Id(UserType type, bool inClinic, bool expected)
+    {
+        int? tenantId = inClinic ? (await CreateTenantAsync()).Id : null;
+        var phone = NewPhone();
+        var user = await CreateUserAsync(tenantId, type, phone);
+
+        using var response = await PortalLoginAsync(type == UserType.PlatformStaff ? user.UserName : phone);
+        using var refreshed = await RefreshAsync(Cookie(response));
+
+        foreach (var session in new[] { await ResultAsync(response), await ResultAsync(refreshed) })
+        {
+            Claim(Read(session), "nabda_doctor_id").ShouldBe(expected ? user.Id.ToString() : null);
+        }
+    }
+
     [Fact]
     public async Task Person_With_Several_Accounts_Should_Choose_After_The_Password()
     {

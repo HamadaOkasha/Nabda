@@ -25,15 +25,20 @@ You need the .NET 10 SDK, SQL Server, the EF Core tools (`dotnet tool install --
    ```
 
    The API and the Migrator share these. They do not start without them. Data encrypted with one pass phrase cannot be read with another, so keep it with the database.
-3. Create and seed the database, then start the API:
+3. Set the password of the `admin` users that seeding creates (8 to 32 characters). It is needed only while there are admin users to create, so an already seeded database starts without it:
+
+   ```bash
+   dotnet user-secrets set "App:InitialAdminPassword" "<password>" --project src/Nabda.Core
+   ```
+4. Create and seed the database, then start the API:
 
    ```bash
    dotnet run --project src/Nabda.Migrator
    dotnet run --project src/Nabda.Web.Host --launch-profile Nabda.Web.Host
    ```
 
-   Swagger UI is at <https://localhost:44144/swagger>.
-4. Start the client at <http://localhost:4144>:
+   Swagger UI is at <https://localhost:44144/swagger>. It is served only when `Swagger:Enabled` is `true`, as it is in `appsettings.Development.json`.
+5. Start the client at <http://localhost:4144>:
 
    ```bash
    cd src/Nabda.Web.Host
@@ -41,13 +46,14 @@ You need the .NET 10 SDK, SQL Server, the EF Core tools (`dotnet tool install --
    npm start
    ```
 
-Seeding creates an `admin` user for the host and another for the `Default` tenant, with passwords set in `HostRoleAndUserCreator` and `TenantRoleAndUserBuilder`. Before deploying, change those passwords.
+Seeding creates an `admin` user for the host and another for the `Default` tenant, both with the password from `App:InitialAdminPassword`. Change it after the first sign-in. The admin of a tenant created later gets the `adminPassword` sent with that request.
 
 User secrets and `appsettings.Development.json` are read only in the `Development` environment. In other environments, set these environment variables:
 
 - `ConnectionStrings__Default`
 - `Encryption__PassPhrase`
 - `Authentication__JwtBearer__SecurityKey`
+- `App__InitialAdminPassword` (only while admin users have to be created)
 
 `dotnet run` uses the launch profile, which sets `Development`. Outside `Development`, run the published Migrator, or use `dotnet run --no-launch-profile` with `ASPNETCORE_ENVIRONMENT` set.
 

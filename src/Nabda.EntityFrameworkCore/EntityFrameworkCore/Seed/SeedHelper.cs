@@ -1,4 +1,5 @@
-﻿using Abp.Dependency;
+﻿using Abp.Configuration.Startup;
+using Abp.Dependency;
 using Abp.Domain.Uow;
 using Abp.EntityFrameworkCore.Uow;
 using Abp.MultiTenancy;
@@ -14,19 +15,25 @@ public static class SeedHelper
 {
     public static void SeedHostDb(IIocResolver iocResolver)
     {
-        WithDbContext<NabdaDbContext>(iocResolver, SeedHostDb);
+        string initialAdminPassword;
+        using (var configuration = iocResolver.ResolveAsDisposable<IAbpStartupConfiguration>())
+        {
+            initialAdminPassword = configuration.Object.Get<string>(NabdaConsts.InitialAdminPasswordKey);
+        }
+
+        WithDbContext<NabdaDbContext>(iocResolver, context => SeedHostDb(context, initialAdminPassword));
     }
 
-    public static void SeedHostDb(NabdaDbContext context)
+    public static void SeedHostDb(NabdaDbContext context, string initialAdminPassword)
     {
         context.SuppressAutoSetTenantId = true;
 
         // Host seed
-        new InitialHostDbBuilder(context).Create();
+        new InitialHostDbBuilder(context, initialAdminPassword).Create();
 
         // Default tenant seed (in host database).
         new DefaultTenantBuilder(context).Create();
-        new TenantRoleAndUserBuilder(context, 1).Create();
+        new TenantRoleAndUserBuilder(context, 1, initialAdminPassword).Create();
     }
 
     private static void WithDbContext<TDbContext>(IIocResolver iocResolver, Action<TDbContext> contextAction)

@@ -5,9 +5,7 @@ using Abp.MultiTenancy;
 using Nabda.Authorization;
 using Nabda.Authorization.Roles;
 using Nabda.Authorization.Users;
-using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Options;
 using System.Linq;
 
 namespace Nabda.EntityFrameworkCore.Seed.Tenants;
@@ -15,12 +13,14 @@ namespace Nabda.EntityFrameworkCore.Seed.Tenants;
 public class TenantRoleAndUserBuilder
 {
     private readonly NabdaDbContext _context;
+    private readonly string _initialAdminPassword;
     private readonly int _tenantId;
 
-    public TenantRoleAndUserBuilder(NabdaDbContext context, int tenantId)
+    public TenantRoleAndUserBuilder(NabdaDbContext context, int tenantId, string initialAdminPassword)
     {
         _context = context;
         _tenantId = tenantId;
+        _initialAdminPassword = initialAdminPassword;
     }
 
     public void Create()
@@ -73,7 +73,7 @@ public class TenantRoleAndUserBuilder
         if (adminUser == null)
         {
             adminUser = User.CreateTenantAdminUser(_tenantId, "admin@defaulttenant.com");
-            adminUser.Password = new PasswordHasher<User>(new OptionsWrapper<PasswordHasherOptions>(new PasswordHasherOptions())).HashPassword(adminUser, "123qwe");
+            adminUser.Password = InitialAdminPassword.Hash(adminUser, _initialAdminPassword);
             adminUser.IsEmailConfirmed = true;
             adminUser.IsActive = true;
 

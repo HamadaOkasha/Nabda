@@ -1,6 +1,7 @@
 ﻿using Abp.AspNetCore;
 using Abp.AspNetCore.Configuration;
 using Abp.AspNetCore.SignalR;
+using Abp.Configuration.Startup;
 using Abp.Modules;
 using Abp.Reflection.Extensions;
 using Abp.Runtime.Security;
@@ -41,6 +42,9 @@ namespace Nabda
             var passPhrase = _appConfiguration.GetRequired(NabdaConsts.EncryptionPassPhraseKey, NabdaConsts.MinSecretLength);
             Configuration.Settings.SettingEncryptionConfiguration.DefaultPassPhrase = passPhrase;
             SimpleStringCipher.DefaultPassPhrase = passPhrase;
+
+            // Read by seeding, only when an admin user has to be created
+            Configuration.Set(NabdaConsts.InitialAdminPasswordKey, _appConfiguration[NabdaConsts.InitialAdminPasswordKey]);
 
             // Use database for language management
             Configuration.Modules.Zero().LanguageManagement.EnableDbLocalization();

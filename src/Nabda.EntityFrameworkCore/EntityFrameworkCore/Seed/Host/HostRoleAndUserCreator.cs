@@ -5,9 +5,7 @@ using Abp.MultiTenancy;
 using Nabda.Authorization;
 using Nabda.Authorization.Roles;
 using Nabda.Authorization.Users;
-using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Options;
 using System.Linq;
 
 namespace Nabda.EntityFrameworkCore.Seed.Host;
@@ -15,10 +13,12 @@ namespace Nabda.EntityFrameworkCore.Seed.Host;
 public class HostRoleAndUserCreator
 {
     private readonly NabdaDbContext _context;
+    private readonly string _initialAdminPassword;
 
-    public HostRoleAndUserCreator(NabdaDbContext context)
+    public HostRoleAndUserCreator(NabdaDbContext context, string initialAdminPassword)
     {
         _context = context;
+        _initialAdminPassword = initialAdminPassword;
     }
 
     public void Create()
@@ -81,7 +81,7 @@ public class HostRoleAndUserCreator
                 IsActive = true
             };
 
-            user.Password = new PasswordHasher<User>(new OptionsWrapper<PasswordHasherOptions>(new PasswordHasherOptions())).HashPassword(user, "123qwe");
+            user.Password = InitialAdminPassword.Hash(user, _initialAdminPassword);
             user.SetNormalizedNames();
 
             adminUserForHost = _context.Users.Add(user).Entity;

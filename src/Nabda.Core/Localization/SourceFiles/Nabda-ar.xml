@@ -51,5 +51,10 @@
     <text name="GeoUnitHasChildren" value="هذه الوحدة تحتوي على وحدات تابعة. يمكنك إيقافها بدلاً من حذفها." />
     <text name="GeoUnitInUse" value="هذه الوحدة مستخدمة. يمكنك إيقافها بدلاً من حذفها." />
     <text name="OtpMessage" value="رمز نبضة: {0}. لا تشاركه مع أحد." />
+    <text name="PasswordResetUnavailable" value="استعادة كلمة المرور غير متاحة حالياً." />
+    <text name="OtpLimitReached" value="تم طلب رموز كثيرة. حاول مرة أخرى لاحقاً." />
+    <text name="PasswordResetCodeRejected" value="الرمز غير صحيح أو انتهت صلاحيته." />
+    <text name="PasswordResetExpired" value="انتهت صلاحية الطلب. اطلب رمزاً جديداً." />
+    <text name="PasswordChangedMessage" value="تم تغيير كلمة مرور حسابك في نبضة. إذا لم تكن أنت، تواصل مع الدعم." />
   </texts>
 </localizationDictionary>

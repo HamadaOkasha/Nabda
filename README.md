@@ -111,6 +111,7 @@ These settings are in `src/Nabda.Web.Host/appsettings.json`. Override them with 
 | `App:KnownProxies` | empty | Comma separated IP addresses of reverse proxies. Their `X-Forwarded-For` and `X-Forwarded-Proto` headers are trusted; all others are ignored. |
 | `RateLimiting:Global` | 300 per 60 s | Requests per signed-in user, or per client IP for anonymous callers. |
 | `RateLimiting:TokenAuth` | 10 per 60 s | Requests to `/api/TokenAuth` per client IP. |
+| `RateLimiting:PasswordReset` | 10 per 60 s | Requests to `/api/PasswordReset` per client IP. |
 | `RateLimiting:ChangePassword` | 10 per 60 s | Requests to `/api/services/app/Profile/ChangePassword` per client IP. |
 
 ## Outbox
@@ -214,6 +215,8 @@ The method name prefix sets the HTTP verb:
 | `Create`, `Insert`, `Post`, anything else | POST |
 
 The old sign-in below is on only when `App:LegacyLoginEnabled` is true, as it is in Development. The new logins are under `/api/TokenAuth` too; in other environments list each site that may refresh a session in `App:PortalOrigins` and `App:PatientOrigins`. To sign in the old way, post `userNameOrEmailAddress` and `password` to `/api/TokenAuth/Authenticate`, then send the returned `accessToken` as `Authorization: Bearer <token>`. Tokens last one day. Add an `Abp-TenantId` header to sign in to a tenant (the `Default` tenant is 1); without it, you sign in as a host user. Only this endpoint reads the header: every other request takes its tenant from the token.
+
+A forgotten password is set in three anonymous steps under `/api/PasswordReset`: `RequestCode` (`client` is `portal` or `patient`, and `phone`), `VerifyCode` (`client`, `reference`, `phone`, `code`) and `SetPassword` (`client`, `proof`, `newPassword`). A portal reset sets the password of every active doctor, receptionist and applicant account of the phone, and ends their sessions. There is no CAPTCHA provider yet, so `RequestCode` works only in Development. Platform staff are reset by another administrator.
 
 Responses are wrapped in an envelope with `success`, `result` and `error`. Use `[DontWrapResult]` to turn that off for a class or method.
 

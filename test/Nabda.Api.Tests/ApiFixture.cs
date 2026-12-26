@@ -1,5 +1,10 @@
 using Abp.AspNetCore.Dependency;
+using Abp.Configuration;
 using Abp.Dependency;
+using Abp.Domain.Uow;
+using Nabda.Authentication;
+using Nabda.Configuration;
+using Nabda.Notifications;
 using Castle.MicroKernel.Registration;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Data.SqlClient;
@@ -56,6 +61,24 @@ public class ConflictingPasswordHasher : PasswordHasher<User>
         }
 
         return base.VerifyHashedPassword(user, hashedPassword, providedPassword);
+    }
+}
+
+/// <summary>The real guard, unless a test allows codes: outside Development it refuses them all.</summary>
+public class SwitchablePasswordResetGuard : IPasswordResetGuard
+{
+    private readonly DevelopmentOnlyPasswordResetGuard _real;
+
+    public SwitchablePasswordResetGuard(IWebHostEnvironment environment)
+    {
+        _real = new DevelopmentOnlyPasswordResetGuard(environment);
+    }
+
+    public bool AllowAll { get; set; } = true;
+
+    public Task<bool> AllowsAsync(string captchaToken)
+    {
+        return AllowAll ? Task.FromResult(true) : _real.AllowsAsync(captchaToken);
     }
 }
 
@@ -117,7 +140,8 @@ public sealed class ApiFixture : IAsyncLifetime
             ["RateLimiting__TokenAuth__PermitLimit"] = "100000",
             ["RateLimiting__Refresh__PermitLimit"] = "100000",
             ["FileStorage__RootPath"] = _files,
-            ["Notifications__Sms__Provider"] = "Disabled",
+            ["RateLimiting__PasswordReset__PermitLimit"] = "100000",
+            ["Notifications__Sms__Provider"] = "Scripted",
             ["Notifications__Email__Provider"] = "Disabled"
         };
 
@@ -127,6 +151,11 @@ public sealed class ApiFixture : IAsyncLifetime
             Environment.SetEnvironmentVariable(setting.Key, setting.Value);
         }
 
+        // Registered before the start, which checks that the configured SMS provider exists
+        IocManager.Instance.IocContainer.Register(
+            Component.For<SmsScript>().LifestyleSingleton(),
+            Component.For<INotificationSender, ScriptedSmsSender>().ImplementedBy<ScriptedSmsSender>());
+
         _host = await new HostBuilder()
             .ConfigureWebHost(web => web
                 .UseTestServer()
@@ -134,7 +163,10 @@ public sealed class ApiFixture : IAsyncLifetime
                 .UseContentRoot(Path.Combine(SolutionDirectory(), "src", "Nabda.Web.Host"))
                 .UseStartup<Startup>()
                 .ConfigureTestServices(services =>
-                    services.AddSingleton<IPasswordHasher<User>>(new ConflictingPasswordHasher(_database.ConnectionString))))
+                {
+                    services.AddSingleton<IPasswordHasher<User>>(new ConflictingPasswordHasher(_database.ConnectionString));
+                    services.AddSingleton<IPasswordResetGuard, SwitchablePasswordResetGuard>();
+                }))
             .UseCastleWindsor(IocManager.Instance.IocContainer)
             .StartAsync();
 
@@ -142,8 +174,29 @@ public sealed class ApiFixture : IAsyncLifetime
         IocManager.Instance.IocContainer.Register(
             Component.For<IDoctorIdLookup>().ImplementedBy<UserIdAsDoctorId>().LifestyleTransient().IsDefault());
 
+        await RaiseCodeLimitsAsync();
+
         Client = _host.GetTestClient();
         Client.BaseAddress = new Uri("https://localhost");
+    }
+
+    /// <summary>All requests come from one address, and the limits have their own tests in Nabda.SqlTests.</summary>
+    private async Task RaiseCodeLimitsAsync()
+    {
+        using var scope = Services.CreateScope();
+        using var unitOfWork = scope.ServiceProvider.GetRequiredService<IUnitOfWorkManager>().Begin();
+        var settings = scope.ServiceProvider.GetRequiredService<ISettingManager>();
+
+        foreach (var name in new[]
+                 {
+                     AppSettingNames.OtpPerIpPerMinute, AppSettingNames.OtpPerIpPerHour,
+                     AppSettingNames.OtpPlatformPerHour, AppSettingNames.OtpPlatformPerDay
+                 })
+        {
+            await settings.ChangeSettingForApplicationAsync(name, "100000");
+        }
+
+        await unitOfWork.CompleteAsync();
     }
 
     public async Task DisposeAsync()

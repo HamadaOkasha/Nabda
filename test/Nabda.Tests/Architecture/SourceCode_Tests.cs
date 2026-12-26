@@ -31,6 +31,8 @@ public class SourceCode_Tests
     {
         ("Nabda.Core/Authorization/Login/PasswordLoginManager.cs", "DisableFilter",
             "A login finds the accounts of a phone number in every clinic, before anyone is signed in"),
+        ("Nabda.Core/Authorization/Login/PasswordResetManager.cs", "DisableFilter",
+            "A reset finds the accounts of a proven phone number in every clinic, before anyone is signed in"),
         ("Nabda.Core/Authorization/Login/LoginTicketManager.cs", "ExecuteUpdate",
             "A login ticket, platform data, is consumed in one statement so that it works only once"),
         ("Nabda.EntityFrameworkCore/EntityFrameworkCore/Repositories/OutboxMessageRepository.cs", "raw SQL",

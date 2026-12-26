@@ -65,6 +65,20 @@ public class PasswordLoginManager : DomainService
     /// <param name="normalizedPhone">A number from <see cref="PhoneNumbers.TryNormalize"/>.</param>
     public static string GetPatientUserName(string normalizedPhone) => "p." + normalizedPhone.TrimStart('+');
 
+    /// <summary>The accounts that log in to the portal with this phone number, one per clinic.</summary>
+    public static Expression<Func<User, bool>> PortalAccounts(string normalizedPhone) =>
+        u => u.PhoneNumber == normalizedPhone &&
+             (u.UserType == UserType.Applicant ||
+              u.UserType == UserType.Doctor ||
+              u.UserType == UserType.Receptionist);
+
+    /// <param name="normalizedUserName">From <see cref="GetPatientUserName"/>, normalized.</param>
+    public static Expression<Func<User, bool>> PatientAccounts(string normalizedUserName) =>
+        u => u.TenantId == null && u.UserType == UserType.Patient && u.NormalizedUserName == normalizedUserName;
+
+    /// <summary>Held by everything that reads and then changes the failure count of an account.</summary>
+    public static string GetAccountLockName(long userId) => "Login:user:" + userId.ToString(CultureInfo.InvariantCulture);
+
     /// <summary>
     /// Doctors, receptionists and applicants by phone number; platform staff by user name or email.
     /// </summary>
@@ -73,10 +87,7 @@ public class PasswordLoginManager : DomainService
     {
         if (PhoneNumbers.TryNormalize(login, out var phone))
         {
-            return VerifyAsync(phone, password, u => u.PhoneNumber == phone &&
-                (u.UserType == UserType.Applicant ||
-                 u.UserType == UserType.Doctor ||
-                 u.UserType == UserType.Receptionist));
+            return VerifyAsync(phone, password, PortalAccounts(phone));
         }
 
         var name = _userManager.NormalizeName(login.Trim());
@@ -94,8 +105,8 @@ public class PasswordLoginManager : DomainService
             ? _userManager.NormalizeName(GetPatientUserName(phone))
             : null;
 
-        return VerifyAsync(userName ?? phoneNumber, password, u => userName != null &&
-            u.TenantId == null && u.UserType == UserType.Patient && u.NormalizedUserName == userName);
+        return VerifyAsync(userName ?? phoneNumber, password,
+            userName != null ? PatientAccounts(userName) : u => false);
     }
 
     private async Task<List<LoginAccount>> VerifyAsync(
@@ -217,7 +228,7 @@ public class PasswordLoginManager : DomainService
     private async Task<bool> TryLockAsync(List<long> userIds, string typed)
     {
         var names = userIds.Count > 0
-            ? userIds.Select(id => "Login:user:" + id.ToString(CultureInfo.InvariantCulture))
+            ? userIds.Select(GetAccountLockName)
             : new[] { "Login:none:" + Convert.ToHexString(HMACSHA256.HashData(LockNameKey, Encoding.UTF8.GetBytes(typed))) };
 
         try

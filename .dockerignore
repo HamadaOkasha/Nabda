@@ -14,6 +14,11 @@
 **/azds.yaml
 **/bin
 **/charts
+**/.angular
+**/appsettings.Development.json
+**/secrets.json
+**/.env.*
+**/App_Data
 **/docker-compose*
 **/Dockerfile*
 **/node_modules

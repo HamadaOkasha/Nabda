@@ -1,28 +1,43 @@
-version: '3'
-
+# A local setup over plain HTTP. Do not use it as it is in production.
 services:
 
   abp_host:
-    image: abp/host
+    image: nabda/host
+    pull_policy: build
+    build:
+      context: ../..
+      dockerfile: src/Nabda.Web.Host/Dockerfile
     environment:
       ASPNETCORE_ENVIRONMENT: "Staging"
       ConnectionStrings__Default: "${NABDA_DB_CONNECTION:?required}"
       Authentication__JwtBearer__SecurityKey: "${NABDA_JWT_KEY:?required}"
       Encryption__PassPhrase: "${NABDA_ENCRYPTION_PASSPHRASE:?required}"
+      App__InitialAdminPassword: "${NABDA_INITIAL_ADMIN_PASSWORD:?required}"
       App__ServerRootAddress: "http://localhost:44144/"
       App__ClientRootAddress: "http://localhost:4144/"
       App__CorsOrigins: "http://localhost:4144"
       FileStorage__RootPath: "/nabda-files"
-      TZ: "America/Toronto"
-      Kestrel__Endpoints__Http__Url: "http://+:80"
+      App__HttpsRedirection: "false"
     ports:
-      - "44144:80"
+      - "44144:8080"
     volumes:
-      - "./Host-Logs:/app/App_Data/Logs"
-      - "./Host-Files:/nabda-files" # back up together with the database
+      # A named volume takes its owner from the image, so the non-root user can write to it
+      - "host-logs:/app/App_Data/Logs"
+      - "host-files:/nabda-files" # back up together with the database
     restart: always
 
   abp_ng:
-    image: abp/ng
+    image: nabda/client
+    pull_policy: build
+    build:
+      context: ../../src/Nabda.Web.Host
+      dockerfile: Dockerfile.client
+    volumes:
+      # The addresses the client uses, in place of the ones built into it
+      - "./appconfig.json:/usr/share/nginx/html/assets/appconfig.production.json:ro"
     ports:
       - "4144:80"
+
+volumes:
+  host-logs:
+  host-files:

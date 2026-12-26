@@ -3,7 +3,7 @@ import { Router } from '@angular/router';
 import { finalize } from 'rxjs/operators';
 import { appModuleAnimation } from '@shared/animations/routerTransition';
 import { AppComponentBase } from '@shared/app-component-base';
-import { ChangePasswordDto, UserServiceProxy } from '@shared/service-proxies/service-proxies';
+import { ChangePasswordDto, ProfileServiceProxy } from '@shared/service-proxies/service-proxies';
 import { AbpValidationError } from '@shared/components/validation/abp-validation.api';
 import { FormsModule } from '@angular/forms';
 import { AbpValidationSummaryComponent } from '../../../shared/components/validation/abp-validation.summary.component';
@@ -34,7 +34,7 @@ export class ChangePasswordComponent extends AppComponentBase {
 
     constructor(
         injector: Injector,
-        private userServiceProxy: UserServiceProxy,
+        private profileServiceProxy: ProfileServiceProxy,
         private router: Router
     ) {
         super(injector);
@@ -43,7 +43,7 @@ export class ChangePasswordComponent extends AppComponentBase {
     changePassword() {
         this.saving = true;
 
-        this.userServiceProxy
+        this.profileServiceProxy
             .changePassword(this.changePasswordDto)
             .pipe(
                 finalize(() => {

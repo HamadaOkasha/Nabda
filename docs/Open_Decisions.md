@@ -1,0 +1,97 @@
+# Nabda: Open Decisions
+
+**Last updated:** 26 December 2026
+
+Questions the product owner will answer later. Until then, development uses the choice under "For now". When one is decided, move it to the table at the end with the date.
+
+## 1. SMS provider
+
+| | |
+|---|---|
+| **Question** | Which SMS company will send booking and verification messages in Egypt? |
+| **For now** | A fake sender for development. No real SMS is sent |
+| **Needed before** | The first test with real phones. Ask early: registering a sender name with the provider can take time |
+| **To compare** | Price per message, delivery to all four networks, Arabic text, sender name registration, delivery reports |
+| **Cost of changing later** | Small. One new class and its settings |
+
+## 2. Login of doctors and receptionists (clinic login)
+
+| | |
+|---|---|
+| **Question** | Do they log in by phone only, or by email too? |
+| **For now** | Phone only. One person can work in several clinics, and chooses the clinic after the password is checked |
+| **Why it is open** | The architecture document also allows email, but these accounts hold a generated placeholder email |
+| **Needed before** | The new login screens are released (task T-04) |
+| **Cost of changing later** | Medium. Email login needs a real, verified email for each account |
+
+## 3. Login of platform staff
+
+| | |
+|---|---|
+| **Question** | Do they log in by username or email, and do they need a second step such as a code? |
+| **For now** | Username or email, with a password only |
+| **Needed before** | Launch, because these accounts can see every doctor's application and payment |
+| **Cost of changing later** | Medium |
+
+## 4. How long a login lasts
+
+| Who | For now |
+|---|---|
+| Doctors, receptionists and platform staff | 12 hours |
+| The same, with "remember me" | 7 days without use, 30 days at most |
+| Patients | 30 days without use, 90 days at most |
+
+**Needed before:** launch. **Cost of changing later:** none. These are settings (`App.Login.*`), not code.
+
+## 5. Forgotten passwords
+
+| | |
+|---|---|
+| **Question** | How does someone set a new password? |
+| **For now** | A code sent to their phone. This is not in the development plan yet and needs its own task, after the OTP service (P-04) |
+| **Needed before** | Doctor registration opens (phase 4) |
+| **Depends on** | The SMS provider |
+
+## 6. Patient file retention
+
+| | |
+|---|---|
+| **Question** | How long are patient files kept after a doctor leaves? This is decision D9 |
+| **For now** | Nothing is deleted automatically |
+| **Needed before** | Any real patient data is stored |
+| **Who answers** | The legal adviser |
+
+## 7. GitHub plan
+
+| | |
+|---|---|
+| **Question** | Pay for a GitHub plan that can block merging when a check fails? |
+| **For now** | Free plan. Checks run and show failures on a private repository, but do not block a merge |
+| **Needed before** | A second developer joins |
+
+## 8. Doctor registration
+
+These come from the plan for phase 4. Each needs an answer before doctors can register.
+
+| Question | For now |
+|---|---|
+| Does every practice licence have an expiry date? | A date is required for the licence and the syndicate card |
+| May two doctors share one phone number? | No |
+| How does a doctor who lost their number get back in? | No process yet. Platform staff handle it by hand |
+| Must staff check a doctor's photo before it appears? | No |
+| How long are documents of unfinished applications kept? | Nothing is deleted |
+| Who writes the data processing agreement? Must doctors accept it again when it changes? | A placeholder text. Doctors accept again only at their next publish request |
+
+## 9. Limits on SMS cost
+
+| | |
+|---|---|
+| **Question** | What is the most we may spend on SMS in a day? May we show an "I am not a robot" check? |
+| **For now** | At most 300 verification messages an hour on the whole platform, with a warning at half. No robot check |
+| **Needed before** | Launch |
+
+## Decided
+
+| Date | Decision |
+|---|---|
+| | |

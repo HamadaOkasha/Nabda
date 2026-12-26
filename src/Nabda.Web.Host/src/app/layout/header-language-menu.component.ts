@@ -1,6 +1,6 @@
 import { Component, ChangeDetectionStrategy, OnInit, Injector } from '@angular/core';
 import { AppComponentBase } from '@shared/app-component-base';
-import { UserServiceProxy, ChangeUserLanguageDto } from '@shared/service-proxies/service-proxies';
+import { ProfileServiceProxy, ChangeUserLanguageDto } from '@shared/service-proxies/service-proxies';
 import { filter as _filter } from 'lodash-es';
 import { BsDropdownDirective, BsDropdownToggleDirective, BsDropdownMenuDirective } from 'ngx-bootstrap/dropdown';
 
@@ -17,7 +17,7 @@ export class HeaderLanguageMenuComponent extends AppComponentBase implements OnI
 
     constructor(
         injector: Injector,
-        private _userService: UserServiceProxy
+        private _profileService: ProfileServiceProxy
     ) {
         super(injector);
     }
@@ -31,7 +31,7 @@ export class HeaderLanguageMenuComponent extends AppComponentBase implements OnI
         const input = new ChangeUserLanguageDto();
         input.languageName = languageName;
 
-        this._userService.changeLanguage(input).subscribe(() => {
+        this._profileService.changeLanguage(input).subscribe(() => {
             abp.utils.setCookieValue(
                 'Abp.Localization.CultureName',
                 languageName,

@@ -8,6 +8,7 @@ using Nabda.Configuration;
 using Nabda.Identity;
 using Castle.Facilities.Logging;
 using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -67,6 +68,12 @@ namespace Nabda.Web.Host.Startup
                 )
             );
 
+            HttpsConfigurer.Configure(services, _appConfiguration);
+            RateLimitingConfigurer.Configure(services, _appConfiguration);
+
+            services.AddHealthChecks()
+                .AddCheck("database", new DatabaseHealthCheck(_appConfiguration), tags: new[] { "ready" });
+
             // Served only when Swagger:Enabled is true (see Configure)
             ConfigureSwagger(services);
 
@@ -84,6 +91,8 @@ namespace Nabda.Web.Host.Startup
 
         public void Configure(IApplicationBuilder app, IWebHostEnvironment env, ILoggerFactory loggerFactory)
         {
+            HttpsConfigurer.Use(app, env, _appConfiguration);
+
             app.UseAbp(options => { options.UseAbpRequestLocalization = false; }); // Initializes ABP framework.
 
             app.UseCors(_defaultCorsPolicyName); // Enable CORS!
@@ -94,12 +103,16 @@ app.Use(async (context, next) =>                {                    await next(
             app.UseRouting();
 
             app.UseAuthentication();
+            app.UseRateLimiter(); // After authentication, so limits can be per user
             app.UseAuthorization();
 
             app.UseAbpRequestLocalization();
 
             app.UseEndpoints(endpoints =>
             {
+                // Live: the process answers. Ready: the database does too.
+                endpoints.MapHealthChecks("/health/live", new HealthCheckOptions { Predicate = _ => false });
+                endpoints.MapHealthChecks("/health/ready", new HealthCheckOptions { Predicate = check => check.Tags.Contains("ready") });
                 endpoints.MapHub<AbpCommonHub>("/signalr");
                 endpoints.MapControllerRoute("default", "{controller=Home}/{action=Index}/{id?}");
                 endpoints.MapControllerRoute("defaultWithArea", "{area}/{controller=Home}/{action=Index}/{id?}");

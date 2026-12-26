@@ -197,6 +197,24 @@ public class WriteGuard_Tests : IsolationTestBase
         (await StoredRowsAsync()).ShouldBe(Seeded);
     }
 
+    [Fact]
+    public async Task Should_Refuse_A_Cascade_Delete_Of_Another_Clinics_Data()
+    {
+        var groupId = await ActAsAsync(2, null, async (_, context) =>
+        {
+            var group = context.Add(new SampleGroup()).Entity;
+            await context.SaveChangesAsync();
+            (await AppointmentAsync(context, "a2")).GroupId = group.Id;
+            return group.Id;
+        });
+
+        await ShouldBeRefusedAsync(1, null, async context =>
+        {
+            await AppointmentAsync(context, "a2"); // tracked, so EF deletes it with its group
+            context.Remove(await context.Set<SampleGroup>().SingleAsync(g => g.Id == groupId));
+        });
+    }
+
     private async Task ShouldBeRefusedAsync(int? tenantId, int? doctorId, Func<NabdaDbContext, Task> change, string enabledFilter = null)
     {
         var exception = await Should.ThrowAsync<AbpException>(() => ActAsAsync(tenantId, doctorId, async (unitOfWork, context) =>

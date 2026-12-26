@@ -87,6 +87,9 @@ public partial class NabdaDbContext
 
     private void GuardWrites()
     {
+        // EF would otherwise cascade a delete to tracked rows inside SaveChanges, after they have been checked
+        ChangeTracker.CascadeChanges();
+
         foreach (var entry in ChangeTracker.Entries())
         {
             if (entry.State is not (EntityState.Added or EntityState.Modified or EntityState.Deleted))

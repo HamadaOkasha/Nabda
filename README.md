@@ -69,6 +69,27 @@ Tests that need real locks, indexes or SQL are in `test/Nabda.SqlTests`. They cr
 dotnet test test/Nabda.SqlTests/Nabda.SqlTests.csproj
 ```
 
+## CI
+
+`.github/workflows/ci.yml` runs on every pull request and on pushes to `main`.
+
+| Check | Fails when |
+| --- | --- |
+| `Backend build and tests` | The solution does not build, or `Nabda.Tests` or `Nabda.Web.Host.Tests` fail |
+| `SQL Server tests` | `Nabda.SqlTests` fail against SQL Server 2022 |
+| `Client lint and build` | The lock file is out of date, lint reports an error, or the production build fails |
+| `Dependency audit` | A NuGet package (also transitive) or a runtime client package has a high or critical advisory. Accepted NuGet risks are listed in `Directory.Build.props` |
+| `Docker images` | The compose file is invalid, or an image does not build. Nothing is pushed |
+
+A failing check blocks a merge only after this is set up in GitHub. Do it after the workflow has run once, so that the check names can be selected.
+
+1. In **Settings > Rules > Rulesets**, add a branch ruleset for `main` and set it to **Active**, with an empty bypass list.
+2. Turn on **Require a pull request before merging**.
+3. Turn on **Require status checks to pass**, add the five checks above, and turn on **Require branches to be up to date before merging**.
+4. Turn on **Block force pushes** and **Restrict deletions**.
+
+GitHub does not enforce rulesets on private repositories of free accounts and organizations.
+
 ## Health checks, HTTPS and rate limits
 
 `GET /health/live` answers when the process runs, and `GET /health/ready` when the host database can be reached too. Both are anonymous, return only `Healthy` or `Unhealthy` (status 503), work over plain HTTP and are not rate limited.
@@ -87,6 +108,21 @@ These settings are in `src/Nabda.Web.Host/appsettings.json`. Override them with 
 For the IP limits, an IPv6 client is its /64 prefix. Behind a proxy that terminates TLS, set `App:KnownProxies`. Without it, requests are redirected in a loop, and all callers share the proxy's IP limit.
 
 Each `RateLimiting` group has a `PermitLimit` and a `WindowSeconds`. A request over a limit gets status 429 with a `Retry-After` header. To add a group, add it in `RateLimitingConfigurer` and in the settings. Limits are counted in memory, so each instance of the API counts its own.
+
+## Docker
+
+The API and the client are separate images. `docker/ng/docker-compose.yml` builds both from source and serves the client on http://localhost:4144 and the API on http://localhost:44144. It runs over plain HTTP, for local use only.
+
+Set these variables, then run `docker compose up -d --build` in `docker/ng`. The database must already be migrated, and reachable from the container.
+
+| Variable | Value |
+| --- | --- |
+| `NABDA_DB_CONNECTION` | SQL Server connection string |
+| `NABDA_JWT_KEY` | Signing key, at least 32 characters |
+| `NABDA_ENCRYPTION_PASSPHRASE` | Pass phrase for encrypted settings |
+| `NABDA_INITIAL_ADMIN_PASSWORD` | Password of the admin users that seeding creates |
+
+The API listens on port 8080 in its container and runs without root rights. The client reads the addresses in `docker/ng/appconfig.json`.
 
 ## Solution structure
 
@@ -398,8 +434,6 @@ Each heading links to the full documentation.
 
 ## Known issues
 
-- `test/Nabda.Web.Tests` does not compile, because it references a `Nabda.Web.Mvc` project that is not in this repository. It is not part of `Nabda.sln`.
-- The scripts in `build/`, the `docker/mvc` setup and `rename.ps1` refer to folders that do not exist here.
 - `Nabda.Web.Core` and `Nabda.Web.Host` are limited to C# 7.2 by `LangVersion`.
 
 ## Screenshots

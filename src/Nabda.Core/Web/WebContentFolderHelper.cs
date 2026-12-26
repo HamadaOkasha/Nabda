@@ -30,12 +30,6 @@ public static class WebContentDirectoryFinder
             directoryInfo = directoryInfo.Parent;
         }
 
-        var webMvcFolder = Path.Combine(directoryInfo.FullName, "src", "Nabda.Web.Mvc");
-        if (Directory.Exists(webMvcFolder))
-        {
-            return webMvcFolder;
-        }
-
         var webHostFolder = Path.Combine(directoryInfo.FullName, "src", "Nabda.Web.Host");
         if (Directory.Exists(webHostFolder))
         {

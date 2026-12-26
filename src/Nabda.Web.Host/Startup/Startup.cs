@@ -65,6 +65,7 @@ namespace Nabda.Web.Host.Startup
                         .AllowAnyHeader()
                         .AllowAnyMethod()
                         .AllowCredentials()
+                        .WithExposedHeaders("Retry-After") // Lets the client say how long to wait after a 429
                 )
             );
 

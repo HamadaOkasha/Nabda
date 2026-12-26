@@ -37,7 +37,10 @@ export class ResetPasswordDialogComponent extends AppComponentBase implements On
         this.isLoading = true;
         this.resetPasswordDto = new ResetPasswordDto();
         this.resetPasswordDto.userId = this.id;
-        this.resetPasswordDto.newPassword = Math.random().toString(36).substr(2, 10);
+        // Always 12 characters, above the server's 8 character minimum
+        this.resetPasswordDto.newPassword = Array.from(crypto.getRandomValues(new Uint8Array(12)), (b) =>
+            (b % 36).toString(36)
+        ).join('');
         this.isLoading = false;
     }
 

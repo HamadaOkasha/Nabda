@@ -5,12 +5,19 @@
 
 Phases 1 to 4 are broken into tasks that can start now. Phases 5 to 13 list scope and the acceptance criteria that matter most. Break each into tasks when the phase before it is nearly finished.
 
+**Build order:** the trial release in section 9 comes first. It takes parts of phases 4 to 13. Phase numbers have not changed, so branch names and task IDs stay valid.
+
 ## 1. Decisions in force
 
 | Topic | Decision |
 |---|---|
 | Framework | Stay on ASP.NET Boilerplate. Upgrade to ABP 10.5.2, .NET 10 and Angular 21 |
 | Accepted risks | EF Core 9 is out of support, and AutoMapper 14.0.0 has three high-severity advisories with no fixed version that ABP uses. Review both before launch |
+| Business model | Doctors pay a monthly subscription. Choose features that win or keep a subscription, and keep the running cost per doctor low |
+| Launch order | A trial release for 3 to 5 doctors first, then the rest of Release 1. See section 9 |
+| Languages | Arabic and English only |
+| Messages | WhatsApp first, with SMS as the backup |
+| Public site | ASP.NET Core Razor Pages in its own project, on the same server as the API. Angular is for the portal only |
 | Plans | Visit records and follow-ups are not sold until Release 2 |
 | Payments | Cash, wallets and InstaPay with manual receipt review. No payment gateway |
 | Booking hold | 10 minutes to finish OTP. 30 minutes to upload a receipt when a transfer is required |
@@ -90,6 +97,7 @@ F-04 has not been tried. If a package blocks Angular 21, stop at the highest ver
 | T-04 | Separate logins for the portal and patients, with refresh tokens | Access tokens last 15 minutes. Refresh tokens can be revoked and are replaced on use. A person with several clinics chooses after the password is verified. A wrong password never reveals whether an account or clinic exists | F-07 |
 | T-05 | Remove per-tenant databases | The connection string field is gone from the API and screens. The migrator handles one database | F-02 |
 | T-06 | Permissions and roles from section 3 | A test covers every permission. Receptionists start with none | F-07 |
+| T-07 | Forgotten password by phone code, and protection against deliberate lockout | A new password ends all sessions of the account. No answer shows whether a phone has an account. Wrong passwords typed by a stranger do not lock the owner out on their own device | T-04, P-04 |
 
 ## 6. Phase 3: Platform foundation
 
@@ -104,8 +112,21 @@ OTP and file storage were moved here because doctor registration depends on them
 | P-05 | Private file storage | Accepts JPG, PNG and PDF up to 5 MB, checked by content. Files are outside the web folder and downloaded only through a permission check, which is logged | F-02 |
 | P-06 | Specialties management | Arabic and English names. A specialty in use can be deactivated but not deleted | T-06, P-01 |
 | P-07 | Geography management with Qena data | The nine centres in spec 1.2 and their villages are loaded. Adding a governorate needs no code change | T-06, P-01 |
+| P-08 | WhatsApp provider, with SMS as the backup | See the notes below the table | P-03, P-04 |
 
 The OTP and file limits above are proposed values. Keep them in settings.
+
+**P-08 is done when:**
+
+- Codes, confirmations and reminders are sent through WhatsApp templates approved by Meta, in Arabic and English.
+- `NotificationMessage` can carry a template name and its values. WhatsApp does not accept free text for these messages, and today the message has only a `Body`.
+- If WhatsApp refuses a code, it is sent by SMS. Many failures are only reported later, so after the resend wait the patient can also choose "send by SMS".
+- A code sent by both channels is still one code, with one set of limits.
+- Delivery reports update `NotificationLogs`, and their signature is checked.
+- The log shows the channel and cost of each message, and which clinic it was for.
+- Changing provider needs configuration only. Development keeps using the fake sender.
+
+Start the WhatsApp Business account and template approval early, because they depend on Meta.
 
 ## 7. Phase 4: Doctor registration
 
@@ -135,16 +156,82 @@ The OTP and file limits above are proposed values. Keep them in settings.
 | 5. Branches | Create, edit, pause and publish branches | Before payment, the limit is that of the highest plan. After payment, it is the doctor's plan. Paused branches cannot be booked. Publishing now requires one branch |
 | 6. Services | Services, prices, durations, procedures and their requirements, linked to branches | Requirements such as age are checked by the server at booking. Editing a service does not change existing appointments |
 | 7. Scheduling | Sessions, breaks, leave, availability, holds and the booking lock | 200 simultaneous requests for one slot create exactly one appointment. Overlaps are refused across all branches. Expired holds free the slot. Reserved clinic slots never appear online |
-| 8. Public site | Search, doctor pages, reporting a page | Pages appear only after licence review, and never by direct link before it. Every page shows the correct message from spec 6.4 when booking is off. Search ignores Arabic spelling variants. Search engines can read the pages |
-| 9. Plans and tenants | Plans, receipt review, tenant creation, final approval, renewals and expiry | Confirming payment twice creates one tenant. A failure at any step leaves no partial tenant and can be retried. IDs and the page link do not change. Final rejection records a full refund |
+| 8. Public site | Search, doctor pages, reporting a page | Pages appear only after licence review, and never by direct link before it. Every page shows the correct message from spec 6.4 when booking is off. Search ignores Arabic spelling variants. Search engines can read the pages. Tasks S-01 to S-06 are in section 9 |
+| 9. Plans and tenants | Plans, receipt review, tenant creation, final approval, renewals, expiry and a monthly message allowance | Confirming payment twice creates one tenant. A failure at any step leaves no partial tenant and can be retried. IDs and the page link do not change. Final rejection records a full refund |
 | 10. Staff | Receptionist accounts and permissions | Removing a permission takes effect within 15 minutes, or immediately if the account is disabled. The plan's receptionist limit is enforced |
-| 11. Guest booking | Booking with OTP, consent, tracking, cancelling and rescheduling | No patient data is saved without consent. Repeating a request does not create a second booking. The deadline follows the policy copied at booking. Cancelling as a guest needs OTP. After three no-shows in 90 days, bookings need manual confirmation |
+| 11. Guest booking | Booking with OTP, consent, tracking, cancelling and rescheduling | No patient data is saved without consent. Repeating a request does not create a second booking. The deadline follows the policy copied at booking. Cancelling as a guest needs OTP. After three no-shows in 90 days, bookings need manual confirmation. One phone can hold at most 2 upcoming bookings across all doctors, and 1 per doctor per day. Limits per IP slow down scripts but are set high enough for patients who share a clinic or mobile network |
 | 12. Payments | Deposits, receipts, review and refunds | Uploading a receipt never marks a payment as paid. A transfer reference is accepted once per clinic and method. Refunds cannot exceed the payment |
 | 13. Dashboards | Doctor and reception dashboards, reports and the daily queue | Queue order follows spec 11.6, including late, walk-in and urgent patients. Only one patient is in consultation at a time. Finishing a visit updates the queue and the appointment together |
 
 Phase 13 also includes a simple process for sudden absence: block the period, list the affected appointments, and let staff mark each patient as contacted.
 
-## 9. Before launch
+The booking limits in phase 11 are proposed values. Keep them in settings.
+
+## 9. Trial release
+
+The goal is 3 to 5 trial doctors using Nabda every day, before the rest of Release 1 is built. What they use and what they ignore decides what comes next.
+
+**What the trial must offer**
+
+| Feature | Why a doctor pays for it |
+|---|---|
+| Booking page with a link and QR code | Their own patients book without calling |
+| Reception screen for phone and walk-in patients | Used all day, so the subscription is kept |
+| Daily queue | Less crowding and fewer arguments |
+| Confirmations and reminders | Fewer missed visits |
+| Protection from fake bookings | The doctor can trust online bookings |
+| Monthly report | Shows what the subscription brings |
+
+**Build order**
+
+| Step | Work | From phase | Left for later |
+|---|---|---|---|
+| 1 | Doctor registration and licence review | 4 | |
+| 2 | Branches and services with prices | 5, 6 | Procedures and their requirements |
+| 3 | Scheduling, holds and the booking lock | 7 | |
+| 4 | Clinic activation by hand: platform staff choose the plan and dates after payment outside the system | 9 | Choosing a plan online, receipt upload and review, renewals |
+| 5 | Receptionist accounts | 10 | |
+| 6 | Public doctor page with SEO, link and QR code (S-01 to S-03, S-05, S-06) | 8 | Search, and S-04 |
+| 7 | WhatsApp with SMS backup (P-08), then guest booking with all its limits | 3, 11 | Patient accounts |
+| 8 | Reception screen and daily queue | 13 | Other dashboards |
+| 9 | Reminder before each appointment | 11 | |
+| 10 | Monthly report: bookings by source, completed, cancelled and missed visits, and messages used | 13 | Other reports |
+
+Steps can overlap where their needs allow. Deposits, receipts and refunds (phase 12) are not in the trial, so patients pay at the clinic.
+
+Activation by hand still creates the clinic through the same code that phase 9 will use, with a subscription and an end date. Expiry therefore works as decided in section 1, and trial doctors need no migration later.
+
+**Public site and SEO tasks**
+
+| ID | Task | Acceptance criteria | Needs |
+|---|---|---|---|
+| S-01 | Public site project with Razor Pages | Runs on the same server as the API, without Node.js. Arabic pages are under `/ar` and English under `/en`, each with the right direction. Only production can be indexed | P-01 |
+| S-02 | Doctor page at `/ar/doctor/{slug}` | Name, specialty, branches, hours, prices and the booking button are in the HTML without JavaScript. Each page has its own title, description, canonical link, links between the two languages, share image and structured data that matches the visible text. A doctor who is not reviewed, or is hidden, returns 404. If a slug changes, the old link redirects permanently and is never given to another doctor | S-01, D-04 |
+| S-03 | Sitemap and indexing rules | The sitemap lists only pages that can be indexed, and updates by itself. Booking, tracking and account pages are marked `noindex`, and `robots.txt` does not block them, because search engines must read the page to see the mark. No patient data appears in a URL or page title | S-02 |
+| S-04 | Specialty and city pages, such as dentists in Qena city | Built from the specialties and geography tables. A page is indexed only when it has at least 3 doctors (a setting) | S-02 |
+| S-05 | Page speed on phones | On a mid-range phone, the main content shows within 2.5 seconds. CI fails if the doctor page loses its title, description, canonical link or structured data | S-02 |
+| S-06 | Link and QR code in the portal | The doctor can copy the page link and download a QR code for printing | S-02 |
+
+S-04 starts when there are enough doctors.
+
+Use one domain for all doctors, with no subdomain per doctor, so that every page strengthens the same site. Never promise a doctor a position in search results. Help each trial doctor add their Nabda link to their Google Business Profile, which is free.
+
+**Costs to control**
+
+- Messages are the main cost that grows with use. Each plan includes a monthly allowance, stored as a feature value, and the clinic sees how much is used.
+- Do not send a message where a screen is enough. A receptionist booking needs no code.
+- Start with one server and one database. Add Redis and a second server only when load requires it.
+- Prefer what the framework includes over paid services or libraries.
+
+**The trial can start when:**
+
+- A patient can book from the doctor's page, and reception can handle that patient until the visit ends.
+- The isolation tests and the 200-request booking test pass, and a backup has been restored once.
+- The conditions in spec 25.1 are met. A trial with real patients uses real data, so these cannot wait for the full launch. Until then, show the system to doctors with invented data only.
+
+**After the trial:** finish Release 1 in the order trial doctors ask for: search and S-04, online plan payment and renewals, deposits and refunds, patient accounts, then the other dashboards. Visit records remain first in Release 2, because doctors are less likely to leave a system that holds their patient history.
+
+## 10. Before launch
 
 Phase 20 runs before Release 1 goes live.
 
@@ -154,7 +241,9 @@ Phase 20 runs before Release 1 goes live.
 - Review the two accepted risks in section 1.
 - All conditions in spec 25.1 are met: company, PDPC licence, data protection officer, hosting in Egypt, and approved legal texts.
 
-## 10. Where to start
+## 11. Where to start
+
+Section 9 sets the order after phase 3. Within phases 1 to 3:
 
 1. **F-01** comes first, and nothing else should be merged before it.
 2. **F-02** and **F-03** can then run in parallel, followed by F-04 to F-08.

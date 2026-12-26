@@ -126,6 +126,8 @@
     <text name="Clinic.Payments.View" value="عرض مدفوعات المرضى" />
     <text name="Clinic.Payments.Verify" value="التحقق من مدفوعات المرضى" />
     <text name="Clinic.Queue" value="إدارة قائمة الانتظار" />
+    <text name="LoginFailedOrLocked" value="البيانات غير صحيحة، أو الحساب مقفل مؤقتاً." />
+    <text name="InvalidPhoneNumber" value="أدخل رقم موبايل مصري صحيح." />
     <text name="NameRequired" value="الاسم مطلوب." />
     <text name="SpecialtyNameAlreadyExists" value="يوجد تخصص بهذا الاسم." />
     <text name="SpecialtyInUse" value="هذا التخصص مستخدم. يمكنك إيقافه بدلاً من حذفه." />

@@ -8,6 +8,7 @@ using Abp.Linq.Extensions;
 using Abp.MultiTenancy;
 using Abp.Runtime.Security;
 using Nabda.Authorization;
+using Nabda.Authorization.Login;
 using Nabda.Authorization.Roles;
 using Nabda.Authorization.Users;
 using Nabda.Editions;
@@ -27,6 +28,7 @@ public class TenantAppService : AsyncCrudAppService<Tenant, TenantDto, int, Page
     private readonly UserManager _userManager;
     private readonly RoleManager _roleManager;
     private readonly IAbpZeroDbMigrator _abpZeroDbMigrator;
+    private readonly RefreshTokenManager _refreshTokenManager;
 
     public TenantAppService(
         IRepository<Tenant, int> repository,
@@ -34,7 +36,8 @@ public class TenantAppService : AsyncCrudAppService<Tenant, TenantDto, int, Page
         EditionManager editionManager,
         UserManager userManager,
         RoleManager roleManager,
-        IAbpZeroDbMigrator abpZeroDbMigrator)
+        IAbpZeroDbMigrator abpZeroDbMigrator,
+        RefreshTokenManager refreshTokenManager)
         : base(repository)
     {
         _tenantManager = tenantManager;
@@ -42,6 +45,7 @@ public class TenantAppService : AsyncCrudAppService<Tenant, TenantDto, int, Page
         _userManager = userManager;
         _roleManager = roleManager;
         _abpZeroDbMigrator = abpZeroDbMigrator;
+        _refreshTokenManager = refreshTokenManager;
     }
 
     public override async Task<TenantDto> CreateAsync(CreateTenantDto input)
@@ -92,6 +96,18 @@ public class TenantAppService : AsyncCrudAppService<Tenant, TenantDto, int, Page
         return MapToEntityDto(tenant);
     }
 
+    public override async Task<TenantDto> UpdateAsync(TenantDto input)
+    {
+        CheckUpdatePermission();
+
+        if (!input.IsActive)
+        {
+            await _refreshTokenManager.RevokeAllForTenantAsync(input.Id, RefreshTokenRevokeReason.TenantInactive);
+        }
+
+        return await base.UpdateAsync(input);
+    }
+
     protected override IQueryable<Tenant> CreateFilteredQuery(PagedTenantResultRequestDto input)
     {
         return Repository.GetAll()
@@ -117,6 +133,7 @@ public class TenantAppService : AsyncCrudAppService<Tenant, TenantDto, int, Page
         CheckDeletePermission();
 
         var tenant = await _tenantManager.GetByIdAsync(input.Id);
+        await _refreshTokenManager.RevokeAllForTenantAsync(tenant.Id, RefreshTokenRevokeReason.TenantInactive);
         await _tenantManager.DeleteAsync(tenant);
     }
 

@@ -66,7 +66,6 @@ export class TenantsComponent extends PagedListingComponentBase<TenantDto> {
             .subscribe((result: TenantDtoPagedResultDto) => {
                 this.primengTableHelper.records = result.items;
                 this.primengTableHelper.totalRecordsCount = result.totalCount;
-                this.primengTableHelper.hideLoadingIndicator();
                 this.cd.detectChanges();
             });
     }

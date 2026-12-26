@@ -84,7 +84,6 @@ export class UsersComponent extends PagedListingComponentBase<UserDto> {
             .subscribe((result: UserDtoPagedResultDto) => {
                 this.primengTableHelper.records = result.items;
                 this.primengTableHelper.totalRecordsCount = result.totalCount;
-                this.primengTableHelper.hideLoadingIndicator();
                 this.cd.detectChanges();
             });
     }

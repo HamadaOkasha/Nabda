@@ -1,7 +1,8 @@
-import { Component, Injector, OnInit, ChangeDetectorRef } from '@angular/core';
+import { ChangeDetectorRef, Component, computed, DestroyRef, Injector, OnInit, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AppComponentBase } from '@shared/app-component-base';
 import { Router, RouterEvent, NavigationEnd, PRIMARY_OUTLET, RouterLink } from '@angular/router';
-import { BehaviorSubject } from 'rxjs';
+import { BehaviorSubject, fromEvent } from 'rxjs';
 import { filter } from 'rxjs/operators';
 import { MenuItem } from '@shared/layout/menu-item';
 import { NgTemplateOutlet } from '@angular/common';
@@ -19,18 +20,35 @@ export class SidebarMenuComponent extends AppComponentBase implements OnInit {
     activatedMenuItems: MenuItem[] = [];
     routerEvents: BehaviorSubject<RouterEvent> = new BehaviorSubject(undefined);
     homeRoute = '/app/home';
+    favoriteRoutes = signal<ReadonlySet<string>>(new Set<string>());
+    favoriteItems = computed(() => this.links.filter((item) => this.favoriteRoutes().has(item.route)));
+    private links: MenuItem[] = [];
 
     constructor(
         injector: Injector,
         private router: Router,
-        private cd: ChangeDetectorRef
+        private cd: ChangeDetectorRef,
+        private destroyRef: DestroyRef
     ) {
         super(injector);
+    }
+
+    private get favoritesKey(): string {
+        return `nabda.menuFavorites.${this.appSession.tenantId ?? 'host'}.${this.appSession.userId ?? 'anonymous'}`;
     }
 
     ngOnInit(): void {
         this.menuItems = this.getMenuItems();
         this.patchMenuItems(this.menuItems);
+        this.links = this.getVisibleLinks(this.menuItems);
+        this.favoriteRoutes.set(this.readFavorites());
+        // Another tab changed the favorites (a null key means storage was cleared)
+        fromEvent<StorageEvent>(window, 'storage')
+            .pipe(
+                filter((event) => event.key === null || event.key === this.favoritesKey),
+                takeUntilDestroyed(this.destroyRef)
+            )
+            .subscribe(() => this.favoriteRoutes.set(this.readFavorites()));
 
         // The first navigation has usually ended before this component exists
         this.activateCurrentUrl(this.router.url);
@@ -118,5 +136,40 @@ export class SidebarMenuComponent extends AppComponentBase implements OnInit {
             return true;
         }
         return this.permission.isGranted(item.permissionName);
+    }
+
+    toggleFavorite(item: MenuItem): void {
+        const routes = new Set(this.favoriteRoutes());
+        if (!routes.delete(item.route)) {
+            routes.add(item.route);
+        }
+        this.favoriteRoutes.set(routes);
+        try {
+            localStorage.setItem(this.favoritesKey, JSON.stringify([...routes]));
+        } catch {
+            // Storage blocked or full: favorites last for this page only
+        }
+    }
+
+    private readFavorites(): Set<string> {
+        try {
+            const routes = JSON.parse(localStorage.getItem(this.favoritesKey));
+            return new Set<string>(Array.isArray(routes) ? routes.filter((r) => typeof r === 'string') : []);
+        } catch {
+            return new Set<string>();
+        }
+    }
+
+    private getVisibleLinks(items: MenuItem[], links: MenuItem[] = []): MenuItem[] {
+        items
+            .filter((item) => this.isMenuItemVisible(item))
+            .forEach((item) => {
+                if (item.children) {
+                    this.getVisibleLinks(item.children, links);
+                } else if (item.route) {
+                    links.push(item);
+                }
+            });
+        return links;
     }
 }

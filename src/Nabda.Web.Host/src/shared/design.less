@@ -481,3 +481,45 @@ label:not(.form-check-label):not(.custom-file-label) {
 .swal2-html-container {
     color: @ink;
 }
+
+// Side menu favorites
+.nav-sidebar.menu-favorites {
+    margin-bottom: 0.5rem;
+    border-bottom: 1px solid fade(#fff, 10%);
+}
+.nav-sidebar .has-favorite-toggle {
+    position: relative;
+    > .nav-link {
+        padding-inline-end: 2.75rem;
+        // AdminLTE fixes nested link widths for a wider indent than ours
+        width: auto !important;
+    }
+}
+.favorite-toggle {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    inset-inline-end: 0;
+    width: 2.5rem;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: #dee2e6;
+    &:hover,
+    &[aria-pressed='true'] {
+        color: #ffd54f;
+    }
+    &:focus-visible {
+        outline: 2px solid #fff;
+        outline-offset: -2px;
+    }
+}
+@media (min-width: 992px) {
+    .sidebar-mini.sidebar-collapse .main-sidebar:not(:hover) .favorite-toggle {
+        display: none;
+    }
+    // No star here, so no room for it: the padding would exceed the collapsed link width
+    .sidebar-mini.sidebar-collapse .main-sidebar:not(:hover) .has-favorite-toggle > .nav-link {
+        padding-inline-end: 1rem;
+    }
+}

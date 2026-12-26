@@ -49,6 +49,7 @@
                                 rows="{{ primengTableHelper.defaultRecordsCountPerPage }}"
                                 [paginator]="false"
                                 [lazy]="true"
+                                [loading]="primengTableHelper.isLoading()"
                                 [tableStyle]="{ 'min-width': '50rem' }">
                                 <ng-template pTemplate="header">
                                     <tr>
@@ -94,7 +95,7 @@
                                     </tr>
                                 </ng-template>
                             </p-table>
-                            @if (primengTableHelper.totalRecordsCount == 0) {
+                            @if (!primengTableHelper.isLoading() && primengTableHelper.totalRecordsCount == 0) {
                                 <div class="primeng-no-data">
                                     {{ 'NoData' | localize }}
                                 </div>

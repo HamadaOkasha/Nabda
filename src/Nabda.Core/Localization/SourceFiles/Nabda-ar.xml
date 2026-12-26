@@ -90,5 +90,6 @@
     <text name="LogInToResetPassword" value="يرجى تسجيل الدخول قبل محاولة إعادة تعيين كلمة المرور." />
     <text name="IncorrectAdminPassword" value="كلمة مرور المسؤول غير مطابقة. يرجى المحاولة مرة أخرى." />
     <text name="OnlyAdminsCanResetPasswords" value="يمكن للمسؤولين فقط إعادة تعيين كلمات المرور." />
+    <text name="Favorites" value="المفضلة" />
   </texts>
 </localizationDictionary>

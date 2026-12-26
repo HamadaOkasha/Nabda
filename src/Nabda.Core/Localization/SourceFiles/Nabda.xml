@@ -90,5 +90,6 @@
     <text name="LogInToResetPassword" value="Please log in before attempting to reset password." />
     <text name="IncorrectAdminPassword" value="Your admin password did not match the one on record. Please try again." />
     <text name="OnlyAdminsCanResetPasswords" value="Only administrators may reset passwords." />
+    <text name="Favorites" value="Favorites" />
   </texts>
 </localizationDictionary>

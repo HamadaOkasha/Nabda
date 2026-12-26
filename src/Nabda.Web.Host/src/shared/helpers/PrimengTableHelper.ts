@@ -1,3 +1,4 @@
+import { computed, signal } from '@angular/core';
 import { LazyLoadEvent } from 'primeng/api';
 import { Paginator } from 'primeng/paginator';
 import { Table } from 'primeng/table';
@@ -13,18 +14,15 @@ export class PrimengTableHelper {
 
     records: any[];
 
-    isLoading = false;
+    readonly isLoading = computed(() => this.pendingRequests() > 0);
+    private readonly pendingRequests = signal(0);
 
     showLoadingIndicator(): void {
-        setTimeout(() => {
-            this.isLoading = true;
-        }, 0);
+        this.pendingRequests.update((count) => count + 1);
     }
 
     hideLoadingIndicator(): void {
-        setTimeout(() => {
-            this.isLoading = false;
-        }, 0);
+        this.pendingRequests.update((count) => Math.max(0, count - 1));
     }
 
     getSorting(table: Table): string {

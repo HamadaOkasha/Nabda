@@ -63,7 +63,6 @@ export class RolesComponent extends PagedListingComponentBase<RoleDto> {
             .subscribe((result: RoleDtoPagedResultDto) => {
                 this.primengTableHelper.records = result.items;
                 this.primengTableHelper.totalRecordsCount = result.totalCount;
-                this.primengTableHelper.hideLoadingIndicator();
                 this.cd.detectChanges();
             });
     }

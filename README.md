@@ -71,7 +71,7 @@ dotnet test test/Nabda.SqlTests/Nabda.SqlTests.csproj
 
 ## CI
 
-`.github/workflows/ci.yml` runs on every pull request and on pushes to `main`.
+`.github/workflows/ci.yml` runs on every pull request and on pushes to `main` and to `phase-*` branches.
 
 | Check | Fails when |
 | --- | --- |

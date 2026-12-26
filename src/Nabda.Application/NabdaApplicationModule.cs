@@ -2,6 +2,8 @@
 using Abp.Modules;
 using Abp.Reflection.Extensions;
 using Nabda.Authorization;
+using Nabda.Specialties;
+using Abp.Timing;
 
 namespace Nabda;
 
@@ -13,6 +15,11 @@ public class NabdaApplicationModule : AbpModule
     public override void PreInitialize()
     {
         Configuration.Authorization.Providers.Add<NabdaAuthorizationProvider>();
+
+        // Changes made by another process, such as the migrator, show after at most an hour.
+        Configuration.Caching.Configure(
+            SpecialtyCacheInvalidator.CacheName,
+            cache => cache.DefaultAbsoluteExpireTimeFactory = _ => Clock.Now.AddHours(1));
     }
 
     public override void Initialize()

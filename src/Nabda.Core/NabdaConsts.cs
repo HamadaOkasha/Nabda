@@ -20,5 +20,7 @@ public class NabdaConsts
     public const string InitialAdminPasswordKey = "App:InitialAdminPassword";
 
     /// <summary>For every user, unless a tenant's password settings say otherwise.</summary>
+    public const int MaxPageSize = 100;
+
     public const int MinPasswordLength = 8;
 }

@@ -18,6 +18,7 @@ public class InitialHostDbBuilder
         new DefaultLanguagesCreator(_context).Create();
         new HostRoleAndUserCreator(_context, _initialAdminPassword).Create();
         new DefaultSettingsCreator(_context).Create();
+        new DefaultSpecialtiesCreator(_context).Create();
 
         _context.SaveChanges();
     }

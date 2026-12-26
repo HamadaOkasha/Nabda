@@ -38,5 +38,8 @@
     <text name="UsersActivation" value="تفعيل المستخدمين" />
     <text name="Roles" value="الأدوار" />
     <text name="Tenants" value="المستأجرون" />
+    <text name="NameRequired" value="الاسم مطلوب." />
+    <text name="SpecialtyNameAlreadyExists" value="يوجد تخصص بهذا الاسم." />
+    <text name="SpecialtyInUse" value="هذا التخصص مستخدم. يمكنك إيقافه بدلاً من حذفه." />
   </texts>
 </localizationDictionary>

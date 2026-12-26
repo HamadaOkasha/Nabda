@@ -1,0 +1,152 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+# Branch protection refers to the job names. Keep them in step with README.md.
+
+env:
+  DOTNET_VERSION: 10.0.x
+  DOTNET_CLI_TELEMETRY_OPTOUT: 1
+  NODE_VERSION: 22
+  NG_CLI_ANALYTICS: false
+
+# Run blocks use bash, which stops at the first failing command, also inside a pipe
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  backend:
+    name: Backend build and tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+      - uses: actions/cache@v6
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ runner.os }}-${{ hashFiles('**/*.csproj', 'Directory.Build.props', 'NuGet.Config') }}
+          restore-keys: nuget-${{ runner.os }}-
+      - run: dotnet build Nabda.sln
+      - run: dotnet test test/Nabda.Tests/Nabda.Tests.csproj --no-build
+      - run: dotnet test test/Nabda.Web.Host.Tests/Nabda.Web.Host.Tests.csproj --no-build
+
+  sql:
+    name: SQL Server tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    services:
+      sqlserver:
+        image: mcr.microsoft.com/mssql/server:2022-latest
+        env:
+          ACCEPT_EULA: Y
+          # A throwaway password for a server that exists only while this job runs
+          MSSQL_SA_PASSWORD: Ci_${{ github.run_id }}_Aa1
+        ports:
+          - 1433:1433
+        options: >-
+          --health-cmd "/opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa -P Ci_${{ github.run_id }}_Aa1 -Q 'SELECT 1' -b"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 20
+    env:
+      NABDA_TEST_SQL: Server=localhost,1433;User Id=sa;Password=Ci_${{ github.run_id }}_Aa1;TrustServerCertificate=True
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+      - uses: actions/cache@v6
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ runner.os }}-${{ hashFiles('**/*.csproj', 'Directory.Build.props', 'NuGet.Config') }}
+          restore-keys: nuget-${{ runner.os }}-
+      - run: dotnet test test/Nabda.SqlTests/Nabda.SqlTests.csproj
+
+  client:
+    name: Client lint and build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: src/Nabda.Web.Host
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: yarn
+          cache-dependency-path: src/Nabda.Web.Host/yarn.lock
+      - run: yarn install --frozen-lockfile
+      # Without the prettier package the lint hangs instead of failing, hence the short limit
+      - run: yarn lint
+        timeout-minutes: 5
+      - run: yarn ng build --configuration production
+
+  dependencies:
+    name: Dependency audit
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      # High and critical advisories fail, also when the advisory data cannot be read (NU1900).
+      # Accepted risks are listed in Directory.Build.props.
+      - name: NuGet audit
+        run: >-
+          dotnet restore Nabda.sln --force
+          -p:NuGetAuditMode=all -p:NuGetAuditLevel=high
+          "-p:WarningsAsErrors=NU1900%3BNU1903%3BNU1904"
+      - name: Yarn audit of runtime packages
+        if: success() || failure()
+        working-directory: src/Nabda.Web.Host
+        run: bash ../../.github/scripts/yarn-audit.sh
+
+  docker:
+    name: Docker images
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: docker/setup-buildx-action@v4
+      - name: Check the compose file
+        env:
+          NABDA_DB_CONNECTION: unused
+          NABDA_JWT_KEY: unused
+          NABDA_ENCRYPTION_PASSPHRASE: unused
+          NABDA_INITIAL_ADMIN_PASSWORD: unused
+        run: docker compose -f docker/ng/docker-compose.yml config --quiet
+      - name: Build the API image
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          file: src/Nabda.Web.Host/Dockerfile
+          push: false
+          cache-from: type=gha,scope=api
+          cache-to: type=gha,mode=max,scope=api
+      - name: Build the client image
+        uses: docker/build-push-action@v7
+        with:
+          context: src/Nabda.Web.Host
+          file: src/Nabda.Web.Host/Dockerfile.client
+          push: false
+          cache-from: type=gha,scope=client
+          cache-to: type=gha,mode=max,scope=client

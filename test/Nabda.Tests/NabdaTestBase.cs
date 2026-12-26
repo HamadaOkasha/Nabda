@@ -19,6 +19,8 @@ namespace Nabda.Tests;
 
 public abstract class NabdaTestBase : AbpIntegratedTestBase<NabdaTestModule>
 {
+    protected const string TestAdminPassword = "Test-only-Passw0rd";
+
     protected NabdaTestBase()
     {
         void NormalizeDbContext(NabdaDbContext context)
@@ -33,7 +35,7 @@ public abstract class NabdaTestBase : AbpIntegratedTestBase<NabdaTestModule>
         UsingDbContext(context =>
         {
             NormalizeDbContext(context);
-            new InitialHostDbBuilder(context).Create();
+            new InitialHostDbBuilder(context, TestAdminPassword).Create();
             new DefaultTenantBuilder(context).Create();
         });
 
@@ -42,7 +44,7 @@ public abstract class NabdaTestBase : AbpIntegratedTestBase<NabdaTestModule>
         UsingDbContext(context =>
         {
             NormalizeDbContext(context);
-            new TenantRoleAndUserBuilder(context, 1).Create();
+            new TenantRoleAndUserBuilder(context, 1, TestAdminPassword).Create();
         });
 
         LoginAsDefaultTenantAdmin();

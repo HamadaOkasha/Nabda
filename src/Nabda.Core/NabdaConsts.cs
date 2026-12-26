@@ -15,4 +15,10 @@ public class NabdaConsts
     public const string JwtSecurityKeyKey = "Authentication:JwtBearer:SecurityKey";
 
     public const int MinSecretLength = 32;
+
+    /// <summary>Needed only when seeding has to create an admin user.</summary>
+    public const string InitialAdminPasswordKey = "App:InitialAdminPassword";
+
+    /// <summary>For every user, unless a tenant's password settings say otherwise.</summary>
+    public const int MinPasswordLength = 8;
 }

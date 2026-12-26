@@ -1,0 +1,36 @@
+﻿using Nabda.Authorization.Users;
+using Nabda.MultiTenancy;
+using Nabda.MultiTenancy.Dto;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
+using Shouldly;
+using System.Threading.Tasks;
+using Xunit;
+
+namespace Nabda.Tests.MultiTenancy;
+
+public class TenantAppService_Tests : NabdaTestBase
+{
+    [MultiTenantFact]
+    public async Task New_Tenant_Admin_Should_Have_The_Given_Password()
+    {
+        LoginAsHostAdmin();
+
+        var tenant = await Resolve<ITenantAppService>().CreateAsync(new CreateTenantDto
+        {
+            TenancyName = "acme",
+            Name = "Acme",
+            AdminEmailAddress = "admin@acme.test",
+            AdminPassword = "Acme-Passw0rd",
+            IsActive = true
+        });
+
+        await UsingDbContextAsync(tenant.Id, async context =>
+        {
+            var admin = await context.Users.SingleAsync(u => u.TenantId == tenant.Id && u.UserName == "admin");
+            new PasswordHasher<User>()
+                .VerifyHashedPassword(admin, admin.Password, "Acme-Passw0rd")
+                .ShouldBe(PasswordVerificationResult.Success);
+        });
+    }
+}

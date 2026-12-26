@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk.Web">
   <PropertyGroup>
-    <TargetFramework>net9.0</TargetFramework>
+    <TargetFramework>net10.0</TargetFramework>
     <AssetTargetFallback>$(AssetTargetFallback);portable-net45+win8+wp8+wpa81;</AssetTargetFallback>
     <PreserveCompilationContext>true</PreserveCompilationContext>
     <AssemblyName>Nabda.Web.Host</AssemblyName>
@@ -14,6 +14,12 @@
   </PropertyGroup>
   <ItemGroup>
     <Content Remove="wwwroot\swagger\ui\index.html" />
+    <!-- The client's sources and settings are no part of the API -->
+    <Content Remove="e2e\**;node_modules\**;src\**;angular.json;package.json;package-lock.json;tsconfig.json;tslint.json" />
+    <!-- Never published: local settings, and the client build, which is served from its own image -->
+    <Content Update="appsettings.Development.json" CopyToPublishDirectory="Never" />
+    <Content Update="wwwroot\dist\**" CopyToPublishDirectory="Never" />
+    <Content Remove="**\secrets.json" />
   </ItemGroup>
   <ItemGroup>
     <None Update="Dockerfile">
@@ -31,8 +37,9 @@
     <ProjectReference Include="..\Nabda.Web.Core\Nabda.Web.Core.csproj" />
   </ItemGroup>
   <ItemGroup>
-    <PackageReference Include="Abp.Castle.Log4Net" Version="10.2.0" />
-    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="9.0.5">
+    <PackageReference Include="Abp.Castle.Log4Net" Version="10.5.2" />
+    <PackageReference Include="log4net" Version="3.6.0" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="9.0.18">
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
     </PackageReference>
@@ -53,16 +60,6 @@
     <None Remove="external_libs\**" />
     <None Remove="node_modules\**" />
   </ItemGroup>
-  <Target Name="PrepublishScript" BeforeTargets="ComputeFilesToPublish">
-    <Exec Command="ng build --prod" />
-    <ItemGroup>
-      <DistFiles Include="wwwroot\**\*" />
-      <ResolvedFileToPublish Include="@(DistFiles-&gt;'%(FullPath)')" Exclude="@(ResolvedFileToPublish)">
-        <RelativePath>%(DistFiles.Identity)</RelativePath>
-        <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
-      </ResolvedFileToPublish>
-    </ItemGroup>
-  </Target>
   <PropertyGroup>
     <TypeScriptCompileBlocked>true</TypeScriptCompileBlocked>
   </PropertyGroup>

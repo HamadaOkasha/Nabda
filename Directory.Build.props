@@ -1,0 +1,15 @@
+<Project>
+  <!--
+    Accepted risks. Review before every release.
+
+    AutoMapper 14.0.0: three high-severity denial-of-service advisories (uncontrolled recursion), fixed from
+    15.1.4. ABP 10.5.2 still depends on 14.0.0. Do not map types that refer to themselves.
+
+    EF Core 9: out of support since 10 November 2026. ABP 10.5.2 does not start with EF Core 10.
+  -->
+  <ItemGroup>
+    <NuGetAuditSuppress Include="https://github.com/advisories/GHSA-rvv3-g6hj-g44x" />
+    <NuGetAuditSuppress Include="https://github.com/advisories/GHSA-gpwp-5797-mjff" />
+    <NuGetAuditSuppress Include="https://github.com/advisories/GHSA-6vhm-j9h7-f9gh" />
+  </ItemGroup>
+</Project>

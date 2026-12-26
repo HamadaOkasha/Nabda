@@ -1,12 +1,12 @@
 # Nabda
 
-A multi-tenant ASP.NET Core (.NET 9) API with an Angular 19 client. It is built on [ASP.NET Boilerplate](https://aspnetboilerplate.com/Pages/Documents) (ABP) 10.2 with Module Zero, which supplies tenants, users, roles, permissions, settings, localization and audit logs.
+A multi-tenant ASP.NET Core (.NET 10) API with an Angular 21 client. It is built on [ASP.NET Boilerplate](https://aspnetboilerplate.com/Pages/Documents) (ABP) 10.5 with Module Zero, which supplies tenants, users, roles, permissions, settings, localization and audit logs.
 
 > **Framework status.** ASP.NET Boilerplate has [left active development](https://aspnetboilerplate.com/EndOfSupport). The open-source framework received bug fixes and critical updates until May 12, 2026. Its authors recommend ABP.IO for new projects, and suggest that projects with a long roadmap consider migrating. ABP.IO is a different framework, so its docs and `Volo.Abp.*` packages do not apply here.
 
 ## Getting started
 
-You need the .NET 9 SDK, SQL Server, the EF Core tools (`dotnet tool install --global dotnet-ef`), and Node.js with Yarn 1 (`npm install --global yarn`) for the client. Use Yarn rather than `npm install`: the client's package versions are pinned in `yarn.lock`.
+You need the .NET 10 SDK, SQL Server, the EF Core tools (`dotnet tool install --global dotnet-ef`), and Node.js with Yarn 1 (`npm install --global yarn`) for the client. Use Yarn rather than `npm install`: the client's package versions are pinned in `yarn.lock`.
 
 1. Check `ConnectionStrings:Default` in both `src/Nabda.Web.Host/appsettings.Development.json` and `src/Nabda.Migrator/appsettings.Development.json`. The default is database `NabdaDb` on `localhost` with Windows authentication.
 2. Set the two secrets, which are not stored in the repository. Use a different random value of at least 32 characters for each. In PowerShell, this generates 32 random bytes as base64:
@@ -25,15 +25,20 @@ You need the .NET 9 SDK, SQL Server, the EF Core tools (`dotnet tool install --g
    ```
 
    The API and the Migrator share these. They do not start without them. Data encrypted with one pass phrase cannot be read with another, so keep it with the database.
-3. Create and seed the database, then start the API:
+3. Set the password of the `admin` users that seeding creates (8 to 32 characters). It is needed only while there are admin users to create, so an already seeded database starts without it:
+
+   ```bash
+   dotnet user-secrets set "App:InitialAdminPassword" "<password>" --project src/Nabda.Core
+   ```
+4. Create and seed the database, then start the API:
 
    ```bash
    dotnet run --project src/Nabda.Migrator
    dotnet run --project src/Nabda.Web.Host --launch-profile Nabda.Web.Host
    ```
 
-   Swagger UI is at <https://localhost:44144/swagger>.
-4. Start the client at <http://localhost:4144>:
+   Swagger UI is at <https://localhost:44144/swagger>. It is served only when `Swagger:Enabled` is `true`, as it is in `appsettings.Development.json`.
+5. Start the client at <http://localhost:4144>:
 
    ```bash
    cd src/Nabda.Web.Host
@@ -41,13 +46,14 @@ You need the .NET 9 SDK, SQL Server, the EF Core tools (`dotnet tool install --g
    npm start
    ```
 
-Seeding creates an `admin` user for the host and another for the `Default` tenant, with passwords set in `HostRoleAndUserCreator` and `TenantRoleAndUserBuilder`. Before deploying, change those passwords.
+Seeding creates an `admin` user for the host and another for the `Default` tenant, both with the password from `App:InitialAdminPassword`. Change it after the first sign-in. The admin of a tenant created later gets the `adminPassword` sent with that request.
 
 User secrets and `appsettings.Development.json` are read only in the `Development` environment. In other environments, set these environment variables:
 
 - `ConnectionStrings__Default`
 - `Encryption__PassPhrase`
 - `Authentication__JwtBearer__SecurityKey`
+- `App__InitialAdminPassword` (only while admin users have to be created)
 
 `dotnet run` uses the launch profile, which sets `Development`. Outside `Development`, run the published Migrator, or use `dotnet run --no-launch-profile` with `ASPNETCORE_ENVIRONMENT` set.
 
@@ -56,6 +62,67 @@ Run the tests, which use an in-memory database:
 ```bash
 dotnet test test/Nabda.Tests/Nabda.Tests.csproj
 ```
+
+Tests that need real locks, indexes or SQL are in `test/Nabda.SqlTests`. They create a temporary `NabdaTests_*` database on LocalDB and drop it afterwards. To use another server, set `NABDA_TEST_SQL` to a connection string without a database.
+
+```bash
+dotnet test test/Nabda.SqlTests/Nabda.SqlTests.csproj
+```
+
+## CI
+
+`.github/workflows/ci.yml` runs on every pull request and on pushes to `main` and to `phase-*` branches.
+
+| Check | Fails when |
+| --- | --- |
+| `Backend build and tests` | The solution does not build, or `Nabda.Tests` or `Nabda.Web.Host.Tests` fail |
+| `SQL Server tests` | `Nabda.SqlTests` fail against SQL Server 2022 |
+| `Client lint and build` | The lock file is out of date, lint reports an error, or the production build fails |
+| `Dependency audit` | A NuGet package (also transitive) or a runtime client package has a high or critical advisory. Accepted NuGet risks are listed in `Directory.Build.props` |
+| `Docker images` | The compose file is invalid, or an image does not build. Nothing is pushed |
+
+A failing check blocks a merge only after this is set up in GitHub. Do it after the workflow has run once, so that the check names can be selected.
+
+1. In **Settings > Rules > Rulesets**, add a branch ruleset for `main` and set it to **Active**, with an empty bypass list.
+2. Turn on **Require a pull request before merging**.
+3. Turn on **Require status checks to pass**, add the five checks above, and turn on **Require branches to be up to date before merging**.
+4. Turn on **Block force pushes** and **Restrict deletions**.
+
+GitHub does not enforce rulesets on private repositories of free accounts and organizations.
+
+## Health checks, HTTPS and rate limits
+
+`GET /health/live` answers when the process runs, and `GET /health/ready` when the host database can be reached too. Both are anonymous, return only `Healthy` or `Unhealthy` (status 503), work over plain HTTP and are not rate limited.
+
+These settings are in `src/Nabda.Web.Host/appsettings.json`. Override them with environment variables such as `App__KnownProxies`.
+
+| Setting | Default | Meaning |
+| --- | --- | --- |
+| `App:HttpsRedirection` | `true` | Redirect HTTP to HTTPS and send HSTS. Never applies in `Development`. |
+| `App:HttpsPort` | `443` | The port redirected requests are sent to. |
+| `App:KnownProxies` | empty | Comma separated IP addresses of reverse proxies. Their `X-Forwarded-For` and `X-Forwarded-Proto` headers are trusted; all others are ignored. |
+| `RateLimiting:Global` | 300 per 60 s | Requests per signed-in user, or per client IP for anonymous callers. |
+| `RateLimiting:TokenAuth` | 10 per 60 s | Requests to `/api/TokenAuth` per client IP. |
+| `RateLimiting:ChangePassword` | 10 per 60 s | Requests to `/api/services/app/Profile/ChangePassword` per client IP. |
+
+For the IP limits, an IPv6 client is its /64 prefix. Behind a proxy that terminates TLS, set `App:KnownProxies`. Without it, requests are redirected in a loop, and all callers share the proxy's IP limit.
+
+Each `RateLimiting` group has a `PermitLimit` and a `WindowSeconds`. A request over a limit gets status 429 with a `Retry-After` header. To add a group, add it in `RateLimitingConfigurer` and in the settings. Limits are counted in memory, so each instance of the API counts its own.
+
+## Docker
+
+The API and the client are separate images. `docker/ng/docker-compose.yml` builds both from source and serves the client on http://localhost:4144 and the API on http://localhost:44144. It runs over plain HTTP, for local use only.
+
+Set these variables, then run `docker compose up -d --build` in `docker/ng`. The database must already be migrated, and reachable from the container.
+
+| Variable | Value |
+| --- | --- |
+| `NABDA_DB_CONNECTION` | SQL Server connection string |
+| `NABDA_JWT_KEY` | Signing key, at least 32 characters |
+| `NABDA_ENCRYPTION_PASSPHRASE` | Pass phrase for encrypted settings |
+| `NABDA_INITIAL_ADMIN_PASSWORD` | Password of the admin users that seeding creates |
+
+The API listens on port 8080 in its container and runs without root rights. The client reads the addresses in `docker/ng/appconfig.json`.
 
 ## Solution structure
 
@@ -367,9 +434,6 @@ Each heading links to the full documentation.
 
 ## Known issues
 
-- `test/Nabda.Web.Tests` does not compile, because it references a `Nabda.Web.Mvc` project that is not in this repository. It is not part of `Nabda.sln`.
-- The scripts in `build/`, the `docker/mvc` setup and `rename.ps1` refer to folders that do not exist here.
-- `src/Nabda.Web.Host/Dockerfile` uses .NET 8 images, but the projects target .NET 9.
 - `Nabda.Web.Core` and `Nabda.Web.Host` are limited to C# 7.2 by `LangVersion`.
 
 ## Screenshots

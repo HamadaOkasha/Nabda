@@ -1,4 +1,5 @@
-﻿using Abp.Localization;
+﻿using Abp.Configuration;
+using Abp.Localization;
 using Abp.Modules;
 using Abp.Reflection.Extensions;
 using Abp.Timing;
@@ -45,6 +46,10 @@ public class NabdaCoreModule : AbpModule
 
     public override void PostInitialize()
     {
+        IocManager.Resolve<ISettingDefinitionManager>()
+            .GetSettingDefinition(AbpZeroSettingNames.UserManagement.PasswordComplexity.RequiredLength)
+            .DefaultValue = NabdaConsts.MinPasswordLength.ToString();
+
         IocManager.Resolve<AppTimes>().StartupTime = Clock.Now;
     }
 }

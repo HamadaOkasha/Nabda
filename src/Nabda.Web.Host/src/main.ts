@@ -1,7 +1,7 @@
 import { platformBrowserDynamic } from '@angular/platform-browser-dynamic';
 import {
     enableProdMode,
-    provideExperimentalZonelessChangeDetection,
+    provideZonelessChangeDetection,
     APP_INITIALIZER,
     LOCALE_ID,
     importProvidersFrom,
@@ -11,7 +11,7 @@ import { getCurrentLanguage } from './root.module';
 
 import 'moment/min/locales.min';
 import 'moment-timezone';
-import { provideClientHydration, BrowserModule, bootstrapApplication } from '@angular/platform-browser';
+import { BrowserModule, bootstrapApplication } from '@angular/platform-browser';
 import { HTTP_INTERCEPTORS, withInterceptorsFromDi, provideHttpClient } from '@angular/common/http';
 import { AbpHttpInterceptor } from 'abp-ng2-module';
 import { AppInitializer } from './app-initializer';
@@ -27,7 +27,7 @@ import { ServiceProxyModule } from '@shared/service-proxies/service-proxy.module
 import { RootRoutingModule } from './root-routing.module';
 import { RootComponent } from './root.component';
 import { providePrimeNG } from 'primeng/config';
-import Lara from '@primeng/themes/lara';
+import Lara from '@primeuix/themes/lara';
 
 if (environment.production) {
     enableProdMode();
@@ -39,15 +39,14 @@ const bootstrap = () => {
             importProvidersFrom(
                 BrowserModule,
                 SharedModule.forRoot(),
-                ModalModule.forRoot(),
-                BsDropdownModule.forRoot(),
-                CollapseModule.forRoot(),
-                TabsModule.forRoot(),
+                ModalModule,
+                BsDropdownModule,
+                CollapseModule,
+                TabsModule,
                 ServiceProxyModule,
                 RootRoutingModule
             ),
-            provideExperimentalZonelessChangeDetection(),
-            provideClientHydration(),
+            provideZonelessChangeDetection(),
             { provide: HTTP_INTERCEPTORS, useClass: AbpHttpInterceptor, multi: true },
             {
                 provide: APP_INITIALIZER,

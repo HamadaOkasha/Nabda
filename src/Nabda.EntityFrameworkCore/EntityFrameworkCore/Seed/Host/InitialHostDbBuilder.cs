@@ -4,16 +4,19 @@ public class InitialHostDbBuilder
 {
     private readonly NabdaDbContext _context;
 
-    public InitialHostDbBuilder(NabdaDbContext context)
+    private readonly string _initialAdminPassword;
+
+    public InitialHostDbBuilder(NabdaDbContext context, string initialAdminPassword)
     {
         _context = context;
+        _initialAdminPassword = initialAdminPassword;
     }
 
     public void Create()
     {
         new DefaultEditionCreator(_context).Create();
         new DefaultLanguagesCreator(_context).Create();
-        new HostRoleAndUserCreator(_context).Create();
+        new HostRoleAndUserCreator(_context, _initialAdminPassword).Create();
         new DefaultSettingsCreator(_context).Create();
 
         _context.SaveChanges();

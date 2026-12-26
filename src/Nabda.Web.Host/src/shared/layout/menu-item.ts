@@ -6,7 +6,7 @@ export class MenuItem {
     icon: string;
     permissionName: string;
     isActive?: boolean;
-    isCollapsed?: boolean;
+    isCollapsed = true;
     children: MenuItem[];
 
     constructor(

@@ -31,7 +31,7 @@ import { SidebarMenuComponent } from './layout/sidebar-menu.component';
         ReactiveFormsModule,
         HttpClientModule,
         HttpClientJsonpModule,
-        ModalModule.forChild(),
+        ModalModule,
         BsDropdownModule,
         CollapseModule,
         TabsModule,

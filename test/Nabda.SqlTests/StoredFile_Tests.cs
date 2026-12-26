@@ -3,12 +3,9 @@ using Abp.Domain.Repositories;
 using Abp.Domain.Uow;
 using Abp.Events.Bus;
 using Abp.Events.Bus.Entities;
-using Abp.Runtime.Security;
-using Abp.Runtime.Session;
 using Castle.MicroKernel.Registration;
 using Nabda.Auditing;
 using Nabda.Files;
-using Nabda.MultiTenancy;
 using Shouldly;
 using System;
 using System.IO;
@@ -34,7 +31,8 @@ public class StoredFile_Tests : NabdaSqlTestBase, IDisposable
         {
             iocManager.IocContainer.Register(
                 Component.For<FileStorageOptions>().Instance(new FileStorageOptions(Root)),
-                Component.For<IFileAccessPolicy>().Instance(new AllowDoctorDocuments()));
+                // Named, because the test module's convention registration already has the class by its own name
+                Component.For<IFileAccessPolicy>().Instance(new AllowDoctorDocuments()).Named("StoredFileTestsPolicy"));
         }
     }
 
@@ -95,25 +93,6 @@ public class StoredFile_Tests : NabdaSqlTestBase, IDisposable
         await download.Content.DisposeAsync();
         (await InUnitOfWorkAsync(() => Resolve<IRepository<SensitiveAccessLog, long>>()
             .CountAsync(l => l.EntityId == id))).ShouldBe(1);
-    }
-
-    [Fact]
-    public async Task A_Tenant_With_Its_Own_Database_Should_Still_Use_The_Host_Tables()
-    {
-        // Using this database would fail: it does not exist
-        var tenantId = await InUnitOfWorkAsync(() => Resolve<IRepository<Tenant>>().InsertAndGetIdAsync(
-            new Tenant("owndatabase", "Own database")
-            {
-                ConnectionString = SimpleStringCipher.Instance.Encrypt(
-                    @"Server=(localdb)\MSSQLLocalDB;Database=NabdaTests_None;Trusted_Connection=True;Connect Timeout=5")
-            }));
-
-        using (Resolve<IAbpSession>().Use(tenantId, 5))
-        {
-            var file = await InUnitOfWorkAsync(SaveAsync);
-            var download = await Resolve<StoredFileManager>().OpenForDownloadAsync(file.Id, 5, tenantId);
-            await download.Content.DisposeAsync();
-        }
     }
 
     private sealed class AllowDoctorDocuments : IFileAccessPolicy

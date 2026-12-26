@@ -1,5 +1,6 @@
 using Nabda.Authorization.Roles;
 using Microsoft.EntityFrameworkCore;
+using System;
 using System.Linq;
 
 namespace Nabda.EntityFrameworkCore.Seed.Tenants;
@@ -23,9 +24,22 @@ public class TenantRolesBuilder
 
     public void Create()
     {
+        RefuseOwnDoctorRole();
         RenameFormerDoctorRole();
         AddRoleIfNotExists(StaticRoleNames.Tenants.Doctor);
         AddRoleIfNotExists(StaticRoleNames.Tenants.Receptionist);
+    }
+
+    // Permissions follow the role name, so a clinic's own role of this name would silently get all of them
+    private void RefuseOwnDoctorRole()
+    {
+        var role = FindRole(StaticRoleNames.Tenants.Doctor);
+        if (role != null && !role.IsStatic)
+        {
+            throw new InvalidOperationException(
+                $"Tenant {_tenantId} has its own role named \"{role.Name}\" (ID {role.Id}). " +
+                "Rename or delete that role, then seed again.");
+        }
     }
 
     private void RenameFormerDoctorRole()

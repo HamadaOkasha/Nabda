@@ -1,4 +1,4 @@
-FROM mcr.microsoft.com/dotnet/sdk:8.0 AS build
+FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 
 WORKDIR /src
 COPY ["src/Nabda.Web.Host/Nabda.Web.Host.csproj", "src/Nabda.Web.Host/"]
@@ -18,7 +18,7 @@ COPY ["src/Nabda.EntityFrameworkCore", "src/Nabda.EntityFrameworkCore"]
 WORKDIR "/src/src/Nabda.Web.Host"
 RUN dotnet publish -c Release -o /publish --no-restore
 
-FROM mcr.microsoft.com/dotnet/aspnet:8.0
+FROM mcr.microsoft.com/dotnet/aspnet:10.0
 EXPOSE 80
 WORKDIR /app
 COPY --from=build /publish .

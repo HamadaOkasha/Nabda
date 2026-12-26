@@ -2,7 +2,7 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-Nabda is a multi-tenant ASP.NET Core (net9.0) API with an Angular 19 client, built on **ASP.NET Boilerplate** (`Abp.*` 10.2.0 with Module Zero). This is not ABP.IO: `Volo.Abp.*` packages, docs and samples do not apply. The code is still the stock template, with no business entities yet.
+Nabda is a multi-tenant ASP.NET Core (net10.0) API with an Angular 19 client, built on **ASP.NET Boilerplate** (`Abp.*` 10.5.2 with Module Zero). This is not ABP.IO: `Volo.Abp.*` packages, docs and samples do not apply. The code is still the stock template, with no business entities yet.
 
 [README.md](README.md) holds the ABP conventions, a tested "add a feature" walkthrough, and links to the framework docs by topic. Read it before adding an entity, app service, permission, setting or background job.
 
@@ -48,5 +48,4 @@ Dependencies: `Web.Host → Web.Core → Application + EntityFrameworkCore → C
 - `Nabda.Web.Core` and `Nabda.Web.Host` are pinned to `LangVersion` 7.2: no file-scoped namespaces or other newer C# syntax there. The other projects use the default version.
 - `test/Nabda.Web.Tests` does not compile and is not in the solution: it targets `Nabda.Web.Mvc`, which does not exist here.
 - `build/*`, `docker/mvc` and `rename.ps1` are template leftovers pointing at missing folders (`angular/`, `Nabda.Web.Mvc`, `aspnet-core/`).
-- The `Web.Host` Dockerfile uses .NET 8.0 images while the projects target net9.0.
 - `dotnet publish` on `Web.Host` runs `ng build --prod`, so it needs the Angular CLI on PATH.

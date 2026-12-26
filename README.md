@@ -119,7 +119,7 @@ The method name prefix sets the HTTP verb:
 | `Patch` | PATCH |
 | `Create`, `Insert`, `Post`, anything else | POST |
 
-To sign in, post `userNameOrEmailAddress` and `password` to `/api/TokenAuth/Authenticate`, then send the returned `accessToken` as `Authorization: Bearer <token>`. Tokens last one day. Add an `Abp.TenantId` header to sign in to a tenant (the `Default` tenant is 1); without it, you sign in as a host user.
+To sign in, post `userNameOrEmailAddress` and `password` to `/api/TokenAuth/Authenticate`, then send the returned `accessToken` as `Authorization: Bearer <token>`. Tokens last one day. Add an `Abp-TenantId` header to sign in to a tenant (the `Default` tenant is 1); without it, you sign in as a host user. Only this endpoint reads the header: every other request takes its tenant from the token.
 
 Responses are wrapped in an envelope with `success`, `result` and `error`. Use `[DontWrapResult]` to turn that off for a class or method.
 
@@ -130,13 +130,13 @@ This example adds tenant-specific products with create, read, update and delete 
 **1. Entity**, in `Nabda.Core/Products/Product.cs`:
 
 ```csharp
-using Abp.Domain.Entities;
 using Abp.Domain.Entities.Auditing;
+using Nabda.Data;
 using System.ComponentModel.DataAnnotations;
 
 namespace Nabda.Products;
 
-public class Product : FullAuditedEntity, IMustHaveTenant
+public class Product : FullAuditedEntity, IClinicData
 {
     public const int MaxNameLength = 128;
 
@@ -339,7 +339,8 @@ Each heading links to the full documentation.
 
 ### [Multi-tenancy](https://aspnetboilerplate.com/Pages/Documents/Multi-Tenancy) and [data filters](https://aspnetboilerplate.com/Pages/Documents/Data-Filters)
 
-- Use `IMustHaveTenant` for data that always belongs to a tenant, and `IMayHaveTenant` for data the host can own too. Queries are then limited to the current tenant.
+- Every Nabda entity has one data type ([Database Design](docs/Database_Design.md), section 1): `IClinicData` for one clinic's data, `IHasOwnerDoctor` for data a doctor can create before a tenant exists, or `[PlatformData]`, which no filter protects. Do not use `IMustHaveTenant` directly.
+- Saving an `IClinicData` or `IHasOwnerDoctor` row of another tenant or doctor throws. Changes are saved when the unit of work completes, so call `SaveChangesAsync` inside a `SetTenantId` block. ABP does not fill the `TenantId` of `IHasOwnerDoctor` rows: set it yourself.
 - Switch tenant with `using (CurrentUnitOfWork.SetTenantId(id))`.
 - Turn a filter off with `using (CurrentUnitOfWork.DisableFilter(AbpDataFilters.SoftDelete))`.
 - Filters do not replace permission checks.

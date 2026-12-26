@@ -7,7 +7,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Nabda.EntityFrameworkCore;
 
-public class NabdaDbContext : AbpZeroDbContext<Tenant, Role, User, NabdaDbContext>
+public partial class NabdaDbContext : AbpZeroDbContext<Tenant, Role, User, NabdaDbContext>
 {
     /* Define a DbSet for each entity of the application */
 
@@ -27,5 +27,7 @@ public class NabdaDbContext : AbpZeroDbContext<Tenant, Role, User, NabdaDbContex
         modelBuilder.ApplyConfiguration(new UserConfiguration());
         modelBuilder.ApplyConfiguration(new RefreshTokenConfiguration());
         modelBuilder.ApplyConfiguration(new LoginTicketConfiguration());
+
+        ConfigureDataIsolation(modelBuilder);
     }
 }

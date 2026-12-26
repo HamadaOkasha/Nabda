@@ -51,6 +51,13 @@ public class DefaultLanguagesCreator
 
         others.ForEach(l => l.IsDisabled = true);
 
+        // Earlier versions showed another country's flag for Arabic
+        var arabicIcon = InitialLanguages.Single(l => l.Name == NabdaConsts.DefaultLanguage).Icon;
+        _context.Languages.IgnoreQueryFilters()
+            .Where(l => l.Name == NabdaConsts.DefaultLanguage)
+            .ToList()
+            .ForEach(l => l.Icon = arabicIcon);
+
         // Choices saved by users are kept
         var defaults = _context.Settings.IgnoreQueryFilters()
             .Where(s => s.Name == LocalizationSettingNames.DefaultLanguage && s.UserId == null)

@@ -124,3 +124,25 @@ input[name='NewPassword'] {
 }
 
 @import './theme';
+
+// ngx-bootstrap places right-aligned menus with an inline style, which the flipped style sheet cannot reach
+[dir='rtl'] .dropdown-menu.dropdown-menu-right {
+    left: 0 !important;
+    right: auto !important;
+}
+
+// Small screens scroll the table sideways instead of stacking the action buttons
+.table-wrapper td {
+    white-space: nowrap;
+}
+
+@media (max-width: 575px) {
+    .p-paginator .p-paginator-current {
+        flex-basis: 100%;
+        justify-content: center;
+    }
+
+    .p-paginator {
+        gap: 0;
+    }
+}

@@ -205,7 +205,7 @@ public const string Pages_Products = "Pages.Products";
 context.CreatePermission(PermissionNames.Pages_Products, L("Products"), multiTenancySides: MultiTenancySides.Tenant);
 ```
 
-Add the display text to `Nabda.Core/Localization/SourceFiles/Nabda.xml`, and to the other language files as needed:
+Add the display text to `Nabda.Core/Localization/SourceFiles/Nabda.xml` and to `Nabda-ar.xml` beside it:
 
 ```xml
 <text name="Products" value="Products" />
@@ -396,7 +396,8 @@ Each heading links to the full documentation.
 
 ### [Localization](https://aspnetboilerplate.com/Pages/Documents/Localization)
 
-- Texts are in `Nabda.Core/Localization/SourceFiles`, with English in `Nabda.xml`. Read them with `L("Key")`.
+- Texts are in `Nabda.Core/Localization/SourceFiles`: Arabic (the default) in `Nabda-ar.xml`, English in `Nabda.xml`. Read them with `L("Key")`. A test fails when a key is missing in either file, or when the code uses a key that does not exist.
+- The client is right-to-left in Arabic. Use logical CSS properties. After updating AdminLTE, run `yarn rtl:css` in `Nabda.Web.Host` and commit the result.
 - [Database texts](https://aspnetboilerplate.com/Pages/Documents/Zero/Language-Management) are enabled and can override the files.
 
 ### [Events](https://aspnetboilerplate.com/Pages/Documents/EventBus-Domain-Events)

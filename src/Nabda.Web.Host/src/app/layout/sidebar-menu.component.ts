@@ -1,4 +1,4 @@
-import { Component, Injector, OnInit } from '@angular/core';
+import { Component, Injector, OnInit, ChangeDetectorRef } from '@angular/core';
 import { AppComponentBase } from '@shared/app-component-base';
 import { Router, RouterEvent, NavigationEnd, PRIMARY_OUTLET, RouterLink } from '@angular/router';
 import { BehaviorSubject } from 'rxjs';
@@ -22,7 +22,8 @@ export class SidebarMenuComponent extends AppComponentBase implements OnInit {
 
     constructor(
         injector: Injector,
-        private router: Router
+        private router: Router,
+        private cd: ChangeDetectorRef
     ) {
         super(injector);
     }
@@ -31,13 +32,20 @@ export class SidebarMenuComponent extends AppComponentBase implements OnInit {
         this.menuItems = this.getMenuItems();
         this.patchMenuItems(this.menuItems);
 
+        // The first navigation has usually ended before this component exists
+        this.activateCurrentUrl(this.router.url);
         this.router.events.pipe(filter((e) => e instanceof NavigationEnd)).subscribe((event: NavigationEnd) => {
-            const currentUrl = event.url !== '/' ? event.url : this.homeRoute;
-            const primaryUrlSegmentGroup = this.router.parseUrl(currentUrl).root.children[PRIMARY_OUTLET];
-            if (primaryUrlSegmentGroup) {
-                this.activateMenuItems('/' + primaryUrlSegmentGroup.toString());
-            }
+            this.activateCurrentUrl(event.url);
+            this.cd.markForCheck();
         });
+    }
+
+    activateCurrentUrl(url: string): void {
+        const currentUrl = url !== '/' ? url : this.homeRoute;
+        const primaryUrlSegmentGroup = this.router.parseUrl(currentUrl).root.children[PRIMARY_OUTLET];
+        if (primaryUrlSegmentGroup) {
+            this.activateMenuItems('/' + primaryUrlSegmentGroup.toString());
+        }
     }
 
     getMenuItems(): MenuItem[] {

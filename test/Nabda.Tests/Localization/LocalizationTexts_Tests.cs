@@ -48,17 +48,18 @@ public class LocalizationTexts_Tests : NabdaTestBase
     [Fact]
     public void Every_Key_Used_In_The_Code_Should_Exist()
     {
-        // 'Key' | localize, (x ? 'Yes' : 'No') | localize, l('Key'), localizationKey: 'Key' and L("Key")
+        // 'Key' | localize, (x ? 'Yes' : 'No') | localize, l('Key'), localize('Key'), localizationKey: 'Key' and L("Key")
         var patterns = new[]
         {
             @"'([\w{}]+)'\s*\|\s*localize",
             @"\?\s*'(\w+)'\s*:\s*'\w+'\s*\)\s*\|\s*localize",
             @"\?\s*'\w+'\s*:\s*'(\w+)'\s*\)\s*\|\s*localize",
             @"\b[lL]\(\s*['""]([\w{}]+)['""]",
-            @"localizationKey:\s*'([\w{}]+)'"
+            @"localizationKey:\s*'([\w{}]+)'",
+            @"\blocalize\(\s*'([\w{}]+)'"
         };
         var files = Directory.EnumerateFiles(Path.Combine(Root, "src"), "*.*", new EnumerationOptions { RecurseSubdirectories = true })
-            .Where(f => f.EndsWith(".cs") || f.EndsWith(".ts") || f.EndsWith(".html"))
+            .Where(f => f.EndsWith(".cs") || f.EndsWith(".ts") || f.EndsWith(".html") || f.EndsWith(".js"))
             .Where(f => !Regex.IsMatch(f, @"[\\/](bin|obj|node_modules|wwwroot|Migrations)[\\/]|service-proxies\.ts$"))
             .ToList();
 

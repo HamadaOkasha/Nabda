@@ -7,7 +7,8 @@ import { LayoutConfig } from './layout-config';
 export class LayoutStoreService {
     public readonly config$: Observable<LayoutConfig>;
     private readonly initialLayoutConfig: LayoutConfig = {
-        sidebarExpanded: false,
+        // true hides the sidebar, which would cover the page on a small screen
+        sidebarExpanded: window.innerWidth < 992,
     };
     private configSource: BehaviorSubject<LayoutConfig>;
 

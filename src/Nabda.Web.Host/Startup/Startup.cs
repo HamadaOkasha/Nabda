@@ -107,7 +107,7 @@ app.Use(async (context, next) =>                {                    await next(
             app.UseRateLimiter(); // After authentication, so limits can be per user
             app.UseAuthorization();
 
-            app.UseAbpRequestLocalization();
+            app.UseAbpRequestLocalization(LocalizationConfigurer.IgnoreBrowserLanguage);
 
             app.UseEndpoints(endpoints =>
             {

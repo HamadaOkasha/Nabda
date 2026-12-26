@@ -62,6 +62,8 @@
     <text name="NewPassword" value="كلمة المرور الجديدة" />
     <text name="ConfirmNewPassword" value="تأكيد كلمة المرور الجديدة" />
     <text name="PasswordsDoNotMatch" value="كلمتا المرور غير متطابقتين" />
+    <text name="TooManyRequests" value="طلبات كثيرة جدًا. يرجى المحاولة لاحقًا." />
+    <text name="TooManyRequestsRetryAfter" value="طلبات كثيرة جدًا. يرجى المحاولة بعد {0} ثانية." />
     <text name="UserDeleteWarningMessage" value="سيتم حذف المستخدم {0}." />
     <text name="RoleDeleteWarningMessage" value="سيتم حذف الدور {0} وإزالته من جميع المستخدمين المرتبطين به." />
     <text name="TenantDeleteWarningMessage" value="سيتم حذف العيادة {0}." />
@@ -79,12 +81,12 @@
     <text name="ResetPasswordStepTwoInfo" value="2. انسخ كلمة المرور العشوائية هذه لإرسالها إلى المستخدم" />
     <text name="UsersActivation" value="تفعيل المستخدمين" />
     <text name="AppName" value="نبضة" />
+    <text name="Ok" value="موافق" />
     <text name="Dashboard" value="لوحة التحكم" />
     <text name="Details" value="التفاصيل" />
     <text name="NoData" value="لا توجد بيانات" />
     <text name="PasswordChangedSuccessfully" value="تم تغيير كلمة المرور بنجاح" />
     <text name="PasswordReset" value="تمت إعادة تعيين كلمة المرور" />
-    <text name="IncorrectPassword" value="كلمة المرور غير صحيحة." />
     <text name="LogInToResetPassword" value="يرجى تسجيل الدخول قبل محاولة إعادة تعيين كلمة المرور." />
     <text name="IncorrectAdminPassword" value="كلمة مرور المسؤول غير مطابقة. يرجى المحاولة مرة أخرى." />
     <text name="OnlyAdminsCanResetPasswords" value="يمكن للمسؤولين فقط إعادة تعيين كلمات المرور." />

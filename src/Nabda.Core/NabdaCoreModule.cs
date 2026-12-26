@@ -24,6 +24,9 @@ public class NabdaCoreModule : AbpModule
 
         IocManager.AddConventionalRegistrar(new UsageRegistrar());
 
+        // A host without current time zone data for Egypt must not start.
+        _ = EgyptTime.Zone;
+
         Configuration.Auditing.IsEnabledForAnonymousUsers = true;
 
         // Declare entity types

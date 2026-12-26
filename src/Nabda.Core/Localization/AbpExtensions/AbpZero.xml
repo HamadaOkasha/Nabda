@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<localizationDictionary culture="en">
+  <texts>
+    <text name="InvalidTenancyName" value="The doctor's short name is not valid!" />
+    <text name="TenancyNameIsAlreadyTaken" value="The short name {0} is already used by another doctor." />
+  </texts>
+</localizationDictionary>

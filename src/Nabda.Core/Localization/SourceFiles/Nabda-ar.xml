@@ -2,12 +2,12 @@
 <localizationDictionary culture="ar">
   <texts>
     <text name="InvalidUserNameOrPassword" value="اسم المستخدم أو كلمة المرور غير صحيحة" />
-    <text name="ThereIsNoTenantDefinedWithName{0}" value="لا توجد عيادة بالاسم {0}" />
-    <text name="TenantIsNotActive" value="العيادة {0} غير مفعّلة." />
+    <text name="ThereIsNoTenantDefinedWithName{0}" value="لا يوجد طبيب بالاسم {0}" />
+    <text name="TenantIsNotActive" value="حساب الطبيب {0} غير مفعّل." />
     <text name="UserIsNotActiveAndCanNotLogin" value="المستخدم {0} غير مفعّل ولا يمكنه تسجيل الدخول." />
     <text name="UserEmailIsNotConfirmedAndCanNotLogin" value="لم يتم تأكيد بريدك الإلكتروني، ولا يمكنك تسجيل الدخول." />
     <text name="UserLockedOutMessage" value="تم قفل حساب المستخدم. يرجى المحاولة لاحقًا." />
-    <text name="TenancyName" value="المعرّف المختصر للعيادة" />
+    <text name="TenancyName" value="المعرّف المختصر للطبيب" />
     <text name="UserNameOrEmail" value="اسم المستخدم أو البريد الإلكتروني" />
     <text name="Password" value="كلمة المرور" />
     <text name="ResetPassword" value="إعادة تعيين كلمة المرور" />
@@ -19,10 +19,10 @@
     <text name="Name" value="الاسم" />
     <text name="Surname" value="اسم العائلة" />
     <text name="EmailAddress" value="البريد الإلكتروني" />
-    <text name="Tenants" value="العيادات" />
+    <text name="Tenants" value="الأطباء" />
     <text name="SavedSuccessfully" value="تم الحفظ بنجاح" />
-    <text name="CreateNewTenant" value="إضافة عيادة جديدة" />
-    <text name="AdminEmailAddress" value="البريد الإلكتروني لمسؤول العيادة" />
+    <text name="CreateNewTenant" value="إضافة طبيب جديد" />
+    <text name="AdminEmailAddress" value="البريد الإلكتروني لمسؤول حساب الطبيب" />
     <text name="AdminPassword" value="كلمة مرور المسؤول" />
     <text name="Save" value="حفظ" />
     <text name="Cancel" value="إلغاء" />
@@ -35,10 +35,10 @@
     <text name="Yes" value="نعم" />
     <text name="No" value="لا" />
     <text name="LeaveEmptyToSwitchToHost" value="اتركه فارغًا للتبديل إلى إدارة المنصة" />
-    <text name="CurrentTenant" value="العيادة الحالية" />
-    <text name="NotSelected" value="غير محددة" />
+    <text name="CurrentTenant" value="الطبيب الحالي" />
+    <text name="NotSelected" value="غير محدد" />
     <text name="Change" value="تغيير" />
-    <text name="ChangeTenant" value="تغيير العيادة" />
+    <text name="ChangeTenant" value="تغيير الطبيب" />
     <text name="Roles" value="الأدوار" />
     <text name="DisplayName" value="الاسم المعروض" />
     <text name="Edit" value="تعديل" />
@@ -47,7 +47,7 @@
     <text name="RoleName" value="اسم الدور" />
     <text name="Actions" value="الإجراءات" />
     <text name="EditRole" value="تعديل الدور" />
-    <text name="EditTenant" value="تعديل العيادة" />
+    <text name="EditTenant" value="تعديل بيانات الطبيب" />
     <text name="EditUser" value="تعديل المستخدم" />
     <text name="ThisFieldIsRequired" value="هذا الحقل مطلوب" />
     <text name="Permissions" value="الصلاحيات" />
@@ -66,7 +66,7 @@
     <text name="TooManyRequestsRetryAfter" value="طلبات كثيرة جدًا. يرجى المحاولة بعد {0} ثانية." />
     <text name="UserDeleteWarningMessage" value="سيتم حذف المستخدم {0}." />
     <text name="RoleDeleteWarningMessage" value="سيتم حذف الدور {0} وإزالته من جميع المستخدمين المرتبطين به." />
-    <text name="TenantDeleteWarningMessage" value="سيتم حذف العيادة {0}." />
+    <text name="TenantDeleteWarningMessage" value="سيتم حذف الطبيب {0}." />
     <text name="SearchWithThreeDot" value="بحث..." />
     <text name="PleaseEnterAtLeastNCharacter" value="يرجى إدخال {0} أحرف على الأقل" />
     <text name="PleaseEnterNoMoreThanNCharacter" value="يرجى عدم تجاوز {0} حرفًا" />

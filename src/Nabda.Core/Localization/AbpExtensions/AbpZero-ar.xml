@@ -2,5 +2,7 @@
 <localizationDictionary culture="ar">
   <texts>
     <text name="Identity.LoginAlreadyAssociated" value="يوجد مستخدم مرتبط بحساب الدخول هذا بالفعل." />
+    <text name="InvalidTenancyName" value="المعرّف المختصر للطبيب غير صالح!" />
+    <text name="TenancyNameIsAlreadyTaken" value="المعرّف المختصر {0} مستخدم لطبيب آخر." />
   </texts>
 </localizationDictionary>

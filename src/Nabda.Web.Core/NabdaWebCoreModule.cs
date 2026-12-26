@@ -8,13 +8,16 @@ using Abp.Modules;
 using Abp.Reflection.Extensions;
 using Abp.Runtime.Security;
 using Abp.Zero.Configuration;
+using Castle.MicroKernel.Registration;
 using Nabda.Auditing;
 using Nabda.Authentication.JwtBearer;
 using Nabda.Configuration;
 using Nabda.EntityFrameworkCore;
+using Nabda.Notifications;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.ApplicationParts;
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Hosting;
 using Microsoft.IdentityModel.Tokens;
 using System;
 using System.Text;
@@ -61,6 +64,9 @@ namespace Nabda
                  );
 
             ConfigureTokenAuth();
+
+            IocManager.IocContainer.Register(Component.For<NotificationSettings>()
+                .Instance(NotificationSettings.Read(_appConfiguration, _env.IsDevelopment())));
         }
 
         private void ConfigureTokenAuth()
@@ -78,6 +84,12 @@ namespace Nabda
         public override void Initialize()
         {
             IocManager.RegisterAssemblyByConvention(typeof(NabdaWebCoreModule).GetAssembly());
+
+            // Here rather than in PostInitialize, so that a wrong setting stops startup before the database is used
+            using (var senders = IocManager.ResolveAsDisposable<NotificationSenderSelector>())
+            {
+                senders.Object.EnsureConfigured();
+            }
         }
 
         public override void PostInitialize()

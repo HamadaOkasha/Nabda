@@ -94,6 +94,25 @@ For the IP limits, an IPv6 client is its /64 prefix. Behind a proxy that termina
 
 Each `RateLimiting` group has a `PermitLimit` and a `WindowSeconds`. A request over a limit gets status 429 with a `Retry-After` header. To add a group, add it in `RateLimitingConfigurer` and in the settings. Limits are counted in memory, so each instance of the API counts its own.
 
+## Notifications
+
+`NotificationManager` sends SMS and email, and keeps one `NotificationLogs` row per message with the masked recipient, the provider and the cost. For a message caused by a change, derive a handler from `NotificationOutboxHandler`: it fills the `NotificationTemplates` row of its event type, channel and language (`{Name}` placeholders), and sends once per outbox message. OTP codes are sent with `SendAsync` directly, after the transaction has committed.
+
+The API checks these settings at startup. Set them with environment variables such as `Notifications__Email__Smtp__Password`, or user secrets in `Development`; never put a password in `appsettings.json`.
+
+| Setting | Meaning |
+| --- | --- |
+| `Notifications:Sms:Provider` | `Fake`. No real SMS provider has been chosen yet. |
+| `Notifications:Email:Provider` | `Smtp` or `Fake`. |
+| `Notifications:Email:Smtp:Host`, `Port` | The SMTP server. The port is 587 unless set. |
+| `Notifications:Email:Smtp:UserName`, `Password` | Leave empty for a server without sign-in. |
+| `Notifications:Email:Smtp:FromAddress`, `FromName` | The sender. |
+| `Notifications:Email:Smtp:EnableSsl` | `true` unless set. STARTTLS; implicit TLS (port 465) is not supported. `false` is allowed only in `Development`. |
+
+`Fake` sends nothing, and is used when no provider is set in `Development`. Outside `Development` it is refused, so **the API does not start there until a real SMS provider has been added**.
+
+To add a provider, implement `INotificationSender` in a class in `Nabda.Core`: return its `Channel`, a `Provider` name and, from `SendAsync`, the provider's message ID and cost. Read its settings in `NotificationSettings.Read` and check them in `EnsureConfigured`, then put the name in the configuration. It is registered automatically.
+
 ## Solution structure
 
 | Project | Role | Contains |

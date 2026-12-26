@@ -98,7 +98,7 @@ namespace Nabda.Web.Host.Startup
 
             app.UseCors(_defaultCorsPolicyName); // Enable CORS!
 
-app.Use(async (context, next) =>                {                    await next();                    if (context.Response.StatusCode == 404                        && !Path.HasExtension(context.Request.Path.Value)                        && !context.Request.Path.Value.StartsWith("/api/services", StringComparison.InvariantCultureIgnoreCase))                    {                        context.Request.Path = "/index.html";                        await next();                    }                });
+            SpaFallbackConfigurer.Use(app);
             app.UseStaticFiles();
 
             app.UseRouting();
@@ -115,6 +115,7 @@ app.Use(async (context, next) =>                {                    await next(
                 endpoints.MapHealthChecks("/health/live", new HealthCheckOptions { Predicate = _ => false });
                 endpoints.MapHealthChecks("/health/ready", new HealthCheckOptions { Predicate = check => check.Tags.Contains("ready") });
                 endpoints.MapHub<AbpCommonHub>("/signalr");
+                DevelopmentInboxEndpoint.Map(endpoints, env);
                 endpoints.MapControllerRoute("default", "{controller=Home}/{action=Index}/{id?}");
                 endpoints.MapControllerRoute("defaultWithArea", "{area}/{controller=Home}/{action=Index}/{id?}");
             });

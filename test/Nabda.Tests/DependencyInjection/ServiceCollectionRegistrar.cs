@@ -1,9 +1,11 @@
 ﻿using Abp.Dependency;
 using Nabda.EntityFrameworkCore;
 using Nabda.Identity;
+using Nabda.Tests.Isolation;
 using Castle.MicroKernel.Registration;
 using Castle.Windsor.MsDependencyInjection;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.Extensions.DependencyInjection;
 using System;
 
@@ -17,6 +19,7 @@ public static class ServiceCollectionRegistrar
 
         IdentityRegistrar.Register(services);
 
+        services.AddSingleton<IModelCustomizer, SampleModelCustomizer>(); // Test-only entities
         services.AddEntityFrameworkInMemoryDatabase();
 
         var serviceProvider = WindsorRegistrationHelper.CreateServiceProvider(iocManager.IocContainer, services);

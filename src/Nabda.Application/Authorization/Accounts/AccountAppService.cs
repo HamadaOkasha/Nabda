@@ -1,10 +1,12 @@
 using Nabda.Authorization.Accounts.Dto;
 using System.Threading.Tasks;
+using Abp.Authorization;
 
 namespace Nabda.Authorization.Accounts;
 
 public class AccountAppService : NabdaAppServiceBase, IAccountAppService
 {
+    [AbpAllowAnonymous]
     public async Task<IsTenantAvailableOutput> IsTenantAvailable(IsTenantAvailableInput input)
     {
         var tenant = await TenantManager.FindByTenancyNameAsync(input.TenancyName);

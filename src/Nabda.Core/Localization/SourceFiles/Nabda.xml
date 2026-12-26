@@ -2,6 +2,7 @@
 <localizationDictionary culture="en">
   <texts>
     <text name="HomePage" value="Home page" />
+    <text name="OtpMessage" value="Your Nabda code is {0}. Do not share it." />
     <text name="About" value="About" />
     <text name="WelcomeMessage" value="Welcome to Nabda!" />
     <text name="FormIsNotValidMessage" value="Form is not valid. Please check and fix errors." />
@@ -118,8 +119,51 @@
     <text name="ResetPasswordStepOneInfo">1. Enter your administrator password</text>
     <text name="ResetPasswordStepTwoInfo">2. Copy this random password so you can send it to the user</text>
     <text name="UsersActivation">Users activation</text>
+    <text name="FileIsEmpty" value="The file is empty." />
+    <text name="FileIsTooLarge{0}" value="The file is larger than {0} MB." />
+    <text name="FileTypeNotAllowed" value="This file type is not accepted. Upload a JPG or PNG image, or a PDF where documents are allowed." />
     <text name="403PageHeader">Forbidden</text>
     <text name="403PageDescription">You don't have permission to access this resource. Please contact your administrator.</text>
     <text name="403PageButton">Go back to Dashboard</text>
+    <text name="Platform.Dashboard" value="Platform dashboard" />
+    <text name="Platform.Doctors" value="Manage doctors" />
+    <text name="Platform.Doctors.ReviewLicense" value="Review doctor licences" />
+    <text name="Platform.Doctors.Approve" value="Approve doctors" />
+    <text name="Platform.Doctors.Hide" value="Hide doctors" />
+    <text name="Platform.Tenants" value="Manage clinics" />
+    <text name="Platform.Plans" value="Manage plans" />
+    <text name="Platform.Payments" value="View platform payments" />
+    <text name="Platform.Payments.Confirm" value="Confirm platform payments" />
+    <text name="Platform.Refunds" value="Manage platform refunds" />
+    <text name="Platform.Specialties" value="Manage specialties" />
+    <text name="Platform.Geography" value="Manage geographic areas" />
+    <text name="Platform.Reports" value="Platform reports" />
+    <text name="Platform.AuditLogs" value="View audit logs" />
+    <text name="Platform.Settings" value="Platform settings" />
+    <text name="Platform.NotificationTemplates" value="Manage notification templates" />
+    <text name="Clinic.Settings" value="Clinic settings" />
+    <text name="Clinic.Branches" value="Manage branches" />
+    <text name="Clinic.Services" value="Manage services" />
+    <text name="Clinic.Schedule" value="Manage working schedule" />
+    <text name="Clinic.Staff" value="Manage staff" />
+    <text name="Clinic.Subscription" value="Manage subscription" />
+    <text name="Clinic.Reports" value="Clinic reports" />
+    <text name="Clinic.Payments.Refund" value="Refund patient payments" />
+    <text name="Clinic.Appointments.View" value="View appointments" />
+    <text name="Clinic.Appointments.Create" value="Create appointments" />
+    <text name="Clinic.Appointments.Edit" value="Edit appointments" />
+    <text name="Clinic.Appointments.Confirm" value="Confirm appointments" />
+    <text name="Clinic.Appointments.Cancel" value="Cancel appointments" />
+    <text name="Clinic.Patients.View" value="View patients" />
+    <text name="Clinic.Payments.View" value="View patient payments" />
+    <text name="Clinic.Payments.Verify" value="Verify patient payments" />
+    <text name="Clinic.Queue" value="Manage the waiting queue" />
+    <text name="NameRequired" value="The name is required." />
+    <text name="SpecialtyNameAlreadyExists" value="A specialty with this name already exists." />
+    <text name="SpecialtyInUse" value="This specialty is in use. Deactivate it instead." />
+    <text name="GeoUnitParentInvalid" value="The parent is not of the right level." />
+    <text name="GeoUnitNameAlreadyExists" value="A unit with this name already exists here." />
+    <text name="GeoUnitHasChildren" value="This unit has sub-units. Deactivate it instead." />
+    <text name="GeoUnitInUse" value="This unit is in use. Deactivate it instead." />
   </texts>
 </localizationDictionary>

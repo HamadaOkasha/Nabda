@@ -1740,6 +1740,10 @@ namespace Nabda.Migrations
 
                     b.HasIndex("TenantId", "NormalizedUserName");
 
+                    b.HasIndex(new[] { "NormalizedUserName" }, "IX_AbpUsers_HostNormalizedUserName")
+                        .IsUnique()
+                        .HasFilter("[TenantId] IS NULL AND [IsDeleted] = 0");
+
                     b.ToTable("AbpUsers");
                 });
 

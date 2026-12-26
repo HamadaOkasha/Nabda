@@ -2,6 +2,7 @@
 using Abp.Modules;
 using Abp.Reflection.Extensions;
 using Nabda.Authorization;
+using Nabda.Geography;
 using Nabda.Specialties;
 using Abp.Timing;
 
@@ -17,9 +18,12 @@ public class NabdaApplicationModule : AbpModule
         Configuration.Authorization.Providers.Add<NabdaAuthorizationProvider>();
 
         // Changes made by another process, such as the migrator, show after at most an hour.
-        Configuration.Caching.Configure(
-            SpecialtyCacheInvalidator.CacheName,
-            cache => cache.DefaultAbsoluteExpireTimeFactory = _ => Clock.Now.AddHours(1));
+        foreach (var cacheName in new[] { SpecialtyCacheInvalidator.CacheName, GeoUnitCacheInvalidator.CacheName })
+        {
+            Configuration.Caching.Configure(
+                cacheName,
+                cache => cache.DefaultAbsoluteExpireTimeFactory = _ => Clock.Now.AddHours(1));
+        }
     }
 
     public override void Initialize()

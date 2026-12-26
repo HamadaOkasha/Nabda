@@ -41,5 +41,9 @@
     <text name="NameRequired" value="الاسم مطلوب." />
     <text name="SpecialtyNameAlreadyExists" value="يوجد تخصص بهذا الاسم." />
     <text name="SpecialtyInUse" value="هذا التخصص مستخدم. يمكنك إيقافه بدلاً من حذفه." />
+    <text name="GeoUnitParentInvalid" value="مستوى الوحدة الأعلى غير صحيح." />
+    <text name="GeoUnitNameAlreadyExists" value="توجد وحدة بهذا الاسم في نفس المكان." />
+    <text name="GeoUnitHasChildren" value="هذه الوحدة تحتوي على وحدات تابعة. يمكنك إيقافها بدلاً من حذفها." />
+    <text name="GeoUnitInUse" value="هذه الوحدة مستخدمة. يمكنك إيقافها بدلاً من حذفها." />
   </texts>
 </localizationDictionary>

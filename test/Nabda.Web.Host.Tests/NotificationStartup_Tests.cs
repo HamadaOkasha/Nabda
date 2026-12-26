@@ -36,6 +36,8 @@ public class NotificationStartup_Tests
         start.Environment["Encryption__PassPhrase"] = Guid.NewGuid().ToString();
         start.Environment["Authentication__JwtBearer__SecurityKey"] = Guid.NewGuid().ToString();
         start.Environment["Notifications__Sms__Provider"] = "";
+        // Checked earlier than the providers. Never created: the start fails first
+        start.Environment["FileStorage__RootPath"] = Path.Combine(Path.GetTempPath(), "nabda-startup-" + Guid.NewGuid().ToString("N"));
 
         using var process = Process.Start(start);
         try

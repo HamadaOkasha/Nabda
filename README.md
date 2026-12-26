@@ -88,6 +88,21 @@ For the IP limits, an IPv6 client is its /64 prefix. Behind a proxy that termina
 
 Each `RateLimiting` group has a `PermitLimit` and a `WindowSeconds`. A request over a limit gets status 429 with a `Retry-After` header. To add a group, add it in `RateLimitingConfigurer` and in the settings. Limits are counted in memory, so each instance of the API counts its own.
 
+## Docker
+
+The API and the client are separate images. `docker/ng/docker-compose.yml` builds both from source and serves the client on http://localhost:4144 and the API on http://localhost:44144. It runs over plain HTTP, for local use only.
+
+Set these variables, then run `docker compose up -d --build` in `docker/ng`. The database must already be migrated, and reachable from the container.
+
+| Variable | Value |
+| --- | --- |
+| `NABDA_DB_CONNECTION` | SQL Server connection string |
+| `NABDA_JWT_KEY` | Signing key, at least 32 characters |
+| `NABDA_ENCRYPTION_PASSPHRASE` | Pass phrase for encrypted settings |
+| `NABDA_INITIAL_ADMIN_PASSWORD` | Password of the admin users that seeding creates |
+
+The API listens on port 8080 in its container and runs without root rights. The client reads the addresses in `docker/ng/appconfig.json`.
+
 ## Solution structure
 
 | Project | Role | Contains |
@@ -398,8 +413,6 @@ Each heading links to the full documentation.
 
 ## Known issues
 
-- `test/Nabda.Web.Tests` does not compile, because it references a `Nabda.Web.Mvc` project that is not in this repository. It is not part of `Nabda.sln`.
-- The scripts in `build/`, the `docker/mvc` setup and `rename.ps1` refer to folders that do not exist here.
 - `Nabda.Web.Core` and `Nabda.Web.Host` are limited to C# 7.2 by `LangVersion`.
 
 ## Screenshots

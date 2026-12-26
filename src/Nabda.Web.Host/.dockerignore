@@ -1,14 +1,11 @@
+# Build context of Dockerfile.client
+.angular
 .env
-.git
-.gitignore
 .vs
 .vscode
-*/bin
-*/obj
-*/node_modules
-*/dist
-*/.git
-*/.idea
-*/.vs
-*/.vscode
-**/.toolstarget
+App_Data
+appsettings*.json
+bin
+obj
+node_modules
+wwwroot/dist

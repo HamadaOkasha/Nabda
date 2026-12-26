@@ -3,6 +3,7 @@ using Abp.AspNetCore.Dependency;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.Hosting;
+using Nabda.SqlTests;
 using Nabda.Web.Host.Startup;
 using Shouldly;
 using System;
@@ -14,7 +15,7 @@ using System.Text.Json;
 using System.Threading.Tasks;
 using Xunit;
 
-namespace Nabda.SqlTests;
+namespace Nabda.Api.Tests;
 
 public class TenantResolution_Tests : IClassFixture<ApiFixture>
 {

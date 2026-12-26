@@ -8,14 +8,9 @@
     <ProjectReference Include="..\..\src\Nabda.EntityFrameworkCore\Nabda.EntityFrameworkCore.csproj" />
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="..\..\src\Nabda.Web.Host\Nabda.Web.Host.csproj" />
-  </ItemGroup>
-  <ItemGroup>
     <Compile Include="..\Nabda.Tests\Isolation\SampleEntities.cs" Link="SampleEntities.cs" />
-    <None Include="..\..\src\Nabda.Web.Host\log4net.Production.config" Link="log4net.Production.config" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
   <ItemGroup>
-    <PackageReference Include="Microsoft.AspNetCore.TestHost" Version="10.0.0" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.0" />
     <PackageReference Include="Shouldly" Version="4.3.0" />
     <PackageReference Include="xunit" Version="2.9.3" />

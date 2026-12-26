@@ -69,6 +69,12 @@ Tests that need real locks, indexes or SQL are in `test/Nabda.SqlTests`. They cr
 dotnet test test/Nabda.SqlTests/Nabda.SqlTests.csproj
 ```
 
+Tests that start the whole API are in `test/Nabda.Api.Tests`, with the same database rules. They have their own project, and so their own process, because ABP keeps static state and the API reads its settings from environment variables.
+
+```bash
+dotnet test test/Nabda.Api.Tests/Nabda.Api.Tests.csproj
+```
+
 ## Health checks, HTTPS and rate limits
 
 `GET /health/live` answers when the process runs, and `GET /health/ready` when the host database can be reached too. Both are anonymous, return only `Healthy` or `Unhealthy` (status 503), work over plain HTTP and are not rate limited.

@@ -1,10 +1,6 @@
 ﻿using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.Infrastructure;
-using Microsoft.EntityFrameworkCore.Metadata;
-using Microsoft.EntityFrameworkCore.Migrations;
 using Nabda.EntityFrameworkCore;
-using Nabda.Tests.Isolation;
 using System;
 using System.Threading.Tasks;
 
@@ -47,29 +43,6 @@ public class SqlTestDatabase
 
         await using var context = new NabdaDbContext(options.Options);
         await context.Database.MigrateAsync();
-    }
-
-    /// <summary>Creates the tables of the test-only entities, which have no migration.</summary>
-    public async Task CreateSampleTablesAsync()
-    {
-        var withoutSamples = new DbContextOptionsBuilder<NabdaDbContext>();
-        NabdaDbContextConfigurer.Configure(withoutSamples, ConnectionString);
-
-        var withSamples = new DbContextOptionsBuilder<NabdaDbContext>();
-        NabdaDbContextConfigurer.Configure(withSamples, ConnectionString);
-        withSamples.ReplaceService<IModelCustomizer, SampleModelCustomizer>();
-
-        await using var before = new NabdaDbContext(withoutSamples.Options);
-        await using var after = new NabdaDbContext(withSamples.Options);
-
-        var operations = after.GetService<IMigrationsModelDiffer>().GetDifferences(
-            before.GetService<IDesignTimeModel>().Model.GetRelationalModel(),
-            after.GetService<IDesignTimeModel>().Model.GetRelationalModel());
-
-        foreach (var command in after.GetService<IMigrationsSqlGenerator>().Generate(operations))
-        {
-            await after.Database.ExecuteSqlRawAsync(command.CommandText);
-        }
     }
 
     public async Task DropAsync()

@@ -25,6 +25,8 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Nabda.SqlTests", "test\Nabd
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Nabda.Web.Host.Tests", "test\Nabda.Web.Host.Tests\Nabda.Web.Host.Tests.csproj", "{55EAABDA-CE58-4933-B3D2-F566BF0CA702}"
 EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Nabda.Api.Tests", "test\Nabda.Api.Tests\Nabda.Api.Tests.csproj", "{B7E5A1C2-3D4F-4E8A-9C61-5A2B7D9E4F10}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -67,6 +69,10 @@ Global
 		{55EAABDA-CE58-4933-B3D2-F566BF0CA702}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{55EAABDA-CE58-4933-B3D2-F566BF0CA702}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{55EAABDA-CE58-4933-B3D2-F566BF0CA702}.Release|Any CPU.Build.0 = Release|Any CPU
+		{B7E5A1C2-3D4F-4E8A-9C61-5A2B7D9E4F10}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{B7E5A1C2-3D4F-4E8A-9C61-5A2B7D9E4F10}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{B7E5A1C2-3D4F-4E8A-9C61-5A2B7D9E4F10}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{B7E5A1C2-3D4F-4E8A-9C61-5A2B7D9E4F10}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -81,6 +87,7 @@ Global
 		{E0580562-F8F2-4EBB-B07A-ABFC6F2C314F} = {AFAA0841-BD93-466F-B8F4-FB4EEC86F1FC}
 		{61B0535A-035A-4853-8D34-4872FF5E0DA6} = {F10AA149-2626-486E-85BB-9CD5365F3016}
 		{55EAABDA-CE58-4933-B3D2-F566BF0CA702} = {F10AA149-2626-486E-85BB-9CD5365F3016}
+		{B7E5A1C2-3D4F-4E8A-9C61-5A2B7D9E4F10} = {F10AA149-2626-486E-85BB-9CD5365F3016}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {9A55C749-0BFF-4EFD-8499-12A2CB3B5B07}

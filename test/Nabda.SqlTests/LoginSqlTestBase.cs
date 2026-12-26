@@ -11,7 +11,7 @@ using System.Threading.Tasks;
 namespace Nabda.SqlTests;
 
 /// <summary>
-/// Users and clinics for the login tests, and a clock the test controls. The tests of the collection
+/// Users and clinics for the login tests, and a clock the test controls. The tests of this project
 /// run one after the other, so replacing the global clock is safe.
 /// </summary>
 public abstract class LoginSqlTestBase : NabdaSqlTestBase, IDisposable

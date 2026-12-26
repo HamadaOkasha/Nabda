@@ -12,12 +12,14 @@ services:
       App__ServerRootAddress: "http://localhost:44144/"
       App__ClientRootAddress: "http://localhost:4144/"
       App__CorsOrigins: "http://localhost:4144"
+      FileStorage__RootPath: "/nabda-files"
       TZ: "America/Toronto"
       Kestrel__Endpoints__Http__Url: "http://+:80"
     ports:
       - "44144:80"
     volumes:
       - "./Host-Logs:/app/App_Data/Logs"
+      - "./Host-Files:/nabda-files" # back up together with the database
     restart: always
 
   abp_ng:

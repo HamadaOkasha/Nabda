@@ -8,15 +8,19 @@ using Abp.Modules;
 using Abp.Reflection.Extensions;
 using Abp.Runtime.Security;
 using Abp.Zero.Configuration;
+using Castle.MicroKernel.Registration;
 using Nabda.Auditing;
 using Nabda.Authentication.JwtBearer;
 using Nabda.Configuration;
 using Nabda.EntityFrameworkCore;
+using Nabda.Files;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.ApplicationParts;
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Hosting;
 using Microsoft.IdentityModel.Tokens;
 using System;
+using System.IO;
 using System.Text;
 
 namespace Nabda
@@ -61,6 +65,18 @@ namespace Nabda
                  );
 
             ConfigureTokenAuth();
+            ConfigureFileStorage();
+        }
+
+        private void ConfigureFileStorage()
+        {
+            var options = FileStorageOptions.Create(
+                _appConfiguration[FileStorageOptions.RootPathKey],
+                _env.IsDevelopment(),
+                _env.ContentRootPath,
+                _env.WebRootPath ?? Path.Combine(_env.ContentRootPath, "wwwroot"));
+
+            IocManager.IocContainer.Register(Component.For<FileStorageOptions>().Instance(options));
         }
 
         private void ConfigureTokenAuth()

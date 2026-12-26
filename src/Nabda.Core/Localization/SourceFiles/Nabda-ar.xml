@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<localizationDictionary culture="ar">
+  <texts>
+    <text name="FileIsEmpty" value="الملف فارغ." />
+    <text name="FileIsTooLarge{0}" value="حجم الملف أكبر من {0} ميجابايت." />
+    <text name="FileTypeNotAllowed" value="نوع الملف غير مقبول. ارفع صورة JPG أو PNG، أو ملف PDF حيث تُقبل المستندات." />
+  </texts>
+</localizationDictionary>

@@ -50,6 +50,7 @@ export class CreateTenantDialogComponent extends AppComponentBase implements OnI
             },
             () => {
                 this.saving = false;
+                this.cd.markForCheck();
             }
         );
     }

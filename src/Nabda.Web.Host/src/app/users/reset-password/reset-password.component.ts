@@ -1,4 +1,4 @@
-import { Component, OnInit, Injector } from '@angular/core';
+import { Component, OnInit, Injector, ChangeDetectorRef } from '@angular/core';
 import { AppComponentBase } from '@shared/app-component-base';
 import { UserServiceProxy, ResetPasswordDto } from '@shared/service-proxies/service-proxies';
 import { BsModalRef } from 'ngx-bootstrap/modal';
@@ -28,7 +28,8 @@ export class ResetPasswordDialogComponent extends AppComponentBase implements On
     constructor(
         injector: Injector,
         private _userService: UserServiceProxy,
-        public bsModalRef: BsModalRef
+        public bsModalRef: BsModalRef,
+        private cd: ChangeDetectorRef
     ) {
         super(injector);
     }
@@ -42,6 +43,7 @@ export class ResetPasswordDialogComponent extends AppComponentBase implements On
             (b % 36).toString(36)
         ).join('');
         this.isLoading = false;
+        this.cd.markForCheck();
     }
 
     public resetPassword(): void {
@@ -53,6 +55,7 @@ export class ResetPasswordDialogComponent extends AppComponentBase implements On
             },
             () => {
                 this.isLoading = false;
+                this.cd.markForCheck();
             }
         );
     }

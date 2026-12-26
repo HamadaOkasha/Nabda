@@ -62,7 +62,6 @@
     <text name="NewPassword" value="كلمة المرور الجديدة" />
     <text name="ConfirmNewPassword" value="تأكيد كلمة المرور الجديدة" />
     <text name="PasswordsDoNotMatch" value="كلمتا المرور غير متطابقتين" />
-    <text name="PasswordsMustBeAtLeast8CharactersContainLowercaseUppercaseNumber" value="يجب ألا تقل كلمة المرور عن 8 أحرف، وأن تحتوي على حرف صغير وحرف كبير ورقم" />
     <text name="UserDeleteWarningMessage" value="سيتم حذف المستخدم {0}." />
     <text name="RoleDeleteWarningMessage" value="سيتم حذف الدور {0} وإزالته من جميع المستخدمين المرتبطين به." />
     <text name="TenantDeleteWarningMessage" value="سيتم حذف العيادة {0}." />

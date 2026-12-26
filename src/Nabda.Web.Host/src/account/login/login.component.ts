@@ -1,4 +1,4 @@
-import { Component, Injector } from '@angular/core';
+import { Component, Injector, ChangeDetectorRef } from '@angular/core';
 import { AbpSessionService } from 'abp-ng2-module';
 import { AppComponentBase } from '@shared/app-component-base';
 import { accountModuleAnimation } from '@shared/animations/routerTransition';
@@ -19,7 +19,8 @@ export class LoginComponent extends AppComponentBase {
     constructor(
         injector: Injector,
         public authService: AppAuthService,
-        private _sessionService: AbpSessionService
+        private _sessionService: AbpSessionService,
+        private cd: ChangeDetectorRef
     ) {
         super(injector);
     }
@@ -30,6 +31,9 @@ export class LoginComponent extends AppComponentBase {
 
     login(): void {
         this.submitting = true;
-        this.authService.authenticate(() => (this.submitting = false));
+        this.authService.authenticate(() => {
+            this.submitting = false;
+            this.cd.markForCheck();
+        });
     }
 }

@@ -32,38 +32,57 @@ export class AppInitializer {
             return new Promise<boolean>((resolve, reject) => {
                 AppConsts.appBaseHref = this.getBaseHref();
                 const appBaseUrl = this.getDocumentOrigin() + AppConsts.appBaseHref;
-                this.getApplicationConfig(appBaseUrl, () => {
-                    this.getUserConfiguration(() => {
+                // Without an answer (429, server down) say so and offer a retry, instead of an endless spinner
+                const fail = (error: unknown) => {
+                    abp.ui.clearBusy();
+                    this.showStartupError();
+                    reject(error);
+                };
+
+                this.getApplicationConfig(appBaseUrl, fail, () => {
+                    this.getUserConfiguration(fail, () => {
                         abp.event.trigger('abp.dynamicScriptsInitialized');
                         // do not use constructor injection for AppSessionService
                         const appSessionService = this._injector.get(AppSessionService);
-                        appSessionService.init().then(
-                            (result) => {
-                                abp.ui.clearBusy();
-                                if (this.shouldLoadLocale()) {
-                                    const angularLocale = this.convertAbpLocaleToAngularLocale(
-                                        abp.localization.currentLanguage.name
-                                    );
-                                    import(`../node_modules/@angular/common/locales/${angularLocale}.js`).then(
-                                        (module) => {
-                                            registerLocaleData(module.default);
-                                            resolve(result);
-                                        },
-                                        reject
-                                    );
-                                } else {
+                        appSessionService.init().then((result) => {
+                            abp.ui.clearBusy();
+                            if (this.shouldLoadLocale()) {
+                                const angularLocale = this.convertAbpLocaleToAngularLocale(
+                                    abp.localization.currentLanguage.name
+                                );
+                                import(`../node_modules/@angular/common/locales/${angularLocale}.js`).then((module) => {
+                                    registerLocaleData(module.default);
                                     resolve(result);
-                                }
-                            },
-                            (err) => {
-                                abp.ui.clearBusy();
-                                reject(err);
+                                }, reject);
+                            } else {
+                                resolve(result);
                             }
-                        );
+                        }, fail);
                     });
                 });
             });
         };
+    }
+
+    /** The localization texts may not have arrived, so both languages are written here. */
+    private showStartupError(): void {
+        const isArabic = document.documentElement.lang !== 'en';
+
+        const message = document.createElement('p');
+        message.textContent = isArabic
+            ? 'تعذّر تحميل التطبيق. يرجى المحاولة مرة أخرى بعد قليل.'
+            : 'The application could not be loaded. Please try again in a moment.';
+
+        const retry = document.createElement('button');
+        retry.className = 'btn btn-primary';
+        retry.textContent = isArabic ? 'إعادة المحاولة' : 'Try again';
+        retry.onclick = () => location.reload();
+
+        const box = document.createElement('div');
+        box.className = 'startup-error text-center p-5';
+        box.setAttribute('role', 'alert');
+        box.append(message, retry);
+        document.body.append(box);
     }
 
     private getBaseHref(): string {
@@ -113,7 +132,7 @@ export class AppInitializer {
         return abp.timing.localClockProvider;
     }
 
-    private getUserConfiguration(callback: () => void): void {
+    private getUserConfiguration(fail: (error: unknown) => void, callback: () => void): void {
         const cookieLangValue = abp.utils.getCookieValue('Abp.Localization.CultureName');
         const token = abp.auth.getToken();
 
@@ -130,65 +149,74 @@ export class AppInitializer {
             .get<any>(`${AppConsts.remoteServiceBaseUrl}/AbpUserConfiguration/GetAll`, {
                 headers: requestHeaders,
             })
-            .subscribe((response) => {
-                const result = response.result;
+            .subscribe({
+                error: fail,
+                next: (response) => {
+                    const result = response.result;
 
-                _merge(abp, result);
+                    _merge(abp, result);
 
-                abp.clock.provider = this.getCurrentClockProvider(result.clock.provider);
+                    abp.clock.provider = this.getCurrentClockProvider(result.clock.provider);
 
-                const language = abp.localization.currentLanguage.name;
-                applyLanguageDirection(language);
-                // Keeps the next first paint right, also when the language comes from the user's saved setting
-                rememberLanguage(language);
+                    const language = abp.localization.currentLanguage.name;
+                    applyLanguageDirection(language);
+                    // Keeps the next first paint right, also when the language comes from the user's saved setting
+                    rememberLanguage(language);
 
-                // Western digits (0-9) in Arabic too
-                moment.updateLocale('ar', { postformat: (text: string) => text });
-                moment.locale(language);
+                    // Western digits (0-9) in Arabic too
+                    moment.updateLocale('ar', { postformat: (text: string) => text });
+                    moment.locale(language);
 
-                if (abp.clock.provider.supportsMultipleTimezone) {
-                    moment.tz.setDefault(abp.timing.timeZoneInfo.iana.timeZoneId);
-                }
+                    if (abp.clock.provider.supportsMultipleTimezone) {
+                        moment.tz.setDefault(abp.timing.timeZoneInfo.iana.timeZoneId);
+                    }
 
-                callback();
+                    callback();
+                },
             });
     }
 
-    private getApplicationConfig(appRootUrl: string, callback: () => void) {
+    private getApplicationConfig(appRootUrl: string, fail: (error: unknown) => void, callback: () => void) {
         this._httpClient
             .get<any>(`${appRootUrl}assets/${environment.appConfig}`, {
                 headers: {
                     'Abp-TenantId': `${abp.multiTenancy.getTenantIdCookie()}`,
                 },
             })
-            .subscribe((response) => {
-                AppConsts.appBaseUrl = response.appBaseUrl;
-                AppConsts.remoteServiceBaseUrl = response.remoteServiceBaseUrl;
-                AppConsts.localeMappings = response.localeMappings;
+            .subscribe({
+                error: fail,
+                next: (response) => {
+                    AppConsts.appBaseUrl = response.appBaseUrl;
+                    AppConsts.remoteServiceBaseUrl = response.remoteServiceBaseUrl;
+                    AppConsts.localeMappings = response.localeMappings;
 
-                // Find tenant from subdomain
-                let tenancyName = this.resolveTenancyName(response.appBaseUrl);
+                    // Find tenant from subdomain
+                    let tenancyName = this.resolveTenancyName(response.appBaseUrl);
 
-                if (tenancyName == null) {
-                    callback();
-                } else {
-                    this.ConfigureTenantIdCookie(tenancyName, callback);
-                }
+                    if (tenancyName == null) {
+                        callback();
+                    } else {
+                        this.ConfigureTenantIdCookie(tenancyName, fail, callback);
+                    }
+                },
             });
     }
 
-    private ConfigureTenantIdCookie(tenancyName: string, callback: () => void) {
+    private ConfigureTenantIdCookie(tenancyName: string, fail: (error: unknown) => void, callback: () => void) {
         let accountServiceProxy: AccountServiceProxy = this._injector.get(AccountServiceProxy);
         let input = new IsTenantAvailableInput();
         input.tenancyName = tenancyName;
 
-        accountServiceProxy.isTenantAvailable(input).subscribe((result: IsTenantAvailableOutput) => {
-            if (result.state === TenantAvailabilityState._1) {
-                // Available
-                abp.multiTenancy.setTenantIdCookie(result.tenantId);
-            }
+        accountServiceProxy.isTenantAvailable(input).subscribe({
+            error: fail,
+            next: (result: IsTenantAvailableOutput) => {
+                if (result.state === TenantAvailabilityState._1) {
+                    // Available
+                    abp.multiTenancy.setTenantIdCookie(result.tenantId);
+                }
 
-            callback();
+                callback();
+            },
         });
     }
 

@@ -98,6 +98,7 @@ export class EditRoleDialogComponent extends AppComponentBase implements OnInit 
             },
             () => {
                 this.saving = false;
+                this.cd.markForCheck();
             }
         );
     }

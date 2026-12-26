@@ -97,6 +97,7 @@ F-04 has not been tried. If a package blocks Angular 21, stop at the highest ver
 | T-04 | Separate logins for the portal and patients, with refresh tokens | Access tokens last 15 minutes. Refresh tokens can be revoked and are replaced on use. A person with several clinics chooses after the password is verified. A wrong password never reveals whether an account or clinic exists | F-07 |
 | T-05 | Remove per-tenant databases | The connection string field is gone from the API and screens. The migrator handles one database | F-02 |
 | T-06 | Permissions and roles from section 3 | A test covers every permission. Receptionists start with none | F-07 |
+| T-07 | Forgotten password by phone code, and protection against deliberate lockout | A new password ends all sessions of the account. No answer shows whether a phone has an account. Wrong passwords typed by a stranger do not lock the owner out on their own device | T-04, P-04 |
 
 ## 6. Phase 3: Platform foundation
 

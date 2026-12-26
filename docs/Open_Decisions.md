@@ -88,7 +88,7 @@ These come from the plan for phase 4. Each needs an answer before doctors can re
 | | |
 |---|---|
 | **Question** | What is the most we may spend on messages in a day? May we show an "I am not a robot" check? One is recommended before public booking opens |
-| **For now** | At most 300 verification messages an hour on the whole platform, with a warning at half. No robot check |
+| **For now** | At most 300 verification messages an hour and 2,000 a day on the whole platform, and 10 a day for each phone, with a warning at half of the hourly limit. Outside development, no code is sent to an anonymous visitor until a robot check service is set up |
 | **Needed before** | Launch |
 
 ## 10. Monthly message allowance
@@ -107,6 +107,33 @@ These come from the plan for phase 4. Each needs an answer before doctors can re
 | **Question** | What does each plan cost per month? Is the trial free, and for how long? |
 | **For now** | Not set. Ask 5 to 10 doctors what they pay today |
 | **Needed before** | The first trial doctor is activated |
+
+## 12. Scheduling
+
+These come from the plan for phases 5 to 7. The code uses the choice under "For now".
+
+| Question | For now |
+|---|---|
+| Which places in a session are kept for the clinic itself? | The last ones. A long gap after an online booking may still reach into the next session's reserved place |
+| Is travel time needed between two branches on the same day? | No |
+| How early must a patient book, and how far ahead? | At least 60 minutes before, up to 30 days ahead |
+| May reception add a patient to a full session? | No |
+| May the same service cost more in one branch than in another? | No |
+| May a patient book a date after the doctor's licence expires? | Yes, if the licence is valid on the day they book |
+| A Thursday session runs until 02:00 and the doctor takes Friday off. Is the part after midnight cancelled? | No. Leave without times cancels the sessions that start on those days |
+| Leave covers part of a session with a fixed number of patients. Does the number go down? | No. The doctor changes it |
+
+## 13. Plans and payments
+
+These come from the plan for phases 8 and 9. None is needed for the trial.
+
+| Question | For now |
+|---|---|
+| Does booking continue while a renewal receipt, sent before expiry, waits for review? | No |
+| What does an upgrade in the middle of a month cost? | The full price difference, with the same end date |
+| May a doctor who was finally rejected apply again? | Only through platform staff |
+| May a doctor leave with a refund before approval? | Platform staff decide |
+| Must different people confirm payments and approve doctors? | No, but both names are recorded |
 
 ## Decided
 

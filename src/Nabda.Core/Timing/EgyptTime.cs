@@ -22,8 +22,7 @@ public static class EgyptTime
                 continue;
             }
 
-            // Egypt brought daylight saving back in 2023. Older data would shift every summer booking by an hour.
-            if (zone.GetUtcOffset(new DateTime(2024, 7, 1, 12, 0, 0, DateTimeKind.Utc)) != TimeSpan.FromHours(3))
+            if (!IsUpToDate(zone))
             {
                 throw new InvalidOperationException(
                     $"The time zone data for '{id}' is out of date. Update the operating system or the tzdata package.");
@@ -34,6 +33,19 @@ public static class EgyptTime
 
         throw new InvalidOperationException(
             $"No time zone data for Egypt ({string.Join(", ", ids)}). Install the tzdata package or the Windows time zones.");
+    }
+
+    /// <summary>
+    /// Egypt brought daylight saving back in 2023. Older data would shift every summer booking by an hour,
+    /// and data with a wrong end date would do the same for the last days of summer.
+    /// </summary>
+    public static bool IsUpToDate(TimeZoneInfo zone)
+    {
+        return new[]
+        {
+            new DateTime(2024, 7, 1, 12, 0, 0, DateTimeKind.Utc),
+            new DateTime(2024, 10, 31, 12, 0, 0, DateTimeKind.Utc)
+        }.All(summer => zone.GetUtcOffset(summer) == TimeSpan.FromHours(3));
     }
 
     public static DateTime ToLocal(DateTime utc)

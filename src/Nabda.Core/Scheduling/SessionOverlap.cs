@@ -10,7 +10,7 @@ public static class SessionOverlap
     /// <summary>
     /// Compares wall clock times, including a session that runs past midnight into the next day's session.
     /// Cancelled occurrences are ignored only when one of the two is a one date session, so that an extra
-    /// session can replace a cancelled one. Check again when an exception is deleted.
+    /// session can replace a cancelled one. Check again when an exception is edited or deleted.
     /// </summary>
     public static bool Overlaps(ScheduleSession first, ScheduleSession second, IReadOnlyCollection<ScheduleException> exceptions)
     {

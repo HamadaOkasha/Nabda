@@ -14,6 +14,8 @@ public class ScheduleSession : FullAuditedEntity<int>, IMayHaveTenant
 {
     public const int MinSlotMinutes = 5;
     public const int MaxSlotMinutes = 240;
+    public static readonly DateOnly MinDate = new(2000, 1, 1);
+    public static readonly DateOnly MaxDate = new(2100, 12, 31);
 
     public int? TenantId { get; set; }
 
@@ -101,7 +103,7 @@ public class ScheduleSession : FullAuditedEntity<int>, IMayHaveTenant
             return ScheduleError.EqualTimes;
         }
 
-        if (ValidTo < ValidFrom)
+        if (ValidFrom < MinDate || ValidFrom > MaxDate || ValidTo < ValidFrom || ValidTo > MaxDate)
         {
             return ScheduleError.InvalidDateRange;
         }

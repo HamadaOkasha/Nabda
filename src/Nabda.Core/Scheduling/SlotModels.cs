@@ -58,8 +58,9 @@ public record SlotRequest
     public IReadOnlyCollection<ScheduleException> Exceptions { get; init; } = [];
 
     /// <summary>
-    /// Of this doctor in all branches, from the day before the first date to the day after the last one.
-    /// Leave out the hold that is being confirmed.
+    /// Of this doctor in all branches: every row whose session date is in the asked range, starting a day
+    /// early (walk-ins have no time, so only the date finds them), and every row whose UTC interval touches
+    /// that range. Leave out the hold that is being confirmed.
     /// </summary>
     public IReadOnlyCollection<SlotBooking> Bookings { get; init; } = [];
 

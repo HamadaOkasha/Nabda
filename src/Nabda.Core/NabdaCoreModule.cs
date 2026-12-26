@@ -19,6 +19,9 @@ public class NabdaCoreModule : AbpModule
 {
     public override void PreInitialize()
     {
+        // A host without current time zone data for Egypt must not start.
+        _ = EgyptTime.Zone;
+
         Configuration.Auditing.IsEnabledForAnonymousUsers = true;
 
         // Declare entity types

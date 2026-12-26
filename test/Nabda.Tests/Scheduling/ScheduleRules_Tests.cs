@@ -41,6 +41,25 @@ public class ScheduleRules_Tests
     }
 
     [Fact]
+    public void Extreme_Or_Missing_Dates_Are_An_Error()
+    {
+        ScheduleError? Error(DateOnly from, DateOnly? to)
+        {
+            var session = Session("09:00", "12:00");
+            session.ValidFrom = from;
+            session.ValidTo = to;
+            return session.GetError();
+        }
+
+        Error(default, null).ShouldBe(ScheduleError.InvalidDateRange);
+        Error(DateOnly.MaxValue, null).ShouldBe(ScheduleError.InvalidDateRange);
+        Error(new DateOnly(1999, 12, 31), null).ShouldBe(ScheduleError.InvalidDateRange);
+        Error(new DateOnly(2101, 1, 1), null).ShouldBe(ScheduleError.InvalidDateRange);
+        Error(Monday, DateOnly.MaxValue).ShouldBe(ScheduleError.InvalidDateRange);
+        Error(new DateOnly(2000, 1, 1), new DateOnly(2100, 12, 31)).ShouldBeNull();
+    }
+
+    [Fact]
     public void Exception_And_Settings_Rules()
     {
         var exception = new ScheduleException { FromDate = Monday, ToDate = Monday.AddDays(-1) };

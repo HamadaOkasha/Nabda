@@ -34,6 +34,22 @@ public class EgyptTime_Tests
         EgyptTime.FindZone(id).ShouldNotBeNull();
     }
 
+    [Theory]
+    [InlineData(31, true)]
+    [InlineData(30, false)]
+    public void Rejects_Data_That_Ends_Summer_Time_Early(int lastSummerDay, bool upToDate)
+    {
+        var rule = TimeZoneInfo.AdjustmentRule.CreateAdjustmentRule(
+            new DateTime(2024, 1, 1),
+            new DateTime(2024, 12, 31),
+            TimeSpan.FromHours(1),
+            TimeZoneInfo.TransitionTime.CreateFixedDateRule(new DateTime(1, 1, 1, 0, 0, 0), 4, 26),
+            TimeZoneInfo.TransitionTime.CreateFixedDateRule(new DateTime(1, 1, 1, 23, 59, 0), 10, lastSummerDay));
+        var zone = TimeZoneInfo.CreateCustomTimeZone("Test", TimeSpan.FromHours(2), "Test", "Test", "Test", [rule]);
+
+        EgyptTime.IsUpToDate(zone).ShouldBe(upToDate);
+    }
+
     [Fact]
     public void Fails_Clearly_Without_Zone_Data()
     {

@@ -13,6 +13,7 @@ public static class SlotCalculator
 {
     public static IReadOnlyList<Slot> GetSlots(SlotRequest request, DateOnly from, DateOnly to)
     {
+        CheckUtc(request);
         var slots = new List<Slot>();
 
         // The day before, for sessions that run past midnight.
@@ -33,15 +34,26 @@ public static class SlotCalculator
     }
 
     /// <summary>
-    /// One place, identified by its start, or by null in a session without start times.
+    /// One place, identified by its start. A null start is a booking without a time: the only kind in
+    /// <see cref="ScheduleMode.DailyCapacity"/>, and a walk-in of the clinic in the other modes.
     /// Returns null when the session does not offer such a place.
     /// </summary>
     public static Slot GetSlot(SlotRequest request, int scheduleSessionId, DateOnly sessionDate, DateTime? startUtc)
     {
-        return request.Sessions
-            .Where(s => s.Id == scheduleSessionId)
-            .SelectMany(s => GetSessionSlots(request, s, sessionDate))
-            .FirstOrDefault(s => s.StartUtc == startUtc);
+        CheckUtc(request);
+
+        var session = request.Sessions.FirstOrDefault(s => s.Id == scheduleSessionId);
+        if (session == null)
+        {
+            return null;
+        }
+
+        if (startUtc == null && request.Channel == SlotChannel.Clinic && IsOffered(request, session, sessionDate))
+        {
+            return GetUntimedSlot(request, new Occurrence(request, session, sessionDate));
+        }
+
+        return GetSessionSlots(request, session, sessionDate).FirstOrDefault(s => s.StartUtc == startUtc);
     }
 
     /// <summary>
@@ -51,6 +63,19 @@ public static class SlotCalculator
     {
         return sessionBookings.Count < limit &&
                (channel == SlotChannel.Clinic || sessionBookings.Count(b => !b.UsesReservedSlot) < limit - reserved);
+    }
+
+    /// <summary>A local time taken for UTC would shift every comparison by hours.</summary>
+    private static void CheckUtc(SlotRequest request)
+    {
+        var times = request.Bookings
+            .SelectMany(b => new[] { b.StartUtc, b.BlockedUntilUtc })
+            .Append(request.NowUtc);
+
+        if (times.Any(t => t != null && t.Value.Kind != DateTimeKind.Utc))
+        {
+            throw new ArgumentException("NowUtc and the booking times must be of kind UTC.", nameof(request));
+        }
     }
 
     private static bool IsOffered(SlotRequest request, ScheduleSession session, DateOnly date)
@@ -113,7 +138,7 @@ public static class SlotCalculator
         {
             reason = SlotUnavailableReason.Away;
         }
-        else if (!HasRoom(session.Capacity ?? 0, session.ClinicReservedSlots, occurrence.Bookings, request.Channel))
+        else if (!HasRoom(occurrence.Limit, session.ClinicReservedSlots, occurrence.Bookings, request.Channel))
         {
             reason = SlotUnavailableReason.Full;
         }
@@ -137,15 +162,7 @@ public static class SlotCalculator
         var duration = TimeSpan.FromMinutes(request.Service.DurationMinutes);
         var buffer = TimeSpan.FromMinutes(request.Service.BufferMinutes);
 
-        // Times skipped in spring are not places.
-        var places = session.GetPlaceOffsets()
-            .Select(offset => occurrence.LocalStart + offset)
-            .Select(local => (Local: local, Utc: EgyptTime.ToUtc(local)))
-            .Where(p => p.Utc != null)
-            .Select(p => (p.Local, Utc: p.Utc.Value))
-            .ToList();
-
-        var limit = session.Mode == ScheduleMode.Duration ? places.Count : session.Capacity ?? 0;
+        var places = occurrence.Places;
         var reserved = Math.Min(session.ClinicReservedSlots, places.Count);
         var reservedFromUtc = reserved > 0 ? places[places.Count - reserved].Utc : DateTime.MaxValue;
 
@@ -189,12 +206,13 @@ public static class SlotCalculator
             {
                 reason = SlotUnavailableReason.Busy;
             }
-            // The buffer may not take a reserved place either.
+            // The buffer may not take a reserved place either. Reservation is per session, so it may still
+            // reach into a reserved place of the next session.
             else if (isOnline && blockedUntilUtc > reservedFromUtc)
             {
                 reason = SlotUnavailableReason.Reserved;
             }
-            else if (!HasRoom(limit, session.ClinicReservedSlots, occurrence.Bookings, request.Channel))
+            else if (!HasRoom(occurrence.Limit, session.ClinicReservedSlots, occurrence.Bookings, request.Channel))
             {
                 reason = SlotUnavailableReason.Full;
             }
@@ -229,6 +247,12 @@ public static class SlotCalculator
         public DateTime LocalStart { get; }
         public DateTime StartUtc { get; }
         public DateTime EndUtc { get; }
+        /// <summary>Start times of the session. Times skipped in spring are not places.</summary>
+        public IReadOnlyList<(DateTime Local, DateTime Utc)> Places { get; }
+
+        /// <summary>How many bookings the session takes.</summary>
+        public int Limit { get; }
+
         public IReadOnlyList<Period> Breaks { get; }
         public IReadOnlyList<Period> Away { get; }
         public bool IsCancelled { get; }
@@ -242,6 +266,14 @@ public static class SlotCalculator
             StartUtc = EgyptTime.ToUtcBoundary(LocalStart);
             EndUtc = EgyptTime.ToUtcBoundary(LocalStart + session.Length);
             _lastBookableDate = EgyptTime.Today(request.NowUtc).AddDays(request.Settings.MaxDaysAhead);
+
+            Places = session.GetPlaceOffsets()
+                .Select(offset => LocalStart + offset)
+                .Select(local => (Local: local, Utc: EgyptTime.ToUtc(local)))
+                .Where(p => p.Utc != null)
+                .Select(p => (p.Local, p.Utc.Value))
+                .ToList();
+            Limit = session.Mode == ScheduleMode.Duration ? Places.Count : session.Capacity ?? 0;
 
             Breaks = session.Breaks
                 .Select(session.GetOffsets)
@@ -288,13 +320,27 @@ public static class SlotCalculator
 
             // For one session the dates and times are read like its breaks. Otherwise they are calendar times,
             // so the neighbouring days can reach into the session too.
-            var localStarts = exception.ScheduleSessionId != null
-                ? [(Date: date, Start: date.ToDateTime(session.StartTime) + (start - session.StartTime))]
-                : new[] { date.AddDays(-1), date, date.AddDays(1) }.Select(d => (Date: d, Start: d.ToDateTime(start)));
+            IEnumerable<DateTime> localStarts;
+            if (exception.ScheduleSessionId == null)
+            {
+                localStarts = new[] { date.AddDays(-1), date, date.AddDays(1) }
+                    .Where(d => d >= exception.FromDate && d <= exception.ToDate)
+                    .Select(d => d.ToDateTime(start));
+            }
+            else if (date >= exception.FromDate && date <= exception.ToDate)
+            {
+                // The period may start after the session does, or before it: a day earlier.
+                var sessionStart = date.ToDateTime(session.StartTime);
+                var later = sessionStart + (start - session.StartTime);
+                localStarts = new[] { later.AddDays(-1), later }
+                    .Where(s => s < sessionStart + session.Length && s + length > sessionStart);
+            }
+            else
+            {
+                localStarts = [];
+            }
 
-            return localStarts
-                .Where(s => s.Date >= exception.FromDate && s.Date <= exception.ToDate)
-                .Select(s => ToPeriod(s.Start, s.Start + length));
+            return localStarts.Select(s => ToPeriod(s, s + length));
         }
 
         private static Period ToPeriod(DateTime localFrom, DateTime localTo)

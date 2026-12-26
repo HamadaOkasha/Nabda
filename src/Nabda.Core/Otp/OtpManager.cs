@@ -8,6 +8,7 @@ using Nabda.Configuration;
 using Nabda.Locking;
 using Nabda.Notifications;
 using Nabda.Validation;
+using Nabda.Web;
 using System;
 using System.Linq;
 using System.Linq.Expressions;
@@ -34,6 +35,7 @@ namespace Nabda.Otp;
 public class OtpManager : DomainService
 {
     private static readonly TimeSpan Hour = TimeSpan.FromHours(1);
+    private static readonly TimeSpan Day = TimeSpan.FromDays(1);
 
     private readonly IOtpCodeRepository _codes;
     private readonly IAppLock _appLock;
@@ -96,7 +98,7 @@ public class OtpManager : DomainService
             Phone = phone,
             Purpose = purpose,
             ReferenceId = referenceId,
-            ClientIp = _clientInfo.ClientIpAddress
+            ClientIp = ClientAddresses.GetKey(_clientInfo.ClientIpAddress)
         };
         otp.CodeHash = HashCode(otp.PublicId, phone, purpose, code);
         var text = L("OtpMessage", code);
@@ -109,12 +111,27 @@ public class OtpManager : DomainService
             return new OtpRequestResult(OtpRequestStatus.LimitReached, ResendAfterSeconds: Seconds(wait));
         }
 
-        await RaiseAlertsAsync();
+        var result = await SendAsync(otp, text, resend);
 
         try
         {
+            await RaiseAlertsAsync();
+        }
+        catch (Exception exception)
+        {
+            // The code is already on its way, so the caller must get its reference.
+            Logger.Warn($"OTP alerts could not be raised: {exception.GetType().Name}.");
+        }
+
+        return result;
+    }
+
+    private async Task<OtpRequestResult> SendAsync(OtpCode otp, string text, TimeSpan resend)
+    {
+        try
+        {
             await _notifications.SendAsync(
-                NotificationChannel.Sms, phone, null, text, timeout: SendTimeout);
+                NotificationChannel.Sms, otp.Phone, null, text, timeout: SendTimeout);
         }
         catch (Exception exception)
         {
@@ -216,6 +233,8 @@ public class OtpManager : DomainService
             // A failed send waives this wait, but not the hourly limit.
             await WaitAsync(c => c.Phone == otp.Phone && c.SendFailedAt == null, resend, 1, now),
             await WaitAsync(c => c.Phone == otp.Phone, Hour, await GetAsync(AppSettingNames.OtpPerPhonePerHour), now));
+        wait = Max(wait, await WaitAsync(
+            c => c.Phone == otp.Phone, Day, await GetAsync(AppSettingNames.OtpPerPhonePerDay), now));
         if (wait > TimeSpan.Zero)
         {
             return wait;
@@ -225,16 +244,14 @@ public class OtpManager : DomainService
         await _appLock.AcquireAsync("Otp:Platform");
         now = Clock.Now;
 
-        if (otp.ClientIp != null)
-        {
-            wait = Max(
-                await WaitAsync(c => c.ClientIp == otp.ClientIp, TimeSpan.FromMinutes(1),
-                    await GetAsync(AppSettingNames.OtpPerIpPerMinute), now),
-                await WaitAsync(c => c.ClientIp == otp.ClientIp, Hour,
-                    await GetAsync(AppSettingNames.OtpPerIpPerHour), now));
-        }
+        wait = Max(
+            await WaitAsync(c => c.ClientIp == otp.ClientIp, TimeSpan.FromMinutes(1),
+                await GetAsync(AppSettingNames.OtpPerIpPerMinute), now),
+            await WaitAsync(c => c.ClientIp == otp.ClientIp, Hour,
+                await GetAsync(AppSettingNames.OtpPerIpPerHour), now));
 
         wait = Max(wait, await WaitAsync(c => true, Hour, await GetAsync(AppSettingNames.OtpPlatformPerHour), now));
+        wait = Max(wait, await WaitAsync(c => true, Day, await GetAsync(AppSettingNames.OtpPlatformPerDay), now));
         if (wait > TimeSpan.Zero)
         {
             return wait;

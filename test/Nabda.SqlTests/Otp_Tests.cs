@@ -52,7 +52,8 @@ public class Otp_Tests : NabdaSqlTestBase, IAsyncLifetime
         Clock.Provider = _clock;
         _script.Reset();
         _logger.Lines.Clear();
-        _client.ClientIpAddress = null;
+        _client.ClientIpAddress = "198.51.100.1";
+        _alert.Failure = null;
         _alert.HalfUsed.Clear();
         _alert.FewVerified.Clear();
 
@@ -302,6 +303,70 @@ public class Otp_Tests : NabdaSqlTestBase, IAsyncLifetime
 
         _client.ClientIpAddress = "203.0.113.8";
         (await SendAsync(PhoneNumber(901))).Status.ShouldBe(OtpRequestStatus.Sent);
+    }
+
+    [Theory]
+    [InlineData("2001:db8:1:2::1", "2001:db8:1:2:ffff:ffff:ffff:ffff", true)]
+    [InlineData("2001:db8:1:2::1", "2001:db8:1:3::1", false)]
+    [InlineData("203.0.113.9", "::ffff:203.0.113.9", true)]
+    [InlineData(null, null, true)] // Requests without an address share one limit
+    public async Task Addresses_Should_Share_A_Limit_By_Network(string first, string second, bool shared)
+    {
+        _client.ClientIpAddress = first;
+        for (var i = 0; i < 5; i++)
+        {
+            (await SendAsync(PhoneNumber(i))).Status.ShouldBe(OtpRequestStatus.Sent);
+        }
+
+        _client.ClientIpAddress = second;
+
+        (await SendAsync(PhoneNumber(5))).Status.ShouldBe(
+            shared ? OtpRequestStatus.LimitReached : OtpRequestStatus.Sent);
+    }
+
+    [Fact]
+    public async Task A_Phone_Should_Get_Ten_Codes_A_Day()
+    {
+        for (var i = 0; i < 10; i++)
+        {
+            (await SendAsync(Phone)).Status.ShouldBe(OtpRequestStatus.Sent);
+            _clock.Now += TimeSpan.FromMinutes(15);
+        }
+
+        var eleventh = await SendAsync(Phone);
+        eleventh.Status.ShouldBe(OtpRequestStatus.LimitReached);
+        eleventh.ResendAfterSeconds.ShouldBe((24 * 60 - 150) * 60);
+
+        _clock.Now += TimeSpan.FromSeconds(eleventh.ResendAfterSeconds);
+        (await SendAsync(Phone)).Status.ShouldBe(OtpRequestStatus.Sent);
+    }
+
+    [Fact]
+    public async Task The_Platform_Should_Send_Two_Thousand_Codes_A_Day()
+    {
+        await AddCodesAsync(1998, _clock.Now.AddHours(-2));
+
+        var results = await ParallelAsync(4, i => SendAsync(PhoneNumber(i)));
+
+        results.Count(r => r.Status == OtpRequestStatus.Sent).ShouldBe(2);
+        _clock.Now += TimeSpan.FromHours(22);
+        (await SendAsync(PhoneNumber(10))).Status.ShouldBe(OtpRequestStatus.Sent);
+    }
+
+    [Fact]
+    public async Task A_Failing_Alert_Should_Not_Change_The_Result()
+    {
+        await AddCodesAsync(150, _clock.Now.AddMinutes(-1), verified: true);
+        _alert.Failure = new InvalidOperationException("secret detail");
+
+        var result = await SendAsync(Phone);
+
+        _alert.HalfUsed.Count.ShouldBe(1);
+        result.Status.ShouldBe(OtpRequestStatus.Sent);
+        result.Reference.ShouldNotBeNull();
+        _script.Sent.Count.ShouldBe(1);
+        _logger.Lines.ShouldContain(line => line.Contains("InvalidOperationException"));
+        _logger.Lines.ShouldNotContain(line => line.Contains("secret detail"));
     }
 
     [Fact]

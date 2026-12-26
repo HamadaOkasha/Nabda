@@ -1,5 +1,6 @@
 using Abp.Auditing;
 using Nabda.Otp;
+using System;
 using System.Collections.Concurrent;
 using System.Threading.Tasks;
 
@@ -20,10 +21,12 @@ public class RecordingOtpAlert : IOtpAlert
 
     public ConcurrentQueue<(int Verified, int Total)> FewVerified { get; } = new();
 
+    public Exception Failure { get; set; }
+
     public Task PlatformLimitHalfUsedAsync(int sentInLastHour, int limit)
     {
         HalfUsed.Enqueue((sentInLastHour, limit));
-        return Task.CompletedTask;
+        return Failure == null ? Task.CompletedTask : Task.FromException(Failure);
     }
 
     public Task FewCodesVerifiedAsync(int verified, int total)

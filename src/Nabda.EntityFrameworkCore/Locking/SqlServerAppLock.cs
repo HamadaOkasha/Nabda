@@ -30,10 +30,12 @@ public class SqlServerAppLock : IAppLock, ITransientDependency
 
     public async Task AcquireAsync(string name, TimeSpan? timeout = null)
     {
+        // The rest of a name can be personal data, such as a phone number, so messages leave it out.
+        var kind = name.Split(':')[0];
         var context = _unitOfWorkManager.Current == null ? null : await _dbContextProvider.GetDbContextAsync();
         var transaction = context?.Database.CurrentTransaction
             ?? throw new InvalidOperationException(
-                $"The application lock '{name}' needs an active transactional unit of work.");
+                $"The application lock '{kind}' needs an active transactional unit of work.");
 
         var wait = timeout ?? DefaultTimeout;
 
@@ -56,12 +58,12 @@ public class SqlServerAppLock : IAppLock, ITransientDependency
         var code = (int)result.Value;
         if (code == -1)
         {
-            throw new TimeoutException($"Timed out after {wait.TotalSeconds}s waiting for the application lock '{name}'.");
+            throw new TimeoutException($"Timed out after {wait.TotalSeconds}s waiting for the application lock '{kind}'.");
         }
 
         if (code < 0)
         {
-            throw new AbpException($"Could not take the application lock '{name}': sp_getapplock returned {code}.");
+            throw new AbpException($"Could not take the application lock '{kind}': sp_getapplock returned {code}.");
         }
     }
 }

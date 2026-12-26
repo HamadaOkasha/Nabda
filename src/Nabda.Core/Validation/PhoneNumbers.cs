@@ -4,11 +4,11 @@ using System.Text.RegularExpressions;
 namespace Nabda.Validation;
 
 /// <summary>
-/// Egyptian mobile numbers. They are stored and compared in the form +201xxxxxxxxx.
+/// Egyptian mobile numbers (010, 011, 012 and 015). They are stored and compared in the form +201xxxxxxxxx.
 /// </summary>
 public static class PhoneNumbers
 {
-    private static readonly Regex Mobile = new(@"^(?:\+20|0020|0)(1[0-9]{9})$");
+    private static readonly Regex Mobile = new(@"^(?:\+20|0020|0)(1[0125][0-9]{8})$");
 
     public static bool TryNormalize(string input, out string normalized)
     {

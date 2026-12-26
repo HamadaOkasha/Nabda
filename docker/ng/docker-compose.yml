@@ -12,6 +12,9 @@ services:
       App__ServerRootAddress: "http://localhost:44144/"
       App__ClientRootAddress: "http://localhost:4144/"
       App__CorsOrigins: "http://localhost:4144"
+      # No SMS or email is sent until a real provider is set here. See "Notifications" in README.md.
+      Notifications__Sms__Provider: "Disabled"
+      Notifications__Email__Provider: "Disabled"
       TZ: "America/Toronto"
       Kestrel__Endpoints__Http__Url: "http://+:80"
     ports:

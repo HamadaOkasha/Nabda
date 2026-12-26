@@ -1,9 +1,13 @@
 using Abp;
+using Castle.Core.Logging;
 using Castle.MicroKernel.Registration;
+using NSubstitute;
 using Microsoft.Extensions.Configuration;
 using Nabda.Notifications;
 using Shouldly;
 using System.Collections.Generic;
+using System.Threading;
+using System.Threading.Tasks;
 using Xunit;
 
 namespace Nabda.Tests.Notifications;
@@ -58,6 +62,29 @@ public class NotificationSenderSelector_Tests : NabdaTestBase
 
         message.ShouldContain("Notifications:Sms:Provider");
         message.ShouldContain(problem);
+    }
+
+    [Theory]
+    [InlineData(NotificationChannel.Sms)]
+    [InlineData(NotificationChannel.Email)]
+    public async Task A_Disabled_Channel_Should_Start_With_One_Warning_And_Fail_Each_Send(NotificationChannel channel)
+    {
+        var selector = Selector(false,
+            ("Notifications:Sms:Provider", "Disabled"),
+            ("Notifications:Email:Provider", "disabled"));
+        var sender = (DisabledNotificationSender)selector.Get(channel);
+        var logger = Substitute.For<ILogger>();
+        sender.Logger = logger;
+
+        selector.EnsureConfigured();
+        for (var i = 0; i < 2; i++)
+        {
+            var exception = await Should.ThrowAsync<NotificationException>(() =>
+                sender.SendAsync(new NotificationMessage("+201012345678", null, "text"), CancellationToken.None));
+            exception.Message.ShouldContain("disabled");
+        }
+
+        logger.Received(1).Warn(Arg.Is<string>(line => line.Contains($"{channel} channel is disabled")));
     }
 
     [Fact]

@@ -212,6 +212,12 @@ public class NotificationManager : DomainService
 
     private static string Describe(Exception exception)
     {
+        // Ours hold no recipient and no text, so their message can be passed on.
+        if (exception is NotificationException)
+        {
+            return exception.Message.TrimEnd('.');
+        }
+
         var description = exception.GetType().Name;
 
         if (exception is SmtpException smtpException)

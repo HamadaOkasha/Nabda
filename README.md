@@ -102,14 +102,16 @@ The API checks these settings at startup. Set them with environment variables su
 
 | Setting | Meaning |
 | --- | --- |
-| `Notifications:Sms:Provider` | `Fake`. No real SMS provider has been chosen yet. |
-| `Notifications:Email:Provider` | `Smtp` or `Fake`. |
+| `Notifications:Sms:Provider` | `Disabled` or `Fake`. No real SMS provider has been chosen yet. |
+| `Notifications:Email:Provider` | `Smtp`, `Disabled` or `Fake`. |
 | `Notifications:Email:Smtp:Host`, `Port` | The SMTP server. The port is 587 unless set. |
 | `Notifications:Email:Smtp:UserName`, `Password` | Leave empty for a server without sign-in. |
 | `Notifications:Email:Smtp:FromAddress`, `FromName` | The sender. |
 | `Notifications:Email:Smtp:EnableSsl` | `true` unless set. STARTTLS; implicit TLS (port 465) is not supported. `false` is allowed only in `Development`. |
 
-`Fake` sends nothing, and is used when no provider is set in `Development`. Outside `Development` it is refused, so **the API does not start there until a real SMS provider has been added**.
+`Fake` sends nothing, and is used when no provider is set in `Development`. Outside `Development` it is refused, and a missing or unknown value stops startup.
+
+`Disabled` lets the API start without a provider: it logs a warning at startup, and every send of that channel fails. **No SMS can be sent, so nothing that needs an OTP code works**, until a real SMS provider has been added. It is never the default.
 
 To add a provider, implement `INotificationSender` in a class in `Nabda.Core`: return its `Channel`, a `Provider` name and, from `SendAsync`, the provider's message ID and cost. Read its settings in `NotificationSettings.Read` and check them in `EnsureConfigured`, then put the name in the configuration. It is registered automatically.
 

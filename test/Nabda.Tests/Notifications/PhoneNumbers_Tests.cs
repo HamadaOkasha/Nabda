@@ -23,11 +23,24 @@ public class PhoneNumbers_Tests
     }
 
     [Theory]
+    [InlineData("01112345678")]
+    [InlineData("01212345678")]
+    [InlineData("01512345678")]
+    public void Should_Accept_Every_Mobile_Operator(string input)
+    {
+        PhoneNumbers.TryNormalize(input, out _).ShouldBeTrue();
+    }
+
+    [Theory]
     [InlineData(null)]
     [InlineData("")]
     [InlineData("0101234567")]
     [InlineData("010123456789")]
     [InlineData("02012345678")]
+    [InlineData("01312345678")]
+    [InlineData("01412345678")]
+    [InlineData("01612345678")]
+    [InlineData("01912345678")]
     [InlineData("1012345678")]
     [InlineData("201012345678")]
     [InlineData("+2001012345678")]

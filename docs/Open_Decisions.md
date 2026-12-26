@@ -69,6 +69,27 @@ Questions the product owner will answer later. Until then, development uses the 
 | **For now** | Free plan. Checks run and show failures on a private repository, but do not block a merge |
 | **Needed before** | A second developer joins |
 
+## 8. Doctor registration
+
+These come from the plan for phase 4. Each needs an answer before doctors can register.
+
+| Question | For now |
+|---|---|
+| Does every practice licence have an expiry date? | A date is required for the licence and the syndicate card |
+| May two doctors share one phone number? | No |
+| How does a doctor who lost their number get back in? | No process yet. Platform staff handle it by hand |
+| Must staff check a doctor's photo before it appears? | No |
+| How long are documents of unfinished applications kept? | Nothing is deleted |
+| Who writes the data processing agreement? Must doctors accept it again when it changes? | A placeholder text. Doctors accept again only at their next publish request |
+
+## 9. Limits on SMS cost
+
+| | |
+|---|---|
+| **Question** | What is the most we may spend on SMS in a day? May we show an "I am not a robot" check? |
+| **For now** | At most 300 verification messages an hour on the whole platform, with a warning at half. No robot check |
+| **Needed before** | Launch |
+
 ## Decided
 
 | Date | Decision |

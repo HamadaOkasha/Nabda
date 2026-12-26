@@ -33,7 +33,8 @@ Questions still open, and what to use meanwhile, are in [Open_Decisions.md](Open
 
 - The acceptance criteria are met, with automated tests for the rules.
 - CI passes: build, tests, client build and lint.
-- New texts exist in Arabic and English, and screens work right-to-left and on a phone.
+- New texts exist in Arabic and English, and screens work right-to-left.
+- Screens work on phones, tablets and computers. See "All devices" below.
 - New entities have a data type (Platform, Owned or Clinic) and an isolation test.
 - Someone else has reviewed the change.
 
@@ -51,6 +52,17 @@ Questions still open, and what to use meanwhile, are in [Open_Decisions.md](Open
 
 - Use reactive forms, generated service proxies, and logical CSS properties (`margin-inline-start`, not `margin-left`).
 - Hiding a button is for convenience only. The server always checks the permission.
+
+**All devices**
+
+These rules apply to the portal and the public site.
+
+- Check each screen at 320, 375, 768, 1024 and 1440 pixels wide, in Arabic and English, and with a phone on its side.
+- The page never scrolls sideways, and every action can be reached without scrolling sideways.
+- Lists are shown as cards on phones, not as wide tables.
+- On touch screens, buttons and links are at least 44 pixels high, and text in form fields is at least 16 pixels, so that iPhones do not zoom in.
+- Nothing depends on hovering with a mouse.
+- Design the public site and booking for phones first. Design the reception screen and daily queue for tablets and computers first, but keep them usable on a phone.
 
 **Tests**
 

@@ -1,10 +1,9 @@
 # A local setup over plain HTTP. Do not use it as it is in production.
-version: '3'
-
 services:
 
   abp_host:
-    image: abp/host
+    image: nabda/host
+    pull_policy: build
     build:
       context: ../..
       dockerfile: src/Nabda.Web.Host/Dockerfile
@@ -18,7 +17,6 @@ services:
       App__ClientRootAddress: "http://localhost:4144/"
       App__CorsOrigins: "http://localhost:4144"
       App__HttpsRedirection: "false"
-      TZ: "America/Toronto"
     ports:
       - "44144:8080"
     volumes:
@@ -27,7 +25,8 @@ services:
     restart: always
 
   abp_ng:
-    image: abp/ng
+    image: nabda/client
+    pull_policy: build
     build:
       context: ../../src/Nabda.Web.Host
       dockerfile: Dockerfile.client

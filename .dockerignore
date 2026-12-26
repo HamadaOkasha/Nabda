@@ -16,6 +16,8 @@
 **/charts
 **/.angular
 **/appsettings.Development.json
+**/secrets.json
+**/.env.*
 **/App_Data
 **/docker-compose*
 **/Dockerfile*

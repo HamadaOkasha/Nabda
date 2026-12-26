@@ -251,7 +251,6 @@ paket-files/
 .idea/
 *.sln.iml
 
-src/Nabda.Web.Mvc/secrets.json
 src/Nabda.Web.Host/secrets.json
 src/Nabda.Migrator/secrets.json
 

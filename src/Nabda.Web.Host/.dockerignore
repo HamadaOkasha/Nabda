@@ -1,6 +1,8 @@
 # Build context of Dockerfile.client
 .angular
 .env
+**/.env.*
+**/secrets.json
 .vs
 .vscode
 App_Data

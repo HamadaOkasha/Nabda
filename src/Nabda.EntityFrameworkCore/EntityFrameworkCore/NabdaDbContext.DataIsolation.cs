@@ -142,7 +142,8 @@ public partial class NabdaDbContext
 
         if (originalTenantId != row.TenantId)
         {
-            if (originalTenantId == null && IsOwnerAssignmentAllowed)
+            // Provisioning works inside the new tenant, so a row can move only there
+            if (originalTenantId == null && row.TenantId == CurrentTenantId && IsOwnerAssignmentAllowed)
             {
                 return;
             }

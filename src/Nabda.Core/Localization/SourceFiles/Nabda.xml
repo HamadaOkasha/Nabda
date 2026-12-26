@@ -169,5 +169,6 @@
     <text name="DoctorDocumentStatusChangeNotAllowed" value="This step is not allowed in the current state of the document." />
     <text name="RejectReasonRequired" value="A reason for the rejection is required." />
     <text name="ReasonTooLong" value="The reason cannot be longer than {0} characters." />
+    <text name="ClinicSetupAccessDenied" value="You are not allowed to do this." />
   </texts>
 </localizationDictionary>

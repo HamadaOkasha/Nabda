@@ -53,5 +53,6 @@
     <text name="DoctorDocumentStatusChangeNotAllowed" value="هذه الخطوة غير مسموح بها في حالة المستند الحالية." />
     <text name="RejectReasonRequired" value="سبب الرفض مطلوب." />
     <text name="ReasonTooLong" value="يجب ألا يزيد السبب على {0} حرفًا." />
+    <text name="ClinicSetupAccessDenied" value="غير مسموح لك بتنفيذ هذا الإجراء." />
   </texts>
 </localizationDictionary>

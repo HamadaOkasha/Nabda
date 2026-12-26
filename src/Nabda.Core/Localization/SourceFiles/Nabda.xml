@@ -2,6 +2,7 @@
 <localizationDictionary culture="en">
   <texts>
     <text name="HomePage" value="Home page" />
+    <text name="OtpMessage" value="Your Nabda code is {0}. Do not share it." />
     <text name="About" value="About" />
     <text name="WelcomeMessage" value="Welcome to Nabda!" />
     <text name="FormIsNotValidMessage" value="Form is not valid. Please check and fix errors." />

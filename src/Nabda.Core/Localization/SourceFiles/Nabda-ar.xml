@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<localizationDictionary culture="ar">
+  <texts>
+    <text name="OtpMessage" value="رمز نبضة: {0}. لا تشاركه مع أحد." />
+  </texts>
+</localizationDictionary>

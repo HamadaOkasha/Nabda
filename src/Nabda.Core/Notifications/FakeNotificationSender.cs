@@ -12,6 +12,13 @@ public abstract class FakeNotificationSender : INotificationSender
 {
     public const string Name = "Fake";
 
+    private readonly DevelopmentInbox _inbox;
+
+    protected FakeNotificationSender(DevelopmentInbox inbox)
+    {
+        _inbox = inbox;
+    }
+
     public ILogger Logger { get; set; } = NullLogger.Instance;
 
     public abstract NotificationChannel Channel { get; }
@@ -23,16 +30,28 @@ public abstract class FakeNotificationSender : INotificationSender
         // Neither the text nor the recipient: the text can hold an OTP code.
         Logger.Info($"Fake {Channel} provider: nothing was sent ({message.Body.Length} characters).");
 
+        _inbox.Add(message);
+
         return Task.FromResult(new SendResult($"fake-{Guid.NewGuid():N}", 0));
     }
 }
 
 public class FakeSmsSender : FakeNotificationSender
 {
+    public FakeSmsSender(DevelopmentInbox inbox)
+        : base(inbox)
+    {
+    }
+
     public override NotificationChannel Channel => NotificationChannel.Sms;
 }
 
 public class FakeEmailSender : FakeNotificationSender
 {
+    public FakeEmailSender(DevelopmentInbox inbox)
+        : base(inbox)
+    {
+    }
+
     public override NotificationChannel Channel => NotificationChannel.Email;
 }

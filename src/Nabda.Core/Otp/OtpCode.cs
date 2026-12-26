@@ -1,0 +1,49 @@
+using Abp.Domain.Entities;
+using Abp.Domain.Entities.Auditing;
+using System;
+
+namespace Nabda.Otp;
+
+/// <summary>
+/// One code sent to a phone. Platform data: it belongs to no tenant. Neither the code nor the proof is
+/// stored, only their hashes.
+/// </summary>
+public class OtpCode : Entity<long>, IHasCreationTime
+{
+    public const int MaxPhoneLength = 13;
+    public const int MaxReferenceIdLength = 64;
+    public const int MaxClientIpLength = 64;
+    public const int HashLength = 32;
+
+    /// <summary>The reference given to the caller.</summary>
+    public Guid PublicId { get; set; }
+
+    public string Phone { get; set; }
+
+    public OtpPurpose Purpose { get; set; }
+
+    /// <summary>The operation the code was asked for, such as a hold. Optional.</summary>
+    public string ReferenceId { get; set; }
+
+    public byte[] CodeHash { get; set; }
+
+    public DateTime CreationTime { get; set; }
+
+    public DateTime ExpiresAt { get; set; }
+
+    public int Attempts { get; set; }
+
+    /// <summary>When the right code was entered. The code cannot be used again.</summary>
+    public DateTime? VerifiedAt { get; set; }
+
+    public byte[] ProofHash { get; set; }
+
+    public DateTime? ProofExpiresAt { get; set; }
+
+    /// <summary>When the next step used the proof. It cannot be used again.</summary>
+    public DateTime? ConsumedAt { get; set; }
+
+    public DateTime? SendFailedAt { get; set; }
+
+    public string ClientIp { get; set; }
+}

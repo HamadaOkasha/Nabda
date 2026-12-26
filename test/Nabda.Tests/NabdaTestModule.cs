@@ -7,6 +7,7 @@ using Abp.TestBase;
 using Abp.Zero.Configuration;
 using Abp.Zero.EntityFrameworkCore;
 using Nabda.EntityFrameworkCore;
+using Nabda.Locking;
 using Nabda.Tests.DependencyInjection;
 using Castle.MicroKernel.Registration;
 using NSubstitute;
@@ -43,6 +44,7 @@ public class NabdaTestModule : AbpModule
         RegisterFakeService<AbpZeroDbMigrator<NabdaDbContext>>();
 
         Configuration.ReplaceService<IEmailSender, NullEmailSender>(DependencyLifeStyle.Transient);
+        Configuration.ReplaceService<IAppLock, FakeAppLock>(DependencyLifeStyle.Transient);
     }
 
     public override void Initialize()

@@ -115,6 +115,18 @@ The API checks these settings at startup. Set them with environment variables su
 
 To add a provider, implement `INotificationSender` in a class in `Nabda.Core`: return its `Channel`, a `Provider` name and, from `SendAsync`, the provider's message ID and cost. Read its settings in `NotificationSettings.Read` and check them in `EnsureConfigured`, then put the name in the configuration. It is registered automatically.
 
+## One-time codes
+
+`OtpManager` sends six-digit codes by SMS and checks them. It does not look at accounts and has no endpoint of its own.
+
+1. `RequestAsync(phone, purpose)` gives a reference. Call it outside a transaction: on an app service use `[UnitOfWork(IsDisabled = true)]`.
+2. `VerifyAsync(reference, phone, purpose, code)` gives a proof, or null.
+3. `ConsumeAsync(proof, purpose)`, inside the transaction of the next step, gives the verified phone, or null. A rollback leaves the proof usable.
+
+Put `[DisableAuditing]` on every service that takes a code or a proof. The limits are the `App.Otp.*` settings in `AppSettingProvider`. `IOtpAlert` writes to the log when half of the platform's hourly limit is used, or when few codes are verified.
+
+In `Development`, the `Fake` provider sends nothing, and `GET /dev/inbox` shows its last messages with their codes. The endpoint does not exist in other environments.
+
 ## Solution structure
 
 | Project | Role | Contains |

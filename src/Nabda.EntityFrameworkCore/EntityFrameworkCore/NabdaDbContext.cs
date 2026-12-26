@@ -4,6 +4,7 @@ using Nabda.Authorization.Users;
 using Nabda.EntityFrameworkCore.Configurations;
 using Nabda.MultiTenancy;
 using Nabda.Notifications;
+using Nabda.Otp;
 using Nabda.Outbox;
 using Microsoft.EntityFrameworkCore;
 
@@ -19,6 +20,8 @@ public class NabdaDbContext : AbpZeroDbContext<Tenant, Role, User, NabdaDbContex
 
     public DbSet<NotificationLog> NotificationLogs { get; set; }
 
+    public DbSet<OtpCode> OtpCodes { get; set; }
+
     public NabdaDbContext(DbContextOptions<NabdaDbContext> options)
         : base(options)
     {
@@ -31,5 +34,6 @@ public class NabdaDbContext : AbpZeroDbContext<Tenant, Role, User, NabdaDbContex
         modelBuilder.ApplyConfiguration(new OutboxMessageConfiguration());
         modelBuilder.ApplyConfiguration(new NotificationTemplateConfiguration());
         modelBuilder.ApplyConfiguration(new NotificationLogConfiguration());
+        modelBuilder.ApplyConfiguration(new OtpCodeConfiguration());
     }
 }

@@ -1,0 +1,109 @@
+using Abp.Domain.Repositories;
+using Abp.Domain.Services;
+using Abp.Runtime.Session;
+using Abp.Timing;
+using Abp.UI;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+
+namespace Nabda.Doctors;
+
+/// <summary>
+/// The only way to change the status of an application or a document. Who may ask for a change is checked by the
+/// caller; this checks that the change is possible.
+/// </summary>
+public class DoctorStatusManager : DomainService
+{
+    // The later application states are reached from phase 9 on.
+    private static readonly HashSet<(ApplicationStatus, ApplicationStatus)> ApplicationTransitions = new()
+    {
+        (ApplicationStatus.Draft, ApplicationStatus.LicenseReview),
+        (ApplicationStatus.LicenseReview, ApplicationStatus.Published),
+        (ApplicationStatus.LicenseReview, ApplicationStatus.LicenseRejected),
+        (ApplicationStatus.LicenseRejected, ApplicationStatus.LicenseReview)
+    };
+
+    private static readonly HashSet<(DocumentStatus, DocumentStatus)> DocumentTransitions = new()
+    {
+        (DocumentStatus.Pending, DocumentStatus.Accepted),
+        (DocumentStatus.Pending, DocumentStatus.Rejected),
+        // Replaced by a newer upload before anyone reviewed it.
+        (DocumentStatus.Pending, DocumentStatus.Superseded),
+        // Replaced by an accepted renewal.
+        (DocumentStatus.Accepted, DocumentStatus.Superseded)
+    };
+
+    private readonly IRepository<DoctorApplicationStatusHistory, long> _history;
+    private readonly IAbpSession _session;
+
+    public DoctorStatusManager(IRepository<DoctorApplicationStatusHistory, long> history, IAbpSession session)
+    {
+        _history = history;
+        _session = session;
+        LocalizationSourceName = NabdaConsts.LocalizationSourceName;
+    }
+
+    /// <summary>A reason is required to reject.</summary>
+    public async Task ChangeAsync(DoctorApplication application, ApplicationStatus status, string reason = null)
+    {
+        if (!ApplicationTransitions.Contains((application.Status, status)))
+        {
+            throw new UserFriendlyException(L("DoctorApplicationStatusChangeNotAllowed"));
+        }
+
+        var rejected = status == ApplicationStatus.LicenseRejected;
+        reason = CheckReason(reason, rejected);
+
+        await _history.InsertAsync(new DoctorApplicationStatusHistory
+        {
+            ApplicationId = application.Id,
+            FromStatus = application.Status,
+            ToStatus = status,
+            Reason = reason
+        });
+
+        application.Status = status;
+        application.RejectReason = rejected ? reason : null;
+    }
+
+    /// <summary>
+    /// A reason is required to reject. To accept a renewal, supersede the accepted document and save first:
+    /// the database allows only one accepted document of a type.
+    /// </summary>
+    public void Change(DoctorDocument document, DocumentStatus status, string reason = null)
+    {
+        if (!DocumentTransitions.Contains((document.Status, status)))
+        {
+            throw new UserFriendlyException(L("DoctorDocumentStatusChangeNotAllowed"));
+        }
+
+        var rejected = status == DocumentStatus.Rejected;
+        reason = CheckReason(reason, rejected);
+
+        // Superseding is not a review: an accepted document keeps who accepted it.
+        if (status != DocumentStatus.Superseded)
+        {
+            document.ReviewedBy = _session.GetUserId();
+            document.ReviewedAt = Clock.Now;
+        }
+
+        document.Status = status;
+        document.RejectReason = rejected ? reason : null;
+    }
+
+    private string CheckReason(string reason, bool required)
+    {
+        reason = string.IsNullOrWhiteSpace(reason) ? null : reason.Trim();
+        if (required && reason == null)
+        {
+            throw new UserFriendlyException(L("RejectReasonRequired"));
+        }
+
+        if (reason?.Length > Doctor.MaxReasonLength)
+        {
+            throw new UserFriendlyException(L("ReasonTooLong", Doctor.MaxReasonLength));
+        }
+
+        return reason;
+    }
+}

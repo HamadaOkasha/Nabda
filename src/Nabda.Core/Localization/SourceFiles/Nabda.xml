@@ -165,5 +165,9 @@
     <text name="GeoUnitNameAlreadyExists" value="A unit with this name already exists here." />
     <text name="GeoUnitHasChildren" value="This unit has sub-units. Deactivate it instead." />
     <text name="GeoUnitInUse" value="This unit is in use. Deactivate it instead." />
+    <text name="DoctorApplicationStatusChangeNotAllowed" value="This step is not allowed in the current state of the application." />
+    <text name="DoctorDocumentStatusChangeNotAllowed" value="This step is not allowed in the current state of the document." />
+    <text name="RejectReasonRequired" value="A reason for the rejection is required." />
+    <text name="ReasonTooLong" value="The reason cannot be longer than {0} characters." />
   </texts>
 </localizationDictionary>

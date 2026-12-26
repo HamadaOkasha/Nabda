@@ -3,6 +3,7 @@ using Nabda.Auditing;
 using Nabda.Authorization.Login;
 using Nabda.Authorization.Roles;
 using Nabda.Authorization.Users;
+using Nabda.Doctors;
 using Nabda.Files;
 using Nabda.MultiTenancy;
 using Nabda.Outbox;
@@ -27,6 +28,13 @@ public partial class NabdaDbContext : AbpZeroDbContext<Tenant, Role, User, Nabda
     public DbSet<StoredFile> StoredFiles { get; set; }
 
     public DbSet<SensitiveAccessLog> SensitiveAccessLogs { get; set; }
+
+    public DbSet<Doctor> Doctors { get; set; }
+    public DbSet<DoctorApplication> DoctorApplications { get; set; }
+    public DbSet<DoctorApplicationStatusHistory> DoctorApplicationStatusHistory { get; set; }
+    public DbSet<DoctorDocument> DoctorDocuments { get; set; }
+    public DbSet<DoctorProfileChange> DoctorProfileChanges { get; set; }
+    public DbSet<DocumentExpiryReminder> DocumentExpiryReminders { get; set; }
 
     public DbSet<GeoUnit> GeoUnits { get; set; }
 

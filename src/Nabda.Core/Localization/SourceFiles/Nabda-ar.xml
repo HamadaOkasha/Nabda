@@ -49,5 +49,9 @@
     <text name="GeoUnitHasChildren" value="هذه الوحدة تحتوي على وحدات تابعة. يمكنك إيقافها بدلاً من حذفها." />
     <text name="GeoUnitInUse" value="هذه الوحدة مستخدمة. يمكنك إيقافها بدلاً من حذفها." />
     <text name="OtpMessage" value="رمز نبضة: {0}. لا تشاركه مع أحد." />
+    <text name="DoctorApplicationStatusChangeNotAllowed" value="هذه الخطوة غير مسموح بها في حالة الطلب الحالية." />
+    <text name="DoctorDocumentStatusChangeNotAllowed" value="هذه الخطوة غير مسموح بها في حالة المستند الحالية." />
+    <text name="RejectReasonRequired" value="سبب الرفض مطلوب." />
+    <text name="ReasonTooLong" value="يجب ألا يزيد السبب على {0} حرفًا." />
   </texts>
 </localizationDictionary>

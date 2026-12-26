@@ -75,6 +75,28 @@
                     [controlEl]="adminEmailAddressEl"></abp-validation-summary>
             </div>
         </div>
+        <div class="form-group row required">
+            <label class="col-md-3 col-form-label" for="adminPassword">
+                {{ 'AdminPassword' | localize }}
+            </label>
+            <div class="col-md-9">
+                <input
+                    type="password"
+                    class="form-control"
+                    name="adminPassword"
+                    id="adminPassword"
+                    autocomplete="new-password"
+                    minlength="8"
+                    maxlength="32"
+                    required
+                    [(ngModel)]="tenant.adminPassword"
+                    #adminPasswordModel="ngModel"
+                    #adminPasswordEl />
+                <abp-validation-summary
+                    [control]="adminPasswordModel"
+                    [controlEl]="adminPasswordEl"></abp-validation-summary>
+            </div>
+        </div>
         <div class="form-group row mb-0">
             <label class="col-md-3 col-form-label">
                 {{ 'IsActive' | localize }}
@@ -91,9 +113,6 @@
                 </div>
             </div>
         </div>
-        <p class="text-center text-info mb-0">
-            {{ 'DefaultPasswordIs' | localize: '123qwe' }}
-        </p>
     </div>
     <abp-modal-footer
         [cancelDisabled]="saving"

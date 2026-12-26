@@ -5,14 +5,13 @@ import { accountModuleAnimation } from '@shared/animations/routerTransition';
 import { AppAuthService } from '@shared/auth/app-auth.service';
 import { FormsModule } from '@angular/forms';
 import { AbpValidationSummaryComponent } from '../../shared/components/validation/abp-validation.summary.component';
-import { RouterLink } from '@angular/router';
 import { LocalizePipe } from '@shared/pipes/localize.pipe';
 
 @Component({
     templateUrl: './login.component.html',
     animations: [accountModuleAnimation()],
     standalone: true,
-    imports: [FormsModule, AbpValidationSummaryComponent, RouterLink, LocalizePipe],
+    imports: [FormsModule, AbpValidationSummaryComponent, LocalizePipe],
 })
 export class LoginComponent extends AppComponentBase {
     submitting = false;
@@ -27,14 +26,6 @@ export class LoginComponent extends AppComponentBase {
 
     get multiTenancySideIsTeanant(): boolean {
         return this._sessionService.tenantId > 0;
-    }
-
-    get isSelfRegistrationAllowed(): boolean {
-        if (!this._sessionService.tenantId) {
-            return false;
-        }
-
-        return true;
     }
 
     login(): void {

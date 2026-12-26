@@ -158,6 +158,8 @@
     <text name="Clinic.Payments.View" value="View patient payments" />
     <text name="Clinic.Payments.Verify" value="Verify patient payments" />
     <text name="Clinic.Queue" value="Manage the waiting queue" />
+    <text name="LoginFailedOrLocked" value="Incorrect details, or the account is temporarily locked." />
+    <text name="InvalidPhoneNumber" value="Enter a valid Egyptian mobile number." />
     <text name="NameRequired" value="The name is required." />
     <text name="SpecialtyNameAlreadyExists" value="A specialty with this name already exists." />
     <text name="SpecialtyInUse" value="This specialty is in use. Deactivate it instead." />

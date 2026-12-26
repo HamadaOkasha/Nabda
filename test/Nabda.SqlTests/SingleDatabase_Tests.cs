@@ -80,6 +80,7 @@ public class SingleDatabase_Tests : NabdaSqlTestBase
             TenancyName = tenancyName,
             Name = tenancyName,
             AdminEmailAddress = "admin@" + tenancyName + ".test",
+            AdminPhoneNumber = "01012345678",
             AdminPassword = password,
             IsActive = true
         };

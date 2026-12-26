@@ -5,12 +5,14 @@ using Abp.Domain.Repositories;
 using Abp.Extensions;
 using Abp.IdentityFramework;
 using Abp.Linq.Extensions;
+using Abp.UI;
 using Nabda.Authorization;
 using Nabda.Authorization.Login;
 using Nabda.Authorization.Roles;
 using Nabda.Authorization.Users;
 using Nabda.Editions;
 using Nabda.MultiTenancy.Dto;
+using Nabda.Validation;
 using Microsoft.AspNetCore.Identity;
 using System.Linq;
 using System.Linq.Dynamic.Core;
@@ -47,6 +49,12 @@ public class TenantAppService : AsyncCrudAppService<Tenant, TenantDto, int, Page
     {
         CheckCreatePermission();
 
+        // Without a phone number the clinic's admin could never sign in
+        if (!PhoneNumbers.TryNormalize(input.AdminPhoneNumber, out var adminPhoneNumber))
+        {
+            throw new UserFriendlyException(L("InvalidPhoneNumber"));
+        }
+
         // Create tenant
         var tenant = ObjectMapper.Map<Tenant>(input);
 
@@ -69,6 +77,7 @@ public class TenantAppService : AsyncCrudAppService<Tenant, TenantDto, int, Page
 
             // Create admin user for the tenant
             var adminUser = User.CreateTenantAdminUser(tenant.Id, input.AdminEmailAddress);
+            adminUser.PhoneNumber = adminPhoneNumber;
             await _userManager.InitializeOptionsAsync(tenant.Id);
             CheckErrors(await _userManager.CreateAsync(adminUser, input.AdminPassword));
             await CurrentUnitOfWork.SaveChangesAsync(); // To get admin user's id

@@ -238,7 +238,7 @@ public class RefreshToken_Tests : LoginSqlTestBase
         var unused = await IssueAsync(user, client, rememberMe);
         var used = await IssueAsync(user, client, rememberMe);
 
-        (unused.ExpiresAt - Time.Now).ShouldBeInRange(idle - margin, idle);
+        (unused.ExpiresAt - Time.Now.ToUniversalTime()).ShouldBeInRange(idle - margin, idle);
 
         // Use one session shortly before each idle limit until its fixed end is reached.
         var end = TimeSpan.FromHours(maximumHours);
@@ -271,7 +271,7 @@ public class RefreshToken_Tests : LoginSqlTestBase
         {
             var token = await IssueAsync(user);
 
-            (token.ExpiresAt - Time.Now).ShouldBeLessThanOrEqualTo(TimeSpan.FromHours(1));
+            (token.ExpiresAt - Time.Now.ToUniversalTime()).ShouldBeLessThanOrEqualTo(TimeSpan.FromHours(1));
         }
         finally
         {

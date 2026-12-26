@@ -3,7 +3,6 @@ using Abp.Domain.Repositories;
 using Abp.Domain.Services;
 using Abp.Domain.Uow;
 using Abp.Extensions;
-using Abp.Timing;
 using Microsoft.EntityFrameworkCore;
 using Nabda.Authorization.Users;
 using Nabda.Configuration;
@@ -50,7 +49,7 @@ public class RefreshTokenManager : DomainService
             UserId = user.Id,
             TenantId = user.TenantId,
             FamilyId = Guid.NewGuid(),
-            FamilyExpiresAt = Clock.Now.Add(maximum),
+            FamilyExpiresAt = LoginClock.UtcNow.Add(maximum),
             SecurityStampHash = SecretToken.Hash(user.SecurityStamp),
             Client = client,
             RememberMe = rememberMe,
@@ -75,7 +74,7 @@ public class RefreshTokenManager : DomainService
         // Read after the lock: a parallel request may have just used this token.
         var hash = SecretToken.Hash(token);
         var current = await (await _tokenRepository.GetAllAsync()).SingleAsync(t => t.TokenHash == hash);
-        var now = Clock.Now;
+        var now = LoginClock.UtcNow;
 
         if (current.RevokedAt != null)
         {
@@ -189,7 +188,7 @@ public class RefreshTokenManager : DomainService
 
         foreach (var token in tokens)
         {
-            token.RevokedAt = Clock.Now;
+            token.RevokedAt = LoginClock.UtcNow;
             token.RevokeReason = reason;
         }
 
@@ -200,7 +199,7 @@ public class RefreshTokenManager : DomainService
     private async Task<(RefreshToken Entity, IssuedRefreshToken Issued)> InsertAsync(RefreshToken entity)
     {
         var (idle, _) = await GetLifetimesAsync(entity.Client, entity.RememberMe);
-        var idleEnd = Clock.Now.Add(idle);
+        var idleEnd = LoginClock.UtcNow.Add(idle);
         var token = SecretToken.Create();
 
         entity.TokenHash = SecretToken.Hash(token);

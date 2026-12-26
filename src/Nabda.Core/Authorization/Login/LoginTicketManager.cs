@@ -2,7 +2,6 @@ using Abp.Domain.Repositories;
 using Abp.Domain.Services;
 using Abp.Domain.Uow;
 using Abp.Extensions;
-using Abp.Timing;
 using Microsoft.EntityFrameworkCore;
 using Nabda.Authorization.Users;
 using System;
@@ -39,7 +38,7 @@ public class LoginTicketManager : DomainService
             TokenHash = SecretToken.Hash(ticket),
             AllowedAccounts = string.Join(";", users.Select(u => string.Create(
                 CultureInfo.InvariantCulture, $"{u.Id}:{u.TenantId}:{SecretToken.Hash(u.SecurityStamp)}"))),
-            ExpiresAt = Clock.Now.Add(Lifetime),
+            ExpiresAt = LoginClock.UtcNow.Add(Lifetime),
             RememberMe = rememberMe,
             DeviceName = deviceName?.Truncate(RefreshToken.MaxDeviceNameLength)
         });
@@ -71,7 +70,7 @@ public class LoginTicketManager : DomainService
         }
 
         // One conditional update, so that of two parallel requests only one succeeds.
-        var now = Clock.Now;
+        var now = LoginClock.UtcNow;
         var consumed = await (await _ticketRepository.GetAllAsync())
             .Where(t => t.Id == stored.Id && t.ConsumedAt == null && t.ExpiresAt > now)
             .ExecuteUpdateAsync(s => s.SetProperty(t => t.ConsumedAt, now));

@@ -44,7 +44,11 @@ public class SourceCode_Tests
         ("Nabda.EntityFrameworkCore/EntityFrameworkCore/Seed/Host/HostRoleAndUserCreator.cs", "IgnoreQueryFilters", Seeding),
         ("Nabda.EntityFrameworkCore/EntityFrameworkCore/Seed/Tenants/DefaultTenantBuilder.cs", "IgnoreQueryFilters", Seeding),
         ("Nabda.EntityFrameworkCore/EntityFrameworkCore/Seed/Tenants/TenantRoleAndUserBuilder.cs", "IgnoreQueryFilters", Seeding),
-        ("Nabda.EntityFrameworkCore/EntityFrameworkCore/Seed/Tenants/TenantRolesBuilder.cs", "IgnoreQueryFilters", Seeding)
+        ("Nabda.EntityFrameworkCore/EntityFrameworkCore/Seed/Tenants/TenantRolesBuilder.cs", "IgnoreQueryFilters", Seeding),
+        ("Nabda.EntityFrameworkCore/EntityFrameworkCore/Seed/Geography/GeographyImporter.cs", "IgnoreQueryFilters",
+            "Seeding of platform data, which must also see deleted units so as not to add them again"),
+        ("Nabda.EntityFrameworkCore/EntityFrameworkCore/Seed/Host/DefaultSpecialtiesCreator.cs", "IgnoreQueryFilters",
+            "Seeding of platform data, which must also see deleted specialties so as not to add them again")
     };
 
     // Comments are dropped, strings are kept as they are

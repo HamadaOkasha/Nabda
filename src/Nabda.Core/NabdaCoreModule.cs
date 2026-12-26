@@ -22,6 +22,8 @@ public class NabdaCoreModule : AbpModule
     {
         Clock.Provider = ClockProviders.Utc; // Timestamps are stored, compared and returned in UTC
 
+        IocManager.AddConventionalRegistrar(new UsageRegistrar());
+
         Configuration.Auditing.IsEnabledForAnonymousUsers = true;
 
         // Declare entity types

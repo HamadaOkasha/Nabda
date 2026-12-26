@@ -41,5 +41,12 @@
     <text name="FileIsEmpty" value="الملف فارغ." />
     <text name="FileIsTooLarge{0}" value="حجم الملف أكبر من {0} ميجابايت." />
     <text name="FileTypeNotAllowed" value="نوع الملف غير مقبول. ارفع صورة JPG أو PNG، أو ملف PDF حيث تُقبل المستندات." />
+    <text name="NameRequired" value="الاسم مطلوب." />
+    <text name="SpecialtyNameAlreadyExists" value="يوجد تخصص بهذا الاسم." />
+    <text name="SpecialtyInUse" value="هذا التخصص مستخدم. يمكنك إيقافه بدلاً من حذفه." />
+    <text name="GeoUnitParentInvalid" value="مستوى الوحدة الأعلى غير صحيح." />
+    <text name="GeoUnitNameAlreadyExists" value="توجد وحدة بهذا الاسم في نفس المكان." />
+    <text name="GeoUnitHasChildren" value="هذه الوحدة تحتوي على وحدات تابعة. يمكنك إيقافها بدلاً من حذفها." />
+    <text name="GeoUnitInUse" value="هذه الوحدة مستخدمة. يمكنك إيقافها بدلاً من حذفها." />
   </texts>
 </localizationDictionary>

@@ -142,7 +142,7 @@ The method name prefix sets the HTTP verb:
 | `Patch` | PATCH |
 | `Create`, `Insert`, `Post`, anything else | POST |
 
-To sign in, post `userNameOrEmailAddress` and `password` to `/api/TokenAuth/Authenticate`, then send the returned `accessToken` as `Authorization: Bearer <token>`. Tokens last one day. Add an `Abp-TenantId` header to sign in to a tenant (the `Default` tenant is 1); without it, you sign in as a host user. Only this endpoint reads the header: every other request takes its tenant from the token.
+The old sign-in below is on only when `App:LegacyLoginEnabled` is true, as it is in Development. The new logins are under `/api/TokenAuth` too; in other environments list each site that may refresh a session in `App:PortalOrigins` and `App:PatientOrigins`. To sign in the old way, post `userNameOrEmailAddress` and `password` to `/api/TokenAuth/Authenticate`, then send the returned `accessToken` as `Authorization: Bearer <token>`. Tokens last one day. Add an `Abp-TenantId` header to sign in to a tenant (the `Default` tenant is 1); without it, you sign in as a host user. Only this endpoint reads the header: every other request takes its tenant from the token.
 
 Responses are wrapped in an envelope with `success`, `result` and `error`. Use `[DontWrapResult]` to turn that off for a class or method.
 

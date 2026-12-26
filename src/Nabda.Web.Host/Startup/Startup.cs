@@ -4,6 +4,7 @@ using Abp.AspNetCore.Mvc.Antiforgery;
 using Abp.AspNetCore.SignalR.Hubs;
 using Abp.Castle.Logging.Log4Net;
 using Abp.Extensions;
+using Nabda.Authentication;
 using Nabda.Configuration;
 using Nabda.Identity;
 using Castle.Facilities.Logging;
@@ -51,6 +52,7 @@ namespace Nabda.Web.Host.Startup
             services.AddSignalR();
 
             // Configure CORS for angular2 UI
+            var loginOptions = LoginOptions.Create(_appConfiguration, _hostingEnvironment.IsDevelopment());
             services.AddCors(
                 options => options.AddPolicy(
                     _defaultCorsPolicyName,
@@ -60,6 +62,8 @@ namespace Nabda.Web.Host.Startup
                             _appConfiguration["App:CorsOrigins"]
                                 .Split(",", StringSplitOptions.RemoveEmptyEntries)
                                 .Select(o => o.RemovePostFix("/"))
+                                .Concat(loginOptions.PortalOrigins)
+                                .Concat(loginOptions.PatientOrigins)
                                 .ToArray()
                         )
                         .AllowAnyHeader()
@@ -101,6 +105,7 @@ namespace Nabda.Web.Host.Startup
             app.UseStaticFiles();
 
             app.UseRouting();
+            LegacyLoginConfigurer.Use(app, _appConfiguration);
 
             app.UseAuthentication();
             app.UseRateLimiter(); // After authentication, so limits can be per user

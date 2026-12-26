@@ -7,6 +7,7 @@ using Abp.MultiTenancy;
 using Abp.Runtime.Security;
 using Abp.Timing;
 using Abp.UI;
+using Nabda.Authentication;
 using Nabda.Authentication.JwtBearer;
 using Nabda.Authorization;
 using Nabda.Authorization.Login;
@@ -50,6 +51,7 @@ namespace Nabda.Controllers
         private readonly LoginTicketManager _ticketManager;
         private readonly RefreshTokenManager _refreshTokenManager;
         private readonly LoginClaimsFactory _claimsFactory;
+        private readonly LoginOptions _loginOptions;
 
         public TokenAuthController(
             LogInManager logInManager,
@@ -60,7 +62,8 @@ namespace Nabda.Controllers
             PasswordLoginManager passwordLoginManager,
             LoginTicketManager ticketManager,
             RefreshTokenManager refreshTokenManager,
-            LoginClaimsFactory claimsFactory)
+            LoginClaimsFactory claimsFactory,
+            LoginOptions loginOptions)
         {
             _logInManager = logInManager;
             _tenantCache = tenantCache;
@@ -71,6 +74,7 @@ namespace Nabda.Controllers
             _ticketManager = ticketManager;
             _refreshTokenManager = refreshTokenManager;
             _claimsFactory = claimsFactory;
+            _loginOptions = loginOptions;
         }
 
         // Each step below commits on its own. One transaction around the action would undo the failure
@@ -81,7 +85,7 @@ namespace Nabda.Controllers
         public async Task<LoginResultModel> PortalLogin([FromBody] PortalLoginModel model)
         {
             var started = Stopwatch.StartNew();
-            var accounts = await _passwordLoginManager.VerifyPortalAsync(model.Login, model.Password);
+            var accounts = await VerifyAsync(() => _passwordLoginManager.VerifyPortalAsync(model.Login, model.Password));
             if (accounts.Count == 0)
             {
                 throw await LoginFailedAsync(started);
@@ -123,7 +127,7 @@ namespace Nabda.Controllers
         public async Task<LoginResultModel> PatientLogin([FromBody] PatientLoginModel model)
         {
             var started = Stopwatch.StartNew();
-            var accounts = await _passwordLoginManager.VerifyPatientAsync(model.Phone, model.Password);
+            var accounts = await VerifyAsync(() => _passwordLoginManager.VerifyPatientAsync(model.Phone, model.Password));
             if (accounts.Count != 1)
             {
                 throw await LoginFailedAsync(started);
@@ -145,8 +149,17 @@ namespace Nabda.Controllers
                 return StatusCode(StatusCodes.Status403Forbidden);
             }
 
-            if (!TryGetClient(model.Client, out var client) ||
-                !Request.Cookies.TryGetValue(CookieName(client), out var token))
+            if (!TryGetClient(model.Client, out var client))
+            {
+                return Unauthorized();
+            }
+
+            if (!IsFromAllowedOrigin(client))
+            {
+                return StatusCode(StatusCodes.Status403Forbidden);
+            }
+
+            if (!Request.Cookies.TryGetValue(CookieName(client), out var token))
             {
                 return Unauthorized();
             }
@@ -176,6 +189,11 @@ namespace Nabda.Controllers
 
             if (TryGetClient(model.Client, out var client))
             {
+                if (!IsFromAllowedOrigin(client))
+                {
+                    return StatusCode(StatusCodes.Status403Forbidden);
+                }
+
                 if (Request.Cookies.TryGetValue(CookieName(client), out var token))
                 {
                     await _refreshTokenManager.RevokeFamilyAsync(token, client);
@@ -288,11 +306,39 @@ namespace Nabda.Controllers
         }
 
         /// <summary>
-        /// The one answer to every failed login, sent on a whole second so that its timing says nothing either.
+        /// The old login counts failures without the new one's lock. When it changes an account in between,
+        /// the check starts again, and after a few times counts as failed like any other.
+        /// </summary>
+        private static async Task<List<LoginAccount>> VerifyAsync(Func<Task<List<LoginAccount>>> verify)
+        {
+            for (var attempt = 1; attempt <= 3; attempt++)
+            {
+                try
+                {
+                    return await verify();
+                }
+                catch (AbpDbConcurrencyException)
+                {
+                    // Rolled back
+                }
+            }
+
+            return new List<LoginAccount>();
+        }
+
+        private bool IsFromAllowedOrigin(LoginClient client)
+        {
+            return _loginOptions.Allows(client, Request.Headers["Origin"].ToString());
+        }
+
+        /// <summary>
+        /// The one answer to every failed login, sent on a fixed boundary so that its timing says nothing either:
+        /// not even how many accounts a phone number has.
         /// </summary>
         private async Task<UserFriendlyException> LoginFailedAsync(Stopwatch started)
         {
-            await Task.Delay(1000 - (int)(started.ElapsedMilliseconds % 1000));
+            var step = (long)_loginOptions.FailureDelay.TotalMilliseconds;
+            await Task.Delay((int)(step - started.ElapsedMilliseconds % step));
 
             return new UserFriendlyException(L("LoginFailedOrLocked"));
         }

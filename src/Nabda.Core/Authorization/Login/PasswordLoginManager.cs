@@ -1,3 +1,6 @@
+using Abp.Auditing;
+using Abp.Authorization;
+using Abp.Authorization.Users;
 using Abp.Domain.Repositories;
 using Abp.Domain.Services;
 using Abp.Domain.Uow;
@@ -39,17 +42,23 @@ public class PasswordLoginManager : DomainService
     private readonly IRepository<Tenant> _tenantRepository;
     private readonly UserManager _userManager;
     private readonly IAppLock _appLock;
+    private readonly IRepository<UserLoginAttempt, long> _loginAttemptRepository;
+    private readonly IClientInfoProvider _clientInfoProvider;
 
     public PasswordLoginManager(
         IRepository<User, long> userRepository,
         IRepository<Tenant> tenantRepository,
         UserManager userManager,
-        IAppLock appLock)
+        IAppLock appLock,
+        IRepository<UserLoginAttempt, long> loginAttemptRepository,
+        IClientInfoProvider clientInfoProvider)
     {
         _userRepository = userRepository;
         _tenantRepository = tenantRepository;
         _userManager = userManager;
         _appLock = appLock;
+        _loginAttemptRepository = loginAttemptRepository;
+        _clientInfoProvider = clientInfoProvider;
     }
 
     /// <summary>The user name of a patient's account, made from the phone number.</summary>
@@ -135,9 +144,9 @@ public class PasswordLoginManager : DomainService
         // A password that fits one of the person's accounts is not a wrong guess at the others.
         if (matched.Count == 0)
         {
-            foreach (var user in unlocked)
+            foreach (var user in candidates)
             {
-                await InTenantOfAsync(user, () => _userManager.AccessFailedAsync(user));
+                await InTenantOfAsync(user, () => CountFailureAsync(user, unlocked.Contains(user)));
             }
 
             return new List<LoginAccount>();
@@ -149,11 +158,19 @@ public class PasswordLoginManager : DomainService
             .ToDictionaryAsync(t => t.Id, t => t.Name);
 
         var accounts = new List<LoginAccount>();
-        foreach (var user in matched.Intersect(unlocked).Where(u => u.IsActive))
+        foreach (var user in matched)
         {
             string clinicName = null;
-            if (user.TenantId.HasValue && !clinics.TryGetValue(user.TenantId.Value, out clinicName))
+            var refusal =
+                !unlocked.Contains(user) ? AbpLoginResultType.LockedOut :
+                !user.IsActive ? AbpLoginResultType.UserIsNotActive :
+                user.TenantId.HasValue && !clinics.TryGetValue(user.TenantId.Value, out clinicName)
+                    ? AbpLoginResultType.TenantIsNotActive
+                    : (AbpLoginResultType?)null;
+
+            if (refusal.HasValue)
             {
+                await InTenantOfAsync(user, () => RecordFailureAsync(user, refusal.Value));
                 continue;
             }
 
@@ -162,6 +179,35 @@ public class PasswordLoginManager : DomainService
         }
 
         return accounts;
+    }
+
+    private async Task CountFailureAsync(User user, bool wasUnlocked)
+    {
+        if (!wasUnlocked)
+        {
+            await RecordFailureAsync(user, AbpLoginResultType.LockedOut);
+            return;
+        }
+
+        await _userManager.AccessFailedAsync(user);
+        if (await _userManager.IsLockedOutAsync(user))
+        {
+            Logger.Warn($"User {user.Id} is locked after too many failed logins.");
+        }
+
+        await RecordFailureAsync(user, AbpLoginResultType.InvalidPassword);
+    }
+
+    /// <summary>Only for accounts that exist, and without what was typed, which may be a phone number.</summary>
+    private Task RecordFailureAsync(User user, AbpLoginResultType result)
+    {
+        return _loginAttemptRepository.InsertAsync(new UserLoginAttempt
+        {
+            TenantId = user.TenantId,
+            UserId = user.Id,
+            ClientIpAddress = _clientInfoProvider.ClientIpAddress,
+            Result = result
+        });
     }
 
     /// <summary>

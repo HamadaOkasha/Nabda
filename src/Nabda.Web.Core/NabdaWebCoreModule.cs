@@ -10,6 +10,7 @@ using Abp.Runtime.Security;
 using Abp.Zero.Configuration;
 using Castle.MicroKernel.Registration;
 using Nabda.Auditing;
+using Nabda.Authentication;
 using Nabda.Authentication.JwtBearer;
 using Nabda.Configuration;
 using Nabda.EntityFrameworkCore;
@@ -69,6 +70,9 @@ namespace Nabda
 
             ConfigureTokenAuth();
             ConfigureFileStorage();
+
+            IocManager.IocContainer.Register(
+                Component.For<LoginOptions>().Instance(LoginOptions.Create(_appConfiguration, _env.IsDevelopment())));
         }
 
         private void ConfigureFileStorage()

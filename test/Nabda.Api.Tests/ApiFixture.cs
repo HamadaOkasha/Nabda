@@ -1,6 +1,9 @@
 using Abp.AspNetCore.Dependency;
 using Abp.Dependency;
 using Castle.MicroKernel.Registration;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.Data.SqlClient;
+using Microsoft.Extensions.DependencyInjection;
 using Nabda.Authorization.Users;
 using Nabda.Data;
 using Microsoft.AspNetCore.Hosting;
@@ -21,6 +24,39 @@ namespace Nabda.Api.Tests;
 public class UserIdAsDoctorId : IDoctorIdLookup
 {
     public Task<int?> FindAsync(User user) => Task.FromResult<int?>((int)user.Id);
+}
+
+/// <summary>
+/// The real hasher, which can also change the account on another connection while its password is being
+/// checked, as a parallel old login does.
+/// </summary>
+public class ConflictingPasswordHasher : PasswordHasher<User>
+{
+    public const string Password = "Conflicting-Passw0rd";
+
+    private readonly string _connectionString;
+
+    public static int Conflicts { get; set; }
+
+    public ConflictingPasswordHasher(string connectionString)
+    {
+        _connectionString = connectionString;
+    }
+
+    public override PasswordVerificationResult VerifyHashedPassword(User user, string hashedPassword, string providedPassword)
+    {
+        if (providedPassword == Password && Conflicts > 0)
+        {
+            Conflicts--;
+            using var connection = new SqlConnection(_connectionString);
+            connection.Open();
+            using var command = new SqlCommand("UPDATE AbpUsers SET ConcurrencyStamp = NEWID() WHERE Id = @id", connection);
+            command.Parameters.AddWithValue("@id", user.Id);
+            command.ExecuteNonQuery();
+        }
+
+        return base.VerifyHashedPassword(user, hashedPassword, providedPassword);
+    }
 }
 
 /// <summary>One API for all test classes: ABP registers in a static container, so it can start only once.</summary>
@@ -70,6 +106,10 @@ public sealed class ApiFixture : IAsyncLifetime
             ["Encryption__PassPhrase"] = Guid.NewGuid().ToString("N"),
             ["App__InitialAdminPassword"] = Password,
             ["App__HttpsRedirection"] = "false",
+            ["App__PortalOrigins"] = ApiTestBase.PortalOrigin,
+            ["App__PatientOrigins"] = ApiTestBase.PatientOrigin,
+            // Short, so that the failed logins do not make the tests slow
+            ["App__LoginFailureDelayMilliseconds"] = ApiTestBase.FailureDelayMilliseconds.ToString(),
             // Out of the way: the limits have their own tests in Nabda.Web.Host.Tests
             ["RateLimiting__Global__PermitLimit"] = "100000",
             ["RateLimiting__TokenAuth__PermitLimit"] = "100000",
@@ -88,7 +128,9 @@ public sealed class ApiFixture : IAsyncLifetime
                 .UseTestServer()
                 .UseEnvironment(Environments.Production)
                 .UseContentRoot(Path.Combine(SolutionDirectory(), "src", "Nabda.Web.Host"))
-                .UseStartup<Startup>())
+                .UseStartup<Startup>()
+                .ConfigureTestServices(services =>
+                    services.AddSingleton<IPasswordHasher<User>>(new ConflictingPasswordHasher(_database.ConnectionString))))
             .UseCastleWindsor(IocManager.Instance.IocContainer)
             .StartAsync();
 

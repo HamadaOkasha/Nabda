@@ -9,7 +9,7 @@ using Xunit;
 namespace Nabda.Api.Tests;
 
 [Collection(ApiCollection.Name)]
-public class TenantResolution_Tests
+public class TenantResolution_Tests : ApiTestBase
 {
     private const string TenantHeader = "Abp-TenantId";
     private const string DefaultTenantId = "1";
@@ -17,6 +17,7 @@ public class TenantResolution_Tests
     private readonly HttpClient _client;
 
     public TenantResolution_Tests(ApiFixture api)
+        : base(api)
     {
         _client = api.Client;
     }
@@ -34,6 +35,8 @@ public class TenantResolution_Tests
     [Fact]
     public async Task Login_Should_Still_Find_The_Tenant_By_Its_Header()
     {
+        using var legacy = EnableLegacyLogin();
+
         var tenantSession = await SessionAsync("Authorization", "Bearer " + await LogInAsync(DefaultTenantId));
         tenantSession.GetProperty("tenant").GetProperty("tenancyName").GetString().ShouldBe("Default");
 
@@ -65,7 +68,7 @@ public class TenantResolution_Tests
         return await ResultAsync(request);
     }
 
-    private async Task<JsonElement> ResultAsync(HttpRequestMessage request)
+    private new async Task<JsonElement> ResultAsync(HttpRequestMessage request)
     {
         using var response = await _client.SendAsync(request);
         response.EnsureSuccessStatusCode();

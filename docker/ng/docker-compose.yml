@@ -12,6 +12,9 @@ services:
       App__ServerRootAddress: "http://localhost:44144/"
       App__ClientRootAddress: "http://localhost:4144/"
       App__CorsOrigins: "http://localhost:4144"
+      App__PortalOrigins: "http://localhost:4144"
+      App__PatientOrigins: "http://localhost:4144"
+      App__LegacyLoginEnabled: "true" # until the client uses the new logins
       FileStorage__RootPath: "/nabda-files"
       TZ: "America/Toronto"
       Kestrel__Endpoints__Http__Url: "http://+:80"

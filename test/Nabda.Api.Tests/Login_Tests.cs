@@ -1,4 +1,6 @@
 using Abp.Auditing;
+using Abp.Authorization;
+using Abp.Authorization.Users;
 using Abp.Domain.Repositories;
 using Abp.Runtime.Security;
 using Microsoft.EntityFrameworkCore;
@@ -9,8 +11,10 @@ using Shouldly;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Globalization;
 using System.Linq;
 using System.Net;
+using System.Net.Http;
 using System.Text.Json;
 using System.Threading.Tasks;
 using Xunit;
@@ -268,6 +272,149 @@ public class Login_Tests : ApiTestBase
     }
 
     [Fact]
+    public async Task Only_The_Sites_Of_A_Session_Should_Refresh_Or_End_It()
+    {
+        var (login, _) = await SignInAsync();
+
+        // The public site, any other site and no Origin at all may not touch a portal session
+        foreach (var origin in new[] { PatientOrigin, "https://elsewhere.example.test", "null", null })
+        {
+            foreach (var action in new[] { "Refresh", "Logout" })
+            {
+                using var refused = await PostAsync(action, new { client = "portal" }, login, origin: origin);
+                refused.StatusCode.ShouldBe(HttpStatusCode.Forbidden);
+                SetCookie(refused).ShouldBeNull();
+            }
+        }
+
+        using var genuine = await RefreshAsync(login);
+        genuine.StatusCode.ShouldBe(HttpStatusCode.OK);
+
+        foreach (var origin in new[] { PortalOrigin, PatientOrigin })
+        {
+            using var preflight = new HttpRequestMessage(HttpMethod.Options, "/api/TokenAuth/Refresh");
+            preflight.Headers.Add("Origin", origin);
+            preflight.Headers.Add("Access-Control-Request-Method", "POST");
+            using var allowed = await Api.Client.SendAsync(preflight);
+            allowed.Headers.GetValues("Access-Control-Allow-Origin").ShouldBe(new[] { origin });
+        }
+    }
+
+    [Fact]
+    public async Task Cookie_Should_Last_As_Long_As_The_Session_Only_When_Remembered()
+    {
+        var tenant = await CreateTenantAsync();
+        var phone = NewPhone();
+        var user = await CreateUserAsync(tenant.Id, UserType.Doctor, phone);
+
+        using var forgotten = await PortalLoginAsync(phone);
+        Expires(forgotten).ShouldBeNull();
+        using var stillForgotten = await RefreshAsync(Cookie(forgotten));
+        Expires(stillForgotten).ShouldBeNull();
+
+        using var remembered = await PortalLoginAsync(phone, rememberMe: true);
+        ShouldBeIn(Expires(remembered), TimeSpan.FromDays(7));
+        using var refreshed = await RefreshAsync(Cookie(remembered));
+        ShouldBeIn(Expires(refreshed), TimeSpan.FromDays(7));
+
+        // Near the end of the session the cookie ends with it, whatever the server's time zone
+        var end = DateTime.UtcNow.AddHours(1);
+        await InUnitOfWorkAsync(async services =>
+            await (await services.GetRequiredService<IRepository<RefreshToken, long>>().GetAllAsync())
+                .Where(t => t.UserId == user.Id)
+                .ExecuteUpdateAsync(s => s.SetProperty(t => t.FamilyExpiresAt, end)));
+        using var last = await RefreshAsync(Cookie(refreshed));
+        ShouldBeIn(Expires(last), TimeSpan.FromHours(1));
+
+        static DateTimeOffset? Expires(HttpResponseMessage response)
+        {
+            var attribute = SetCookie(response).Split("; ")
+                .SingleOrDefault(a => a.StartsWith("expires=", StringComparison.OrdinalIgnoreCase));
+
+            return attribute == null
+                ? null
+                : DateTimeOffset.Parse(attribute.Substring("expires=".Length), CultureInfo.InvariantCulture);
+        }
+
+        static void ShouldBeIn(DateTimeOffset? expires, TimeSpan time)
+        {
+            (expires.Value - DateTimeOffset.UtcNow - time).Duration().ShouldBeLessThan(TimeSpan.FromMinutes(1));
+        }
+    }
+
+    [Fact]
+    public async Task Failed_Logins_Of_Known_Accounts_Should_Be_Recorded_Without_What_Was_Typed()
+    {
+        var tenant = await CreateTenantAsync();
+        var phone = NewPhone();
+        var user = await CreateUserAsync(tenant.Id, UserType.Doctor, phone);
+
+        for (var i = 0; i < 6; i++)
+        {
+            await FailAsync("PortalLogin", new { login = phone, password = "Wrong-passw0rd" });
+        }
+
+        var attempts = await LoginAttemptsAsync();
+        var own = attempts.Where(a => a.UserId == user.Id).OrderBy(a => a.Id).ToList();
+        own.Select(a => a.Result).ShouldBe(Enumerable.Repeat(AbpLoginResultType.InvalidPassword, 5)
+            .Append(AbpLoginResultType.LockedOut));
+        own.ShouldAllBe(a => a.TenantId == tenant.Id && a.UserNameOrEmailAddress == null);
+
+        await FailAsync("PortalLogin", new { login = NewPhone(), password = Password });
+        (await LoginAttemptsAsync()).Count.ShouldBe(attempts.Count);
+    }
+
+    [Fact]
+    public async Task Account_Changed_During_The_Check_Should_Get_The_Usual_Failure()
+    {
+        var tenant = await CreateTenantAsync();
+        var phone = NewPhone();
+        var user = await CreateUserAsync(tenant.Id, UserType.Doctor, phone);
+        var expected = await FailAsync("PortalLogin", new { login = NewPhone(), password = Password });
+
+        // Changed once: checked again, and counted
+        ConflictingPasswordHasher.Conflicts = 1;
+        (await FailAsync("PortalLogin", new { login = phone, password = ConflictingPasswordHasher.Password }))
+            .ShouldBe(expected);
+        ConflictingPasswordHasher.Conflicts.ShouldBe(0);
+        (await LoginAttemptsAsync()).Count(a => a.UserId == user.Id).ShouldBe(1);
+
+        // Changed every time
+        ConflictingPasswordHasher.Conflicts = 100;
+        (await FailAsync("PortalLogin", new { login = phone, password = ConflictingPasswordHasher.Password }))
+            .ShouldBe(expected);
+        ConflictingPasswordHasher.Conflicts.ShouldBe(97);
+        ConflictingPasswordHasher.Conflicts = 0;
+    }
+
+    [Fact]
+    public async Task Old_Login_Should_Be_Off_Unless_Configured()
+    {
+        var authenticate = new { userNameOrEmailAddress = "admin", password = Password };
+        var available = new { tenancyName = "Default" };
+        var paths = new (string, object)[]
+        {
+            ("/api/TokenAuth/Authenticate", authenticate),
+            ("/api/tokenauth/authenticate/", authenticate),
+            ("/api/services/app/Account/IsTenantAvailable", available),
+            ("/api/services/app/account/istenantavailable/", available)
+        };
+
+        foreach (var (path, body) in paths)
+        {
+            using var off = await PostAsync(path, body);
+            off.StatusCode.ShouldBe(HttpStatusCode.NotFound, path);
+        }
+
+        using var legacy = EnableLegacyLogin();
+        foreach (var (path, body) in paths)
+        {
+            using var on = await PostAsync(path, body);
+            await ResultAsync(on);
+        }
+    }
+
+    [Fact]
     public async Task Logout_Should_End_The_Session()
     {
         var (login, _) = await SignInAsync();
@@ -361,6 +508,20 @@ public class Login_Tests : ApiTestBase
         audited.ShouldBe(0);
     }
 
+    private Task<List<UserLoginAttempt>> LoginAttemptsAsync()
+    {
+        return InUnitOfWorkAsync(async services =>
+        {
+            var unitOfWork = services.GetRequiredService<Abp.Domain.Uow.IUnitOfWorkManager>().Current;
+            using (unitOfWork.DisableFilter(Abp.Domain.Uow.AbpDataFilters.MayHaveTenant))
+            {
+                return await (await services.GetRequiredService<IRepository<UserLoginAttempt, long>>().GetAllAsync())
+                    .AsNoTracking()
+                    .ToListAsync();
+            }
+        });
+    }
+
     private async Task<(string Cookie, User User)> SignInAsync()
     {
         var tenant = await CreateTenantAsync();
@@ -387,7 +548,7 @@ public class Login_Tests : ApiTestBase
         var started = Stopwatch.StartNew();
         using var response = await PostAsync(action, body);
 
-        started.Elapsed.ShouldBeGreaterThan(TimeSpan.FromMilliseconds(950));
+        started.Elapsed.ShouldBeGreaterThan(TimeSpan.FromMilliseconds(FailureDelayMilliseconds * 0.95));
         response.IsSuccessStatusCode.ShouldBeFalse();
         SetCookie(response).ShouldBeNull();
 

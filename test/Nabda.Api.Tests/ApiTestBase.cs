@@ -1,5 +1,7 @@
 using Abp.Domain.Repositories;
 using Abp.Domain.Uow;
+using Microsoft.AspNetCore.Hosting;
+using Nabda.Configuration;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Nabda.Authorization.Users;
@@ -23,6 +25,9 @@ public abstract class ApiTestBase
 {
     protected const string Password = ApiFixture.Password;
     protected const string PortalCookie = "nabda_rt_portal";
+    public const string PortalOrigin = "https://portal.example.test";
+    public const string PatientOrigin = "https://www.example.test";
+    public const int FailureDelayMilliseconds = 300;
 
     protected ApiFixture Api { get; }
 
@@ -90,7 +95,7 @@ public abstract class ApiTestBase
 
     protected async Task<HttpResponseMessage> PostAsync(
         string action, object body, string cookie = null, bool refreshHeader = true, string accessToken = null,
-        int? tenantHeader = null)
+        int? tenantHeader = null, string origin = PortalOrigin)
     {
         var url = action.StartsWith('/') ? action : "/api/TokenAuth/" + action;
         if (tenantHeader != null)
@@ -102,6 +107,11 @@ public abstract class ApiTestBase
         if (refreshHeader)
         {
             request.Headers.Add("X-Nabda-Refresh", "1");
+        }
+
+        if (origin != null)
+        {
+            request.Headers.Add("Origin", origin);
         }
 
         if (cookie != null)
@@ -122,6 +132,27 @@ public abstract class ApiTestBase
         return await Api.Client.SendAsync(request);
     }
 
+    /// <summary>Turns the old login on until the result is disposed. It is off unless configured.</summary>
+    protected IDisposable EnableLegacyLogin()
+    {
+        var configuration = Api.Services.GetRequiredService<IWebHostEnvironment>().GetAppConfiguration();
+        configuration["App:LegacyLoginEnabled"] = "true";
+
+        return new Restore(() => configuration["App:LegacyLoginEnabled"] = null);
+    }
+
+    private sealed class Restore : IDisposable
+    {
+        private readonly Action _restore;
+
+        public Restore(Action restore)
+        {
+            _restore = restore;
+        }
+
+        public void Dispose() => _restore();
+    }
+
     protected Task<HttpResponseMessage> PortalLoginAsync(
         string login, string password = Password, bool rememberMe = false, int? tenantHeader = null)
     {
@@ -130,7 +161,7 @@ public abstract class ApiTestBase
 
     protected Task<HttpResponseMessage> RefreshAsync(string cookie, string client = "portal")
     {
-        return PostAsync("Refresh", new { client }, cookie);
+        return PostAsync("Refresh", new { client }, cookie, origin: client == "patient" ? PatientOrigin : PortalOrigin);
     }
 
     protected static async Task<JsonElement> ResultAsync(HttpResponseMessage response)

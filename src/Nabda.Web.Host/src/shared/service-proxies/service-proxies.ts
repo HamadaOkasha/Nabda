@@ -2001,6 +2001,282 @@ export class TokenAuthServiceProxy {
      * @param body (optional) 
      * @return OK
      */
+    portalLogin(body: PortalLoginModel | undefined): Observable<LoginResultModel> {
+        let url_ = this.baseUrl + "/api/TokenAuth/PortalLogin";
+        url_ = url_.replace(/[?&]$/, "");
+
+        const content_ = JSON.stringify(body);
+
+        let options_ : any = {
+            body: content_,
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Content-Type": "application/json",
+                "Accept": "text/plain"
+            })
+        };
+
+        return this.http.request("post", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processPortalLogin(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processPortalLogin(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<LoginResultModel>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<LoginResultModel>;
+        }));
+    }
+
+    protected processPortalLogin(response: HttpResponseBase): Observable<LoginResultModel> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result200 = LoginResultModel.fromJS(resultData200);
+            return _observableOf(result200);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    /**
+     * @param body (optional) 
+     * @return OK
+     */
+    selectClinic(body: SelectClinicModel | undefined): Observable<LoginResultModel> {
+        let url_ = this.baseUrl + "/api/TokenAuth/SelectClinic";
+        url_ = url_.replace(/[?&]$/, "");
+
+        const content_ = JSON.stringify(body);
+
+        let options_ : any = {
+            body: content_,
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Content-Type": "application/json",
+                "Accept": "text/plain"
+            })
+        };
+
+        return this.http.request("post", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processSelectClinic(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processSelectClinic(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<LoginResultModel>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<LoginResultModel>;
+        }));
+    }
+
+    protected processSelectClinic(response: HttpResponseBase): Observable<LoginResultModel> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result200 = LoginResultModel.fromJS(resultData200);
+            return _observableOf(result200);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    /**
+     * @param body (optional) 
+     * @return OK
+     */
+    patientLogin(body: PatientLoginModel | undefined): Observable<LoginResultModel> {
+        let url_ = this.baseUrl + "/api/TokenAuth/PatientLogin";
+        url_ = url_.replace(/[?&]$/, "");
+
+        const content_ = JSON.stringify(body);
+
+        let options_ : any = {
+            body: content_,
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Content-Type": "application/json",
+                "Accept": "text/plain"
+            })
+        };
+
+        return this.http.request("post", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processPatientLogin(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processPatientLogin(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<LoginResultModel>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<LoginResultModel>;
+        }));
+    }
+
+    protected processPatientLogin(response: HttpResponseBase): Observable<LoginResultModel> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result200 = LoginResultModel.fromJS(resultData200);
+            return _observableOf(result200);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    /**
+     * @param body (optional) 
+     * @return OK
+     */
+    refresh(body: SessionModel | undefined): Observable<LoginResultModel> {
+        let url_ = this.baseUrl + "/api/TokenAuth/Refresh";
+        url_ = url_.replace(/[?&]$/, "");
+
+        const content_ = JSON.stringify(body);
+
+        let options_ : any = {
+            body: content_,
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Content-Type": "application/json",
+                "Accept": "text/plain"
+            })
+        };
+
+        return this.http.request("post", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processRefresh(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processRefresh(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<LoginResultModel>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<LoginResultModel>;
+        }));
+    }
+
+    protected processRefresh(response: HttpResponseBase): Observable<LoginResultModel> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result200 = LoginResultModel.fromJS(resultData200);
+            return _observableOf(result200);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    /**
+     * @param body (optional) 
+     * @return OK
+     */
+    logout(body: SessionModel | undefined): Observable<void> {
+        let url_ = this.baseUrl + "/api/TokenAuth/Logout";
+        url_ = url_.replace(/[?&]$/, "");
+
+        const content_ = JSON.stringify(body);
+
+        let options_ : any = {
+            body: content_,
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Content-Type": "application/json",
+            })
+        };
+
+        return this.http.request("post", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processLogout(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processLogout(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<void>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<void>;
+        }));
+    }
+
+    protected processLogout(response: HttpResponseBase): Observable<void> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return _observableOf(null as any);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    /**
+     * @param body (optional) 
+     * @return OK
+     */
     authenticate(body: AuthenticateModel | undefined): Observable<AuthenticateResultModel> {
         let url_ = this.baseUrl + "/api/TokenAuth/Authenticate";
         url_ = url_.replace(/[?&]$/, "");
@@ -2876,6 +3152,53 @@ export interface IChangeUserLanguageDto {
     languageName: string;
 }
 
+export class ClinicChoiceModel implements IClinicChoiceModel {
+    accountId: number;
+    clinicName: string | undefined;
+
+    constructor(data?: IClinicChoiceModel) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.accountId = _data["accountId"];
+            this.clinicName = _data["clinicName"];
+        }
+    }
+
+    static fromJS(data: any): ClinicChoiceModel {
+        data = typeof data === 'object' ? data : {};
+        let result = new ClinicChoiceModel();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["accountId"] = this.accountId;
+        data["clinicName"] = this.clinicName;
+        return data;
+    }
+
+    clone(): ClinicChoiceModel {
+        const json = this.toJSON();
+        let result = new ClinicChoiceModel();
+        result.init(json);
+        return result;
+    }
+}
+
+export interface IClinicChoiceModel {
+    accountId: number;
+    clinicName: string | undefined;
+}
+
 export class CreateGeoUnitDto implements ICreateGeoUnitDto {
     level: GeoLevel;
     parentId: number | undefined;
@@ -3053,6 +3376,7 @@ export class CreateTenantDto implements ICreateTenantDto {
     tenancyName: string;
     name: string;
     adminEmailAddress: string;
+    adminPhoneNumber: string;
     adminPassword: string;
     isActive: boolean;
 
@@ -3070,6 +3394,7 @@ export class CreateTenantDto implements ICreateTenantDto {
             this.tenancyName = _data["tenancyName"];
             this.name = _data["name"];
             this.adminEmailAddress = _data["adminEmailAddress"];
+            this.adminPhoneNumber = _data["adminPhoneNumber"];
             this.adminPassword = _data["adminPassword"];
             this.isActive = _data["isActive"];
         }
@@ -3087,6 +3412,7 @@ export class CreateTenantDto implements ICreateTenantDto {
         data["tenancyName"] = this.tenancyName;
         data["name"] = this.name;
         data["adminEmailAddress"] = this.adminEmailAddress;
+        data["adminPhoneNumber"] = this.adminPhoneNumber;
         data["adminPassword"] = this.adminPassword;
         data["isActive"] = this.isActive;
         return data;
@@ -3104,6 +3430,7 @@ export interface ICreateTenantDto {
     tenancyName: string;
     name: string;
     adminEmailAddress: string;
+    adminPhoneNumber: string;
     adminPassword: string;
     isActive: boolean;
 }
@@ -3668,6 +3995,140 @@ export interface IIsTenantAvailableOutput {
     tenantId: number | undefined;
 }
 
+export class LoginResultModel implements ILoginResultModel {
+    accessToken: string | undefined;
+    encryptedAccessToken: string | undefined;
+    expireInSeconds: number;
+    userId: number | undefined;
+    userType: string | undefined;
+    requiresClinicChoice: boolean;
+    ticket: string | undefined;
+    clinics: ClinicChoiceModel[] | undefined;
+
+    constructor(data?: ILoginResultModel) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.accessToken = _data["accessToken"];
+            this.encryptedAccessToken = _data["encryptedAccessToken"];
+            this.expireInSeconds = _data["expireInSeconds"];
+            this.userId = _data["userId"];
+            this.userType = _data["userType"];
+            this.requiresClinicChoice = _data["requiresClinicChoice"];
+            this.ticket = _data["ticket"];
+            if (Array.isArray(_data["clinics"])) {
+                this.clinics = [] as any;
+                for (let item of _data["clinics"])
+                    this.clinics.push(ClinicChoiceModel.fromJS(item));
+            }
+        }
+    }
+
+    static fromJS(data: any): LoginResultModel {
+        data = typeof data === 'object' ? data : {};
+        let result = new LoginResultModel();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["accessToken"] = this.accessToken;
+        data["encryptedAccessToken"] = this.encryptedAccessToken;
+        data["expireInSeconds"] = this.expireInSeconds;
+        data["userId"] = this.userId;
+        data["userType"] = this.userType;
+        data["requiresClinicChoice"] = this.requiresClinicChoice;
+        data["ticket"] = this.ticket;
+        if (Array.isArray(this.clinics)) {
+            data["clinics"] = [];
+            for (let item of this.clinics)
+                data["clinics"].push(item.toJSON());
+        }
+        return data;
+    }
+
+    clone(): LoginResultModel {
+        const json = this.toJSON();
+        let result = new LoginResultModel();
+        result.init(json);
+        return result;
+    }
+}
+
+export interface ILoginResultModel {
+    accessToken: string | undefined;
+    encryptedAccessToken: string | undefined;
+    expireInSeconds: number;
+    userId: number | undefined;
+    userType: string | undefined;
+    requiresClinicChoice: boolean;
+    ticket: string | undefined;
+    clinics: ClinicChoiceModel[] | undefined;
+}
+
+export class PatientLoginModel implements IPatientLoginModel {
+    phone: string;
+    password: string;
+    rememberMe: boolean;
+    deviceName: string | undefined;
+
+    constructor(data?: IPatientLoginModel) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.phone = _data["phone"];
+            this.password = _data["password"];
+            this.rememberMe = _data["rememberMe"];
+            this.deviceName = _data["deviceName"];
+        }
+    }
+
+    static fromJS(data: any): PatientLoginModel {
+        data = typeof data === 'object' ? data : {};
+        let result = new PatientLoginModel();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["phone"] = this.phone;
+        data["password"] = this.password;
+        data["rememberMe"] = this.rememberMe;
+        data["deviceName"] = this.deviceName;
+        return data;
+    }
+
+    clone(): PatientLoginModel {
+        const json = this.toJSON();
+        let result = new PatientLoginModel();
+        result.init(json);
+        return result;
+    }
+}
+
+export interface IPatientLoginModel {
+    phone: string;
+    password: string;
+    rememberMe: boolean;
+    deviceName: string | undefined;
+}
+
 export class PermissionDto implements IPermissionDto {
     id: number;
     name: string | undefined;
@@ -3772,6 +4233,61 @@ export class PermissionDtoListResultDto implements IPermissionDtoListResultDto {
 
 export interface IPermissionDtoListResultDto {
     items: PermissionDto[] | undefined;
+}
+
+export class PortalLoginModel implements IPortalLoginModel {
+    login: string;
+    password: string;
+    rememberMe: boolean;
+    deviceName: string | undefined;
+
+    constructor(data?: IPortalLoginModel) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.login = _data["login"];
+            this.password = _data["password"];
+            this.rememberMe = _data["rememberMe"];
+            this.deviceName = _data["deviceName"];
+        }
+    }
+
+    static fromJS(data: any): PortalLoginModel {
+        data = typeof data === 'object' ? data : {};
+        let result = new PortalLoginModel();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["login"] = this.login;
+        data["password"] = this.password;
+        data["rememberMe"] = this.rememberMe;
+        data["deviceName"] = this.deviceName;
+        return data;
+    }
+
+    clone(): PortalLoginModel {
+        const json = this.toJSON();
+        let result = new PortalLoginModel();
+        result.init(json);
+        return result;
+    }
+}
+
+export interface IPortalLoginModel {
+    login: string;
+    password: string;
+    rememberMe: boolean;
+    deviceName: string | undefined;
 }
 
 export class PublicGeoUnitDto implements IPublicGeoUnitDto {
@@ -4381,6 +4897,96 @@ export class RoleListDtoListResultDto implements IRoleListDtoListResultDto {
 
 export interface IRoleListDtoListResultDto {
     items: RoleListDto[] | undefined;
+}
+
+export class SelectClinicModel implements ISelectClinicModel {
+    ticket: string;
+    accountId: number;
+
+    constructor(data?: ISelectClinicModel) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.ticket = _data["ticket"];
+            this.accountId = _data["accountId"];
+        }
+    }
+
+    static fromJS(data: any): SelectClinicModel {
+        data = typeof data === 'object' ? data : {};
+        let result = new SelectClinicModel();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["ticket"] = this.ticket;
+        data["accountId"] = this.accountId;
+        return data;
+    }
+
+    clone(): SelectClinicModel {
+        const json = this.toJSON();
+        let result = new SelectClinicModel();
+        result.init(json);
+        return result;
+    }
+}
+
+export interface ISelectClinicModel {
+    ticket: string;
+    accountId: number;
+}
+
+export class SessionModel implements ISessionModel {
+    client: string;
+
+    constructor(data?: ISessionModel) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.client = _data["client"];
+        }
+    }
+
+    static fromJS(data: any): SessionModel {
+        data = typeof data === 'object' ? data : {};
+        let result = new SessionModel();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["client"] = this.client;
+        return data;
+    }
+
+    clone(): SessionModel {
+        const json = this.toJSON();
+        let result = new SessionModel();
+        result.init(json);
+        return result;
+    }
+}
+
+export interface ISessionModel {
+    client: string;
 }
 
 export class SpecialtyDto implements ISpecialtyDto {

@@ -45,6 +45,7 @@ public class UserAppService : AsyncCrudAppService<User, UserDto, long, PagedUser
         _roleRepository = roleRepository;
         _abpSession = abpSession;
         _logInManager = logInManager;
+        LocalizationSourceName = NabdaConsts.LocalizationSourceName;
     }
 
     public override async Task<UserDto> CreateAsync(CreateUserDto input)

@@ -44,6 +44,7 @@ export class EditUserDialogComponent extends AppComponentBase implements OnInit 
     ngOnInit(): void {
         this._userService.get(this.id).subscribe((result) => {
             this.user = result;
+            this.cd.markForCheck();
 
             this._userService.getRoles().subscribe((result2) => {
                 this.roles = result2.items;

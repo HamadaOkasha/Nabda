@@ -25,15 +25,20 @@ You need the .NET 10 SDK, SQL Server, the EF Core tools (`dotnet tool install --
    ```
 
    The API and the Migrator share these. They do not start without them. Data encrypted with one pass phrase cannot be read with another, so keep it with the database.
-3. Create and seed the database, then start the API:
+3. Set the password of the `admin` users that seeding creates (8 to 32 characters). It is needed only while there are admin users to create, so an already seeded database starts without it:
+
+   ```bash
+   dotnet user-secrets set "App:InitialAdminPassword" "<password>" --project src/Nabda.Core
+   ```
+4. Create and seed the database, then start the API:
 
    ```bash
    dotnet run --project src/Nabda.Migrator
    dotnet run --project src/Nabda.Web.Host --launch-profile Nabda.Web.Host
    ```
 
-   Swagger UI is at <https://localhost:44144/swagger>.
-4. Start the client at <http://localhost:4144>:
+   Swagger UI is at <https://localhost:44144/swagger>. It is served only when `Swagger:Enabled` is `true`, as it is in `appsettings.Development.json`.
+5. Start the client at <http://localhost:4144>:
 
    ```bash
    cd src/Nabda.Web.Host
@@ -41,13 +46,14 @@ You need the .NET 10 SDK, SQL Server, the EF Core tools (`dotnet tool install --
    npm start
    ```
 
-Seeding creates an `admin` user for the host and another for the `Default` tenant, with passwords set in `HostRoleAndUserCreator` and `TenantRoleAndUserBuilder`. Before deploying, change those passwords.
+Seeding creates an `admin` user for the host and another for the `Default` tenant, both with the password from `App:InitialAdminPassword`. Change it after the first sign-in. The admin of a tenant created later gets the `adminPassword` sent with that request.
 
 User secrets and `appsettings.Development.json` are read only in the `Development` environment. In other environments, set these environment variables:
 
 - `ConnectionStrings__Default`
 - `Encryption__PassPhrase`
 - `Authentication__JwtBearer__SecurityKey`
+- `App__InitialAdminPassword` (only while admin users have to be created)
 
 `dotnet run` uses the launch profile, which sets `Development`. Outside `Development`, run the published Migrator, or use `dotnet run --no-launch-profile` with `ASPNETCORE_ENVIRONMENT` set.
 
@@ -62,6 +68,25 @@ Tests that need real locks, indexes or SQL are in `test/Nabda.SqlTests`. They cr
 ```bash
 dotnet test test/Nabda.SqlTests/Nabda.SqlTests.csproj
 ```
+
+## Health checks, HTTPS and rate limits
+
+`GET /health/live` answers when the process runs, and `GET /health/ready` when the host database can be reached too. Both are anonymous, return only `Healthy` or `Unhealthy` (status 503), work over plain HTTP and are not rate limited.
+
+These settings are in `src/Nabda.Web.Host/appsettings.json`. Override them with environment variables such as `App__KnownProxies`.
+
+| Setting | Default | Meaning |
+| --- | --- | --- |
+| `App:HttpsRedirection` | `true` | Redirect HTTP to HTTPS and send HSTS. Never applies in `Development`. |
+| `App:HttpsPort` | `443` | The port redirected requests are sent to. |
+| `App:KnownProxies` | empty | Comma separated IP addresses of reverse proxies. Their `X-Forwarded-For` and `X-Forwarded-Proto` headers are trusted; all others are ignored. |
+| `RateLimiting:Global` | 300 per 60 s | Requests per signed-in user, or per client IP for anonymous callers. |
+| `RateLimiting:TokenAuth` | 10 per 60 s | Requests to `/api/TokenAuth` per client IP. |
+| `RateLimiting:ChangePassword` | 10 per 60 s | Requests to `/api/services/app/Profile/ChangePassword` per client IP. |
+
+For the IP limits, an IPv6 client is its /64 prefix. Behind a proxy that terminates TLS, set `App:KnownProxies`. Without it, requests are redirected in a loop, and all callers share the proxy's IP limit.
+
+Each `RateLimiting` group has a `PermitLimit` and a `WindowSeconds`. A request over a limit gets status 429 with a `Retry-After` header. To add a group, add it in `RateLimitingConfigurer` and in the settings. Limits are counted in memory, so each instance of the API counts its own.
 
 ## Solution structure
 

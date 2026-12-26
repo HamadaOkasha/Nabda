@@ -1,3 +1,4 @@
+using Abp.Configuration.Startup;
 using Abp.Data;
 using Abp.Dependency;
 using Abp.Domain.Repositories;
@@ -17,6 +18,7 @@ namespace Nabda.Migrator;
 public class MultiTenantMigrateExecuter : ITransientDependency
 {
     private readonly Log _log;
+    private readonly IAbpStartupConfiguration _configuration;
     private readonly AbpZeroDbMigrator _migrator;
     private readonly IRepository<Tenant> _tenantRepository;
     private readonly IDbPerTenantConnectionStringResolver _connectionStringResolver;
@@ -25,8 +27,10 @@ public class MultiTenantMigrateExecuter : ITransientDependency
         AbpZeroDbMigrator migrator,
         IRepository<Tenant> tenantRepository,
         Log log,
-        IDbPerTenantConnectionStringResolver connectionStringResolver)
+        IDbPerTenantConnectionStringResolver connectionStringResolver,
+        IAbpStartupConfiguration configuration)
     {
+        _configuration = configuration;
         _log = log;
 
         _migrator = migrator;
@@ -59,7 +63,8 @@ public class MultiTenantMigrateExecuter : ITransientDependency
 
         try
         {
-            _migrator.CreateOrMigrateForHost(SeedHelper.SeedHostDb);
+            var initialAdminPassword = _configuration.Get<string>(NabdaConsts.InitialAdminPasswordKey);
+            _migrator.CreateOrMigrateForHost(context => SeedHelper.SeedHostDb(context, initialAdminPassword));
         }
         catch (Exception ex)
         {

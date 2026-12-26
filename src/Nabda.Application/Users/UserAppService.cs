@@ -6,7 +6,6 @@ using Abp.Domain.Repositories;
 using Abp.Extensions;
 using Abp.IdentityFramework;
 using Abp.Linq.Extensions;
-using Abp.Localization;
 using Abp.Runtime.Session;
 using Abp.UI;
 using Nabda.Authorization;
@@ -16,7 +15,6 @@ using Nabda.Roles.Dto;
 using Nabda.Users.Dto;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
-using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Linq.Dynamic.Core;
@@ -30,7 +28,6 @@ public class UserAppService : AsyncCrudAppService<User, UserDto, long, PagedUser
     private readonly UserManager _userManager;
     private readonly RoleManager _roleManager;
     private readonly IRepository<Role> _roleRepository;
-    private readonly IPasswordHasher<User> _passwordHasher;
     private readonly IAbpSession _abpSession;
     private readonly LogInManager _logInManager;
 
@@ -39,7 +36,6 @@ public class UserAppService : AsyncCrudAppService<User, UserDto, long, PagedUser
         UserManager userManager,
         RoleManager roleManager,
         IRepository<Role> roleRepository,
-        IPasswordHasher<User> passwordHasher,
         IAbpSession abpSession,
         LogInManager logInManager)
         : base(repository)
@@ -47,7 +43,6 @@ public class UserAppService : AsyncCrudAppService<User, UserDto, long, PagedUser
         _userManager = userManager;
         _roleManager = roleManager;
         _roleRepository = roleRepository;
-        _passwordHasher = passwordHasher;
         _abpSession = abpSession;
         _logInManager = logInManager;
     }
@@ -123,15 +118,6 @@ public class UserAppService : AsyncCrudAppService<User, UserDto, long, PagedUser
         return new ListResultDto<RoleDto>(ObjectMapper.Map<List<RoleDto>>(roles));
     }
 
-    public async Task ChangeLanguage(ChangeUserLanguageDto input)
-    {
-        await SettingManager.ChangeSettingForUserAsync(
-            AbpSession.ToUserIdentifier(),
-            LocalizationSettingNames.DefaultLanguage,
-            input.LanguageName
-        );
-    }
-
     protected override User MapToEntity(CreateUserDto createInput)
     {
         var user = ObjectMapper.Map<User>(createInput);
@@ -186,31 +172,6 @@ public class UserAppService : AsyncCrudAppService<User, UserDto, long, PagedUser
         identityResult.CheckErrors(LocalizationManager);
     }
 
-    public async Task<bool> ChangePassword(ChangePasswordDto input)
-    {
-        await _userManager.InitializeOptionsAsync(AbpSession.TenantId);
-
-        var user = await _userManager.FindByIdAsync(AbpSession.GetUserId().ToString());
-        if (user == null)
-        {
-            throw new Exception("There is no current user!");
-        }
-
-        if (await _userManager.CheckPasswordAsync(user, input.CurrentPassword))
-        {
-            CheckErrors(await _userManager.ChangePasswordAsync(user, input.NewPassword));
-        }
-        else
-        {
-            CheckErrors(IdentityResult.Failed(new IdentityError
-            {
-                Description = "Incorrect password."
-            }));
-        }
-
-        return true;
-    }
-
     public async Task<bool> ResetPassword(ResetPasswordDto input)
     {
         if (_abpSession.UserId == null)
@@ -239,7 +200,8 @@ public class UserAppService : AsyncCrudAppService<User, UserDto, long, PagedUser
         var user = await _userManager.GetUserByIdAsync(input.UserId);
         if (user != null)
         {
-            user.Password = _passwordHasher.HashPassword(user, input.NewPassword);
+            await _userManager.InitializeOptionsAsync(AbpSession.TenantId);
+            CheckErrors(await _userManager.ChangePasswordAsync(user, input.NewPassword));
             await CurrentUnitOfWork.SaveChangesAsync();
         }
 

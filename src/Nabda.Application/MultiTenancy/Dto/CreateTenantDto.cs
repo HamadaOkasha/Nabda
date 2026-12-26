@@ -1,3 +1,4 @@
+using Abp.Auditing;
 using Abp.Authorization.Users;
 using Abp.AutoMapper;
 using Abp.MultiTenancy;
@@ -21,7 +22,13 @@ public class CreateTenantDto
     [StringLength(AbpUserBase.MaxEmailAddressLength)]
     public string AdminEmailAddress { get; set; }
 
+    [Required]
+    [StringLength(AbpUserBase.MaxPlainPasswordLength)]
+    [DisableAuditing]
+    public string AdminPassword { get; set; }
+
     [StringLength(AbpTenantBase.MaxConnectionStringLength)]
+    [DisableAuditing] // May contain a database password
     public string ConnectionString { get; set; }
 
     public bool IsActive { get; set; }

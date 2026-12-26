@@ -37,6 +37,8 @@ public class NabdaMigratorModule : AbpModule
         Configuration.Settings.SettingEncryptionConfiguration.DefaultPassPhrase = passPhrase;
         SimpleStringCipher.DefaultPassPhrase = passPhrase;
 
+        Configuration.Set(NabdaConsts.InitialAdminPasswordKey, _appConfiguration[NabdaConsts.InitialAdminPasswordKey]);
+
         Configuration.BackgroundJobs.IsJobExecutionEnabled = false;
         Configuration.ReplaceService(
             typeof(IEventBus),

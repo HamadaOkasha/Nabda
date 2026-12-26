@@ -37,7 +37,7 @@ public class UserAppService_Tests : NabdaTestBase
                 IsActive = true,
                 Name = "John",
                 Surname = "Nash",
-                Password = "123qwe",
+                Password = TestAdminPassword,
                 UserName = "john.nash"
             });
 

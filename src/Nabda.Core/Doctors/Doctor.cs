@@ -36,7 +36,7 @@ public class Doctor : FullAuditedEntity
     public const int MaxQualificationsLength = 1000;
     public const int MaxBioLength = 2000;
     public const int MaxEmailLength = 256;
-    public const int MaxSyndicateNumberLength = 32;
+    public const int MaxSyndicateNumberLength = LicenseNumbers.MaxLength;
     public const int MaxReasonLength = 500;
 
     private string _licenseNumber;

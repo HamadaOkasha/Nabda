@@ -26,7 +26,8 @@ public enum DocumentStatus : byte
 /// </summary>
 public class DoctorDocument : FullAuditedEntity<long>
 {
-    public const int MaxNumberLength = 64;
+    // It is copied to the doctor, so it must fit there.
+    public const int MaxNumberLength = LicenseNumbers.MaxLength;
 
     public int DoctorId { get; set; }
 

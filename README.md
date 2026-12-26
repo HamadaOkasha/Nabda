@@ -1,6 +1,6 @@
 # Nabda
 
-A multi-tenant ASP.NET Core (.NET 10) API with an Angular 19 client. It is built on [ASP.NET Boilerplate](https://aspnetboilerplate.com/Pages/Documents) (ABP) 10.5 with Module Zero, which supplies tenants, users, roles, permissions, settings, localization and audit logs.
+A multi-tenant ASP.NET Core (.NET 10) API with an Angular 21 client. It is built on [ASP.NET Boilerplate](https://aspnetboilerplate.com/Pages/Documents) (ABP) 10.5 with Module Zero, which supplies tenants, users, roles, permissions, settings, localization and audit logs.
 
 > **Framework status.** ASP.NET Boilerplate has [left active development](https://aspnetboilerplate.com/EndOfSupport). The open-source framework received bug fixes and critical updates until May 12, 2026. Its authors recommend ABP.IO for new projects, and suggest that projects with a long roadmap consider migrating. ABP.IO is a different framework, so its docs and `Volo.Abp.*` packages do not apply here.
 

@@ -22,6 +22,12 @@ public class CreateTenantDto
     [StringLength(AbpUserBase.MaxEmailAddressLength)]
     public string AdminEmailAddress { get; set; }
 
+    /// <summary>The admin signs in with it.</summary>
+    [Required]
+    [StringLength(AbpUserBase.MaxPhoneNumberLength)]
+    [DisableAuditing]
+    public string AdminPhoneNumber { get; set; }
+
     [Required]
     [StringLength(AbpUserBase.MaxPlainPasswordLength)]
     [DisableAuditing]

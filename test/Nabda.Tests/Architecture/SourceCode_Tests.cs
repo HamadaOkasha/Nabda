@@ -36,6 +36,7 @@ public class SourceCode_Tests
 
     private static readonly (string File, string Call, string Reason)[] AllowedBypasses =
     {
+        ("Nabda.Core/Authorization/Login/PasswordLoginManager.cs", "DisableFilter", "A login finds the accounts of a phone number in every clinic, before anyone is signed in"),
         ("Nabda.Core/Authorization/Login/LoginTicketManager.cs", "ExecuteUpdate", "A login ticket, platform data, is consumed in one statement so that it works only once"),
         ("Nabda.EntityFrameworkCore/EntityFrameworkCore/Repositories/OutboxMessageRepository.cs", "raw SQL", "Claiming outbox messages, platform data, needs lock hints"),
         ("Nabda.EntityFrameworkCore/EntityFrameworkCore/Repositories/OutboxMessageRepository.cs", "ExecuteUpdate", "An outbox message, platform data, is saved only while its claim still holds"),
@@ -53,6 +54,8 @@ public class SourceCode_Tests
         ("Nabda.EntityFrameworkCore/EntityFrameworkCore/Seed/Host/DefaultSpecialtiesCreator.cs", "IgnoreQueryFilters", "Seeding of platform data, which must also see deleted specialties so as not to add them again"),
         ("Nabda.Application/MultiTenancy/TenantAppService.cs", "SetTenantId", "Creating a tenant makes its roles and admin user inside that tenant"),
         ("Nabda.Core/Authorization/Login/LoginAccountChecker.cs", "SetTenantId", "Reads the signing-in user in the tenant of their own token"),
+        ("Nabda.Core/Authorization/Login/LoginClaimsFactory.cs", "SetTenantId", "Makes the claims of the account that has just signed in, in its own tenant"),
+        ("Nabda.Core/Authorization/Login/PasswordLoginManager.cs", "SetTenantId", "Checks and counts the password of each account found, in its own tenant"),
         ("Nabda.Core/Notifications/NotificationManager.cs", "SetTenantId", "Notification templates and logs, platform data, are used outside any tenant"),
         ("Nabda.Core/Otp/OtpManager.cs", "SetTenantId", "One-time codes, platform data, are used outside any tenant"),
         ("Nabda.Core/Outbox/OutboxProcessor.cs", "AbpSession.Use", "A message is handled as the tenant that wrote it")

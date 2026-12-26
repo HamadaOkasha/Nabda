@@ -1,9 +1,7 @@
-using Abp.Dependency;
-
 namespace Nabda.Data;
 
-/// <summary>Nobody is a doctor until the ID is read from the login token (T-02).</summary>
-public class NullCurrentDoctor : ICurrentDoctor, ITransientDependency
+/// <summary>For a DbContext made outside the application, such as by the EF tools: nobody is a doctor.</summary>
+public class NullCurrentDoctor : ICurrentDoctor
 {
     public int? DoctorId => null;
 }

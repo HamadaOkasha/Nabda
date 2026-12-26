@@ -36,6 +36,7 @@ public class PlatformData_Tests : NabdaTestBase
         (typeof(UserStore), "ABP Identity's store, used through UserManager"),
         (typeof(UserAppService), "Needs Pages.Users, and without a tenant it manages platform staff only"),
         (typeof(LoginAccountChecker), "Reads the one account that is signing in"),
+        (typeof(PasswordLoginManager), "Finds the accounts of a phone number or staff name that is signing in"),
         (typeof(LoginTicketManager), "Issues and consumes login tickets"),
         (typeof(RefreshTokenManager), "Issues, rotates and revokes refresh tokens"),
         (typeof(StoredFileManager), "Checks who may read a file and records sensitive access"),

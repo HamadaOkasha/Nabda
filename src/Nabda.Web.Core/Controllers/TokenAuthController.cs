@@ -1,5 +1,6 @@
 ﻿using Abp.Authorization;
 using Abp.Authorization.Users;
+using Abp.Configuration.Startup;
 using Abp.MultiTenancy;
 using Abp.Runtime.Security;
 using Nabda.Authentication.JwtBearer;
@@ -24,17 +25,20 @@ namespace Nabda.Controllers
         private readonly ITenantCache _tenantCache;
         private readonly AbpLoginResultTypeHelper _abpLoginResultTypeHelper;
         private readonly TokenAuthConfiguration _configuration;
+        private readonly IMultiTenancyConfig _multiTenancyConfig;
 
         public TokenAuthController(
             LogInManager logInManager,
             ITenantCache tenantCache,
             AbpLoginResultTypeHelper abpLoginResultTypeHelper,
-            TokenAuthConfiguration configuration)
+            TokenAuthConfiguration configuration,
+            IMultiTenancyConfig multiTenancyConfig)
         {
             _logInManager = logInManager;
             _tenantCache = tenantCache;
             _abpLoginResultTypeHelper = abpLoginResultTypeHelper;
             _configuration = configuration;
+            _multiTenancyConfig = multiTenancyConfig;
         }
 
         [HttpPost]
@@ -57,14 +61,16 @@ namespace Nabda.Controllers
             };
         }
 
+        // TEMPORARY until T-04 replaces this login. Tenant resolvers are off (NabdaWebCoreModule), so the tenant the
+        // client picked is read from its header here, for Authenticate only.
         private string GetTenancyNameOrNull()
         {
-            if (!AbpSession.TenantId.HasValue)
+            if (!int.TryParse(Request.Headers[_multiTenancyConfig.TenantIdResolveKey], out var tenantId))
             {
                 return null;
             }
 
-            return _tenantCache.GetOrNull(AbpSession.TenantId.Value)?.TenancyName;
+            return _tenantCache.GetOrNull(tenantId)?.TenancyName;
         }
 
         private async Task<AbpLoginResult<Tenant, User>> GetLoginResultAsync(string usernameOrEmailAddress, string password, string tenancyName)

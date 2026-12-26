@@ -8,6 +8,7 @@ using Abp.Zero.Configuration;
 using Nabda.Authorization.Roles;
 using Nabda.Authorization.Users;
 using Nabda.Configuration;
+using Nabda.Data;
 using Nabda.Localization;
 using Nabda.MultiTenancy;
 using Nabda.Timing;
@@ -30,6 +31,12 @@ public class NabdaCoreModule : AbpModule
 
         // Enable this line to create a multi-tenant application.
         Configuration.MultiTenancy.IsEnabled = NabdaConsts.MultiTenancyEnabled;
+
+        // Data isolation (docs/Database_Design.md, section 1)
+        Configuration.UnitOfWork.RegisterFilter(NabdaDataFilters.OwnerDoctor, true);
+        Configuration.UnitOfWork.RegisterFilter(NabdaDataFilters.ClinicData, true);
+        Configuration.UnitOfWork.RegisterFilter(NabdaDataFilters.AssignOwnerToClinic, false);
+        Configuration.UnitOfWork.IsolationLevel = System.Transactions.IsolationLevel.ReadCommitted; // ABP's default reads uncommitted data
 
         // Configure roles
         AppRoleConfig.Configure(Configuration.Modules.Zero().RoleManagement);

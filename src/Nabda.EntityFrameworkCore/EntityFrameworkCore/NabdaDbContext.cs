@@ -6,12 +6,18 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Nabda.EntityFrameworkCore;
 
-public class NabdaDbContext : AbpZeroDbContext<Tenant, Role, User, NabdaDbContext>
+public partial class NabdaDbContext : AbpZeroDbContext<Tenant, Role, User, NabdaDbContext>
 {
     /* Define a DbSet for each entity of the application */
 
     public NabdaDbContext(DbContextOptions<NabdaDbContext> options)
         : base(options)
     {
+    }
+
+    protected override void OnModelCreating(ModelBuilder modelBuilder)
+    {
+        base.OnModelCreating(modelBuilder);
+        ConfigureDataIsolation(modelBuilder);
     }
 }

@@ -1,4 +1,4 @@
-using Abp;
+﻿using Abp;
 using Abp.Dependency;
 using Castle.MicroKernel.Registration;
 using System;
@@ -22,6 +22,7 @@ public class SqlTestFixture : IAsyncLifetime
         try
         {
             await _database.CreateAsync();
+            await _database.CreateSampleTablesAsync();
 
             _bootstrapper = AbpBootstrapper.Create<NabdaSqlTestModule>(
                 options => options.IocManager = new IocManager());

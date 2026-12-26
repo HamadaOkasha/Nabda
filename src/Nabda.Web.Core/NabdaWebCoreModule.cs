@@ -52,6 +52,9 @@ namespace Nabda
             // The client IP in audit logs and login attempts must not come from request headers
             Configuration.ReplaceService<IClientInfoProvider, ConnectionClientInfoProvider>(DependencyLifeStyle.Transient);
 
+            // A request must not choose its tenant by header, cookie or domain: only the login token does.
+            Configuration.MultiTenancy.Resolvers.Clear();
+
             // Use database for language management
             Configuration.Modules.Zero().LanguageManagement.EnableDbLocalization();
 

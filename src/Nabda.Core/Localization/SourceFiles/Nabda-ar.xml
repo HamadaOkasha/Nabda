@@ -79,6 +79,7 @@
     <text name="ResetPasswordStepOneInfo" value="1. أدخل كلمة مرور المسؤول الخاصة بك" />
     <text name="ResetPasswordStepTwoInfo" value="2. انسخ كلمة المرور العشوائية هذه لإرسالها إلى المستخدم" />
     <text name="UsersActivation" value="تفعيل المستخدمين" />
+    <text name="AppName" value="نبضة" />
     <text name="Dashboard" value="لوحة التحكم" />
     <text name="Details" value="التفاصيل" />
     <text name="NoData" value="لا توجد بيانات" />

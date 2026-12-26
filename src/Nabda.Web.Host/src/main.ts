@@ -27,7 +27,7 @@ import { ServiceProxyModule } from '@shared/service-proxies/service-proxy.module
 import { RootRoutingModule } from './root-routing.module';
 import { RootComponent } from './root.component';
 import { providePrimeNG } from 'primeng/config';
-import Lara from '@primeng/themes/lara';
+import Lara from '@primeuix/themes/lara';
 
 if (environment.production) {
     enableProdMode();
@@ -39,10 +39,10 @@ const bootstrap = () => {
             importProvidersFrom(
                 BrowserModule,
                 SharedModule.forRoot(),
-                ModalModule.forRoot(),
-                BsDropdownModule.forRoot(),
-                CollapseModule.forRoot(),
-                TabsModule.forRoot(),
+                ModalModule,
+                BsDropdownModule,
+                CollapseModule,
+                TabsModule,
                 ServiceProxyModule,
                 RootRoutingModule
             ),

@@ -1,6 +1,8 @@
 ﻿using Abp.Modules;
 using Abp.Reflection.Extensions;
+using Abp.Threading.BackgroundWorkers;
 using Nabda.Configuration;
+using Nabda.Outbox;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.Configuration;
 
@@ -22,6 +24,14 @@ namespace Nabda.Web.Host.Startup
         public override void Initialize()
         {
             IocManager.RegisterAssemblyByConvention(typeof(NabdaWebHostModule).GetAssembly());
+        }
+
+        public override void PostInitialize()
+        {
+            if (_appConfiguration.GetValue("App:OutboxWorkerEnabled", true))
+            {
+                IocManager.Resolve<IBackgroundWorkerManager>().Add(IocManager.Resolve<OutboxWorker>());
+            }
         }
     }
 }

@@ -7,6 +7,7 @@ using Castle.Windsor.MsDependencyInjection;
 using Microsoft.Extensions.DependencyInjection;
 using Nabda.EntityFrameworkCore;
 using Nabda.Identity;
+using Nabda.Outbox;
 using System.Transactions;
 
 namespace Nabda.SqlTests;
@@ -33,10 +34,14 @@ public class NabdaSqlTestModule : AbpModule
         Configuration.Modules.Zero().LanguageManagement.EnableDbLocalization();
 
         Configuration.ReplaceService<IEmailSender, NullEmailSender>(DependencyLifeStyle.Transient);
+        Configuration.ReplaceService<IOutboxAlert, RecordingOutboxAlert>(DependencyLifeStyle.Singleton);
     }
 
     public override void Initialize()
     {
+        // The outbox handler and its script
+        IocManager.RegisterAssemblyByConvention(typeof(NabdaSqlTestModule).Assembly);
+
         var services = new ServiceCollection();
         IdentityRegistrar.Register(services);
         WindsorRegistrationHelper.CreateServiceProvider(IocManager.IocContainer, services);

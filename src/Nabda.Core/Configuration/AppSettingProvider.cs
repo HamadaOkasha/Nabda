@@ -9,7 +9,12 @@ public class AppSettingProvider : SettingProvider
     {
         return new[]
         {
-            new SettingDefinition(AppSettingNames.UiTheme, "red", scopes: SettingScopes.Application | SettingScopes.Tenant | SettingScopes.User, clientVisibilityProvider: new VisibleSettingClientVisibilityProvider())
+            new SettingDefinition(AppSettingNames.UiTheme, "red", scopes: SettingScopes.Application | SettingScopes.Tenant | SettingScopes.User, clientVisibilityProvider: new VisibleSettingClientVisibilityProvider()),
+
+            // Each retry waits twice as long as the one before, up to the maximum.
+            new SettingDefinition(AppSettingNames.OutboxMaxAttempts, "8"),
+            new SettingDefinition(AppSettingNames.OutboxFirstRetryDelaySeconds, "60"),
+            new SettingDefinition(AppSettingNames.OutboxMaxRetryDelaySeconds, "3600")
         };
     }
 }

@@ -10,6 +10,7 @@ using Nabda.Authorization.Users;
 using Nabda.Configuration;
 using Nabda.Localization;
 using Nabda.MultiTenancy;
+using Nabda.Outbox;
 using Nabda.Timing;
 
 namespace Nabda;
@@ -19,6 +20,9 @@ public class NabdaCoreModule : AbpModule
 {
     public override void PreInitialize()
     {
+        // Must be added before any module registers its assembly
+        IocManager.AddConventionalRegistrar(new OutboxHandlerRegistrar());
+
         Configuration.Auditing.IsEnabledForAnonymousUsers = true;
 
         // Declare entity types

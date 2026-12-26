@@ -1,4 +1,4 @@
-<Project Sdk="Microsoft.NET.Sdk">
+﻿<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
     <IsPackable>false</IsPackable>
@@ -6,6 +6,9 @@
   <ItemGroup>
     <ProjectReference Include="..\..\src\Nabda.Application\Nabda.Application.csproj" />
     <ProjectReference Include="..\..\src\Nabda.EntityFrameworkCore\Nabda.EntityFrameworkCore.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="..\Nabda.Tests\Isolation\SampleEntities.cs" Link="SampleEntities.cs" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.0" />

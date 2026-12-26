@@ -8,35 +8,9 @@ using System.Threading.Tasks;
 
 namespace Nabda.SqlTests;
 
-/// <summary>
-/// SQL application locks on the connection and transaction of the current unit of work.
-/// For tests only: the production lock service is a separate task.
-/// </summary>
+/// <summary>What SQL Server knows about the application locks of the test database.</summary>
 public static class SqlAppLock
 {
-    public const int Granted = 0;
-    public const int GrantedAfterWaiting = 1;
-    public const int TimedOut = -1;
-
-    /// <returns>The return value of sp_getapplock. Negative means the lock was not taken.</returns>
-    public static async Task<int> AcquireAsync(
-        IDbContextProvider<NabdaDbContext> dbContextProvider, string name, int timeoutMilliseconds = 5000)
-    {
-        await using var command = await CreateCommandAsync(dbContextProvider, "sp_getapplock");
-        command.CommandType = CommandType.StoredProcedure;
-        command.Parameters.AddWithValue("@Resource", name);
-        command.Parameters.AddWithValue("@LockMode", "Exclusive");
-        command.Parameters.AddWithValue("@LockOwner", "Transaction");
-        command.Parameters.AddWithValue("@LockTimeout", timeoutMilliseconds);
-
-        var result = command.Parameters.Add("@Result", SqlDbType.Int);
-        result.Direction = ParameterDirection.ReturnValue;
-
-        await command.ExecuteNonQueryAsync();
-
-        return (int)result.Value;
-    }
-
     /// <summary>
     /// Number of application lock requests in this database that are waiting for another transaction.
     /// </summary>

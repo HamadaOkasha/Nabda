@@ -9,6 +9,7 @@ using Abp.Linq.Extensions;
 using Abp.Runtime.Session;
 using Abp.UI;
 using Nabda.Authorization;
+using Nabda.Authorization.Login;
 using Nabda.Authorization.Roles;
 using Nabda.Authorization.Users;
 using Nabda.Roles.Dto;
@@ -30,6 +31,7 @@ public class UserAppService : AsyncCrudAppService<User, UserDto, long, PagedUser
     private readonly IRepository<Role> _roleRepository;
     private readonly IAbpSession _abpSession;
     private readonly LogInManager _logInManager;
+    private readonly RefreshTokenManager _refreshTokenManager;
 
     public UserAppService(
         IRepository<User, long> repository,
@@ -37,7 +39,8 @@ public class UserAppService : AsyncCrudAppService<User, UserDto, long, PagedUser
         RoleManager roleManager,
         IRepository<Role> roleRepository,
         IAbpSession abpSession,
-        LogInManager logInManager)
+        LogInManager logInManager,
+        RefreshTokenManager refreshTokenManager)
         : base(repository)
     {
         _userManager = userManager;
@@ -45,6 +48,7 @@ public class UserAppService : AsyncCrudAppService<User, UserDto, long, PagedUser
         _roleRepository = roleRepository;
         _abpSession = abpSession;
         _logInManager = logInManager;
+        _refreshTokenManager = refreshTokenManager;
         LocalizationSourceName = NabdaConsts.LocalizationSourceName;
     }
 
@@ -55,6 +59,7 @@ public class UserAppService : AsyncCrudAppService<User, UserDto, long, PagedUser
         var user = ObjectMapper.Map<User>(input);
 
         user.TenantId = AbpSession.TenantId;
+        user.UserType = user.TenantId == null ? UserType.PlatformStaff : UserType.Doctor;
         user.IsEmailConfirmed = true;
 
         await _userManager.InitializeOptionsAsync(AbpSession.TenantId);
@@ -77,6 +82,11 @@ public class UserAppService : AsyncCrudAppService<User, UserDto, long, PagedUser
 
         var user = await _userManager.GetUserByIdAsync(input.Id);
 
+        if (!input.IsActive)
+        {
+            await _refreshTokenManager.RevokeAllForUserAsync(user.Id, RefreshTokenRevokeReason.UserInactive);
+        }
+
         MapToEntity(input, user);
 
         CheckErrors(await _userManager.UpdateAsync(user));
@@ -92,6 +102,7 @@ public class UserAppService : AsyncCrudAppService<User, UserDto, long, PagedUser
     public override async Task DeleteAsync(EntityDto<long> input)
     {
         var user = await _userManager.GetUserByIdAsync(input.Id);
+        await _refreshTokenManager.RevokeAllForUserAsync(user.Id, RefreshTokenRevokeReason.UserInactive);
         await _userManager.DeleteAsync(user);
     }
 
@@ -107,6 +118,7 @@ public class UserAppService : AsyncCrudAppService<User, UserDto, long, PagedUser
     [AbpAuthorize(PermissionNames.Pages_Users_Activation)]
     public async Task DeActivate(EntityDto<long> user)
     {
+        await _refreshTokenManager.RevokeAllForUserAsync(user.Id, RefreshTokenRevokeReason.UserInactive);
         await Repository.UpdateAsync(user.Id, async (entity) =>
         {
             entity.IsActive = false;
@@ -193,7 +205,7 @@ public class UserAppService : AsyncCrudAppService<User, UserDto, long, PagedUser
         }
 
         var roles = await _userManager.GetRolesAsync(currentUser);
-        if (!roles.Contains(StaticRoleNames.Tenants.Admin))
+        if (!roles.Contains(StaticRoleNames.Host.Admin))
         {
             throw new UserFriendlyException(L("OnlyAdminsCanResetPasswords"));
         }
@@ -201,6 +213,7 @@ public class UserAppService : AsyncCrudAppService<User, UserDto, long, PagedUser
         var user = await _userManager.GetUserByIdAsync(input.UserId);
         if (user != null)
         {
+            await _refreshTokenManager.RevokeAllForUserAsync(user.Id, RefreshTokenRevokeReason.PasswordChanged);
             await _userManager.InitializeOptionsAsync(AbpSession.TenantId);
             CheckErrors(await _userManager.ChangePasswordAsync(user, input.NewPassword));
             await CurrentUnitOfWork.SaveChangesAsync();

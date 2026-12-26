@@ -1,4 +1,7 @@
-﻿using Abp.EntityFrameworkCore.Configuration;
+﻿using Abp.Configuration.Startup;
+using Abp.Dependency;
+using Abp.Domain.Uow;
+using Abp.EntityFrameworkCore.Configuration;
 using Abp.Modules;
 using Abp.Reflection.Extensions;
 using Abp.Zero.EntityFrameworkCore;
@@ -18,6 +21,9 @@ public class NabdaEntityFrameworkModule : AbpModule
 
     public override void PreInitialize()
     {
+        // All tenants share one database. This replaces ABP's resolver, which reads AbpTenants.ConnectionString.
+        Configuration.ReplaceService<IConnectionStringResolver, DefaultConnectionStringResolver>(DependencyLifeStyle.Transient);
+
         if (!SkipDbContextRegistration)
         {
             Configuration.Modules.AbpEfCore().AddDbContext<NabdaDbContext>(options =>

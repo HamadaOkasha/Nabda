@@ -25,7 +25,7 @@ ENV Kestrel__Endpoints__Http__Url=http://+:8080
 EXPOSE 8080
 WORKDIR /app
 COPY --from=build /publish .
-# The log folder is the only one the API writes to
-RUN mkdir -p App_Data/Logs && chown -R $APP_UID App_Data
+# The API writes only to the log folder and the folder of uploaded files (FileStorage__RootPath)
+RUN mkdir -p App_Data/Logs /nabda-files && chown -R $APP_UID App_Data /nabda-files
 USER $APP_UID
 ENTRYPOINT ["dotnet", "Nabda.Web.Host.dll"]

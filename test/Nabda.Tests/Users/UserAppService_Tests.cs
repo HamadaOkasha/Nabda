@@ -14,6 +14,7 @@ public class UserAppService_Tests : NabdaTestBase
 
     public UserAppService_Tests()
     {
+        LoginAsHostAdmin();
         _userAppService = Resolve<IUserAppService>();
     }
 

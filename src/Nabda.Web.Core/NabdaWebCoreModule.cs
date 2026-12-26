@@ -8,15 +8,20 @@ using Abp.Modules;
 using Abp.Reflection.Extensions;
 using Abp.Runtime.Security;
 using Abp.Zero.Configuration;
+using Castle.MicroKernel.Registration;
 using Nabda.Auditing;
 using Nabda.Authentication.JwtBearer;
 using Nabda.Configuration;
 using Nabda.EntityFrameworkCore;
+using Nabda.Files;
+using Nabda.Notifications;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.ApplicationParts;
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Hosting;
 using Microsoft.IdentityModel.Tokens;
 using System;
+using System.IO;
 using System.Text;
 
 namespace Nabda
@@ -52,6 +57,9 @@ namespace Nabda
             // The client IP in audit logs and login attempts must not come from request headers
             Configuration.ReplaceService<IClientInfoProvider, ConnectionClientInfoProvider>(DependencyLifeStyle.Transient);
 
+            // A request must not choose its tenant by header, cookie or domain: only the login token does.
+            Configuration.MultiTenancy.Resolvers.Clear();
+
             // Use database for language management
             Configuration.Modules.Zero().LanguageManagement.EnableDbLocalization();
 
@@ -61,6 +69,21 @@ namespace Nabda
                  );
 
             ConfigureTokenAuth();
+            ConfigureFileStorage();
+
+            IocManager.IocContainer.Register(Component.For<NotificationSettings>()
+                .Instance(NotificationSettings.Read(_appConfiguration, _env.IsDevelopment())));
+        }
+
+        private void ConfigureFileStorage()
+        {
+            var options = FileStorageOptions.Create(
+                _appConfiguration[FileStorageOptions.RootPathKey],
+                _env.IsDevelopment(),
+                _env.ContentRootPath,
+                _env.WebRootPath ?? Path.Combine(_env.ContentRootPath, "wwwroot"));
+
+            IocManager.IocContainer.Register(Component.For<FileStorageOptions>().Instance(options));
         }
 
         private void ConfigureTokenAuth()
@@ -78,6 +101,12 @@ namespace Nabda
         public override void Initialize()
         {
             IocManager.RegisterAssemblyByConvention(typeof(NabdaWebCoreModule).GetAssembly());
+
+            // Here rather than in PostInitialize, so that a wrong setting stops startup before the database is used
+            using (var senders = IocManager.ResolveAsDisposable<NotificationSenderSelector>())
+            {
+                senders.Object.EnsureConfigured();
+            }
         }
 
         public override void PostInitialize()

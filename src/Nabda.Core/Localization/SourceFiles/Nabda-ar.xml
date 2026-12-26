@@ -27,7 +27,6 @@
     <text name="Save" value="حفظ" />
     <text name="Cancel" value="إلغاء" />
     <text name="Logout" value="تسجيل الخروج" />
-    <text name="DatabaseConnectionString" value="نص الاتصال بقاعدة البيانات" />
     <text name="Users" value="المستخدمون" />
     <text name="IsActive" value="مفعّل" />
     <text name="FullName" value="الاسم الكامل" />
@@ -90,5 +89,49 @@
     <text name="LogInToResetPassword" value="يرجى تسجيل الدخول قبل محاولة إعادة تعيين كلمة المرور." />
     <text name="IncorrectAdminPassword" value="كلمة مرور المسؤول غير مطابقة. يرجى المحاولة مرة أخرى." />
     <text name="OnlyAdminsCanResetPasswords" value="يمكن للمسؤولين فقط إعادة تعيين كلمات المرور." />
+    <text name="OtpMessage" value="رمز نبضة: {0}. لا تشاركه مع أحد." />
+    <text name="FileIsEmpty" value="الملف فارغ." />
+    <text name="FileIsTooLarge{0}" value="حجم الملف أكبر من {0} ميجابايت." />
+    <text name="FileTypeNotAllowed" value="نوع الملف غير مقبول. ارفع صورة JPG أو PNG، أو ملف PDF حيث تُقبل المستندات." />
+    <text name="Platform.Dashboard" value="لوحة تحكم المنصة" />
+    <text name="Platform.Doctors" value="إدارة الأطباء" />
+    <text name="Platform.Doctors.ReviewLicense" value="مراجعة تراخيص الأطباء" />
+    <text name="Platform.Doctors.Approve" value="اعتماد الأطباء" />
+    <text name="Platform.Doctors.Hide" value="إخفاء الأطباء" />
+    <text name="Platform.Tenants" value="إدارة العيادات" />
+    <text name="Platform.Plans" value="إدارة الباقات" />
+    <text name="Platform.Payments" value="عرض مدفوعات المنصة" />
+    <text name="Platform.Payments.Confirm" value="تأكيد مدفوعات المنصة" />
+    <text name="Platform.Refunds" value="إدارة مبالغ المنصة المستردة" />
+    <text name="Platform.Specialties" value="إدارة التخصصات" />
+    <text name="Platform.Geography" value="إدارة المناطق الجغرافية" />
+    <text name="Platform.Reports" value="تقارير المنصة" />
+    <text name="Platform.AuditLogs" value="عرض سجلات التدقيق" />
+    <text name="Platform.Settings" value="إعدادات المنصة" />
+    <text name="Platform.NotificationTemplates" value="إدارة قوالب الإشعارات" />
+    <text name="Clinic.Settings" value="إعدادات العيادة" />
+    <text name="Clinic.Branches" value="إدارة الفروع" />
+    <text name="Clinic.Services" value="إدارة الخدمات" />
+    <text name="Clinic.Schedule" value="إدارة مواعيد العمل" />
+    <text name="Clinic.Staff" value="إدارة الموظفين" />
+    <text name="Clinic.Subscription" value="إدارة الاشتراك" />
+    <text name="Clinic.Reports" value="تقارير العيادة" />
+    <text name="Clinic.Payments.Refund" value="رد مدفوعات المرضى" />
+    <text name="Clinic.Appointments.View" value="عرض المواعيد" />
+    <text name="Clinic.Appointments.Create" value="إضافة المواعيد" />
+    <text name="Clinic.Appointments.Edit" value="تعديل المواعيد" />
+    <text name="Clinic.Appointments.Confirm" value="تأكيد المواعيد" />
+    <text name="Clinic.Appointments.Cancel" value="إلغاء المواعيد" />
+    <text name="Clinic.Patients.View" value="عرض المرضى" />
+    <text name="Clinic.Payments.View" value="عرض مدفوعات المرضى" />
+    <text name="Clinic.Payments.Verify" value="التحقق من مدفوعات المرضى" />
+    <text name="Clinic.Queue" value="إدارة قائمة الانتظار" />
+    <text name="NameRequired" value="الاسم مطلوب." />
+    <text name="SpecialtyNameAlreadyExists" value="يوجد تخصص بهذا الاسم." />
+    <text name="SpecialtyInUse" value="هذا التخصص مستخدم. يمكنك إيقافه بدلاً من حذفه." />
+    <text name="GeoUnitParentInvalid" value="مستوى الوحدة الأعلى غير صحيح." />
+    <text name="GeoUnitNameAlreadyExists" value="توجد وحدة بهذا الاسم في نفس المكان." />
+    <text name="GeoUnitHasChildren" value="هذه الوحدة تحتوي على وحدات تابعة. يمكنك إيقافها بدلاً من حذفها." />
+    <text name="GeoUnitInUse" value="هذه الوحدة مستخدمة. يمكنك إيقافها بدلاً من حذفها." />
   </texts>
 </localizationDictionary>

@@ -11,6 +11,12 @@ namespace Nabda.Tests.MultiTenancy;
 
 public class TenantAppService_Tests : NabdaTestBase
 {
+    [Fact]
+    public void Create_Input_Should_Not_Accept_A_Connection_String()
+    {
+        typeof(CreateTenantDto).GetProperty("ConnectionString").ShouldBeNull();
+    }
+
     [MultiTenantFact]
     public async Task New_Tenant_Admin_Should_Have_The_Given_Password()
     {

@@ -97,7 +97,7 @@ Each `RateLimiting` group has a `PermitLimit` and a `WindowSeconds`. A request o
 | `Nabda.Web.Core` | **API** | Shared web code: controllers, token authentication, API generation |
 | `Nabda.Web.Host` | **Front end** | The Angular client in `src/`, plus API startup and configuration |
 | `Nabda.EntityFrameworkCore` | Database | `NabdaDbContext`, migrations, custom repositories, seed data |
-| `Nabda.Migrator` | Tool | Console app that migrates the host database and all tenant databases |
+| `Nabda.Migrator` | Tool | Console app that migrates and seeds the database |
 | `Nabda.Tests` | Tests | Integration tests for application services |
 
 Where new code goes:

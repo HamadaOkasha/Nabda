@@ -24,7 +24,7 @@ public class Program
 
             bootstrapper.Initialize();
 
-            using (var migrateExecuter = bootstrapper.IocManager.ResolveAsDisposable<MultiTenantMigrateExecuter>())
+            using (var migrateExecuter = bootstrapper.IocManager.ResolveAsDisposable<DatabaseMigrateExecuter>())
             {
                 var migrationSucceeded = migrateExecuter.Object.Run(_quietMode);
 

@@ -26,8 +26,8 @@ public class Migration_Tests : NabdaSqlTestBase
             (await context.Database.GetAppliedMigrationsAsync()).ShouldNotBeEmpty();
             (await context.Database.GetPendingMigrationsAsync()).ShouldBeEmpty();
 
-            // Nothing is seeded, so this only proves that the table can be queried.
-            (await Resolve<IRepository<User, long>>().CountAsync()).ShouldBe(0);
+            // Other tests may have seeded the shared database, so this only proves that the table can be queried.
+            await Resolve<IRepository<User, long>>().CountAsync();
         });
     }
 }

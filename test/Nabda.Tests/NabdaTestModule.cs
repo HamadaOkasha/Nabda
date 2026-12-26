@@ -5,11 +5,8 @@ using Abp.Modules;
 using Abp.Net.Mail;
 using Abp.TestBase;
 using Abp.Zero.Configuration;
-using Abp.Zero.EntityFrameworkCore;
 using Nabda.EntityFrameworkCore;
 using Nabda.Tests.DependencyInjection;
-using Castle.MicroKernel.Registration;
-using NSubstitute;
 using System;
 
 namespace Nabda.Tests;
@@ -40,22 +37,11 @@ public class NabdaTestModule : AbpModule
         // Use database for language management
         Configuration.Modules.Zero().LanguageManagement.EnableDbLocalization();
 
-        RegisterFakeService<AbpZeroDbMigrator<NabdaDbContext>>();
-
         Configuration.ReplaceService<IEmailSender, NullEmailSender>(DependencyLifeStyle.Transient);
     }
 
     public override void Initialize()
     {
         ServiceCollectionRegistrar.Register(IocManager);
-    }
-
-    private void RegisterFakeService<TService>() where TService : class
-    {
-        IocManager.IocContainer.Register(
-            Component.For<TService>()
-                .UsingFactoryMethod(() => Substitute.For<TService>())
-                .LifestyleSingleton()
-        );
     }
 }

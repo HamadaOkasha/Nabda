@@ -1,10 +1,10 @@
-using Abp.Domain.Entities;
 using Abp.Domain.Entities.Auditing;
+using Nabda.Data;
 
 namespace Nabda.Scheduling;
 
 /// <summary>Limits a session to some services.</summary>
-public class SessionService : FullAuditedEntity<int>, IMayHaveTenant
+public class SessionService : FullAuditedEntity<int>, IHasOwnerDoctor
 {
     public int? TenantId { get; set; }
 

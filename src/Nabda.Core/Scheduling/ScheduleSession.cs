@@ -1,5 +1,5 @@
-using Abp.Domain.Entities;
 using Abp.Domain.Entities.Auditing;
+using Nabda.Data;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -10,7 +10,7 @@ namespace Nabda.Scheduling;
 /// A weekly session of a doctor in one branch. When <see cref="ValidFrom"/> equals <see cref="ValidTo"/>
 /// it is an extra session on that date only. An end time before the start time means the next day.
 /// </summary>
-public class ScheduleSession : FullAuditedEntity<int>, IMayHaveTenant
+public class ScheduleSession : FullAuditedEntity<int>, IHasOwnerDoctor
 {
     public const int MinSlotMinutes = 5;
     public const int MaxSlotMinutes = 240;

@@ -1,12 +1,12 @@
-using Abp.Domain.Entities;
 using Abp.Domain.Entities.Auditing;
+using Nabda.Data;
 
 namespace Nabda.Scheduling;
 
 /// <summary>
 /// Booking settings of a clinic, one row per tenant. The initial values apply until the row exists.
 /// </summary>
-public class DoctorSettings : FullAuditedEntity<int>, IMustHaveTenant
+public class DoctorSettings : FullAuditedEntity<int>, IClinicData
 {
     public int TenantId { get; set; }
 

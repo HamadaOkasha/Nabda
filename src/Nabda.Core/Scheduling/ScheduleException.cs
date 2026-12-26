@@ -1,6 +1,7 @@
-using Abp.Domain.Entities;
 using Abp.Domain.Entities.Auditing;
+using Nabda.Data;
 using System;
+using System.ComponentModel.DataAnnotations;
 
 namespace Nabda.Scheduling;
 
@@ -15,8 +16,10 @@ public enum ScheduleExceptionType : byte
 /// With times it blocks that period on each date; an end before the start means the next day.
 /// When <see cref="ScheduleSessionId"/> is set, the dates and times belong to that session, like its breaks.
 /// </summary>
-public class ScheduleException : FullAuditedEntity<int>, IMayHaveTenant
+public class ScheduleException : FullAuditedEntity<int>, IHasOwnerDoctor
 {
+    public const int MaxReasonLength = 500;
+
     public int? TenantId { get; set; }
 
     public int OwnerDoctorId { get; set; }
@@ -37,6 +40,7 @@ public class ScheduleException : FullAuditedEntity<int>, IMayHaveTenant
 
     public ScheduleExceptionType Type { get; set; }
 
+    [StringLength(MaxReasonLength)]
     public string Reason { get; set; }
 
     public bool AppliesTo(ScheduleSession session)

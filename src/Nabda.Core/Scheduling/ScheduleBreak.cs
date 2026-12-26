@@ -1,10 +1,10 @@
-using Abp.Domain.Entities;
 using Abp.Domain.Entities.Auditing;
+using Nabda.Data;
 using System;
 
 namespace Nabda.Scheduling;
 
-public class ScheduleBreak : FullAuditedEntity<int>, IMayHaveTenant
+public class ScheduleBreak : FullAuditedEntity<int>, IHasOwnerDoctor
 {
     public int? TenantId { get; set; }
 

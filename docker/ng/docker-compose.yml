@@ -1,0 +1,26 @@
+version: '3'
+
+services:
+
+  abp_host:
+    image: abp/host
+    environment:
+      ASPNETCORE_ENVIRONMENT: "Staging"
+      ConnectionStrings__Default: "${NABDA_DB_CONNECTION:?required}"
+      Authentication__JwtBearer__SecurityKey: "${NABDA_JWT_KEY:?required}"
+      Encryption__PassPhrase: "${NABDA_ENCRYPTION_PASSPHRASE:?required}"
+      App__ServerRootAddress: "http://localhost:44144/"
+      App__ClientRootAddress: "http://localhost:4144/"
+      App__CorsOrigins: "http://localhost:4144"
+      TZ: "America/Toronto"
+      Kestrel__Endpoints__Http__Url: "http://+:80"
+    ports:
+      - "44144:80"
+    volumes:
+      - "./Host-Logs:/app/App_Data/Logs"
+    restart: always
+
+  abp_ng:
+    image: abp/ng
+    ports:
+      - "4144:80"

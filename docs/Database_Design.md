@@ -1,0 +1,353 @@
+# Nabda: Database Design for Release 1
+
+**Status:** Approved on 26 December 2026
+**Stack:** ASP.NET Boilerplate 10.5.2, EF Core 9, SQL Server
+**Scope:** Phases 1 to 13. Medical records, follow-ups, emergency absence and offline tables are designed when Release 2 starts. Section 9 lists what Release 1 already prepares for them.
+
+"Spec 5.4" refers to the Master Specification v2.6. Decisions D1 to D9 are in [Technical_Audit_and_Architecture.md](Technical_Audit_and_Architecture.md).
+
+## 1. Who can see each table
+
+Every table has exactly one of these types. Choose it before writing the entity.
+
+| Type | Meaning | Entity interface | Who sees rows by default |
+|---|---|---|---|
+| **Platform** | Belongs to Nabda | None | Any code that queries it, so access goes through one manager class with permission checks |
+| **Owned** | Created by a doctor, possibly before payment | `IHasOwnerDoctor` | Before payment, only that doctor. After payment, only that clinic |
+| **Clinic** | Exists only after payment | `IClinicData` | Only that clinic |
+
+### Why ABP's own filters are not enough
+
+1. **`IMustHaveTenant` alone exposes every clinic's data to users without a tenant.** ABP turns that filter off when there is no current tenant. In Nabda, patients and unpaid doctors have no tenant. A test confirmed that a query from such a user returned two clinics' appointments.
+2. **`IMayHaveTenant` alone mixes unpaid doctors together**, because all their rows have a null `TenantId`.
+
+Two extra filters fix this. The code below was run in a trial copy of the project: 9 new tests passed, along with the 4 existing ones.
+
+**In `Nabda.Core`:**
+
+```csharp
+public static class NabdaDataFilters
+{
+    public const string OwnerDoctor = "OwnerDoctor";
+    public const string ClinicData = "ClinicData";
+}
+
+/// <summary>Data a doctor can create before a tenant exists.</summary>
+public interface IHasOwnerDoctor : IMayHaveTenant
+{
+    int OwnerDoctorId { get; set; }
+}
+
+/// <summary>Data that belongs to one clinic. Never visible without a tenant.</summary>
+public interface IClinicData : IMustHaveTenant
+{
+}
+
+public interface ICurrentDoctor
+{
+    int? DoctorId { get; }
+}
+```
+
+**In `NabdaCoreModule.PreInitialize`:**
+
+```csharp
+Configuration.UnitOfWork.RegisterFilter(NabdaDataFilters.OwnerDoctor, true);
+Configuration.UnitOfWork.RegisterFilter(NabdaDataFilters.ClinicData, true);
+Configuration.UnitOfWork.IsolationLevel = System.Transactions.IsolationLevel.ReadCommitted;
+```
+
+**In `NabdaDbContext`:**
+
+```csharp
+public ICurrentDoctor CurrentDoctor { get; set; }
+
+public int? CurrentOwnerDoctorId => CurrentDoctor?.DoctorId;
+
+public bool IsOwnerDoctorFilterEnabled =>
+    CurrentUnitOfWorkProvider?.Current?.IsFilterEnabled(NabdaDataFilters.OwnerDoctor) != false;
+
+public bool IsClinicDataFilterEnabled =>
+    CurrentUnitOfWorkProvider?.Current?.IsFilterEnabled(NabdaDataFilters.ClinicData) != false;
+
+protected override Expression<Func<TEntity, bool>> CreateFilterExpression<TEntity>(ModelBuilder modelBuilder)
+{
+    var expression = base.CreateFilterExpression<TEntity>(modelBuilder);
+
+    if (typeof(IHasOwnerDoctor).IsAssignableFrom(typeof(TEntity)))
+    {
+        Expression<Func<TEntity, bool>> ownerFilter = e =>
+            !IsOwnerDoctorFilterEnabled
+            || ((IHasOwnerDoctor)e).TenantId != null
+            || ((IHasOwnerDoctor)e).OwnerDoctorId == CurrentOwnerDoctorId;
+
+        expression = expression == null ? ownerFilter : CombineExpressions(expression, ownerFilter);
+    }
+
+    if (typeof(IClinicData).IsAssignableFrom(typeof(TEntity)))
+    {
+        Expression<Func<TEntity, bool>> clinicFilter = e =>
+            !IsClinicDataFilterEnabled || ((IClinicData)e).TenantId == CurrentTenantId;
+
+        expression = expression == null ? clinicFilter : CombineExpressions(expression, clinicFilter);
+    }
+
+    return expression;
+}
+```
+
+Rules for using them:
+
+- Never use `IMustHaveTenant` directly on a Nabda entity. Use `IClinicData`.
+- Only two places may turn off a filter: the licence review service (`OwnerDoctor`) and the patient's own bookings service (`ClinicData`, always with a `PatientId` condition).
+- The public doctor page and public booking do not turn filters off. They find the doctor from the page link, then switch to that clinic with `SetTenantId`.
+- Do not enable ABP's `UseAbpQueryCompiler` option. Its cache key does not include these filters.
+- Raw SQL bypasses all filters, so it must include the tenant condition itself.
+
+## 2. General conventions
+
+| Topic | Rule |
+|---|---|
+| Keys | `int` for setup data, `long` for growing tables such as appointments and patients, `Guid` for files |
+| Base class | `FullAuditedEntity` for business data. `CreationAuditedEntity` for history and logs, which are never edited |
+| Money | `decimal(10,2)`, Egyptian pounds |
+| Statuses | `byte` enums with explicit numbers. Never renumber them, because indexes depend on the values |
+| Appointment time | `LocalDate` (`date`) and `StartTime` (`time(0)`) in Egypt time, plus `StartUtc`. Other timestamps are UTC |
+| Time zone | `Egypt Standard Time`, which handles daylight saving |
+| Phone | International format, for example `+201001234567`, in `varchar(20)` |
+| Arabic search | A `NormalizedName` column with unified alef, taa marbuta and yaa, and no diacritics |
+| Concurrent edits | `RowVersion` on appointments, payments and queue entries |
+| Clinic indexes | Start with `TenantId` |
+| Deleting | Soft delete. Foreign keys use `Restrict`, not cascade |
+
+## 3. Accounts
+
+ABP users are used for everyone. `User` gets one new column, `UserType`: PlatformStaff = 1, Applicant = 2, Patient = 3, Doctor = 4, Receptionist = 5.
+
+ABP requires a unique username and a unique email within the platform. Patients and unpaid doctors are both platform users, so the same person could not be both. Therefore:
+
+- `UserName` is the type and phone number, for example `p.201001234567` for a patient and `d.201001234567` for an applicant. Users never see it. They log in with their phone number.
+- `EmailAddress` holds a generated placeholder. The real, optional email is stored on `Doctors` or `Patients`.
+
+| Table | Type | Main columns | Rules |
+|---|---|---|---|
+| `RefreshTokens` | Platform | UserId, TokenHash, ExpiresAt, RevokedAt, DeviceName | Unique `TokenHash`. Store the hash only |
+| `OtpCodes` | Platform | Phone, Purpose, ReferenceId, CodeHash, ExpiresAt, Attempts, ConsumedAt | Index (Phone, Purpose, CreationTime). Store the hash only |
+
+## 4. Doctors and onboarding
+
+```mermaid
+erDiagram
+    Doctors ||--|| DoctorApplications : has
+    Doctors ||--o{ DoctorDocuments : uploads
+    Doctors ||--o{ DoctorProfileChanges : requests
+    Doctors ||--o| DoctorDirectoryProfiles : "published as"
+    Doctors }o--|| Specialties : "practises"
+    DoctorApplications ||--o{ PlatformPayments : "paid by"
+    DoctorApplications ||--o| TenantProvisioningJobs : "creates tenant with"
+    DoctorApplications |o--o| AbpTenants : "becomes"
+    AbpTenants ||--o| Subscriptions : has
+    SubscriptionPlans ||--o{ Subscriptions : "priced by"
+    StoredFiles ||--o{ DoctorDocuments : stores
+```
+
+| Table | Type | Main columns | Rules |
+|---|---|---|---|
+| `Specialties` | Platform | NameAr, NameEn, IsActive, SortOrder | |
+| `GeoUnits` | Platform | ParentId, Level, NameAr, NameEn, IsActive | One table for all six levels in spec 8 (country to area), so new governorates need no schema change |
+| `Doctors` | Platform | UserId, TenantId, Slug, FullName, NormalizedName, SpecialtyId, RequestedTitle, ApprovedTitle, YearsOfExperience, Qualifications, Bio, ContactEmail, ProfileImageId, LicenseNumber, SyndicateNumber, AccountStatus, VerificationStatus, HiddenAt, HiddenReason | Unique `Slug`. Unique `LicenseNumber` where not null and not deleted. Unique `UserId`. Unique `TenantId` where not null |
+| `DoctorApplications` | Platform | DoctorId, Status, EditionId, AgreementVersion, AgreementAcceptedAt, RejectReason, TenantId | Unique `DoctorId`. Unique `TenantId` where not null |
+| `DoctorDocuments` | Platform | DoctorId, Type, FileId, Number, ExpiryDate, Status, ReviewedBy, ReviewedAt, RejectReason | Index `ExpiryDate` for the 60, 30 and 7 day reminders |
+| `DoctorProfileChanges` | Platform | DoctorId, NewName, NewSpecialtyId, NewLicenseNumber, NewTitle, Status, ReviewedBy | The old values stay public until approval (spec 5.5). One pending request per doctor |
+| `DoctorDirectoryProfiles` | Platform | DoctorId (key), Slug, DisplayName, NormalizedName, SpecialtyId, Title, ImageId, IsVisible, CanBook, BlockReason | Public search reads this and `DirectoryLocations` only |
+| `DirectoryLocations` | Platform | DoctorId, BranchId, GeoUnitId, GovernorateId, MarkazId | Index (MarkazId, DoctorId) |
+| `ProfileReports` | Platform | DoctorId, Reason, Details, Status | Visitors can report a page (spec 6.4) |
+| `StoredFiles` | Platform | Id (Guid), Category, TenantId, OwnerDoctorId, UploadedBy, ContentType, Size, Sha256, StoragePath | Downloads are checked by category. The path is never sent to the client |
+
+`Doctors` is a Platform table on purpose: the platform team, the public page and the doctor all need the same row. Doctors only reach it through `ICurrentDoctor`.
+
+**Application status**
+
+```mermaid
+stateDiagram-v2
+    [*] --> Draft
+    Draft --> LicenseReview : asks to publish
+    LicenseReview --> Published : licence accepted
+    LicenseReview --> LicenseRejected : licence rejected
+    LicenseRejected --> LicenseReview : fixed and resent
+    Published --> PaymentUnderReview : receipt uploaded
+    PaymentUnderReview --> Published : receipt rejected
+    PaymentUnderReview --> Provisioning : payment confirmed
+    Provisioning --> Completed : tenant created
+```
+
+## 5. Plans, subscriptions and platform payments
+
+| Table | Type | Main columns | Rules |
+|---|---|---|---|
+| `SubscriptionPlans` | Platform | Extends ABP `Edition`: MonthlyPrice, IsActive, SortOrder | Limits are ABP features, not columns |
+| `Subscriptions` | Platform | TenantId, EditionId, Status, PriceSnapshot, PeriodStart, PeriodEnd | Unique `TenantId`. Index (Status, PeriodEnd) |
+| `PlatformPayments` | Platform | DoctorId, TenantId, EditionId, Amount, Method, ReferenceNumber, ReceiptFileId, Status, ReviewedBy, ReviewedAt, RejectReason, RowVersion | Unique (Method, ReferenceNumber) where paid |
+| `PlatformPaymentLogs` | Platform | PlatformPaymentId, FromStatus, ToStatus, Reason | Append only |
+| `PlatformRefunds` | Platform | PlatformPaymentId, Amount, Method, ReferenceNumber, Reason | |
+| `TenantProvisioningJobs` | Platform | DoctorApplicationId, Status, Attempts, LastError | Unique `DoctorApplicationId` |
+
+ABP `Tenant` gets a `DoctorApplicationId` column, unique where not null. This guarantees one tenant per application even if payment is confirmed twice.
+
+Features: `Nabda.MaxBranches`, `Nabda.MaxReceptionists`, `Nabda.AdvancedReports`, `Nabda.AdvancedProcedures`. Release 2 adds `Nabda.MedicalRecords` and `Nabda.FollowUps` (D2).
+
+A subscription starts as `PendingApproval` when the tenant is created. Doctors with no tenant have no subscription row, and the API reports them as `PendingPayment`.
+
+## 6. Clinic setup
+
+```mermaid
+erDiagram
+    Doctors ||--o{ Branches : owns
+    Doctors ||--o{ Services : offers
+    Branches ||--o{ ServiceBranches : has
+    Services ||--o{ ServiceBranches : "offered at"
+    Services ||--o| ProcedureRequirements : needs
+    Branches ||--o{ ScheduleSessions : opens
+    ScheduleSessions ||--o{ ScheduleBreaks : has
+    ScheduleSessions ||--o{ SessionServices : limits
+    Services ||--o{ SessionServices : "available in"
+    Doctors ||--o{ ScheduleExceptions : "is away"
+    GeoUnits ||--o{ Branches : locates
+```
+
+All **Owned** tables have `OwnerDoctorId` and a nullable `TenantId`. Payment only fills in `TenantId`; IDs do not change.
+
+| Table | Type | Main columns | Rules |
+|---|---|---|---|
+| `Branches` | Owned | Name, Address, GeoUnitId, Latitude, Longitude, Phone, IsActive, InactiveReason, IsPublished | `InactiveReason` separates the doctor's choice from a plan limit |
+| `Services` | Owned | NameAr, NameEn, Description, Type, Price, DurationMinutes, PaymentPolicy, DepositAmount, NeedsApproval, BookingEnabled, IsActive | |
+| `ProcedureRequirements` | Owned | ServiceId (key), MinAge, MaxAge, Gender, ReferralRequired, Preparation, RequiredDocuments, RequiredTests | Only for procedures |
+| `ServiceBranches` | Owned | ServiceId, BranchId | Unique pair |
+| `ScheduleSessions` | Owned | BranchId, DayOfWeek, StartTime, EndTime, Mode, SlotMinutes, Capacity, ClinicReservedSlots, OnlineBookingEnabled, ValidFrom, ValidTo | An extra session is a row where `ValidFrom` equals `ValidTo`. Sessions of one doctor must not overlap, in any branch |
+| `ScheduleBreaks` | Owned | ScheduleSessionId, StartTime, EndTime | Inside the session |
+| `SessionServices` | Owned | ScheduleSessionId, ServiceId | No rows means all services of the branch |
+| `ScheduleExceptions` | Owned | FromDate, ToDate, StartTime, EndTime, BranchId, Type, Reason | Leave or closure. A null branch means all branches |
+| `DoctorSettings` | Clinic | AutoConfirm, MinNoticeMinutes, MaxDaysAhead, CancellationDeadlineHours (default 6, range 0 to 48), KeepDepositAfterDeadline, LateAfterMinutes (default 15), BookingPaused | Created with the tenant. One row per clinic |
+| `ClinicPaymentAccounts` | Clinic | Method, AccountNumber, AccountName, IsActive | The wallet and InstaPay details shown to patients. Missing from the spec |
+
+Schedule modes: **Duration** gives each patient a start time. **DailyCapacity** gives a session without a start time. **Hybrid** gives start times and also limits the total.
+
+## 7. Patients and booking
+
+```mermaid
+erDiagram
+    Patients ||--o{ TenantPatients : "known to clinic as"
+    Patients ||--o{ PatientConsents : gives
+    Patients |o--o{ Patients : "guardian of"
+    TenantPatients ||--o{ Appointments : books
+    Branches ||--o{ Appointments : at
+    Services ||--o{ Appointments : for
+    ScheduleSessions ||--o{ Appointments : in
+    Appointments ||--o{ AppointmentStatusHistories : logs
+    AppointmentHolds |o--o| Appointments : "becomes"
+    Appointments ||--o| QueueEntries : "waits in"
+    QueueEntries ||--o{ QueueStatusHistories : logs
+    Appointments ||--o{ AppointmentPayments : "paid by"
+    AppointmentPayments ||--o{ PaymentReceipts : proves
+    AppointmentPayments ||--o{ PaymentVerificationLogs : logs
+    AppointmentPayments ||--o{ PaymentRefunds : returns
+```
+
+| Table | Type | Main columns | Rules |
+|---|---|---|---|
+| `Patients` | Platform | UserId, FullName, NormalizedName, Phone, DateOfBirth, Gender, Email, PhoneVerified, GuardianPatientId | `Phone` is indexed but **not** unique, because families share numbers |
+| `ConsentTexts` | Platform | Purpose, Version, TextAr, TextEn, PublishedAt | Never edited after publishing |
+| `PatientConsents` | Platform | PatientId, ConsentTextId, Channel, Phone, OtpCodeId, PaperFileId, GivenByPatientId, GivenAt, WithdrawnAt | Required before any patient data is saved |
+| `PersonalDataRequests` | Platform | PatientId, Type, Status, DueDate, ClosedAt | Six working days to respond |
+| `DataBreachIncidents` | Platform | DetectedAt, Description, AuthorityNotifiedAt, PeopleNotifiedAt | |
+| `TenantPatients` | Clinic | PatientId, PatientNumber, AdminNotes | Unique (TenantId, PatientId) and (TenantId, PatientNumber) |
+| `ClinicCounters` | Clinic | Name, LastValue | Supplies `PatientNumber`, increased by a single `UPDATE` |
+| `AppointmentHolds` | Clinic | BranchId, ServiceId, ScheduleSessionId, LocalDate, StartTime, EndTime, Phone, TokenHash, ExpiresAt, AppointmentId | Index (TenantId, LocalDate, ExpiresAt) |
+| `Appointments` | Clinic | See below | See below |
+| `AppointmentStatusHistories` | Clinic | AppointmentId, Action, FromStatus, ToStatus, OldStart, NewStart, Reason, ActorType | Append only |
+| `QueueEntries` | Clinic | AppointmentId, BranchId, ScheduleSessionId, QueueDate, QueueNumber, Status, CheckInTime, CalledTime, StartTime, EndTime, IsUrgent, UrgentReason, SkipCount, RowVersion | Unique `AppointmentId`. Unique (TenantId, BranchId, ScheduleSessionId, QueueDate, QueueNumber). Unique `TenantId` where status is InConsultation |
+| `QueueStatusHistories` | Clinic | QueueEntryId, FromStatus, ToStatus | Append only |
+| `AppointmentPayments` | Clinic | AppointmentId, Method, Type, Amount, Status, ReferenceNumber, RowVersion | Unique (TenantId, Method, ReferenceNumber) where paid |
+| `PaymentReceipts` | Clinic | AppointmentPaymentId, FileId | |
+| `PaymentVerificationLogs` | Clinic | AppointmentPaymentId, FromStatus, ToStatus, Reason | Append only |
+| `PaymentRefunds` | Clinic | AppointmentPaymentId, Amount, Method, ReferenceNumber, ReceiptFileId, Reason | Total refunds cannot exceed the payment |
+
+Clinic staff never query `Patients` directly. They start from `TenantPatients`, so they cannot see or search patients of other clinics.
+
+### Appointments
+
+| Column | Notes |
+|---|---|
+| Number | Eight random characters without look-alikes such as 0 and O. Unique across the platform. Random, so numbers cannot be guessed |
+| TenantPatientId, PatientId | `PatientId` supports the patient's own list across clinics |
+| BranchId, ServiceId, ScheduleSessionId | |
+| LocalDate, StartTime, EndTime, StartUtc | Times are null for daily capacity and walk-in bookings |
+| Status | Pending = 0, Confirmed = 1, ReschedulingPending = 2, Completed = 3, CancelledByDoctor = 4, CancelledByPatient = 5, NoShow = 6 |
+| PaymentStatus | Unpaid, PendingVerification, PartiallyPaid, Paid, PartiallyRefunded, Refunded |
+| Source, Type | Online, Reception or WalkIn. Regular, or FollowUp in Release 2 |
+| UsesReservedSlot | Counts against `ClinicReservedSlots` |
+| ServiceName, Price, Duration, CancellationDeadlineHours, KeepDeposit, Requirements | Copies taken at booking time. Later changes by the doctor do not affect them |
+| RescheduleCount, OriginalAppointmentId, RowVersion | |
+
+**Last line of defence against double booking.** This index was tested on SQL Server 2022: it rejected a duplicate, and allowed cancelled bookings and bookings without a time.
+
+```sql
+CREATE UNIQUE INDEX UX_Appointments_Slot
+ON Appointments (TenantId, LocalDate, StartTime)
+WHERE StartTime IS NOT NULL AND IsDeleted = 0 AND Status IN (0, 1, 3);
+```
+
+It does not include a doctor column because each tenant is one doctor. It only catches identical start times. Overlaps are caught by the check inside the lock.
+
+Other indexes: (TenantId, LocalDate, Status), (TenantId, TenantPatientId, LocalDate), (PatientId, LocalDate).
+
+### Two differences from the spec
+
+1. **No `Rescheduled` status.** A rescheduled appointment keeps its row and number, so the patient's tracking link still works. It returns to Confirmed, and the old time is kept in the history.
+2. **`PartiallyPaid` is added.** The spec allows deposits and partial payments, but its status list cannot express them.
+
+### Booking lock
+
+```sql
+EXEC @result = sp_getapplock
+    @Resource = N'nabda:booking:{TenantId}:{yyyy-MM-dd}',
+    @LockMode = 'Exclusive', @LockOwner = 'Transaction', @LockTimeout = 5000;
+-- A result below 0 means the lock was not obtained: stop and ask the patient to try again
+```
+
+Creating a hold, confirming, rescheduling and walk-in booking all use this lock. Rescheduling locks both dates, earliest first, to avoid deadlocks. The lock was tested: it is released on commit.
+
+## 8. Messages and reliability
+
+| Table | Type | Main columns | Rules |
+|---|---|---|---|
+| `OutboxMessages` | Platform | TenantId, EventType, PayloadJson, NextAttemptAt, Attempts, LockedUntil, ProcessedAt, LastError | Index `NextAttemptAt` where not processed. The payload holds IDs only |
+| `NotificationTemplates` | Platform | EventType, Channel, Language, Body, IsActive | No medical information or specialty in SMS or WhatsApp |
+| `NotificationLogs` | Platform | OutboxMessageId, Channel, Provider, MaskedPhone, Status, ProviderMessageId, Cost | Unique (OutboxMessageId, Channel) stops repeat sending |
+| `IdempotencyRecords` | Platform | Scope, Key, RequestHash, ResultReference, ExpiresAt | Unique (Scope, Key) |
+| `SensitiveAccessLogs` | Platform | UserId, TenantId, EntityType, EntityId, Action | Append only. Used for documents and patient data, and later for medical records |
+
+OTP messages are the exception to the outbox. The code is sent directly after the transaction commits, because only its hash is stored.
+
+## 9. Prepared for Release 2
+
+- **Follow-ups:** `Appointments.Type` and `OriginalAppointmentId` already exist. `FollowUpPolicies` is added later.
+- **Medical records:** they will link to `TenantPatientId` as Clinic tables. `SensitiveAccessLogs` is ready.
+- **Emergency absence:** `ReschedulingPending` exists. Release 1 uses `ScheduleExceptions` and a list of affected appointments.
+- **Offline:** `ClinicReservedSlots` and `IdempotencyRecords` exist. Device and sync tables are added later.
+
+## 10. Build order
+
+Each group is one migration, reviewed before the next begins.
+
+| Group | Tables | Phase |
+|---|---|---|
+| 1 | `UserType`, RefreshTokens, OtpCodes, StoredFiles, OutboxMessages, NotificationTemplates, NotificationLogs, IdempotencyRecords, SensitiveAccessLogs, Specialties, GeoUnits | 2 and 3 |
+| 2 | Doctors, DoctorApplications, DoctorDocuments, DoctorProfileChanges | 4 |
+| 3 | Branches, Services, ProcedureRequirements, ServiceBranches | 5 and 6 |
+| 4 | ScheduleSessions, ScheduleBreaks, SessionServices, ScheduleExceptions, DoctorSettings, Patients, TenantPatients, ClinicCounters, AppointmentHolds, Appointments, AppointmentStatusHistories | 7 |
+| 5 | DoctorDirectoryProfiles, DirectoryLocations, ProfileReports | 8 |
+| 6 | SubscriptionPlans, Subscriptions, PlatformPayments, PlatformPaymentLogs, PlatformRefunds, TenantProvisioningJobs, `Tenant.DoctorApplicationId` | 9 |
+| 7 | ConsentTexts, PatientConsents, PersonalDataRequests, DataBreachIncidents | 11 |
+| 8 | ClinicPaymentAccounts, AppointmentPayments, PaymentReceipts, PaymentVerificationLogs, PaymentRefunds | 12 |
+| 9 | QueueEntries, QueueStatusHistories | 13 |

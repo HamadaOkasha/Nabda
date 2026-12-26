@@ -1,0 +1,383 @@
+# Nabda
+
+A multi-tenant ASP.NET Core (.NET 9) API with an Angular 19 client. It is built on [ASP.NET Boilerplate](https://aspnetboilerplate.com/Pages/Documents) (ABP) 10.2 with Module Zero, which supplies tenants, users, roles, permissions, settings, localization and audit logs.
+
+> **Framework status.** ASP.NET Boilerplate has [left active development](https://aspnetboilerplate.com/EndOfSupport). The open-source framework received bug fixes and critical updates until May 12, 2026. Its authors recommend ABP.IO for new projects, and suggest that projects with a long roadmap consider migrating. ABP.IO is a different framework, so its docs and `Volo.Abp.*` packages do not apply here.
+
+## Getting started
+
+You need the .NET 9 SDK, SQL Server, the EF Core tools (`dotnet tool install --global dotnet-ef`), and Node.js with Yarn 1 (`npm install --global yarn`) for the client. Use Yarn rather than `npm install`: the client's package versions are pinned in `yarn.lock`.
+
+1. Check `ConnectionStrings:Default` in both `src/Nabda.Web.Host/appsettings.Development.json` and `src/Nabda.Migrator/appsettings.Development.json`. The default is database `NabdaDb` on `localhost` with Windows authentication.
+2. Set the two secrets, which are not stored in the repository. Use a different random value of at least 32 characters for each. In PowerShell, this generates 32 random bytes as base64:
+
+   ```powershell
+   $bytes = New-Object byte[] 32
+   [System.Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($bytes)
+   [Convert]::ToBase64String($bytes)
+   ```
+
+   Run it once per secret, and store the results as [user secrets](https://learn.microsoft.com/aspnet/core/security/app-secrets):
+
+   ```bash
+   dotnet user-secrets set "Authentication:JwtBearer:SecurityKey" "<value>" --project src/Nabda.Core
+   dotnet user-secrets set "Encryption:PassPhrase" "<value>" --project src/Nabda.Core
+   ```
+
+   The API and the Migrator share these. They do not start without them. Data encrypted with one pass phrase cannot be read with another, so keep it with the database.
+3. Create and seed the database, then start the API:
+
+   ```bash
+   dotnet run --project src/Nabda.Migrator
+   dotnet run --project src/Nabda.Web.Host --launch-profile Nabda.Web.Host
+   ```
+
+   Swagger UI is at <https://localhost:44144/swagger>.
+4. Start the client at <http://localhost:4144>:
+
+   ```bash
+   cd src/Nabda.Web.Host
+   yarn install --frozen-lockfile
+   npm start
+   ```
+
+Seeding creates an `admin` user for the host and another for the `Default` tenant, with passwords set in `HostRoleAndUserCreator` and `TenantRoleAndUserBuilder`. Before deploying, change those passwords.
+
+User secrets and `appsettings.Development.json` are read only in the `Development` environment. In other environments, set these environment variables:
+
+- `ConnectionStrings__Default`
+- `Encryption__PassPhrase`
+- `Authentication__JwtBearer__SecurityKey`
+
+`dotnet run` uses the launch profile, which sets `Development`. Outside `Development`, run the published Migrator, or use `dotnet run --no-launch-profile` with `ASPNETCORE_ENVIRONMENT` set.
+
+Run the tests, which use an in-memory database:
+
+```bash
+dotnet test test/Nabda.Tests/Nabda.Tests.csproj
+```
+
+## Solution structure
+
+| Project | Role | Contains |
+| --- | --- | --- |
+| `Nabda.Core` | **Models** | Entities, domain services, permissions, settings, localization texts |
+| `Nabda.Application` | **Services** | Application services and DTOs |
+| `Nabda.Web.Core` | **API** | Shared web code: controllers, token authentication, API generation |
+| `Nabda.Web.Host` | **Front end** | The Angular client in `src/`, plus API startup and configuration |
+| `Nabda.EntityFrameworkCore` | Database | `NabdaDbContext`, migrations, custom repositories, seed data |
+| `Nabda.Migrator` | Tool | Console app that migrates the host database and all tenant databases |
+| `Nabda.Tests` | Tests | Integration tests for application services |
+
+Where new code goes:
+
+- A new model goes in `Nabda.Core`, and also needs a `DbSet` and a migration in `Nabda.EntityFrameworkCore`.
+- Services in `Nabda.Application` become API endpoints automatically. Add a controller in `Nabda.Web.Core` only for things that are not application services, such as `TokenAuthController`.
+
+## Calling the API
+
+Every application service is published at `/api/services/app/<Service>/<Method>`, without the `AppService` and `Async` suffixes. `UserAppService.GetAllAsync` becomes `GET /api/services/app/User/GetAll`.
+
+The method name prefix sets the HTTP verb:
+
+| Prefix | Verb |
+| --- | --- |
+| `Get` | GET |
+| `Put`, `Update` | PUT |
+| `Delete`, `Remove` | DELETE |
+| `Patch` | PATCH |
+| `Create`, `Insert`, `Post`, anything else | POST |
+
+To sign in, post `userNameOrEmailAddress` and `password` to `/api/TokenAuth/Authenticate`, then send the returned `accessToken` as `Authorization: Bearer <token>`. Tokens last one day. Add an `Abp.TenantId` header to sign in to a tenant (the `Default` tenant is 1); without it, you sign in as a host user.
+
+Responses are wrapped in an envelope with `success`, `result` and `error`. Use `[DontWrapResult]` to turn that off for a class or method.
+
+## Adding a feature
+
+This example adds tenant-specific products with create, read, update and delete endpoints. `Product` is only an illustration and is not part of the codebase.
+
+**1. Entity**, in `Nabda.Core/Products/Product.cs`:
+
+```csharp
+using Abp.Domain.Entities;
+using Abp.Domain.Entities.Auditing;
+using System.ComponentModel.DataAnnotations;
+
+namespace Nabda.Products;
+
+public class Product : FullAuditedEntity, IMustHaveTenant
+{
+    public const int MaxNameLength = 128;
+
+    public int TenantId { get; set; }
+
+    [Required]
+    [StringLength(MaxNameLength)]
+    public string Name { get; set; }
+}
+```
+
+**2. Table**: add a `DbSet` to `NabdaDbContext` (with `using Nabda.Products;`), then create a migration.
+
+```csharp
+public DbSet<Product> Products { get; set; }
+```
+
+```bash
+dotnet ef migrations add Added_Products --project src/Nabda.EntityFrameworkCore --startup-project src/Nabda.EntityFrameworkCore
+dotnet run --project src/Nabda.Migrator
+```
+
+**3. Permission**: add the constant to `PermissionNames`, and register it in `NabdaAuthorizationProvider`.
+
+```csharp
+public const string Pages_Products = "Pages.Products";
+```
+
+```csharp
+context.CreatePermission(PermissionNames.Pages_Products, L("Products"), multiTenancySides: MultiTenancySides.Tenant);
+```
+
+Add the display text to `Nabda.Core/Localization/SourceFiles/Nabda.xml`, and to the other language files as needed:
+
+```xml
+<text name="Products" value="Products" />
+```
+
+Seeding grants the new permission to the Admin role of the `Default` tenant. For other existing tenants, grant it on their roles page.
+
+**4. DTOs**, in `Nabda.Application/Products/Dto/`:
+
+```csharp
+using Abp.Application.Services.Dto;
+using Abp.AutoMapper;
+using System.ComponentModel.DataAnnotations;
+
+namespace Nabda.Products.Dto;
+
+[AutoMap(typeof(Product))]
+public class ProductDto : EntityDto
+{
+    [Required]
+    [StringLength(Product.MaxNameLength)]
+    public string Name { get; set; }
+}
+
+[AutoMapTo(typeof(Product))]
+public class CreateProductDto
+{
+    [Required]
+    [StringLength(Product.MaxNameLength)]
+    public string Name { get; set; }
+}
+
+public class PagedProductResultRequestDto : PagedResultRequestDto
+{
+    public string Keyword { get; set; }
+}
+```
+
+**5. Application service**, in `Nabda.Application/Products/`:
+
+```csharp
+using Abp.Application.Services;
+using Abp.Authorization;
+using Abp.Domain.Repositories;
+using Abp.Extensions;
+using Abp.Linq.Extensions;
+using Nabda.Authorization;
+using Nabda.Products.Dto;
+using System.Linq;
+
+namespace Nabda.Products;
+
+public interface IProductAppService
+    : IAsyncCrudAppService<ProductDto, int, PagedProductResultRequestDto, CreateProductDto, ProductDto>
+{
+}
+
+[AbpAuthorize(PermissionNames.Pages_Products)]
+public class ProductAppService
+    : AsyncCrudAppService<Product, ProductDto, int, PagedProductResultRequestDto, CreateProductDto, ProductDto>,
+      IProductAppService
+{
+    public ProductAppService(IRepository<Product> repository) : base(repository)
+    {
+        LocalizationSourceName = NabdaConsts.LocalizationSourceName;
+    }
+
+    protected override IQueryable<Product> CreateFilteredQuery(PagedProductResultRequestDto input)
+    {
+        return Repository.GetAll()
+            .WhereIf(!input.Keyword.IsNullOrWhiteSpace(), x => x.Name.Contains(input.Keyword));
+    }
+}
+```
+
+The endpoints now exist under `/api/services/app/Product/`, with no controller or DI registration.
+
+**6. Test**, in `Nabda.Tests/Products/`. Tests start signed in as the `Default` tenant's admin.
+
+```csharp
+using Nabda.Products;
+using Nabda.Products.Dto;
+using Shouldly;
+using System.Threading.Tasks;
+using Xunit;
+
+namespace Nabda.Tests.Products;
+
+public class ProductAppService_Tests : NabdaTestBase
+{
+    private readonly IProductAppService _productAppService;
+
+    public ProductAppService_Tests()
+    {
+        _productAppService = Resolve<IProductAppService>();
+    }
+
+    [Fact]
+    public async Task Should_Create_And_Filter()
+    {
+        await _productAppService.CreateAsync(new CreateProductDto { Name = "Stethoscope" });
+
+        var output = await _productAppService.GetAllAsync(new PagedProductResultRequestDto { Keyword = "Steth" });
+
+        output.TotalCount.ShouldBe(1);
+    }
+}
+```
+
+**7. Angular client**: with the API running, run `refresh.bat` from `src/Nabda.Web.Host/nswag` to regenerate the TypeScript service proxies.
+
+## ABP conventions
+
+Each heading links to the full documentation.
+
+### [Modules](https://aspnetboilerplate.com/Pages/Documents/Module-System) and [configuration](https://aspnetboilerplate.com/Pages/Documents/Startup-Configuration)
+
+- Each project has one `AbpModule` class and lists the modules it needs in `[DependsOn]`.
+- Configure ABP in `PreInitialize`, register services in `Initialize`, and resolve services from `PostInitialize` onward.
+- Replace a built-in service with `Configuration.ReplaceService<TService, TImplementation>()`.
+
+### [Dependency injection](https://aspnetboilerplate.com/Pages/Documents/Dependency-Injection)
+
+- Repositories, domain services, application services and controllers are registered automatically.
+- For other classes, implement `ITransientDependency` or `ISingletonDependency`.
+- The class name must end with the interface name: `ProductAppService` for `IProductAppService`.
+
+### [Entities](https://aspnetboilerplate.com/Pages/Documents/Entities)
+
+- Derive from `Entity` (`int` key) or `Entity<TKey>`.
+- `CreationAuditedEntity`, `AuditedEntity` and `FullAuditedEntity` fill in who changed a row and when.
+- `FullAuditedEntity` also adds soft delete: deleted rows stay in the table and are filtered out of queries.
+
+### [Repositories](https://aspnetboilerplate.com/Pages/Documents/Repositories) and [EF Core](https://aspnetboilerplate.com/Pages/Documents/Entity-Framework-Core)
+
+- Inject `IRepository<TEntity>` or `IRepository<TEntity, TKey>`; every entity in the `DbContext` has one.
+- `Get` throws when nothing is found, while `FirstOrDefault` returns null.
+- For custom queries, put the interface in `Nabda.Core` and derive the implementation from `NabdaRepositoryBase`. Keep business rules out of repositories.
+
+### [Domain services](https://aspnetboilerplate.com/Pages/Documents/Domain-Services)
+
+- Put rules that span entities in a class derived from `DomainService`, usually named `...Manager`.
+- They work with entities, not DTOs, and are called from application services.
+
+### [Application services](https://aspnetboilerplate.com/Pages/Documents/Application-Services) and [DTOs](https://aspnetboilerplate.com/Pages/Documents/Data-Transfer-Objects)
+
+- Derive from `NabdaAppServiceBase`, or from `AsyncCrudAppService` for standard CRUD.
+- Accept and return DTOs, never entities.
+- [Map objects](https://aspnetboilerplate.com/Pages/Documents/Object-To-Object-Mapping) with `ObjectMapper`. Use `[AutoMap]` attributes for simple cases and an AutoMapper `Profile` otherwise, as in `UserMapProfile`.
+
+### [Validation](https://aspnetboilerplate.com/Pages/Documents/Validating-Data-Transfer-Objects)
+
+- Input DTOs are validated before the method runs, using data annotations.
+- Implement `ICustomValidate` for other rules, and `IShouldNormalize` to set defaults after validation.
+
+### [Unit of work](https://aspnetboilerplate.com/Pages/Documents/Unit-Of-Work)
+
+- Each application service method is one transaction. It commits on success and rolls back on an exception.
+- Changes to loaded entities are saved without calling `Update`.
+- Call `CurrentUnitOfWork.SaveChangesAsync()` when you need a generated Id before the method ends.
+
+### [Authorization](https://aspnetboilerplate.com/Pages/Documents/Authorization) and [permissions](https://aspnetboilerplate.com/Pages/Documents/Zero/Permission-Management)
+
+- `[AbpAuthorize("Permission")]` requires a permission, and `[AbpAuthorize]` only a signed-in user.
+- **Services without the attribute are open to anonymous callers.**
+- In code, use `PermissionChecker.IsGrantedAsync`. A permission set directly on a user overrides their roles.
+
+### [Multi-tenancy](https://aspnetboilerplate.com/Pages/Documents/Multi-Tenancy) and [data filters](https://aspnetboilerplate.com/Pages/Documents/Data-Filters)
+
+- Use `IMustHaveTenant` for data that always belongs to a tenant, and `IMayHaveTenant` for data the host can own too. Queries are then limited to the current tenant.
+- Switch tenant with `using (CurrentUnitOfWork.SetTenantId(id))`.
+- Turn a filter off with `using (CurrentUnitOfWork.DisableFilter(AbpDataFilters.SoftDelete))`.
+- Filters do not replace permission checks.
+
+### [Session](https://aspnetboilerplate.com/Pages/Documents/Abp-Session)
+
+- `AbpSession.UserId` and `AbpSession.TenantId` identify the caller, and are null when not set.
+- Use the session in application services and above, not in the domain layer.
+
+### [Exceptions](https://aspnetboilerplate.com/Pages/Documents/Handling-Exceptions)
+
+- Throw `UserFriendlyException` for messages the user should see. Other exceptions are logged and returned as a generic error.
+
+### [Settings](https://aspnetboilerplate.com/Pages/Documents/Setting-Management) and [features](https://aspnetboilerplate.com/Pages/Documents/Feature-Management)
+
+- Define settings in `AppSettingProvider` and read them with `SettingManager`. A user value overrides the tenant value, which overrides the application value.
+- Features switch functionality or limits per edition or tenant. None are defined yet.
+
+### [Localization](https://aspnetboilerplate.com/Pages/Documents/Localization)
+
+- Texts are in `Nabda.Core/Localization/SourceFiles`, with English in `Nabda.xml`. Read them with `L("Key")`.
+- [Database texts](https://aspnetboilerplate.com/Pages/Documents/Zero/Language-Management) are enabled and can override the files.
+
+### [Events](https://aspnetboilerplate.com/Pages/Documents/EventBus-Domain-Events)
+
+- Handle events with `IEventHandler<TEvent>` plus `ITransientDependency`.
+- ABP raises entity events itself: `EntityCreatingEventData<T>` runs before the commit and can cancel it by throwing, while `EntityCreatedEventData<T>` runs after.
+
+### [Background jobs and workers](https://aspnetboilerplate.com/Pages/Documents/Background-Jobs-And-Workers)
+
+- Derive jobs from `AsyncBackgroundJob<TArgs>` plus `ITransientDependency`, and queue them with `IBackgroundJobManager.EnqueueAsync`.
+- Pass Ids rather than entities as arguments. Failed jobs are retried for up to two days.
+- Use `PeriodicBackgroundWorkerBase` for recurring work.
+
+### [Caching](https://aspnetboilerplate.com/Pages/Documents/Caching)
+
+- Use `ICacheManager`. Entries expire after 60 minutes without use by default.
+- Cache DTO-like items, not entities, and include the tenant in the key for tenant data.
+
+### [Audit logging](https://aspnetboilerplate.com/Pages/Documents/Audit-Logging) and [logging](https://aspnetboilerplate.com/Pages/Documents/Logging)
+
+- Application service calls are recorded with their parameters, including anonymous calls in this project.
+- Put `[DisableAuditing]` on passwords and other sensitive DTO properties.
+- Write logs through the `Logger` property. Output is set in the `log4net*.config` files.
+
+### [Notifications](https://aspnetboilerplate.com/Pages/Documents/Notification-System) and [SignalR](https://aspnetboilerplate.com/Pages/Documents/SignalR-AspNetCore-Integration)
+
+- Send notifications with `INotificationPublisher.PublishAsync`. They reach connected clients through the `/signalr` hub.
+
+### More documentation
+
+- [Full documentation index](https://aspnetboilerplate.com/Pages/Documents)
+- [ASP.NET Core integration](https://aspnetboilerplate.com/Pages/Documents/AspNet-Core)
+- [Module Zero overview](https://aspnetboilerplate.com/Pages/Documents/Zero/Overall)
+- [Angular startup template](https://aspnetboilerplate.com/Pages/Documents/Zero/Startup-Template-Angular), the template this project came from
+
+## Known issues
+
+- `test/Nabda.Web.Tests` does not compile, because it references a `Nabda.Web.Mvc` project that is not in this repository. It is not part of `Nabda.sln`.
+- The scripts in `build/`, the `docker/mvc` setup and `rename.ps1` refer to folders that do not exist here.
+- `src/Nabda.Web.Host/Dockerfile` uses .NET 8 images, but the projects target .NET 9.
+- `Nabda.Web.Core` and `Nabda.Web.Host` are limited to C# 7.2 by `LangVersion`.
+
+## Screenshots
+
+![Dashboard](_screenshots/ui-home.png)
+![User creation](_screenshots/ui-user-create-modal.png)
+![Login](_screenshots/ui-login.png)
+
+## License
+
+[MIT](LICENSE)

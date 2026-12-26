@@ -19,7 +19,14 @@ public class SourceCode_Tests
         ("IgnoreQueryFilters", @"\bIgnoreQueryFilters\b"),
         ("raw SQL", @"\b(FromSql\w*|ExecuteSql\w*|SqlQuery\w*|SqlCommand|GetDbConnection|CreateCommand)\b"),
         ("ExecuteUpdate", @"\bExecuteUpdate(Async)?\b"),
-        ("ExecuteDelete", @"\bExecuteDelete(Async)?\b")
+        ("ExecuteDelete", @"\bExecuteDelete(Async)?\b"),
+        ("BatchUpdate", @"\bBatchUpdate(Async)?\b"),
+        ("BatchDelete", @"\bBatchDelete(Async)?\b"),
+        ("SetTenantId", @"\bSetTenantId\b"),
+        ("AbpSession.Use", @"(?i)session\w*\s*[?!]?\.\s*Use\s*\("),
+        ("EnableFilter AssignOwnerToClinic", @"\bEnableFilter\s*\([^;]*?\bAssignOwnerToClinic\b"),
+        ("FilterOverrides", @"\bFilterOverrides\b"),
+        ("OverrideFilter", @"\bOverrideFilter\b")
     };
 
     private static readonly (string Call, string Pattern)[] SystemTime =
@@ -29,16 +36,11 @@ public class SourceCode_Tests
 
     private static readonly (string File, string Call, string Reason)[] AllowedBypasses =
     {
-        ("Nabda.Core/Authorization/Login/LoginTicketManager.cs", "ExecuteUpdate",
-            "A login ticket, platform data, is consumed in one statement so that it works only once"),
-        ("Nabda.EntityFrameworkCore/EntityFrameworkCore/Repositories/OutboxMessageRepository.cs", "raw SQL",
-            "Claiming outbox messages, platform data, needs lock hints"),
-        ("Nabda.EntityFrameworkCore/EntityFrameworkCore/Repositories/OutboxMessageRepository.cs", "ExecuteUpdate",
-            "An outbox message, platform data, is saved only while its claim still holds"),
-        ("Nabda.EntityFrameworkCore/EntityFrameworkCore/Repositories/OtpCodeRepository.cs", "ExecuteUpdate",
-            "One-time codes, platform data, are counted, verified and consumed in one statement each, against races"),
-        ("Nabda.EntityFrameworkCore/Locking/SqlServerAppLock.cs", "raw SQL",
-            "Calls sp_getapplock, which reads no table"),
+        ("Nabda.Core/Authorization/Login/LoginTicketManager.cs", "ExecuteUpdate", "A login ticket, platform data, is consumed in one statement so that it works only once"),
+        ("Nabda.EntityFrameworkCore/EntityFrameworkCore/Repositories/OutboxMessageRepository.cs", "raw SQL", "Claiming outbox messages, platform data, needs lock hints"),
+        ("Nabda.EntityFrameworkCore/EntityFrameworkCore/Repositories/OutboxMessageRepository.cs", "ExecuteUpdate", "An outbox message, platform data, is saved only while its claim still holds"),
+        ("Nabda.EntityFrameworkCore/EntityFrameworkCore/Repositories/OtpCodeRepository.cs", "ExecuteUpdate", "One-time codes, platform data, are counted, verified and consumed in one statement each, against races"),
+        ("Nabda.EntityFrameworkCore/Locking/SqlServerAppLock.cs", "raw SQL", "Calls sp_getapplock, which reads no table"),
         ("Nabda.EntityFrameworkCore/EntityFrameworkCore/Seed/SeedHelper.cs", "IgnoreQueryFilters", Seeding),
         ("Nabda.EntityFrameworkCore/EntityFrameworkCore/Seed/Host/DefaultEditionCreator.cs", "IgnoreQueryFilters", Seeding),
         ("Nabda.EntityFrameworkCore/EntityFrameworkCore/Seed/Host/DefaultLanguagesCreator.cs", "IgnoreQueryFilters", Seeding),
@@ -47,10 +49,13 @@ public class SourceCode_Tests
         ("Nabda.EntityFrameworkCore/EntityFrameworkCore/Seed/Tenants/DefaultTenantBuilder.cs", "IgnoreQueryFilters", Seeding),
         ("Nabda.EntityFrameworkCore/EntityFrameworkCore/Seed/Tenants/TenantRoleAndUserBuilder.cs", "IgnoreQueryFilters", Seeding),
         ("Nabda.EntityFrameworkCore/EntityFrameworkCore/Seed/Tenants/TenantRolesBuilder.cs", "IgnoreQueryFilters", Seeding),
-        ("Nabda.EntityFrameworkCore/EntityFrameworkCore/Seed/Geography/GeographyImporter.cs", "IgnoreQueryFilters",
-            "Seeding of platform data, which must also see deleted units so as not to add them again"),
-        ("Nabda.EntityFrameworkCore/EntityFrameworkCore/Seed/Host/DefaultSpecialtiesCreator.cs", "IgnoreQueryFilters",
-            "Seeding of platform data, which must also see deleted specialties so as not to add them again")
+        ("Nabda.EntityFrameworkCore/EntityFrameworkCore/Seed/Geography/GeographyImporter.cs", "IgnoreQueryFilters", "Seeding of platform data, which must also see deleted units so as not to add them again"),
+        ("Nabda.EntityFrameworkCore/EntityFrameworkCore/Seed/Host/DefaultSpecialtiesCreator.cs", "IgnoreQueryFilters", "Seeding of platform data, which must also see deleted specialties so as not to add them again"),
+        ("Nabda.Application/MultiTenancy/TenantAppService.cs", "SetTenantId", "Creating a tenant makes its roles and admin user inside that tenant"),
+        ("Nabda.Core/Authorization/Login/LoginAccountChecker.cs", "SetTenantId", "Reads the signing-in user in the tenant of their own token"),
+        ("Nabda.Core/Notifications/NotificationManager.cs", "SetTenantId", "Notification templates and logs, platform data, are used outside any tenant"),
+        ("Nabda.Core/Otp/OtpManager.cs", "SetTenantId", "One-time codes, platform data, are used outside any tenant"),
+        ("Nabda.Core/Outbox/OutboxProcessor.cs", "AbpSession.Use", "A message is handled as the tenant that wrote it")
     };
 
     // Comments are dropped, strings are kept as they are
@@ -76,6 +81,9 @@ public class SourceCode_Tests
         {
             ("Bad.cs", "query.IgnoreQueryFilters(); uow.DisableFilter(\"x\"); db.Database.ExecuteSqlRaw(\"\");"),
             ("Worse.cs", "var url = \"http://x\"; q.ExecuteDeleteAsync(); q.ExecuteUpdate(s); db.Set<A>().FromSqlRaw(\"\");"),
+            ("Batch.cs", "r.BatchDeleteAsync(x => true); r.BatchUpdate(x => x, x => true);"),
+            ("Tenant.cs", "uow.SetTenantId(2); AbpSession.Use(2, null); _abpSession?.Use(null, 1); app.Use(next);"),
+            ("Filters.cs", "uow.EnableFilter(\"a\", NabdaDataFilters.AssignOwnerToClinic); o.FilterOverrides.Add(f); o.OverrideFilter(\"a\", false);"),
             ("Comment.cs", "// IgnoreQueryFilters\n/* ExecuteDelete */ var x = 1;")
         };
 
@@ -87,6 +95,13 @@ public class SourceCode_Tests
                 "Worse.cs: raw SQL",
                 "Worse.cs: ExecuteUpdate",
                 "Worse.cs: ExecuteDelete",
+                "Batch.cs: BatchUpdate",
+                "Batch.cs: BatchDelete",
+                "Tenant.cs: SetTenantId",
+                "Tenant.cs: AbpSession.Use",
+                "Filters.cs: EnableFilter AssignOwnerToClinic",
+                "Filters.cs: FilterOverrides",
+                "Filters.cs: OverrideFilter",
                 "Gone.cs: raw SQL is allowed but not used"
             });
     }

@@ -113,7 +113,8 @@ namespace Nabda.Web.Host.Startup
                 // Live: the process answers. Ready: the database does too.
                 endpoints.MapHealthChecks("/health/live", new HealthCheckOptions { Predicate = _ => false });
                 endpoints.MapHealthChecks("/health/ready", new HealthCheckOptions { Predicate = check => check.Tags.Contains("ready") });
-                endpoints.MapHub<AbpCommonHub>("/signalr");
+                // A hub connection must not outlive the access token it was opened with
+                endpoints.MapHub<AbpCommonHub>("/signalr", options => options.CloseOnAuthenticationExpiration = true);
                 endpoints.MapControllerRoute("default", "{controller=Home}/{action=Index}/{id?}");
                 endpoints.MapControllerRoute("defaultWithArea", "{area}/{controller=Home}/{action=Index}/{id?}");
             });

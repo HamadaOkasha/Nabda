@@ -41,5 +41,7 @@
     <text name="FileIsEmpty" value="الملف فارغ." />
     <text name="FileIsTooLarge{0}" value="حجم الملف أكبر من {0} ميجابايت." />
     <text name="FileTypeNotAllowed" value="نوع الملف غير مقبول. ارفع صورة JPG أو PNG، أو ملف PDF حيث تُقبل المستندات." />
+    <text name="LoginFailedOrLocked" value="البيانات غير صحيحة، أو الحساب مقفل مؤقتاً." />
+    <text name="InvalidPhoneNumber" value="أدخل رقم موبايل مصري صحيح." />
   </texts>
 </localizationDictionary>

@@ -47,7 +47,8 @@ public class SmtpNotificationSender : INotificationSender
         EnsureConfigured();
 
         var smtp = _settings.Smtp;
-        var messageId = $"<{Guid.NewGuid():N}@nabda>";
+        // A repeated send has the same Message-ID.
+        var messageId = $"<{message.Key ?? Guid.NewGuid().ToString("N")}@nabda>";
 
         using var client = new SmtpEmailSender(smtp).BuildClient();
         using var mail = new MailMessage(

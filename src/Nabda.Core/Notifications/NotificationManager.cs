@@ -33,14 +33,24 @@ public class NotificationException : Exception
 /// </para>
 /// <para>
 /// If the process stops between the two saves, nobody knows whether the provider got the message. The row
-/// stays Sending and, after <see cref="AbandonedAfter"/>, the message is sent again. So a recipient can
-/// rarely get it twice, but it is never silently lost.
+/// stays Sending and, after <see cref="AbandonedAfter"/>, the message is sent again. A connection that drops
+/// or times out after the provider accepted leaves the row Failed, and that is sent again too. So a
+/// recipient can rarely get a message twice, but it is never silently lost. Every attempt has the same
+/// <see cref="NotificationMessage.Key"/>.
 /// </para>
 /// </remarks>
 public class NotificationManager : DomainService
 {
     /// <summary>The outbox cancels a handler after this long, so an older attempt is no longer running.</summary>
     public static readonly TimeSpan AbandonedAfter = OutboxProcessor.LeaseDuration - TimeSpan.FromMinutes(1);
+
+    /// <summary>The longest a provider is waited for.</summary>
+    public static readonly TimeSpan SendTimeout = TimeSpan.FromSeconds(30);
+
+    private static readonly TimeSpan[] SaveRetryDelays =
+    {
+        TimeSpan.FromMilliseconds(200), TimeSpan.FromSeconds(1), TimeSpan.FromSeconds(3)
+    };
 
     private readonly IRepository<NotificationTemplate> _templates;
     private readonly IRepository<NotificationLog, long> _logs;
@@ -72,6 +82,12 @@ public class NotificationManager : DomainService
             NotificationTemplateRenderer.Render(template.Body, values));
     }
 
+    public async Task<bool> WasSentAsync(long outboxMessageId, NotificationChannel channel)
+    {
+        return await InTransactionAsync(() => _logs.FirstOrDefaultAsync(l =>
+            l.OutboxMessageId == outboxMessageId && l.Channel == channel && l.Status == NotificationStatus.Sent)) != null;
+    }
+
     /// <summary>
     /// Sends an already rendered text. It must not be called in a transaction: after one commits, call it
     /// in a unit of work that is not transactional, or outside any.
@@ -79,6 +95,7 @@ public class NotificationManager : DomainService
     /// <param name="outboxMessageId">
     /// Set by outbox handlers, to send once per message and channel. Without it, every call sends.
     /// </param>
+    /// <param name="timeout">To wait for the provider less than <see cref="SendTimeout"/>.</param>
     /// <exception cref="NotificationException">The message was not sent, or another caller is sending it.</exception>
     public async Task SendAsync(
         NotificationChannel channel,
@@ -86,11 +103,16 @@ public class NotificationManager : DomainService
         string subject,
         string body,
         long? outboxMessageId = null,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken = default,
+        TimeSpan? timeout = null)
     {
-        if (UnitOfWorkManager.Current?.Options.IsTransactional == true)
+        // An outer unit of work keeps its transaction open while an inner one without a transaction runs.
+        for (var unitOfWork = UnitOfWorkManager.Current as IUnitOfWork; unitOfWork != null; unitOfWork = unitOfWork.Outer)
         {
-            throw new InvalidOperationException("Notifications cannot be sent inside a transaction.");
+            if (unitOfWork.Options.IsTransactional == true)
+            {
+                throw new InvalidOperationException("Notifications cannot be sent inside a transaction.");
+            }
         }
 
         var sender = _senders.Get(channel);
@@ -116,10 +138,18 @@ public class NotificationManager : DomainService
             return;
         }
 
+        var key = outboxMessageId == null ? null : $"outbox-{outboxMessageId}-{channel.ToString().ToLowerInvariant()}";
+
+        using var deadline = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        deadline.CancelAfter(timeout < SendTimeout ? timeout.Value : SendTimeout);
+
         SendResult result;
         try
         {
-            result = await sender.SendAsync(new NotificationMessage(recipient, subject, body), cancellationToken);
+            // WaitAsync also covers a provider that does not stop when the token is cancelled.
+            result = await sender
+                .SendAsync(new NotificationMessage(recipient, subject, body, key), deadline.Token)
+                .WaitAsync(deadline.Token);
         }
         catch (Exception exception)
         {
@@ -129,7 +159,8 @@ public class NotificationManager : DomainService
             cancellationToken.ThrowIfCancellationRequested();
 
             // Provider errors can quote the recipient or the text, so only their type goes further.
-            var reason = $"{sender.Provider} could not send the {channel} message: {Describe(exception)}.";
+            var reason = $"{sender.Provider} could not send the {channel} message: " +
+                $"{(deadline.IsCancellationRequested ? "timed out" : Describe(exception))}.";
             Logger.Warn($"{reason} Recipient {masked}.");
             throw new NotificationException(reason);
         }
@@ -137,7 +168,7 @@ public class NotificationManager : DomainService
         log.Status = NotificationStatus.Sent;
         log.ProviderMessageId = Truncate(result.ProviderMessageId, NotificationLog.MaxProviderMessageIdLength);
         log.Cost = result.Cost;
-        await SaveAsync(log);
+        await SaveSentAsync(log);
 
         Logger.Info($"{channel} sent with {sender.Provider} to {masked}, cost {result.Cost?.ToString() ?? "unknown"}.");
     }
@@ -182,6 +213,26 @@ public class NotificationManager : DomainService
 
             return log;
         });
+    }
+
+    /// <summary>Tries again after an error, because a row that stays Sending is sent a second time.</summary>
+    private async Task SaveSentAsync(NotificationLog log)
+    {
+        foreach (var delay in SaveRetryDelays)
+        {
+            try
+            {
+                await SaveAsync(log);
+                return;
+            }
+            catch (Exception exception)
+            {
+                Logger.Warn($"Could not save that notification {log.Id} was sent: {exception.GetType().Name}. Retrying.");
+                await Task.Delay(delay);
+            }
+        }
+
+        await SaveAsync(log);
     }
 
     private Task SaveAsync(NotificationLog log)

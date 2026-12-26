@@ -13,7 +13,7 @@ public class SmsScript : ISingletonDependency
 {
     public ConcurrentQueue<NotificationMessage> Sent { get; } = new();
 
-    public Func<NotificationMessage, Task> OnSend { get; set; }
+    public Func<NotificationMessage, CancellationToken, Task> OnSend { get; set; }
 
     public void Reset()
     {
@@ -39,7 +39,7 @@ public class ScriptedSmsSender : INotificationSender
     {
         if (_script.OnSend != null)
         {
-            await _script.OnSend(message);
+            await _script.OnSend(message, cancellationToken);
         }
 
         _script.Sent.Enqueue(message);

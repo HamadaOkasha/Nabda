@@ -2,6 +2,7 @@ using Abp.Domain.Uow;
 using Abp.EntityFrameworkCore;
 using Abp.Timing;
 using Castle.Core.Logging;
+using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using Nabda.EntityFrameworkCore;
 using Nabda.Notifications;
@@ -9,6 +10,7 @@ using Nabda.Outbox;
 using Shouldly;
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
@@ -22,6 +24,7 @@ public class Notification_Tests : NabdaSqlTestBase, IAsyncLifetime
 
     private readonly SmsScript _script;
     private readonly RecordingLogger _logger;
+    private readonly string _connectionString;
     private readonly ManualClockProvider _clock = new();
     private IClockProvider _previousClock;
 
@@ -30,6 +33,7 @@ public class Notification_Tests : NabdaSqlTestBase, IAsyncLifetime
     {
         _script = Resolve<SmsScript>();
         _logger = (RecordingLogger)Resolve<ILogger>();
+        _connectionString = Resolve<SqlTestDatabase>().ConnectionString;
     }
 
     public async Task InitializeAsync()
@@ -73,6 +77,7 @@ public class Notification_Tests : NabdaSqlTestBase, IAsyncLifetime
 
         var sent = _script.Sent.Single();
         sent.Recipient.ShouldBe("+201012345678");
+        sent.Key.ShouldBe("outbox-1-sms");
         sent.Body.ShouldBe($"Your value is {TestNotificationHandler.Secret}");
 
         var log = (await LogsAsync()).Single();
@@ -91,7 +96,7 @@ public class Notification_Tests : NabdaSqlTestBase, IAsyncLifetime
     {
         var sending = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         var finish = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-        _script.OnSend = async _ =>
+        _script.OnSend = async (_, _) =>
         {
             // The row is committed before the provider is called, and no transaction is open here.
             sending.TrySetResult();
@@ -185,7 +190,7 @@ public class Notification_Tests : NabdaSqlTestBase, IAsyncLifetime
     [Fact]
     public async Task A_Provider_Failure_Should_Be_Retried_And_Leave_Nothing_Sensitive()
     {
-        _script.OnSend = message => throw new InvalidOperationException(
+        _script.OnSend = (message, _) => throw new InvalidOperationException(
             $"Refused {message.Recipient} mona@example.com: {message.Body}",
             new TimeoutException(message.Body));
         await EnqueueAsync(1);
@@ -243,11 +248,149 @@ public class Notification_Tests : NabdaSqlTestBase, IAsyncLifetime
 
         await InUnitOfWorkAsync(() => Should.ThrowAsync<InvalidOperationException>(
             () => notifications.SendAsync(NotificationChannel.Sms, "01012345678", null, "Text")));
+
+        // A unit of work without a transaction inside one that has a transaction
+        await InUnitOfWorkAsync(async () =>
+        {
+            using var inner = Resolve<IUnitOfWorkManager>().Begin(new UnitOfWorkOptions
+            {
+                Scope = System.Transactions.TransactionScopeOption.RequiresNew,
+                IsTransactional = false
+            });
+            await Should.ThrowAsync<InvalidOperationException>(
+                () => notifications.SendAsync(NotificationChannel.Sms, "01012345678", null, "Text"));
+            await inner.CompleteAsync();
+        });
         var exception = await Should.ThrowAsync<NotificationException>(
             () => notifications.SendAsync(NotificationChannel.Sms, "+966501234567", null, "Text"));
 
         exception.Message.ShouldNotContain("966501234567");
         _script.Sent.ShouldBeEmpty();
+    }
+
+    [Theory]
+    [InlineData(NotificationStatus.Sending)]
+    [InlineData(NotificationStatus.Failed)]
+    public async Task Attempts_Racing_To_Send_An_Old_Row_Again_Should_Send_Once(NotificationStatus status)
+    {
+        const int count = 4;
+        await InUnitOfWorkAsync(async () => (await ContextAsync()).NotificationLogs.Add(new NotificationLog
+        {
+            OutboxMessageId = 1,
+            Channel = NotificationChannel.Sms,
+            Provider = "Scripted",
+            MaskedPhone = "+201******678",
+            Status = status,
+            AttemptedAt = _clock.Now - NotificationManager.AbandonedAfter,
+            CreationTime = _clock.Now
+        }));
+
+        Task[] attempts;
+        await using (var connection = new SqlConnection(_connectionString))
+        {
+            await connection.OpenAsync();
+            await using var transaction = (SqlTransaction)await connection.BeginTransactionAsync();
+
+            // The row can be read but not changed, so every attempt reads it before one of them changes it.
+            await using var command = new SqlCommand(
+                "SELECT Id FROM NotificationLogs WITH (UPDLOCK)", connection, transaction);
+            await command.ExecuteScalarAsync();
+
+            attempts = Enumerable.Range(0, count).Select(_ => Task.Run(() => HandleAsync(1))).ToArray();
+
+            command.CommandText =
+                "SELECT COUNT(*) FROM sys.dm_exec_requests WHERE blocking_session_id <> 0 AND database_id = DB_ID()";
+            var waited = Stopwatch.StartNew();
+            while ((int)await command.ExecuteScalarAsync() < count)
+            {
+                waited.Elapsed.ShouldBeLessThan(Deadline);
+                await Task.Delay(50);
+            }
+
+            await transaction.CommitAsync();
+        }
+
+        await Should.ThrowAsync<Exception>(() => Task.WhenAll(attempts).WaitAsync(Deadline));
+        _script.Sent.Count.ShouldBe(1);
+        attempts.Count(a => a.IsCompletedSuccessfully).ShouldBe(1);
+    }
+
+    [Fact]
+    public async Task A_Brief_Error_When_Saving_The_Result_Should_Not_Lead_To_A_Second_Send()
+    {
+        var repair = Task.CompletedTask;
+        _script.OnSend = async (_, _) =>
+        {
+            await ExecuteSqlAsync(
+                "CREATE TRIGGER FailSave ON NotificationLogs AFTER UPDATE AS THROW 50000, 'Brief error', 1;");
+            repair = Task.Run(async () =>
+            {
+                await Task.Delay(500);
+                await ExecuteSqlAsync("DROP TRIGGER FailSave");
+            });
+        };
+
+        try
+        {
+            await HandleAsync(1);
+        }
+        finally
+        {
+            await repair;
+            await ExecuteSqlAsync("DROP TRIGGER IF EXISTS FailSave");
+        }
+
+        (await LogsAsync()).Single().Status.ShouldBe(NotificationStatus.Sent);
+        _logger.Lines.ShouldContain(line => line.Contains("Retrying"));
+    }
+
+    [Fact]
+    public async Task A_Repeat_Should_Not_Need_The_Template()
+    {
+        await HandleAsync(1);
+        await InUnitOfWorkAsync(async () => await (await ContextAsync()).NotificationTemplates.ExecuteDeleteAsync());
+
+        await HandleAsync(1);
+
+        _script.Sent.Count.ShouldBe(1);
+    }
+
+    [Fact]
+    public async Task A_Cancelled_Send_Should_Stay_A_Cancellation()
+    {
+        using var cancellation = new CancellationTokenSource();
+        _script.OnSend = async (_, token) =>
+        {
+            cancellation.Cancel();
+            await Task.Delay(Timeout.Infinite, token);
+        };
+
+        await Should.ThrowAsync<OperationCanceledException>(() => Resolve<NotificationManager>().SendAsync(
+            NotificationChannel.Sms, "01012345678", null, "Text", 1, cancellation.Token).WaitAsync(Deadline));
+
+        (await LogsAsync()).Single().Status.ShouldBe(NotificationStatus.Failed);
+    }
+
+    [Fact]
+    public async Task A_Provider_That_Does_Not_Answer_Should_Time_Out()
+    {
+        // It does not even look at the token.
+        _script.OnSend = (_, _) => new TaskCompletionSource().Task;
+
+        var exception = await Should.ThrowAsync<NotificationException>(() => Resolve<NotificationManager>()
+            .SendAsync(NotificationChannel.Sms, "01012345678", null, "Text", 1, timeout: TimeSpan.FromMilliseconds(200))
+            .WaitAsync(TimeSpan.FromSeconds(10)));
+
+        exception.Message.ShouldContain("timed out");
+        (await LogsAsync()).Single().Status.ShouldBe(NotificationStatus.Failed);
+    }
+
+    private async Task ExecuteSqlAsync(string sql)
+    {
+        await using var connection = new SqlConnection(_connectionString);
+        await connection.OpenAsync();
+        await using var command = new SqlCommand(sql, connection);
+        await command.ExecuteNonQueryAsync();
     }
 
     private static void ShouldHaveNothingSensitive(IEnumerable<string> texts)

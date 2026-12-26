@@ -52,7 +52,7 @@ export class ChangePasswordComponent extends AppComponentBase {
             )
             .subscribe((success) => {
                 if (success) {
-                    abp.message.success('Password changed successfully', 'Success');
+                    abp.message.success(this.l('PasswordChangedSuccessfully'));
                     this.router.navigate(['/']);
                 }
             });

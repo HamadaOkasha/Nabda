@@ -48,7 +48,7 @@ export class ResetPasswordDialogComponent extends AppComponentBase implements On
         this.isLoading = true;
         this._userService.resetPassword(this.resetPasswordDto).subscribe(
             () => {
-                this.notify.info('Password Reset');
+                this.notify.info(this.l('PasswordReset'));
                 this.bsModalRef.hide();
             },
             () => {

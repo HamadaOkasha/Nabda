@@ -95,6 +95,8 @@ jobs:
       - run: yarn lint
         timeout-minutes: 5
       - run: yarn ng build --configuration production
+      - name: The committed right-to-left style sheet matches AdminLTE
+        run: yarn rtl:css && git diff --exit-code -- src/assets/css
 
   dependencies:
     name: Dependency audit

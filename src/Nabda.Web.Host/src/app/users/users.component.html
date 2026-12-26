@@ -151,7 +151,7 @@
                             <ng-template pTemplate="body" let-record="$implicit">
                                 <tr>
                                     <td>
-                                        <span>
+                                        <span dir="ltr">
                                             {{ record.userName }}
                                         </span>
                                     </td>
@@ -161,13 +161,13 @@
                                         </span>
                                     </td>
                                     <td>
-                                        <span>
+                                        <span dir="ltr">
                                             {{ record.emailAddress }}
                                         </span>
                                     </td>
                                     <td>
                                         <span>
-                                            {{ record.isActive }}
+                                            {{ (record.isActive ? 'Yes' : 'No') | localize }}
                                         </span>
                                     </td>
                                     <td>

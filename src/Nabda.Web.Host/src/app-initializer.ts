@@ -4,6 +4,7 @@ import { HttpClient } from '@angular/common/http';
 import * as moment from 'moment-timezone';
 import { filter as _filter, merge as _merge } from 'lodash-es';
 import { AppConsts } from '@shared/AppConsts';
+import { applyLanguageDirection, rememberLanguage } from '@shared/helpers/LanguageDirection';
 import { AppSessionService } from '@shared/session/app-session.service';
 import { environment } from './environments/environment';
 import {
@@ -136,7 +137,14 @@ export class AppInitializer {
 
                 abp.clock.provider = this.getCurrentClockProvider(result.clock.provider);
 
-                moment.locale(abp.localization.currentLanguage.name);
+                const language = abp.localization.currentLanguage.name;
+                applyLanguageDirection(language);
+                // Keeps the next first paint right, also when the language comes from the user's saved setting
+                rememberLanguage(language);
+
+                // Western digits (0-9) in Arabic too
+                moment.updateLocale('ar', { postformat: (text: string) => text });
+                moment.locale(language);
 
                 if (abp.clock.provider.supportsMultipleTimezone) {
                     moment.tz.setDefault(abp.timing.timeZoneInfo.iana.timeZoneId);

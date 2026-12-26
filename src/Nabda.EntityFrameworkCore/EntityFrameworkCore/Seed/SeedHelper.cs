@@ -7,6 +7,7 @@ using Nabda.EntityFrameworkCore.Seed.Host;
 using Nabda.EntityFrameworkCore.Seed.Tenants;
 using Microsoft.EntityFrameworkCore;
 using System;
+using System.Linq;
 using System.Transactions;
 
 namespace Nabda.EntityFrameworkCore.Seed;
@@ -33,6 +34,11 @@ public static class SeedHelper
 
         // Default tenant seed (in host database).
         new DefaultTenantBuilder(context).Create();
+        foreach (var tenantId in context.Tenants.IgnoreQueryFilters().Select(t => t.Id).ToList())
+        {
+            new TenantRolesBuilder(context, tenantId).Create();
+        }
+
         new TenantRoleAndUserBuilder(context, 1, initialAdminPassword).Create();
     }
 

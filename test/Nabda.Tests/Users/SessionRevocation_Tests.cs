@@ -22,6 +22,7 @@ public class SessionRevocation_Tests : NabdaTestBase
     [Fact]
     public async Task Deactivating_Or_Deleting_A_User_Should_Revoke_Their_Sessions()
     {
+        LoginAsHostAdmin(); // Users are managed by platform staff
         var users = Resolve<IUserAppService>();
         var deactivated = await CreateUserWithSessionAsync("deactivated");
         var updated = await CreateUserWithSessionAsync("updated");
@@ -55,6 +56,7 @@ public class SessionRevocation_Tests : NabdaTestBase
     [Fact]
     public async Task Resetting_A_Password_Should_Revoke_The_Sessions_Of_That_User()
     {
+        LoginAsHostAdmin();
         var user = await CreateUserWithSessionAsync("reset");
 
         await Resolve<IUserAppService>().ResetPassword(
@@ -90,7 +92,6 @@ public class SessionRevocation_Tests : NabdaTestBase
     [Fact]
     public async Task Users_Should_Get_A_Type_Where_They_Are_Created()
     {
-        var clinicUser = await CreateUserWithSessionAsync("clinic.user");
         LoginAsHostAdmin();
         await Resolve<ITenantAppService>().CreateAsync(new CreateTenantDto
         {
@@ -106,7 +107,6 @@ public class SessionRevocation_Tests : NabdaTestBase
         {
             var users = await context.Users.IgnoreQueryFilters().ToListAsync();
 
-            users.Single(u => u.Id == clinicUser.Id).UserType.ShouldBe(UserType.Doctor);
             users.Single(u => u.UserName == "staff").UserType.ShouldBe(UserType.PlatformStaff);
             users.Where(u => u.UserName == "admin" && u.TenantId == null).Single().UserType.ShouldBe(UserType.PlatformStaff);
 

@@ -27,9 +27,5 @@ public class CreateTenantDto
     [DisableAuditing]
     public string AdminPassword { get; set; }
 
-    [StringLength(AbpTenantBase.MaxConnectionStringLength)]
-    [DisableAuditing] // May contain a database password
-    public string ConnectionString { get; set; }
-
     public bool IsActive { get; set; }
 }

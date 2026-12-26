@@ -5,8 +5,6 @@ using Abp.Domain.Repositories;
 using Abp.Extensions;
 using Abp.IdentityFramework;
 using Abp.Linq.Extensions;
-using Abp.MultiTenancy;
-using Abp.Runtime.Security;
 using Nabda.Authorization;
 using Nabda.Authorization.Login;
 using Nabda.Authorization.Roles;
@@ -27,7 +25,6 @@ public class TenantAppService : AsyncCrudAppService<Tenant, TenantDto, int, Page
     private readonly EditionManager _editionManager;
     private readonly UserManager _userManager;
     private readonly RoleManager _roleManager;
-    private readonly IAbpZeroDbMigrator _abpZeroDbMigrator;
     private readonly RefreshTokenManager _refreshTokenManager;
 
     public TenantAppService(
@@ -36,7 +33,6 @@ public class TenantAppService : AsyncCrudAppService<Tenant, TenantDto, int, Page
         EditionManager editionManager,
         UserManager userManager,
         RoleManager roleManager,
-        IAbpZeroDbMigrator abpZeroDbMigrator,
         RefreshTokenManager refreshTokenManager)
         : base(repository)
     {
@@ -44,7 +40,6 @@ public class TenantAppService : AsyncCrudAppService<Tenant, TenantDto, int, Page
         _editionManager = editionManager;
         _userManager = userManager;
         _roleManager = roleManager;
-        _abpZeroDbMigrator = abpZeroDbMigrator;
         _refreshTokenManager = refreshTokenManager;
     }
 
@@ -54,9 +49,6 @@ public class TenantAppService : AsyncCrudAppService<Tenant, TenantDto, int, Page
 
         // Create tenant
         var tenant = ObjectMapper.Map<Tenant>(input);
-        tenant.ConnectionString = input.ConnectionString.IsNullOrEmpty()
-            ? null
-            : SimpleStringCipher.Instance.Encrypt(input.ConnectionString);
 
         var defaultEdition = await _editionManager.FindByNameAsync(EditionManager.DefaultEditionName);
         if (defaultEdition != null)
@@ -67,9 +59,6 @@ public class TenantAppService : AsyncCrudAppService<Tenant, TenantDto, int, Page
         await _tenantManager.CreateAsync(tenant);
         await CurrentUnitOfWork.SaveChangesAsync(); // To get new tenant's id.
 
-        // Create tenant database
-        _abpZeroDbMigrator.CreateOrMigrateForTenant(tenant);
-
         // We are working entities of new tenant, so changing tenant filter
         using (CurrentUnitOfWork.SetTenantId(tenant.Id))
         {
@@ -78,18 +67,14 @@ public class TenantAppService : AsyncCrudAppService<Tenant, TenantDto, int, Page
 
             await CurrentUnitOfWork.SaveChangesAsync(); // To get static role ids
 
-            // Grant all permissions to admin role
-            var adminRole = _roleManager.Roles.Single(r => r.Name == StaticRoleNames.Tenants.Admin);
-            await _roleManager.GrantAllPermissionsAsync(adminRole);
-
             // Create admin user for the tenant
             var adminUser = User.CreateTenantAdminUser(tenant.Id, input.AdminEmailAddress);
             await _userManager.InitializeOptionsAsync(tenant.Id);
             CheckErrors(await _userManager.CreateAsync(adminUser, input.AdminPassword));
             await CurrentUnitOfWork.SaveChangesAsync(); // To get admin user's id
 
-            // Assign admin user to role!
-            CheckErrors(await _userManager.AddToRoleAsync(adminUser, adminRole.Name));
+            // The first user of a clinic is its doctor
+            CheckErrors(await _userManager.AddToRoleAsync(adminUser, StaticRoleNames.Tenants.Doctor));
             await CurrentUnitOfWork.SaveChangesAsync();
         }
 

@@ -15,6 +15,7 @@ public class PasswordRules_Tests : NabdaTestBase
 
     public PasswordRules_Tests()
     {
+        LoginAsHostAdmin();
         _userAppService = Resolve<IUserAppService>();
     }
 

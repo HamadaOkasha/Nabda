@@ -10,6 +10,7 @@ using Abp.Runtime.Security;
 using Abp.Zero.Configuration;
 using Castle.MicroKernel.Registration;
 using Nabda.Auditing;
+using Nabda.Captcha;
 using Nabda.Authentication.JwtBearer;
 using Nabda.Configuration;
 using Nabda.EntityFrameworkCore;
@@ -56,6 +57,12 @@ namespace Nabda
 
             // The client IP in audit logs and login attempts must not come from request headers
             Configuration.ReplaceService<IClientInfoProvider, ConnectionClientInfoProvider>(DependencyLifeStyle.Transient);
+
+            // Outside Development the default stays, which refuses, until a provider is added
+            if (_env.IsDevelopment())
+            {
+                Configuration.ReplaceService<ICaptchaVerifier, DevelopmentCaptchaVerifier>(DependencyLifeStyle.Transient);
+            }
 
             // A request must not choose its tenant by header, cookie or domain: only the login token does.
             Configuration.MultiTenancy.Resolvers.Clear();

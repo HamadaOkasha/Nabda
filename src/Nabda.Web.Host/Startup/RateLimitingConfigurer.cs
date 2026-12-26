@@ -31,6 +31,7 @@ namespace Nabda.Web.Host.Startup
                 // To limit another part of the API, add a line here and its RateLimiting settings.
                 CreatePathLimiter(configuration, "TokenAuth", "/api/TokenAuth"),
                 CreatePathLimiter(configuration, "ChangePassword", "/api/services/app/Profile/ChangePassword"),
+                CreatePathLimiter(configuration, "DoctorRegistration", "/api/services/app/DoctorRegistration"),
                 CreateGlobalLimiter(configuration)
             };
 

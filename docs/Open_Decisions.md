@@ -87,7 +87,7 @@ These come from the plan for phase 4. Each needs an answer before doctors can re
 | | |
 |---|---|
 | **Question** | What is the most we may spend on SMS in a day? May we show an "I am not a robot" check? |
-| **For now** | At most 300 verification messages an hour on the whole platform, with a warning at half. No robot check |
+| **For now** | At most 300 verification messages an hour and 2000 a day on the whole platform, with a warning at half the hourly limit. No CAPTCHA provider is chosen yet, so outside Development doctor registration sends no code until one is added |
 | **Needed before** | Launch |
 
 ## Decided

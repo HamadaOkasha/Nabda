@@ -58,6 +58,7 @@ public sealed class FilesTestHost : IDisposable
     private readonly string _jwtKey = Convert.ToHexString(RandomNumberGenerator.GetBytes(32));
     private readonly IocManager _iocManager = new IocManager();
     private IHost _host;
+    private string _environment;
 
     public HttpClient Client { get; private set; }
 
@@ -66,9 +67,9 @@ public sealed class FilesTestHost : IDisposable
     private string ContentRoot => Path.Combine(_folder, "app");
 
     /// <param name="storageRoot">Relative to the content root. Outside it by default.</param>
-    public static async Task<FilesTestHost> StartAsync(string storageRoot = null)
+    public static async Task<FilesTestHost> StartAsync(string storageRoot = null, string environment = null)
     {
-        var host = new FilesTestHost();
+        var host = new FilesTestHost { _environment = environment ?? Environments.Production };
         try
         {
             await host.RunAsync(storageRoot);
@@ -110,7 +111,7 @@ public sealed class FilesTestHost : IDisposable
                 .UseTestServer()
                 .UseContentRoot(ContentRoot)
                 .UseWebRoot(Path.Combine(ContentRoot, "wwwroot"))
-                .UseEnvironment(Environments.Production)
+                .UseEnvironment(_environment)
                 .ConfigureServices(services =>
                 {
                     services.AddControllersWithViews();
@@ -134,6 +135,8 @@ public sealed class FilesTestHost : IDisposable
         await _host.StartAsync();
         Client = _host.GetTestClient();
     }
+
+    public T Resolve<T>() => _iocManager.Resolve<T>();
 
     public void AllowAll(FileCategory category)
     {

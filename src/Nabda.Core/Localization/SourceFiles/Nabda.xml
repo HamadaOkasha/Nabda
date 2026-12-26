@@ -169,5 +169,12 @@
     <text name="DoctorDocumentStatusChangeNotAllowed" value="This step is not allowed in the current state of the document." />
     <text name="RejectReasonRequired" value="A reason for the rejection is required." />
     <text name="ReasonTooLong" value="The reason cannot be longer than {0} characters." />
+    <text name="InvalidPhoneNumber" value="Enter an Egyptian mobile number, such as 01012345678." />
+    <text name="CaptchaNotAccepted" value="We could not confirm that you are not a robot. Please try again later." />
+    <text name="CodeNotAccepted" value="The code is wrong or no longer valid." />
+    <text name="RegistrationProofNotAccepted" value="The phone verification has expired or was already used. If you already registered, sign in. Otherwise ask for a new code." />
+    <text name="DoctorAlreadyRegistered" value="This phone number is already registered as a doctor. Please sign in." />
+    <text name="SpecialtyNotAvailable" value="This specialty is not available." />
+    <text name="NameTooLong" value="The name cannot be longer than {0} characters." />
   </texts>
 </localizationDictionary>

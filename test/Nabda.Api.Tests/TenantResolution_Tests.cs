@@ -1,5 +1,7 @@
 ﻿using Abp.Dependency;
 using Abp.AspNetCore.Dependency;
+using Castle.MicroKernel.Registration;
+using Nabda.Notifications;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.Hosting;
@@ -7,17 +9,20 @@ using Nabda.SqlTests;
 using Nabda.Web.Host.Startup;
 using Shouldly;
 using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.IO;
 using System.Net.Http;
 using System.Net.Http.Json;
 using System.Text.Json;
+using System.Threading;
 using System.Threading.Tasks;
 using Xunit;
 
 namespace Nabda.Api.Tests;
 
-public class TenantResolution_Tests : IClassFixture<ApiFixture>
+[Collection(ApiCollection.Name)]
+public class TenantResolution_Tests
 {
     private const string TenantHeader = "Abp-TenantId";
     private const string DefaultTenantId = "1";
@@ -99,6 +104,38 @@ public class TenantResolution_Tests : IClassFixture<ApiFixture>
     }
 }
 
+[CollectionDefinition(Name)]
+public class ApiCollection : ICollectionFixture<ApiFixture>
+{
+    public const string Name = "API";
+}
+
+public class CapturingSender : INotificationSender
+{
+    public const string Name = "Capturing";
+
+    private readonly ConcurrentQueue<string> _messages;
+
+    public CapturingSender(ConcurrentQueue<string> messages)
+    {
+        _messages = messages;
+    }
+
+    public NotificationChannel Channel => NotificationChannel.Sms;
+
+    public string Provider => Name;
+
+    public void EnsureConfigured()
+    {
+    }
+
+    public Task<SendResult> SendAsync(NotificationMessage message, CancellationToken cancellationToken)
+    {
+        _messages.Enqueue(message.Body);
+        return Task.FromResult(new SendResult(null, null));
+    }
+}
+
 /// <summary>
 /// The real API on its own throwaway database, seeded by its startup. Started once: ABP registers in a static container.
 /// </summary>
@@ -111,6 +148,11 @@ public sealed class ApiFixture : IAsyncLifetime
     private IHost _host;
 
     public HttpClient Client { get; private set; }
+
+    public string ConnectionString => _database.ConnectionString;
+
+    /// <summary>The texts of the messages "sent" by SMS.</summary>
+    public ConcurrentQueue<string> Messages { get; } = new();
 
     public async Task InitializeAsync()
     {
@@ -138,7 +180,7 @@ public sealed class ApiFixture : IAsyncLifetime
             ["App__InitialAdminPassword"] = Password,
             ["App__HttpsRedirection"] = "false",
             ["FileStorage__RootPath"] = _files,
-            ["Notifications__Sms__Provider"] = "Disabled",
+            ["Notifications__Sms__Provider"] = CapturingSender.Name,
             ["Notifications__Email__Provider"] = "Disabled"
         };
 
@@ -147,6 +189,10 @@ public sealed class ApiFixture : IAsyncLifetime
         {
             Environment.SetEnvironmentVariable(setting.Key, setting.Value);
         }
+
+        IocManager.Instance.IocContainer.Register(
+            Component.For<INotificationSender, CapturingSender>().ImplementedBy<CapturingSender>()
+                .DependsOn(Dependency.OnValue<ConcurrentQueue<string>>(Messages)));
 
         _host = await new HostBuilder()
             .ConfigureWebHost(web => web

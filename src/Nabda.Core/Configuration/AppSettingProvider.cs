@@ -19,7 +19,10 @@ public class AppSettingProvider : SettingProvider
             // Each retry waits twice as long as the one before, up to the maximum.
             new SettingDefinition(AppSettingNames.OutboxMaxAttempts, "8"),
             new SettingDefinition(AppSettingNames.OutboxFirstRetryDelaySeconds, "60"),
-            new SettingDefinition(AppSettingNames.OutboxMaxRetryDelaySeconds, "3600")
+            new SettingDefinition(AppSettingNames.OutboxMaxRetryDelaySeconds, "3600"),
+
+            // For the whole platform, so tenants cannot raise it
+            new SettingDefinition(AppSettingNames.MaxFileSizeBytes, (5 * 1024 * 1024).ToString(), scopes: SettingScopes.Application)
         };
     }
 }

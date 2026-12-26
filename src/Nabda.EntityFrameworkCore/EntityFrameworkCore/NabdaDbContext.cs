@@ -1,7 +1,9 @@
 ﻿using Abp.Zero.EntityFrameworkCore;
+using Nabda.Auditing;
 using Nabda.Authorization.Login;
 using Nabda.Authorization.Roles;
 using Nabda.Authorization.Users;
+using Nabda.Files;
 using Nabda.MultiTenancy;
 using Nabda.Outbox;
 using Microsoft.EntityFrameworkCore;
@@ -17,6 +19,10 @@ public partial class NabdaDbContext : AbpZeroDbContext<Tenant, Role, User, Nabda
     public DbSet<LoginTicket> LoginTickets { get; set; }
 
     public DbSet<OutboxMessage> OutboxMessages { get; set; }
+
+    public DbSet<StoredFile> StoredFiles { get; set; }
+
+    public DbSet<SensitiveAccessLog> SensitiveAccessLogs { get; set; }
 
     public NabdaDbContext(DbContextOptions<NabdaDbContext> options)
         : base(options)

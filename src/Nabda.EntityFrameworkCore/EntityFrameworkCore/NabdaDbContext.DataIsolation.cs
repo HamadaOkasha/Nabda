@@ -2,6 +2,7 @@
 using Abp.Domain.Entities;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.ChangeTracking;
+using Nabda.Auditing;
 using Nabda.Data;
 using System;
 using System.Linq;
@@ -12,7 +13,7 @@ using System.Threading.Tasks;
 namespace Nabda.EntityFrameworkCore;
 
 /// <summary>
-/// Who sees and writes which rows (docs/Database_Design.md, section 1). Raw SQL, ExecuteUpdate and ExecuteDelete are not
+/// Who sees and writes which rows (docs/Database_Design.md, section 1), and which rows are append only. Raw SQL, ExecuteUpdate and ExecuteDelete are not
 /// covered by the write guard.
 /// </summary>
 public partial class NabdaDbContext
@@ -95,6 +96,11 @@ public partial class NabdaDbContext
             if (entry.State is not (EntityState.Added or EntityState.Modified or EntityState.Deleted))
             {
                 continue;
+            }
+
+            if (entry.Entity is SensitiveAccessLog && entry.State != EntityState.Added)
+            {
+                throw new InvalidOperationException("Sensitive access logs cannot be updated or deleted.");
             }
 
             if (entry.Entity is IClinicData)

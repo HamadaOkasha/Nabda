@@ -14,4 +14,6 @@ public static class AppSettingNames
     public const string OutboxMaxAttempts = "App.Outbox.MaxAttempts";
     public const string OutboxFirstRetryDelaySeconds = "App.Outbox.FirstRetryDelaySeconds";
     public const string OutboxMaxRetryDelaySeconds = "App.Outbox.MaxRetryDelaySeconds";
+
+    public const string MaxFileSizeBytes = "App.Files.MaxSizeBytes";
 }

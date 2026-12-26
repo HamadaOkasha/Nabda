@@ -100,6 +100,17 @@ For the IP limits, an IPv6 client is its /64 prefix. Behind a proxy that termina
 
 Each `RateLimiting` group has a `PermitLimit` and a `WindowSeconds`. A request over a limit gets status 429 with a `Retry-After` header. To add a group, add it in `RateLimitingConfigurer` and in the settings. Limits are counted in memory, so each instance of the API counts its own.
 
+## Private files
+
+Uploaded documents, images and receipts are stored on the API server's disk, and their details in the `StoredFiles` table. **Back up the folder together with the database**: each is useless without the other. All instances of the API need the same folder.
+
+| Setting | Default | Meaning |
+| --- | --- | --- |
+| `FileStorage:RootPath` | In `Development`, `Nabda/Files` in the user's local application data. Otherwise none | Full path of the folder. The API does not start without it outside `Development`, or if it is inside the content folder or web root. |
+| `App.Files.MaxSizeBytes` (application setting, in the database) | 5242880 (5 MB) | The largest accepted file. |
+
+Only JPG, PNG and PDF are accepted (profile images: JPG or PNG), recognized by their content. There is no general upload endpoint: services call `StoredFileManager.SaveAsync`. Signed-in users download with `GET /api/files/{id}`, which is allowed only by the `IFileAccessPolicy` of the file's category, and is recorded in `SensitiveAccessLogs`. A category without a policy is closed; none has one yet.
+
 ## Solution structure
 
 | Project | Role | Contains |

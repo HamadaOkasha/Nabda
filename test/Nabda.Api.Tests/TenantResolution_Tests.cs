@@ -90,6 +90,7 @@ public sealed class ApiFixture : IAsyncLifetime
     public const string Password = "Test-only-Passw0rd";
 
     private readonly SqlTestDatabase _database = new();
+    private readonly string _files = Path.Combine(Path.GetTempPath(), "NabdaTests_" + Guid.NewGuid().ToString("N"));
     private IHost _host;
 
     public HttpClient Client { get; private set; }
@@ -118,7 +119,8 @@ public sealed class ApiFixture : IAsyncLifetime
             ["Authentication__JwtBearer__SecurityKey"] = Guid.NewGuid().ToString("N") + Guid.NewGuid().ToString("N"),
             ["Encryption__PassPhrase"] = Guid.NewGuid().ToString("N"),
             ["App__InitialAdminPassword"] = Password,
-            ["App__HttpsRedirection"] = "false"
+            ["App__HttpsRedirection"] = "false",
+            ["FileStorage__RootPath"] = _files
         };
 
         // The host reads its configuration from the environment, over appsettings.json
@@ -144,6 +146,11 @@ public sealed class ApiFixture : IAsyncLifetime
     {
         _host?.Dispose();
         await _database.DropAsync();
+
+        if (Directory.Exists(_files))
+        {
+            Directory.Delete(_files, true);
+        }
     }
 
     private static string SolutionDirectory()

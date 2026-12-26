@@ -117,6 +117,9 @@
     <text name="ResetPasswordStepOneInfo">1. Enter your administrator password</text>
     <text name="ResetPasswordStepTwoInfo">2. Copy this random password so you can send it to the user</text>
     <text name="UsersActivation">Users activation</text>
+    <text name="FileIsEmpty" value="The file is empty." />
+    <text name="FileIsTooLarge{0}" value="The file is larger than {0} MB." />
+    <text name="FileTypeNotAllowed" value="This file type is not accepted. Upload a JPG or PNG image, or a PDF where documents are allowed." />
     <text name="403PageHeader">Forbidden</text>
     <text name="403PageDescription">You don't have permission to access this resource. Please contact your administrator.</text>
     <text name="403PageButton">Go back to Dashboard</text>

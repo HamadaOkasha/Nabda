@@ -1,5 +1,6 @@
 ﻿using Abp.Application.Services.Dto;
 using Abp.Domain.Entities;
+using Abp.Localization;
 using Abp.UI;
 using Nabda.Authorization.Users;
 using Nabda.Users;
@@ -116,9 +117,12 @@ public class UserAppService_Tests : NabdaTestBase
     {
         var input = new ResetPasswordDto { AdminPassword = "not-the-password", UserId = 1, NewPassword = "new-password-1" };
 
-        var exception = await Should.ThrowAsync<UserFriendlyException>(() => _userAppService.ResetPassword(input));
+        using (CultureInfoHelper.Use("en"))
+        {
+            var exception = await Should.ThrowAsync<UserFriendlyException>(() => _userAppService.ResetPassword(input));
 
-        exception.Message.ShouldContain("admin password");
+            exception.Message.ShouldContain("admin password");
+        }
     }
 
     private Task<User> AddHostUserAsync(UserType type, bool isActive = true)

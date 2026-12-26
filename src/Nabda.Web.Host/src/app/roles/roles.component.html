@@ -19,7 +19,6 @@
             <div class="card mb-0 table-wrapper">
                 <div class="card-header">
                     <div class="row">
-                        <div class="col-md-6">&emsp;</div>
                         <div class="col-md-6">
                             <div class="input-group">
                                 <div class="input-group-prepend">
@@ -41,7 +40,7 @@
                 <div class="card-body">
                     <div class="table-responsive">
                         <!--<Primeng-TurboTable-Start>-->
-                        <div class="primeng-datatable-container table-striped table-bordered">
+                        <div class="primeng-datatable-container table-striped">
                             <p-table
                                 #dataTable
                                 sortMode="multiple"
@@ -80,16 +79,13 @@
                                             </span>
                                         </td>
                                         <td>
-                                            <button
-                                                type="button"
-                                                class="btn btn-sm bg-secondary"
-                                                (click)="editRole(record)">
+                                            <button type="button" class="btn btn-sm btn-row" (click)="editRole(record)">
                                                 <i class="fas fa-pencil-alt"></i>
                                                 {{ 'Edit' | localize }}
                                             </button>
                                             <button
                                                 type="button"
-                                                class="btn btn-sm bg-danger mx-2"
+                                                class="btn btn-sm btn-row btn-row-danger mx-2"
                                                 (click)="delete(record)">
                                                 <i class="fas fa-trash"></i>
                                                 {{ 'Delete' | localize }}
@@ -110,7 +106,7 @@
                 <div class="card-footer table-card-footer bg-white border-top">
                     <div class="row d-flex justify-content-center align-items-center">
                         <div class="col-sm-4 col-12 text-sm-left text-center">
-                            <button class="btn btn-secondary" (click)="refresh()">
+                            <button class="btn btn-default" (click)="refresh()">
                                 <i class="fas fa-redo-alt"></i>
                             </button>
                         </div>

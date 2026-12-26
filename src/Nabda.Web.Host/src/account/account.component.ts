@@ -5,6 +5,7 @@ import { TenantChangeComponent } from './tenant/tenant-change.component';
 import { RouterOutlet } from '@angular/router';
 import { AccountLanguagesComponent } from './layout/account-languages.component';
 import { AccountFooterComponent } from './layout/account-footer.component';
+import { LocalizePipe } from '@shared/pipes/localize.pipe';
 
 @Component({
     templateUrl: './account.component.html',
@@ -16,6 +17,7 @@ import { AccountFooterComponent } from './layout/account-footer.component';
         RouterOutlet,
         AccountLanguagesComponent,
         AccountFooterComponent,
+        LocalizePipe,
     ],
 })
 export class AccountComponent extends AppComponentBase implements OnInit {

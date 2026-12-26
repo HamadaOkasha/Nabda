@@ -71,6 +71,7 @@ const bootstrap = () => {
             providePrimeNG({
                 theme: {
                     preset: NabdaPreset,
+                    options: { darkModeSelector: false },
                 },
             }),
         ],

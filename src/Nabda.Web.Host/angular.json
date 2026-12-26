@@ -43,6 +43,7 @@
               "node_modules/@fortawesome/fontawesome-free/css/all.min.css",
               "node_modules/@fontsource/ibm-plex-sans-arabic/300.css",
               "node_modules/@fontsource/ibm-plex-sans-arabic/400.css",
+              "node_modules/@fontsource/ibm-plex-sans-arabic/500.css",
               "node_modules/@fontsource/ibm-plex-sans-arabic/600.css",
               "node_modules/@fontsource/ibm-plex-sans-arabic/700.css",
               "src/shared/core.less"
@@ -161,6 +162,7 @@
               "node_modules/@fortawesome/fontawesome-free/css/all.min.css",
               "node_modules/@fontsource/ibm-plex-sans-arabic/300.css",
               "node_modules/@fontsource/ibm-plex-sans-arabic/400.css",
+              "node_modules/@fontsource/ibm-plex-sans-arabic/500.css",
               "node_modules/@fontsource/ibm-plex-sans-arabic/600.css",
               "node_modules/@fontsource/ibm-plex-sans-arabic/700.css",
               "src/shared/core.less"

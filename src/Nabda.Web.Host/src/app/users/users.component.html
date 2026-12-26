@@ -19,7 +19,6 @@
             <div class="card table-wrapper">
                 <div class="card-header">
                     <div class="row">
-                        <div class="col-md-6">&emsp;</div>
                         <div class="col-md-6">
                             <div class="input-group">
                                 <div class="input-group-prepend">
@@ -113,7 +112,7 @@
                         </div>
                     }
                 </div>
-                <div class="card-body table-responsive table-striped table-bordered">
+                <div class="card-body table-responsive table-striped">
                     <!--<Primeng-TurboTable-Start>-->
                     <div class="primeng-datatable-container">
                         <p-table
@@ -166,28 +165,28 @@
                                         </span>
                                     </td>
                                     <td>
-                                        <span>
+                                        <span
+                                            class="badge"
+                                            [class.badge-success]="record.isActive"
+                                            [class.badge-secondary]="!record.isActive">
                                             {{ (record.isActive ? 'Yes' : 'No') | localize }}
                                         </span>
                                     </td>
                                     <td>
-                                        <button
-                                            type="button"
-                                            class="btn btn-sm bg-secondary"
-                                            (click)="editUser(record)">
+                                        <button type="button" class="btn btn-sm btn-row" (click)="editUser(record)">
                                             <i class="fas fa-pencil-alt"></i>
                                             {{ 'Edit' | localize }}
                                         </button>
                                         <button
                                             type="button"
-                                            class="btn btn-sm bg-danger mx-2"
+                                            class="btn btn-sm btn-row btn-row-danger mx-2"
                                             (click)="delete(record)">
                                             <i class="fas fa-trash"></i>
                                             {{ 'Delete' | localize }}
                                         </button>
                                         <button
                                             type="button"
-                                            class="btn btn-sm bg-secondary"
+                                            class="btn btn-sm btn-row"
                                             (click)="resetPassword(record)">
                                             <i class="fas fa-lock"></i>
                                             {{ 'ResetPassword' | localize }}
@@ -208,7 +207,7 @@
                 <div class="card-footer table-card-footer bg-white border-top">
                     <div class="row">
                         <div class="col-sm-4 col-12 text-sm-left text-center">
-                            <button class="btn btn-secondary" (click)="refresh()">
+                            <button class="btn btn-default" (click)="refresh()">
                                 <i class="fas fa-redo-alt"></i>
                             </button>
                         </div>

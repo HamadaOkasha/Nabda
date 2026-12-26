@@ -1,5 +1,5 @@
 ﻿<div [@routerTransition]>
-    <h4 class="text-center mb-3">{{ 'LogIn' | localize }}</h4>
+    <h4 class="auth-title">{{ 'LogIn' | localize }}</h4>
     <form novalidate autocomplete="off" #loginForm="ngForm" (ngSubmit)="login()">
         <div class="form-group">
             <div class="input-group">
@@ -43,28 +43,23 @@
             </div>
             <abp-validation-summary [control]="passwordModel" [controlEl]="passwordEl"></abp-validation-summary>
         </div>
-        <div class="form-group row">
-            <div class="col-md-6">
-                <div class="custom-control custom-checkbox">
-                    <input
-                        type="checkbox"
-                        class="custom-control-input"
-                        id="rememberMe"
-                        name="rememberMe"
-                        [(ngModel)]="authService.rememberMe" />
-                    <label for="rememberMe" class="custom-control-label">
-                        {{ 'RememberMe' | localize }}
-                    </label>
-                </div>
+        <div class="form-group">
+            <div class="custom-control custom-checkbox">
+                <input
+                    type="checkbox"
+                    class="custom-control-input"
+                    id="rememberMe"
+                    name="rememberMe"
+                    [(ngModel)]="authService.rememberMe" />
+                <label for="rememberMe" class="custom-control-label">
+                    {{ 'RememberMe' | localize }}
+                </label>
             </div>
-            <div class="col-md-6">
-                <button
-                    type="submit"
-                    class="btn btn-primary btn-block"
-                    [disabled]="!loginForm.form.valid || submitting">
-                    {{ 'LogIn' | localize }}
-                </button>
-            </div>
+        </div>
+        <div class="form-group">
+            <button type="submit" class="btn btn-primary btn-block" [disabled]="!loginForm.form.valid || submitting">
+                {{ 'LogIn' | localize }}
+            </button>
         </div>
     </form>
 </div>

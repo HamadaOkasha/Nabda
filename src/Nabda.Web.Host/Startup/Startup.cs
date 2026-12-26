@@ -115,6 +115,7 @@ namespace Nabda.Web.Host.Startup
                 endpoints.MapHealthChecks("/health/live", new HealthCheckOptions { Predicate = _ => false });
                 endpoints.MapHealthChecks("/health/ready", new HealthCheckOptions { Predicate = check => check.Tags.Contains("ready") });
                 endpoints.MapHub<AbpCommonHub>("/signalr");
+                DevelopmentInboxEndpoint.Map(endpoints, env);
                 endpoints.MapControllerRoute("default", "{controller=Home}/{action=Index}/{id?}");
                 endpoints.MapControllerRoute("defaultWithArea", "{area}/{controller=Home}/{action=Index}/{id?}");
             });

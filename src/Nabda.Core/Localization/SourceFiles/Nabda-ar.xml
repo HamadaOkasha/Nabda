@@ -48,5 +48,6 @@
     <text name="GeoUnitNameAlreadyExists" value="توجد وحدة بهذا الاسم في نفس المكان." />
     <text name="GeoUnitHasChildren" value="هذه الوحدة تحتوي على وحدات تابعة. يمكنك إيقافها بدلاً من حذفها." />
     <text name="GeoUnitInUse" value="هذه الوحدة مستخدمة. يمكنك إيقافها بدلاً من حذفها." />
+    <text name="OtpMessage" value="رمز نبضة: {0}. لا تشاركه مع أحد." />
   </texts>
 </localizationDictionary>

@@ -35,6 +35,8 @@ public class SourceCode_Tests
             "Claiming outbox messages, platform data, needs lock hints"),
         ("Nabda.EntityFrameworkCore/EntityFrameworkCore/Repositories/OutboxMessageRepository.cs", "ExecuteUpdate",
             "An outbox message, platform data, is saved only while its claim still holds"),
+        ("Nabda.EntityFrameworkCore/EntityFrameworkCore/Repositories/OtpCodeRepository.cs", "ExecuteUpdate",
+            "One-time codes, platform data, are counted, verified and consumed in one statement each, against races"),
         ("Nabda.EntityFrameworkCore/Locking/SqlServerAppLock.cs", "raw SQL",
             "Calls sp_getapplock, which reads no table"),
         ("Nabda.EntityFrameworkCore/EntityFrameworkCore/Seed/SeedHelper.cs", "IgnoreQueryFilters", Seeding),

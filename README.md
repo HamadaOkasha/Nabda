@@ -149,6 +149,39 @@ Set these variables, then run `docker compose up -d --build` in `docker/ng`. The
 
 The API listens on port 8080 in its container and runs without root rights. Uploaded files are kept in the `host-files` volume, at `FileStorage__RootPath`. The client reads the addresses in `docker/ng/appconfig.json`.
 
+## Notifications
+
+`NotificationManager` sends SMS and email, and keeps one `NotificationLogs` row per message with the masked recipient, the provider and the cost. For a message caused by a change, derive a handler from `NotificationOutboxHandler`: it fills the `NotificationTemplates` row of its event type, channel and language (`{Name}` placeholders), and sends once per outbox message. OTP codes are sent with `SendAsync` directly, after the transaction has committed.
+
+The API checks these settings at startup. Set them with environment variables such as `Notifications__Email__Smtp__Password`, or user secrets in `Development`; never put a password in `appsettings.json`.
+
+| Setting | Meaning |
+| --- | --- |
+| `Notifications:Sms:Provider` | `Disabled` or `Fake`. No real SMS provider has been chosen yet. |
+| `Notifications:Email:Provider` | `Smtp`, `Disabled` or `Fake`. |
+| `Notifications:Email:Smtp:Host`, `Port` | The SMTP server. The port is 587 unless set. |
+| `Notifications:Email:Smtp:UserName`, `Password` | Leave empty for a server without sign-in. |
+| `Notifications:Email:Smtp:FromAddress`, `FromName` | The sender. |
+| `Notifications:Email:Smtp:EnableSsl` | `true` unless set. STARTTLS; implicit TLS (port 465) is not supported. `false` is allowed only in `Development`. |
+
+`Fake` sends nothing, and is used when no provider is set in `Development`. Outside `Development` it is refused, and a missing or unknown value stops startup.
+
+`Disabled` lets the API start without a provider: it logs a warning at startup, and every send of that channel fails. **No SMS can be sent, so nothing that needs an OTP code works**, until a real SMS provider has been added. It is never the default.
+
+To add a provider, implement `INotificationSender` in a class in `Nabda.Core`: return its `Channel`, a `Provider` name and, from `SendAsync`, the provider's message ID and cost. Read its settings in `NotificationSettings.Read` and check them in `EnsureConfigured`, then put the name in the configuration. It is registered automatically.
+
+## One-time codes
+
+`OtpManager` sends six-digit codes by SMS and checks them. It does not look at accounts and has no endpoint of its own.
+
+1. `RequestAsync(phone, purpose)` gives a reference. Call it outside a transaction: on an app service use `[UnitOfWork(IsDisabled = true)]`.
+2. `VerifyAsync(reference, phone, purpose, code)` gives a proof, or null.
+3. `ConsumeAsync(proof, purpose)`, inside the transaction of the next step, gives the verified phone, or null. A rollback leaves the proof usable.
+
+Put `[DisableAuditing]` on every service that takes a code or a proof. The limits are the `App.Otp.*` settings in `AppSettingProvider`. `IOtpAlert` writes to the log when half of the platform's hourly limit is used, or when few codes are verified.
+
+In `Development`, the `Fake` provider sends nothing, and `GET /dev/inbox` shows its last messages with their codes. The endpoint does not exist in other environments.
+
 ## Solution structure
 
 | Project | Role | Contains |

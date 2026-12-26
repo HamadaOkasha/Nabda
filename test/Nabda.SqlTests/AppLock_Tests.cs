@@ -77,7 +77,8 @@ public class AppLock_Tests : NabdaSqlTestBase
     [Fact]
     public async Task Should_Throw_When_The_Wait_Times_Out()
     {
-        var name = Guid.NewGuid().ToString();
+        var rest = Guid.NewGuid().ToString();
+        var name = "Kind:" + rest;
 
         await InUnitOfWorkAsync(async () =>
         {
@@ -86,7 +87,8 @@ public class AppLock_Tests : NabdaSqlTestBase
             var exception = await Should.ThrowAsync<TimeoutException>(
                 () => InUnitOfWorkAsync(() => _appLock.AcquireAsync(name, TimeSpan.FromMilliseconds(200))));
 
-            exception.Message.ShouldContain(name);
+            exception.Message.ShouldContain("'Kind'");
+            exception.Message.ShouldNotContain(rest);
         });
     }
 

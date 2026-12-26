@@ -1,9 +1,12 @@
-﻿using Abp.Configuration.Startup;
+﻿using Abp.Auditing;
+using Abp.Configuration.Startup;
 using Abp.Dependency;
 using Abp.EntityFrameworkCore.Configuration;
 using Abp.Modules;
 using Abp.Net.Mail;
 using Abp.Zero.Configuration;
+using Castle.Core.Logging;
+using Castle.MicroKernel.Registration;
 using Castle.Windsor.MsDependencyInjection;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
@@ -11,6 +14,8 @@ using Microsoft.Extensions.DependencyInjection;
 using Nabda.EntityFrameworkCore;
 using Nabda.Identity;
 using Nabda.Tests.Isolation;
+using Nabda.Notifications;
+using Nabda.Otp;
 using Nabda.Outbox;
 using System.Transactions;
 
@@ -53,6 +58,16 @@ public class NabdaSqlTestModule : AbpModule
 
         Configuration.ReplaceService<IEmailSender, NullEmailSender>(DependencyLifeStyle.Transient);
         Configuration.ReplaceService<IOutboxAlert, RecordingOutboxAlert>(DependencyLifeStyle.Singleton);
+        Configuration.ReplaceService<IOtpAlert, RecordingOtpAlert>(DependencyLifeStyle.Singleton);
+        Configuration.ReplaceService<IClientInfoProvider, TestClientInfoProvider>(DependencyLifeStyle.Singleton);
+
+        IocManager.IocContainer.Register(
+            Component.For<ILogger>().Instance(new RecordingLogger()),
+            Component.For<NotificationSettings>().Instance(new NotificationSettings
+            {
+                IsDevelopment = true,
+                SmsProvider = "Scripted"
+            }));
     }
 
     public override void Initialize()

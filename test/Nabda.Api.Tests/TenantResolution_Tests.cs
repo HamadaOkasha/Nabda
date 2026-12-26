@@ -137,7 +137,9 @@ public sealed class ApiFixture : IAsyncLifetime
             ["Encryption__PassPhrase"] = Guid.NewGuid().ToString("N"),
             ["App__InitialAdminPassword"] = Password,
             ["App__HttpsRedirection"] = "false",
-            ["FileStorage__RootPath"] = _files
+            ["FileStorage__RootPath"] = _files,
+            ["Notifications__Sms__Provider"] = "Disabled",
+            ["Notifications__Email__Provider"] = "Disabled"
         };
 
         // The host reads its configuration from the environment, over appsettings.json

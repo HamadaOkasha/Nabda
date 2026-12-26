@@ -33,7 +33,7 @@ public class ProfileAppService : NabdaAppServiceBase, IProfileAppService
         {
             CheckErrors(IdentityResult.Failed(new IdentityError
             {
-                Description = "Incorrect password."
+                Description = L("IncorrectPassword")
             }));
         }
 

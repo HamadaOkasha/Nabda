@@ -17,19 +17,8 @@ public class DefaultLanguagesCreator
         var tenantId = NabdaConsts.MultiTenancyEnabled ? null : (int?)MultiTenancyConsts.DefaultTenantId;
         return new List<ApplicationLanguage>
         {
-            new ApplicationLanguage(tenantId, "en", "English", "famfamfam-flags us"),
-            new ApplicationLanguage(tenantId, "ar", "العربية", "famfamfam-flags sa"),
-            new ApplicationLanguage(tenantId, "de", "German", "famfamfam-flags de"),
-            new ApplicationLanguage(tenantId, "it", "Italiano", "famfamfam-flags it"),
-            new ApplicationLanguage(tenantId, "fa", "فارسی", "famfamfam-flags ir"),
-            new ApplicationLanguage(tenantId, "fr", "Français", "famfamfam-flags fr"),
-            new ApplicationLanguage(tenantId, "pt-BR", "Português", "famfamfam-flags br"),
-            new ApplicationLanguage(tenantId, "tr", "Türkçe", "famfamfam-flags tr"),
-            new ApplicationLanguage(tenantId, "ru", "Русский", "famfamfam-flags ru"),
-            new ApplicationLanguage(tenantId, "zh-Hans", "简体中文", "famfamfam-flags cn"),
-            new ApplicationLanguage(tenantId, "es-MX", "Español México", "famfamfam-flags mx"),
-            new ApplicationLanguage(tenantId, "nl", "Nederlands", "famfamfam-flags nl"),
-            new ApplicationLanguage(tenantId, "ja", "日本語", "famfamfam-flags jp")
+            new ApplicationLanguage(tenantId, "ar", "العربية", "famfamfam-flags eg"),
+            new ApplicationLanguage(tenantId, "en", "English", "famfamfam-flags us")
         };
     }
 
@@ -40,7 +29,35 @@ public class DefaultLanguagesCreator
 
     public void Create()
     {
+        DisableOtherLanguages();
         CreateLanguages();
+    }
+
+    /// <summary>
+    /// Only Arabic and English are offered. Databases seeded by an earlier version have more languages
+    /// and English as the default. The old languages are kept, but disabled. While there is something to
+    /// disable, the default is also moved to Arabic, so later changes to the default are left alone.
+    /// </summary>
+    private void DisableOtherLanguages()
+    {
+        var offered = InitialLanguages.Select(l => l.Name).ToList();
+        var others = _context.Languages.IgnoreQueryFilters()
+            .Where(l => !l.IsDisabled && !offered.Contains(l.Name))
+            .ToList();
+        if (others.Count == 0)
+        {
+            return;
+        }
+
+        others.ForEach(l => l.IsDisabled = true);
+
+        // Choices saved by users are kept
+        var defaults = _context.Settings.IgnoreQueryFilters()
+            .Where(s => s.Name == LocalizationSettingNames.DefaultLanguage && s.UserId == null)
+            .ToList();
+        defaults.ForEach(s => s.Value = NabdaConsts.DefaultLanguage);
+
+        _context.SaveChanges();
     }
 
     private void CreateLanguages()

@@ -4,6 +4,9 @@ public class NabdaConsts
 {
     public const string LocalizationSourceName = "Nabda";
 
+    /// <summary>Arabic. English is the only other language.</summary>
+    public const string DefaultLanguage = "ar";
+
     public const string ConnectionStringName = "Default";
 
     public const bool MultiTenancyEnabled = true;

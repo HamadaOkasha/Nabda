@@ -1,5 +1,4 @@
 ﻿using Abp.Configuration;
-using Abp.Localization;
 using Abp.Modules;
 using Abp.Reflection.Extensions;
 using Abp.Timing;
@@ -35,8 +34,6 @@ public class NabdaCoreModule : AbpModule
         AppRoleConfig.Configure(Configuration.Modules.Zero().RoleManagement);
 
         Configuration.Settings.Providers.Add<AppSettingProvider>();
-
-        Configuration.Localization.Languages.Add(new LanguageInfo("fa", "فارسی", "famfamfam-flags ir"));
     }
 
     public override void Initialize()

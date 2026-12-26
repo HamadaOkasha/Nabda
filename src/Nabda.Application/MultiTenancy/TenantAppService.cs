@@ -63,18 +63,14 @@ public class TenantAppService : AsyncCrudAppService<Tenant, TenantDto, int, Page
 
             await CurrentUnitOfWork.SaveChangesAsync(); // To get static role ids
 
-            // Grant all permissions to admin role
-            var adminRole = _roleManager.Roles.Single(r => r.Name == StaticRoleNames.Tenants.Admin);
-            await _roleManager.GrantAllPermissionsAsync(adminRole);
-
             // Create admin user for the tenant
             var adminUser = User.CreateTenantAdminUser(tenant.Id, input.AdminEmailAddress);
             await _userManager.InitializeOptionsAsync(tenant.Id);
             CheckErrors(await _userManager.CreateAsync(adminUser, input.AdminPassword));
             await CurrentUnitOfWork.SaveChangesAsync(); // To get admin user's id
 
-            // Assign admin user to role!
-            CheckErrors(await _userManager.AddToRoleAsync(adminUser, adminRole.Name));
+            // The first user of a clinic is its doctor
+            CheckErrors(await _userManager.AddToRoleAsync(adminUser, StaticRoleNames.Tenants.Doctor));
             await CurrentUnitOfWork.SaveChangesAsync();
         }
 

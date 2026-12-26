@@ -175,7 +175,10 @@ Add the display text to `Nabda.Core/Localization/SourceFiles/Nabda.xml`, and to 
 <text name="Products" value="Products" />
 ```
 
-Seeding grants the new permission to the Admin role of the `Default` tenant. For other existing tenants, grant it on their roles page.
+Add the Arabic text to `Nabda-ar.xml` too: the tests require English and Arabic for every permission.
+
+- A clinic (tenant side) permission goes to the `Doctor` role of every clinic automatically, through `AppRoleConfig`. If receptionists may be given it, also add it to `ClinicPermissions.ForReceptionists`.
+- A platform (host side) permission is granted to the host `Admin` role by seeding.
 
 **4. DTOs**, in `Nabda.Application/Products/Dto/`:
 

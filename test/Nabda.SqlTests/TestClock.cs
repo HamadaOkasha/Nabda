@@ -8,11 +8,11 @@ public class TestClock : IClockProvider
 {
     public TimeSpan Offset { get; set; }
 
-    public DateTime Now => DateTime.Now + Offset;
+    public DateTime Now => DateTime.UtcNow + Offset;
 
-    public DateTimeKind Kind => DateTimeKind.Unspecified;
+    public DateTimeKind Kind => DateTimeKind.Utc;
 
     public bool SupportsMultipleTimezone => false;
 
-    public DateTime Normalize(DateTime dateTime) => dateTime;
+    public DateTime Normalize(DateTime dateTime) => ClockProviders.Utc.Normalize(dateTime);
 }

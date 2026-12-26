@@ -37,10 +37,11 @@ public partial class NabdaDbContext
 
         if (typeof(IHasOwnerDoctor).IsAssignableFrom(typeof(TEntity)))
         {
+            // Paid rows are checked here too: ABP's MayHaveTenant filter can be turned off
             Expression<Func<TEntity, bool>> ownerFilter = e =>
                 !IsOwnerDoctorFilterEnabled
-                || ((IHasOwnerDoctor)e).TenantId != null
-                || ((IHasOwnerDoctor)e).OwnerDoctorId == CurrentOwnerDoctorId;
+                || (((IHasOwnerDoctor)e).TenantId != null && ((IHasOwnerDoctor)e).TenantId == CurrentTenantId)
+                || (((IHasOwnerDoctor)e).TenantId == null && ((IHasOwnerDoctor)e).OwnerDoctorId == CurrentOwnerDoctorId);
 
             expression = expression == null ? ownerFilter : CombineExpressions(expression, ownerFilter);
         }

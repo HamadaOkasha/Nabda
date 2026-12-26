@@ -95,11 +95,11 @@ public class RecordingOutboxAlert : IOutboxAlert
 /// <summary>A clock that moves only when a test moves it.</summary>
 public class ManualClockProvider : IClockProvider
 {
-    public DateTime Now { get; set; } = new(2027, 1, 1, 12, 0, 0);
+    public DateTime Now { get; set; } = new(2027, 1, 1, 12, 0, 0, DateTimeKind.Utc);
 
-    public DateTimeKind Kind => DateTimeKind.Unspecified;
+    public DateTimeKind Kind => DateTimeKind.Utc;
 
     public bool SupportsMultipleTimezone => false;
 
-    public DateTime Normalize(DateTime dateTime) => dateTime;
+    public DateTime Normalize(DateTime dateTime) => ClockProviders.Utc.Normalize(dateTime);
 }

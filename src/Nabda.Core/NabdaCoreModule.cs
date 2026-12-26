@@ -20,6 +20,8 @@ public class NabdaCoreModule : AbpModule
 {
     public override void PreInitialize()
     {
+        Clock.Provider = ClockProviders.Utc; // Timestamps are stored, compared and returned in UTC
+
         Configuration.Auditing.IsEnabledForAnonymousUsers = true;
 
         // Declare entity types

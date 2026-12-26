@@ -50,6 +50,23 @@ public class TenantResolution_Tests : IClassFixture<ApiFixture>
         hostSession.GetProperty("user").ValueKind.ShouldBe(JsonValueKind.Object);
     }
 
+    [Fact]
+    public async Task Dates_Should_Be_Returned_In_Utc()
+    {
+        var token = "Bearer " + await LogInAsync(null);
+
+        var session = await SessionAsync("Authorization", token);
+        session.GetProperty("application").GetProperty("releaseDate").GetString().ShouldEndWith("Z");
+
+        // Read back from the database, which does not keep the kind
+        using var request = new HttpRequestMessage(HttpMethod.Get, "/api/services/app/User/GetAll");
+        request.Headers.TryAddWithoutValidation("Authorization", token);
+        var user = (await ResultAsync(request)).GetProperty("items")[0];
+        var created = user.GetProperty("creationTime").GetString();
+        created.ShouldEndWith("Z");
+        DateTimeOffset.Parse(created).ShouldBe(DateTimeOffset.UtcNow, TimeSpan.FromMinutes(5));
+    }
+
     private async Task<string> LogInAsync(string tenantId)
     {
         using var request = new HttpRequestMessage(HttpMethod.Post, "/api/TokenAuth/Authenticate")

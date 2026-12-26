@@ -29,6 +29,24 @@ public class DataFilters_Tests : IsolationTestBase
         (await ActAsAsync(1, null, (_, context) => BranchNamesAsync(context))).ShouldBe("tenant-1");
     }
 
+    [Theory]
+    [InlineData(1, null, "tenant-1")]
+    [InlineData(null, 10, "unpaid-10")]
+    [InlineData(null, 12, "")] // Doctor 12 has paid: the row belongs to the clinic now
+    [InlineData(null, null, "")]
+    public async Task Owned_Rows_Should_Stay_Isolated_Without_The_MayHaveTenant_Filter(int? tenantId, int? doctorId, string expected)
+    {
+        var names = await ActAsAsync(tenantId, doctorId, async (unitOfWork, context) =>
+        {
+            using (unitOfWork.DisableFilter(AbpDataFilters.MayHaveTenant))
+            {
+                return await BranchNamesAsync(context);
+            }
+        });
+
+        names.ShouldBe(expected);
+    }
+
     [Fact]
     public async Task Reviewer_Should_See_Unpaid_Doctors_Only()
     {

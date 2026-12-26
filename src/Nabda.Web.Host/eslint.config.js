@@ -172,6 +172,6 @@ export default [
     },
     includeIgnoreFile(gitignorePath), // Adds .gitignore patterns to ESLint.
     {
-        ignores: ['src/**/*.d.ts'],
+        ignores: ['src/**/*.d.ts', 'wwwroot/**', '.angular/**'],
     },
 ];

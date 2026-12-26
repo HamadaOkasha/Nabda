@@ -40,7 +40,10 @@ import { AppComponent } from './app.component';
                     },
                     {
                         path: 'update-password',
-                        loadComponent: () => import('./users/change-password/change-password.component').then((m) => m.ChangePasswordComponent),
+                        loadComponent: () =>
+                            import('./users/change-password/change-password.component').then(
+                                (m) => m.ChangePasswordComponent
+                            ),
                         canActivate: [AppRouteGuard],
                     },
                 ],

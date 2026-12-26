@@ -9,9 +9,7 @@ import { AccountComponent } from './account.component';
             {
                 path: '',
                 component: AccountComponent,
-                children: [
-                    { path: 'login', component: LoginComponent },
-                ],
+                children: [{ path: 'login', component: LoginComponent }],
             },
         ]),
     ],

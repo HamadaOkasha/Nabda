@@ -1,6 +1,7 @@
 using Abp.Domain.Entities.Auditing;
 using System;
 using System.ComponentModel.DataAnnotations;
+using Nabda.Data;
 
 namespace Nabda.Authorization.Login;
 
@@ -8,6 +9,7 @@ namespace Nabda.Authorization.Login;
 /// Lets a person whose password was verified choose one of their accounts, once.
 /// Platform data: it has no TenantId because the accounts on it belong to different clinics.
 /// </summary>
+[PlatformData]
 public class LoginTicket : CreationAuditedEntity<long>
 {
     /// <summary>SHA-256 of the ticket. The ticket itself is never stored.</summary>

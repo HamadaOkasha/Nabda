@@ -1,11 +1,13 @@
 using Abp.Domain.Entities;
 using System;
+using Nabda.Data;
 
 namespace Nabda.Outbox;
 
 /// <summary>
 /// Work to do after a transaction commits, such as sending a message. Platform data: it has no data filter.
 /// </summary>
+[PlatformData]
 public class OutboxMessage : Entity<long>
 {
     public const int MaxEventTypeLength = 128;

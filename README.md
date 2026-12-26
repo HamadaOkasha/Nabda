@@ -63,6 +63,8 @@ Run the tests, which use an in-memory database:
 dotnet test test/Nabda.Tests/Nabda.Tests.csproj
 ```
 
+`test/Nabda.Tests/Architecture` guards rules over the whole code. It fails when a service or controller does not declare who may call it, when an entity has no data type (`IClinicData`, `IHasOwnerDoctor` or `[PlatformData]`), or when code bypasses data isolation or reads the system clock outside the allowlist in `SourceCode_Tests`.
+
 Tests that need real locks, indexes or SQL are in `test/Nabda.SqlTests`. They create a temporary `NabdaTests_*` database on LocalDB and drop it afterwards. To use another server, set `NABDA_TEST_SQL` to a connection string without a database.
 
 ```bash

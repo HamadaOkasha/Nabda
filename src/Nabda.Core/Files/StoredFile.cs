@@ -3,12 +3,14 @@ using Abp.Domain.Entities.Auditing;
 using Abp.Timing;
 using System;
 using System.ComponentModel.DataAnnotations;
+using Nabda.Data;
 
 namespace Nabda.Files;
 
 /// <summary>
 /// Platform data: there is no tenant filter, so every read for a user must go through <see cref="StoredFileManager"/>.
 /// </summary>
+[PlatformData]
 public class StoredFile : Entity<Guid>, IHasCreationTime
 {
     public const int MaxContentTypeLength = 64;

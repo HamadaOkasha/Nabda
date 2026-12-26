@@ -16,6 +16,7 @@ using System.IdentityModel.Tokens.Jwt;
 using System.Linq;
 using System.Security.Claims;
 using System.Threading.Tasks;
+using Microsoft.AspNetCore.Authorization;
 
 namespace Nabda.Controllers
 {
@@ -42,6 +43,7 @@ namespace Nabda.Controllers
             _multiTenancyConfig = multiTenancyConfig;
         }
 
+        [AllowAnonymous]
         [HttpPost]
         public async Task<AuthenticateResultModel> Authenticate([FromBody] AuthenticateModel model)
         {

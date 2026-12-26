@@ -46,6 +46,20 @@ public class SmtpNotificationSender_Tests
     }
 
     [Fact]
+    public async Task The_Key_Should_Be_The_Message_Id()
+    {
+        using var server = new FakeSmtpServer();
+
+        var result = await Sender(server, enableSsl: false).SendAsync(
+            new NotificationMessage("mona@example.com", "A subject", "The body", "outbox-7-email"), CancellationToken.None)
+            .WaitAsync(Deadline);
+        await server.Session.WaitAsync(Deadline);
+
+        result.ProviderMessageId.ShouldBe("<outbox-7-email@nabda>");
+        server.Received.ShouldContain("Message-ID: <outbox-7-email@nabda>");
+    }
+
+    [Fact]
     public async Task With_Tls_Should_Send_Nothing_To_A_Server_That_Does_Not_Offer_It()
     {
         using var server = new FakeSmtpServer();

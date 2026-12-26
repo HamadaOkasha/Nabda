@@ -35,6 +35,12 @@ public abstract class NotificationOutboxHandler : IOutboxHandler
     public async Task HandleAsync(long messageId, string payloadJson, CancellationToken cancellationToken)
     {
         var notification = await CreateNotificationAsync(payloadJson, cancellationToken);
+        // Before rendering: a template changed since the send must not fail a repeat.
+        if (await _notifications.WasSentAsync(messageId, notification.Channel))
+        {
+            return;
+        }
+
         var (subject, body) = await _notifications.RenderAsync(
             EventType, notification.Channel, notification.Language, notification.Values);
 

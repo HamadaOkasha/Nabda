@@ -6,7 +6,11 @@ namespace Nabda.Notifications;
 
 /// <param name="Recipient">A phone number as +201xxxxxxxxx, or an email address.</param>
 /// <param name="Subject">For email only.</param>
-public record NotificationMessage(string Recipient, string Subject, string Body);
+/// <param name="Key">
+/// The same for every attempt to send one outbox message in one channel, so that a repeat can be recognised.
+/// Null for notifications sent without the outbox.
+/// </param>
+public record NotificationMessage(string Recipient, string Subject, string Body, string Key = null);
 
 /// <param name="Cost">What the provider charged, if it says.</param>
 public record SendResult(string ProviderMessageId, decimal? Cost);

@@ -3,6 +3,7 @@ using Abp.EntityFrameworkCore;
 using Abp.Timing;
 using Microsoft.EntityFrameworkCore;
 using Nabda.EntityFrameworkCore;
+using Nabda.MultiTenancy;
 using Nabda.Outbox;
 using Shouldly;
 using System;
@@ -67,10 +68,12 @@ public class Outbox_Tests : NabdaSqlTestBase, IAsyncLifetime
     [Fact]
     public async Task Enqueue_Should_Take_The_Tenant_From_The_Unit_Of_Work()
     {
-        await EnqueueAsync(7, payload: new { AppointmentId = 5, TenantId = 99 });
+        var tenantId = await CreateTenantAsync();
+
+        await EnqueueAsync(tenantId, payload: new { AppointmentId = 5, TenantId = 99 });
 
         var message = (await MessagesAsync()).Single();
-        message.TenantId.ShouldBe(7);
+        message.TenantId.ShouldBe(tenantId);
         message.PayloadJson.ShouldBe("{\"AppointmentId\":5,\"TenantId\":99}");
         message.NextAttemptAt.ShouldBe(_clock.Now);
     }
@@ -97,7 +100,8 @@ public class Outbox_Tests : NabdaSqlTestBase, IAsyncLifetime
     [Fact]
     public async Task The_Handler_Should_Run_With_The_Tenant_Of_The_Message_And_No_Transaction()
     {
-        await EnqueueAsync(7);
+        var tenantId = await CreateTenantAsync();
+        await EnqueueAsync(tenantId);
         await EnqueueAsync(null);
 
         await ProcessAsync();
@@ -105,7 +109,7 @@ public class Outbox_Tests : NabdaSqlTestBase, IAsyncLifetime
         var ids = (await MessagesAsync()).Select(m => m.Id).ToArray();
         _script.Handled.OrderBy(h => h.Id).ShouldBe(new[]
         {
-            new HandledMessage(ids[0], 7, 7, false),
+            new HandledMessage(ids[0], tenantId, tenantId, false),
             new HandledMessage(ids[1], null, null, false)
         });
         (await MessagesAsync()).ShouldAllBe(m => m.ProcessedAt == _clock.Now && m.LockedUntil == null && m.Attempts == 1);
@@ -305,6 +309,66 @@ public class Outbox_Tests : NabdaSqlTestBase, IAsyncLifetime
         var messages = await MessagesAsync();
         messages[0].ProcessedAt.ShouldNotBeNull();
         messages.Skip(1).ShouldAllBe(m => m.ProcessedAt == null && m.Attempts == 0 && m.LockedUntil == null);
+    }
+
+    [Fact]
+    public async Task A_Handler_With_Any_Class_Name_Should_Be_Found()
+    {
+        await EnqueueAsync(null, eventType: ReminderSender.Type);
+
+        await ProcessAsync();
+
+        (await MessagesAsync()).Single().ProcessedAt.ShouldNotBeNull();
+    }
+
+    [Fact]
+    public async Task Stopping_During_A_Handler_Should_Not_Count_The_Attempt()
+    {
+        await EnqueueAsync(null);
+        await InUnitOfWorkAsync(async () => await (await ContextAsync()).OutboxMessages
+            .ExecuteUpdateAsync(s => s.SetProperty(m => m.Attempts, 7)));
+        using var stopping = new CancellationTokenSource();
+        _script.OnHandle = (_, token) =>
+        {
+            stopping.Cancel();
+            token.ThrowIfCancellationRequested();
+            return Task.CompletedTask;
+        };
+
+        await Resolve<OutboxProcessor>().ProcessBatchAsync(stopping.Token);
+
+        var message = (await MessagesAsync()).Single();
+        message.Attempts.ShouldBe(7);
+        message.LockedUntil.ShouldBeNull();
+        message.FailedAt.ShouldBeNull();
+        _alert.Alerts.ShouldBeEmpty();
+    }
+
+    [Fact]
+    public async Task A_Handler_That_Hangs_Should_Be_Cancelled_And_Retried()
+    {
+        await EnqueueAsync(null);
+        _script.OnHandle = (_, token) => Task.Delay(Deadline, token);
+        var processor = Resolve<OutboxProcessor>();
+        processor.HandlerTimeout = TimeSpan.FromMilliseconds(50);
+
+        await processor.ProcessBatchAsync();
+
+        var message = (await MessagesAsync()).Single();
+        message.ProcessedAt.ShouldBeNull();
+        message.LastError.ShouldStartWith("TaskCanceledException");
+        message.NextAttemptAt.ShouldBe(_clock.Now.AddSeconds(60));
+    }
+
+    private Task<int> CreateTenantAsync()
+    {
+        return InUnitOfWorkAsync(async () =>
+        {
+            var name = "Outbox" + Guid.NewGuid().ToString("N");
+            var tenant = (await ContextAsync()).Tenants.Add(new Tenant(name, name)).Entity;
+            await Resolve<IUnitOfWorkManager>().Current.SaveChangesAsync();
+            return tenant.Id;
+        });
     }
 
     private Task<int> ProcessAsync()

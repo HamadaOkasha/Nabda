@@ -26,13 +26,16 @@ public class OutboxProcessor : ITransientDependency
     public const int BatchSize = 20;
     public static readonly TimeSpan LeaseDuration = TimeSpan.FromMinutes(5);
 
+    /// <summary>Shorter than the lease, so that a slow handler stops before the message is taken again.</summary>
+    public TimeSpan HandlerTimeout { get; set; } = LeaseDuration - TimeSpan.FromMinutes(1);
+
     public ILogger Logger { get; set; } = NullLogger.Instance;
 
     private readonly IOutboxMessageRepository _messages;
     private readonly IUnitOfWorkManager _unitOfWorkManager;
     private readonly IAbpSession _session;
     private readonly ISettingManager _settingManager;
-    private readonly IIocResolver _iocResolver;
+    private readonly IIocManager _iocManager;
     private readonly IOutboxAlert _alert;
 
     public OutboxProcessor(
@@ -40,14 +43,14 @@ public class OutboxProcessor : ITransientDependency
         IUnitOfWorkManager unitOfWorkManager,
         IAbpSession session,
         ISettingManager settingManager,
-        IIocResolver iocResolver,
+        IIocManager iocManager,
         IOutboxAlert alert)
     {
         _messages = messages;
         _unitOfWorkManager = unitOfWorkManager;
         _session = session;
         _settingManager = settingManager;
-        _iocResolver = iocResolver;
+        _iocManager = iocManager;
         _alert = alert;
     }
 
@@ -109,6 +112,8 @@ public class OutboxProcessor : ITransientDependency
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
         {
+            // Stopping is not a failed attempt.
+            message.Attempts--;
             await ReleaseAsync(message, claimId);
             return;
         }
@@ -137,12 +142,16 @@ public class OutboxProcessor : ITransientDependency
 
     private async Task HandleAsync(OutboxMessage message, CancellationToken cancellationToken)
     {
-        var handlers = _iocResolver.ResolveAll<IOutboxHandler>();
+        // By class, because ABP registers a handler under the interface only if their names match.
+        var handlers = _iocManager.IocContainer.Kernel.GetAssignableHandlers(typeof(IOutboxHandler))
+            .Select(component => (IOutboxHandler)_iocManager.Resolve(component.ComponentModel.Implementation))
+            .ToList();
         try
         {
             var handler = handlers.SingleOrDefault(h => h.EventType == message.EventType)
                 ?? throw new InvalidOperationException($"No handler for event type '{message.EventType}'.");
 
+            using (var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken))
             using (_session.Use(message.TenantId, null))
             using (var unitOfWork = _unitOfWorkManager.Begin(new UnitOfWorkOptions
             {
@@ -150,16 +159,14 @@ public class OutboxProcessor : ITransientDependency
                 IsTransactional = false
             }))
             {
-                await handler.HandleAsync(message.Id, message.PayloadJson, cancellationToken);
+                timeout.CancelAfter(HandlerTimeout);
+                await handler.HandleAsync(message.Id, message.PayloadJson, timeout.Token);
                 await unitOfWork.CompleteAsync();
             }
         }
         finally
         {
-            foreach (var handler in handlers)
-            {
-                _iocResolver.Release(handler);
-            }
+            handlers.ForEach(_iocManager.Release);
         }
     }
 

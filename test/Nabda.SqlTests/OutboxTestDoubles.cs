@@ -68,6 +68,19 @@ public class TestOutboxHandler : IOutboxHandler
     }
 }
 
+/// <summary>A handler whose name and lifestyle differ from the usual ones.</summary>
+public class ReminderSender : IOutboxHandler, ISingletonDependency
+{
+    public const string Type = "Reminder";
+
+    public string EventType => Type;
+
+    public Task HandleAsync(long messageId, string payloadJson, CancellationToken cancellationToken)
+    {
+        return Task.CompletedTask;
+    }
+}
+
 public class RecordingOutboxAlert : IOutboxAlert
 {
     public ConcurrentQueue<(long Id, string EventType)> Alerts { get; } = new();

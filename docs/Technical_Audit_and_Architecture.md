@@ -111,7 +111,7 @@ The rest of this document applies to either choice, except where noted.
 
 ### 4.1 Overview
 
-One backend application with clear internal modules, one SQL Server database, and two client applications in a single Angular workspace.
+One backend application with clear internal modules, one SQL Server database, a public site built with Razor Pages, and an Angular portal.
 
 ```text
 Patients ──► Public site (server-rendered) ──┐
@@ -122,7 +122,7 @@ platform admins         offline later) ──────┘     ├──► Pr
                                                    └──► Redis (when a second API server is added)
 ```
 
-- **Public site:** search, doctor pages, booking, and patient accounts. It is separate so that search engines can read doctor pages and patients download less code.
+- **Public site:** search, doctor pages, booking, and patient accounts. It is separate so that search engines can read doctor pages and patients download less code. It uses ASP.NET Core Razor Pages (decided 27 December 2026), so it runs beside the API without a Node.js server.
 - **Portal:** doctor, reception and platform administration. Only this application gets offline mode.
 - **Hosting:** all parts, including backups, must be inside Egypt (spec 25.1).
 
@@ -187,7 +187,7 @@ Supporting rules:
 - A message is saved in the same transaction as the change that caused it, then sent by a worker.
 - Jobs carry record IDs only, never OTP codes, phone numbers or medical text.
 - On ABP.IO, use the built-in outbox. On Boilerplate, jobs are saved in the caller's transaction, but two servers can pick up the same job. Run one worker only, or add an outbox table with row locking.
-- SMS, WhatsApp and email sit behind one interface. Start with a local SMS provider.
+- SMS, WhatsApp and email sit behind one interface. WhatsApp is used first, with a local SMS provider as the backup (decided 27 December 2026).
 
 ### 4.7 Medical data and files
 

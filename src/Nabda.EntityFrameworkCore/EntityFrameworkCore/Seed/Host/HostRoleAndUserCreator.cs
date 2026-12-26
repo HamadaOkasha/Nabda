@@ -73,6 +73,7 @@ public class HostRoleAndUserCreator
             var user = new User
             {
                 TenantId = null,
+                UserType = UserType.PlatformStaff,
                 UserName = AbpUserBase.AdminUserName,
                 Name = "admin",
                 Surname = "admin",

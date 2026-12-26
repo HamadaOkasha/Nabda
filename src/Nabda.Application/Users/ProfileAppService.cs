@@ -1,6 +1,7 @@
 ﻿using Abp.Authorization;
 using Abp.Localization;
 using Abp.Runtime.Session;
+using Nabda.Authorization.Login;
 using Nabda.Users.Dto;
 using Microsoft.AspNetCore.Identity;
 using System.Threading.Tasks;
@@ -10,6 +11,13 @@ namespace Nabda.Users;
 [AbpAuthorize]
 public class ProfileAppService : NabdaAppServiceBase, IProfileAppService
 {
+    private readonly RefreshTokenManager _refreshTokenManager;
+
+    public ProfileAppService(RefreshTokenManager refreshTokenManager)
+    {
+        _refreshTokenManager = refreshTokenManager;
+    }
+
     public async Task ChangeLanguage(ChangeUserLanguageDto input)
     {
         await SettingManager.ChangeSettingForUserAsync(
@@ -27,6 +35,7 @@ public class ProfileAppService : NabdaAppServiceBase, IProfileAppService
 
         if (await UserManager.CheckPasswordAsync(user, input.CurrentPassword))
         {
+            await _refreshTokenManager.RevokeAllForUserAsync(user.Id, RefreshTokenRevokeReason.PasswordChanged);
             CheckErrors(await UserManager.ChangePasswordAsync(user, input.NewPassword));
         }
         else

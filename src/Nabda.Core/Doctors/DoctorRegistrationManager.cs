@@ -8,6 +8,7 @@ using Microsoft.EntityFrameworkCore;
 using Nabda.Authorization.Users;
 using Nabda.Locking;
 using Nabda.Otp;
+using Nabda.PublicPages;
 using Nabda.Specialties;
 using System.Collections.Generic;
 using System.Security.Cryptography;
@@ -31,6 +32,7 @@ public class DoctorRegistrationManager : DomainService
     private readonly IRepository<Specialty> _specialties;
     private readonly IRepository<Doctor> _doctors;
     private readonly IRepository<DoctorApplication> _applications;
+    private readonly DoctorSlugManager _slugManager;
 
     public DoctorRegistrationManager(
         UserManager userManager,
@@ -40,7 +42,8 @@ public class DoctorRegistrationManager : DomainService
         IRepository<User, long> users,
         IRepository<Specialty> specialties,
         IRepository<Doctor> doctors,
-        IRepository<DoctorApplication> applications)
+        IRepository<DoctorApplication> applications,
+        DoctorSlugManager slugManager)
     {
         _userManager = userManager;
         _otpManager = otpManager;
@@ -50,6 +53,7 @@ public class DoctorRegistrationManager : DomainService
         _specialties = specialties;
         _doctors = doctors;
         _applications = applications;
+        _slugManager = slugManager;
 
         LocalizationSourceName = NabdaConsts.LocalizationSourceName;
     }
@@ -106,6 +110,7 @@ public class DoctorRegistrationManager : DomainService
                 ContactEmail = string.IsNullOrWhiteSpace(contactEmail) ? null : contactEmail.Trim()
             };
             await _doctors.InsertAndGetIdAsync(doctor);
+            await _slugManager.AddFirstAsync(doctor);
             await _applications.InsertAsync(new DoctorApplication { DoctorId = doctor.Id });
 
             await unitOfWork.CompleteAsync();

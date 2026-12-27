@@ -16,6 +16,9 @@ namespace Nabda.Files;
 
 public class StoredFileManager : DomainService
 {
+    /// <summary>Of a photo that visitors load on phones. The portal makes a photo smaller before it uploads it.</summary>
+    public const int MaxProfileImageBytes = 1024 * 1024;
+
     private readonly IRepository<StoredFile, Guid> _fileRepository;
     private readonly IRepository<SensitiveAccessLog, long> _accessLogRepository;
     private readonly IFileStore _fileStore;
@@ -50,6 +53,16 @@ public class StoredFileManager : DomainService
         if (type == null || (category == FileCategory.ProfileImage && type == FileType.Pdf))
         {
             throw new UserFriendlyException(L("FileTypeNotAllowed"));
+        }
+
+        if (category == FileCategory.ProfileImage)
+        {
+            // It is shown to the public
+            content = ImageCleaner.Clean(content) ?? throw new UserFriendlyException(L("ImageDamaged"));
+            if (content.Length > MaxProfileImageBytes)
+            {
+                throw new UserFriendlyException(L("ProfileImageTooLarge", MaxProfileImageBytes / 1024));
+            }
         }
 
         var id = Guid.NewGuid();
@@ -114,6 +127,17 @@ public class StoredFileManager : DomainService
             ContentType = file.ContentType,
             FileName = $"file-{file.Id:N}.{FileType.FromContentType(file.ContentType).Extension}"
         };
+    }
+
+    /// <summary>
+    /// Opens a doctor's photo for anyone. The caller has checked that it is public. It is not a sensitive file, so
+    /// nothing is recorded.
+    /// </summary>
+    public async Task<StoredFileDownload> OpenPublicPhotoAsync(Guid id)
+    {
+        var file = await _fileRepository.SingleAsync(f => f.Id == id && f.Category == FileCategory.ProfileImage);
+
+        return new StoredFileDownload { Content = _fileStore.OpenRead(file.StoragePath), ContentType = file.ContentType };
     }
 
     private async Task<bool> CanReadAsync(StoredFile file, long userId, int? tenantId)

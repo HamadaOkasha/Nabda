@@ -49,6 +49,7 @@ public class BookingManager_Tests : BookingSqlTestBase
             var service = await context.Services.SingleAsync();
             service.Price = 150;
             service.NameAr = "جديد";
+            service.DurationMinutes = 45;
             // Less notice than when it was held
             (await context.DoctorSettings.SingleAsync()).MinNoticeMinutes = 10_000_000;
             return true;
@@ -67,6 +68,7 @@ public class BookingManager_Tests : BookingSqlTestBase
         appointment.LocalDate.ShouldBe(Monday);
         appointment.StartTime.ShouldBe(new TimeOnly(10, 0));
         appointment.EndTime.ShouldBe(new TimeOnly(10, 30));
+        appointment.DurationMinutes.ShouldBe(30);
         appointment.CancellationDeadlineHours.ShouldBe(6);
     }
 
@@ -341,6 +343,35 @@ public class BookingManager_Tests : BookingSqlTestBase
         results.Count(r => r == null).ShouldBe(1);
         results.ShouldAllBe(r => r == null || r == BookingRefusal.SlotTaken || r == BookingRefusal.TryAgain);
         (await CountAsync<AppointmentHold>(clinic) + await CountAsync<Appointment>(clinic)).ShouldBe(1);
+    }
+
+    [Fact]
+    public async Task A_Pause_Should_Know_Every_Booking_That_Was_Made_Before_It()
+    {
+        var clinic = await CreateOpenClinicAsync();
+        var hour = 9;
+        var bookings = AllAtOnceAsync(clinic, 4, () => Bookings.BookByClinicAsync(
+            Guid.NewGuid(), Choice(clinic, System.Threading.Interlocked.Increment(ref hour)), isWalkIn: false));
+
+        // As the portal does: the user sees how many appointments there are, and confirms that number
+        using var session = ActFor(clinic);
+        var result = new ChangeResult(false, Array.Empty<long>());
+        while (!result.Saved)
+        {
+            var confirmed = result.AffectedAppointmentIds.Count;
+            result = await InUnitOfWorkAsync(async () =>
+            {
+                await Resolve<Nabda.Locking.IAppLock>().AcquireAsync(Nabda.Locking.AppLockNames.Doctor(clinic.DoctorId));
+                var branch = await (await ContextAsync()).Branches.SingleAsync();
+                return await Resolve<BranchManager>().PauseAsync(branch, confirmed);
+            });
+        }
+
+        (await bookings).ShouldAllBe(r => r == null || r == BookingRefusal.NotAvailable || r == BookingRefusal.TryAgain);
+        var ids = await InClinicAsync(clinic, context => context.Appointments.OrderBy(a => a.Id).Select(a => a.Id).ToListAsync());
+        result.AffectedAppointmentIds.OrderBy(id => id).ShouldBe(ids);
+        await RefusedAsync(BookingRefusal.NotAvailable,
+            () => Bookings.BookByClinicAsync(Guid.NewGuid(), Choice(clinic, 10, 45), isWalkIn: false));
     }
 
     private static SlotChoice Choice(Clinic clinic, int hour, int minute = 0)

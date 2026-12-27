@@ -122,6 +122,13 @@ public class BookingManager : DomainService
                 var confirms = availability.Request.Settings.AutoConfirm && !availability.Service.NeedsApproval;
                 var appointment = NewAppointment(availability, AppointmentSource.Online,
                     confirms ? AppointmentStatus.Confirmed : AppointmentStatus.Pending);
+                if (hold.StartUtc != null)
+                {
+                    // The held time stays, also if the service has become longer or shorter since
+                    appointment.DurationMinutes = (int)(hold.EndUtc.Value - hold.StartUtc.Value).TotalMinutes;
+                    appointment.BufferMinutes = (int)(hold.BlockedUntilUtc.Value - hold.EndUtc.Value).TotalMinutes;
+                }
+
                 if (!await _holdManager.TryConvertAsync(context, hold.Id, appointment, AppointmentActor.Patient))
                 {
                     throw context.Refuse(BookingRefusal.HoldExpired);

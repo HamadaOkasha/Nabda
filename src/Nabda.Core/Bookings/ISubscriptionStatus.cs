@@ -10,7 +10,7 @@ public interface ISubscriptionStatus
 }
 
 /// <summary>PHASE 9: delete. There are no subscriptions yet, so no clinic can take a booking.</summary>
-public class NoSubscriptions : ISubscriptionStatus, ITransientDependency
+public class NoSubscriptionStatus : ISubscriptionStatus, ITransientDependency
 {
     public Task<bool> AllowsBookingAsync(int tenantId) => Task.FromResult(false);
 }

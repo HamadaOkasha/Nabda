@@ -32,9 +32,8 @@ export class AppComponent extends AppComponentBase implements OnInit {
             abp.notifications.showUiNotifyForUserNotification(userNotification);
 
             // Desktop notification
-            Push.create('AbpZeroTemplate', {
+            Push.create('Nabda', {
                 body: userNotification.notification.data.message,
-                icon: abp.appPath + 'assets/app-logo-small.png',
                 timeout: 6000,
                 onClick: function () {
                     window.focus();

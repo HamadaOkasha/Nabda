@@ -42,6 +42,7 @@ public class ProfileAppService : NabdaAppServiceBase, IProfileAppService
         {
             CheckErrors(IdentityResult.Failed(new IdentityError
             {
+                // ABP translates this text of ASP.NET Core Identity
                 Description = "Incorrect password."
             }));
         }

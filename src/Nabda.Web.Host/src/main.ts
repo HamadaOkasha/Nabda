@@ -28,6 +28,10 @@ import { RootRoutingModule } from './root-routing.module';
 import { RootComponent } from './root.component';
 import { providePrimeNG } from 'primeng/config';
 import Lara from '@primeuix/themes/lara';
+import { definePreset, palette } from '@primeuix/themes';
+
+// Brand colour. Keep in step with @nabda-primary in src/shared/theme.less
+const NabdaPreset = definePreset(Lara, { semantic: { primary: palette('#19655b') } });
 
 if (environment.production) {
     enableProdMode();
@@ -66,7 +70,7 @@ const bootstrap = () => {
             provideHttpClient(withInterceptorsFromDi()),
             providePrimeNG({
                 theme: {
-                    preset: Lara,
+                    preset: NabdaPreset,
                 },
             }),
         ],

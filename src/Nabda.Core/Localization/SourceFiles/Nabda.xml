@@ -1,19 +1,12 @@
 ﻿<?xml version="1.0" encoding="utf-8" ?>
 <localizationDictionary culture="en">
   <texts>
-    <text name="HomePage" value="Home page" />
-    <text name="OtpMessage" value="Your Nabda code is {0}. Do not share it." />
-    <text name="About" value="About" />
-    <text name="WelcomeMessage" value="Welcome to Nabda!" />
-    <text name="FormIsNotValidMessage" value="Form is not valid. Please check and fix errors." />
-    <text name="TenantNameCanNotBeEmpty" value="Tenant name can not be empty" />
     <text name="InvalidUserNameOrPassword" value="Invalid user name or password" />
     <text name="ThereIsNoTenantDefinedWithName{0}" value="There is no tenant defined with name {0}" />
     <text name="TenantIsNotActive" value="Tenant {0} is not active." />
     <text name="UserIsNotActiveAndCanNotLogin" value="User {0} is not active and can not log in." />
     <text name="UserEmailIsNotConfirmedAndCanNotLogin">Your email address is not confirmed. You can not login.</text>
     <text name="UserLockedOutMessage">The user account has been locked out. Please try again later.</text>
-    <text name="PleaseEnterLoginInformation" value="Please enter login information" />
     <text name="TenancyName" value="Tenancy name" />
     <text name="UserNameOrEmail" value="User name or email" />
     <text name="Password" value="Password" />
@@ -22,7 +15,6 @@
     <text name="RememberMe" value="Remember me" />
     <text name="LogIn" value="Log in" />
     <text name="LoginFailed" value="Login failed!" />
-    <text name="NameSurname" value="Name surname" />
     <text name="UserName" value="User name" />
     <text name="Name" value="Name" />
     <text name="Surname" value="Surname" />
@@ -34,32 +26,18 @@
     <text name="AdminPassword" value="Admin password" />
     <text name="Save" value="Save" />
     <text name="Cancel" value="Cancel" />
-    <text name="TenantName_Regex_Description" value="Tenant name must be at least 2 chars, starts with a letter and continue with letter, number, dash or underscore." />
-    <text name="CanBeEmptyToLoginAsHost" value="Can be empty to login as host." />
-    <text name="Register" value="Register" />
-    <text name="OrLoginWith" value="Or login with" />
-    <text name="WaitingForActivationMessage" value="Your account is waiting to be activated by system admin." />
-    <text name="TenantSelection" value="Tenant Selection" />
-    <text name="TenantSelection_Detail" value="Please select one of the following tenants." />
     <text name="Logout" value="Logout" />
-    <text name="RegisterFormUserNameInvalidMessage">Please don't enter an email address for username.</text>
-    <text name="DatabaseConnectionString" value="Database connection string" />
     <text name="Users" value="Users" />
     <text name="IsActive" value="Is active" />
     <text name="FullName" value="Full name" />
     <text name="CreateNewUser" value="Create new user" />
     <text name="Yes" value="Yes" />
     <text name="No" value="No" />
-    <text name="Optional" value="Optional" />
     <text name="LeaveEmptyToSwitchToHost">Leave empty to switch to the host</text>
     <text name="CurrentTenant">Current tenant</text>
     <text name="NotSelected">Not selected</text>
     <text name="Change">Change</text>
     <text name="ChangeTenant">Change tenant</text>
-    <text name="MultiLevelMenu">Multi Level Menu</text>
-    <text name="Back">Back</text>
-    <text name="SuccessfullyRegistered">Successfully registered</text>
-    <text name="WaitingForEmailActivation">Your email address should be activated</text>
     <text name="Roles">Roles</text>
     <text name="DisplayName">Display Name</text>
     <text name="Edit">Edit</text>
@@ -67,42 +45,24 @@
     <text name="CreateNewRole">Create new role</text>
     <text name="RoleName">Role Name</text>
     <text name="Actions">Actions</text>
-    <text name="CouldNotCompleteLoginOperation">Could not complete login operation. Please try again later.</text>
-    <text name="CouldNotValidateExternalUser">Could not validate external user</text>
     <text name="EditRole">Edit role</text>
     <text name="EditTenant">Edit tenant</text>
     <text name="EditUser">Edit user</text>
-    <text name="TenantIdIsNotActive{0}">TenantId {0} is not active</text>
-    <text name="UnknownTenantId{0}">Unknown tenantId {0}</text>
     <text name="ThisFieldIsRequired">This field is required</text>
-    <text name="PleaseWait">Please wait...</text>
-    <text name="Administration">Administration</text>
-    <text name="ClearAll">Clear all</text>
-    <text name="ClearOthers">Clear others</text>
-    <text name="LabelOptions">Label options</text>
     <text name="Permissions">Permissions</text>
     <text name="RoleDescription">Role description</text>
-    <text name="Refresh">Refresh</text>
     <text name="Create">Create</text>
     <text name="UserDetails">User details</text>
     <text name="UserRoles">User roles</text>
     <text name="ConfirmPassword">Confirm password</text>
     <text name="Version">Version</text>
-    <text name="On">On</text>
-    <text name="Off">Off</text>
-    <text name="AreYouSureWantToDelete">Are you sure want to delete {0}?</text>
     <text name="SuccessfullyDeleted">Successfully deleted</text>
-    <text name="StartTyping">Start Typing</text>
-    <text name="Skins">Skins</text>
-    <text name="Settings">Settings</text>
-    <text name="Filter">Filter</text>
     <text name="CurrentPassword">Current Password</text>
     <text name="NewPassword">New Password</text>
     <text name="ConfirmNewPassword">Confirm New Password</text>
     <text name="PasswordsDoNotMatch">Passwords do not match</text>
-    <text name="PasswordsMustBeAtLeast8CharactersContainLowercaseUppercaseNumber">Passwords must be at least 8 characters, contain a lowercase, uppercase, and number</text>
-    <text name="TooManyRequests">Too many requests. Please try again later.</text>
-    <text name="TooManyRequestsRetryAfter">Too many requests. Please try again in {0} seconds.</text>
+    <text name="TooManyRequests" value="Too many requests. Please try again later." />
+    <text name="TooManyRequestsRetryAfter" value="Too many requests. Please try again in {0} seconds." />
     <text name="UserDeleteWarningMessage">User {0} will be deleted.</text>
     <text name="RoleDeleteWarningMessage">Role {0} will be deleted and unassigned from all assigned users.</text>
     <text name="TenantDeleteWarningMessage">Tenant {0} will be deleted.</text>
@@ -119,12 +79,20 @@
     <text name="ResetPasswordStepOneInfo">1. Enter your administrator password</text>
     <text name="ResetPasswordStepTwoInfo">2. Copy this random password so you can send it to the user</text>
     <text name="UsersActivation">Users activation</text>
+    <text name="AppName" value="Nabda" />
+    <text name="Ok" value="OK" />
+    <text name="Dashboard" value="Dashboard" />
+    <text name="Details" value="Details" />
+    <text name="NoData" value="No data" />
+    <text name="PasswordChangedSuccessfully" value="Password changed successfully" />
+    <text name="PasswordReset" value="Password reset" />
+    <text name="LogInToResetPassword" value="Please log in before attempting to reset password." />
+    <text name="IncorrectAdminPassword" value="Your admin password did not match the one on record. Please try again." />
+    <text name="OnlyAdminsCanResetPasswords" value="Only administrators may reset passwords." />
+    <text name="OtpMessage" value="Your Nabda code is {0}. Do not share it." />
     <text name="FileIsEmpty" value="The file is empty." />
     <text name="FileIsTooLarge{0}" value="The file is larger than {0} MB." />
     <text name="FileTypeNotAllowed" value="This file type is not accepted. Upload a JPG or PNG image, or a PDF where documents are allowed." />
-    <text name="403PageHeader">Forbidden</text>
-    <text name="403PageDescription">You don't have permission to access this resource. Please contact your administrator.</text>
-    <text name="403PageButton">Go back to Dashboard</text>
     <text name="Platform.Dashboard" value="Platform dashboard" />
     <text name="Platform.Doctors" value="Manage doctors" />
     <text name="Platform.Doctors.ReviewLicense" value="Review doctor licences" />
@@ -158,6 +126,8 @@
     <text name="Clinic.Payments.View" value="View patient payments" />
     <text name="Clinic.Payments.Verify" value="Verify patient payments" />
     <text name="Clinic.Queue" value="Manage the waiting queue" />
+    <text name="LoginFailedOrLocked" value="Incorrect details, or the account is temporarily locked." />
+    <text name="InvalidPhoneNumber" value="Enter a valid Egyptian mobile number." />
     <text name="NameRequired" value="The name is required." />
     <text name="SpecialtyNameAlreadyExists" value="A specialty with this name already exists." />
     <text name="SpecialtyInUse" value="This specialty is in use. Deactivate it instead." />
@@ -165,6 +135,11 @@
     <text name="GeoUnitNameAlreadyExists" value="A unit with this name already exists here." />
     <text name="GeoUnitHasChildren" value="This unit has sub-units. Deactivate it instead." />
     <text name="GeoUnitInUse" value="This unit is in use. Deactivate it instead." />
+    <text name="PasswordResetUnavailable" value="Password reset is not available yet." />
+    <text name="OtpLimitReached" value="Too many codes were requested. Try again later." />
+    <text name="PasswordResetCodeRejected" value="The code is wrong or has expired." />
+    <text name="PasswordResetExpired" value="This request has expired. Ask for a new code." />
+    <text name="PasswordChangedMessage" value="Your Nabda password was changed. If this was not you, contact support." />
     <text name="DoctorApplicationStatusChangeNotAllowed" value="This step is not allowed in the current state of the application." />
     <text name="DoctorDocumentStatusChangeNotAllowed" value="This step is not allowed in the current state of the document." />
     <text name="RejectReasonRequired" value="A reason for the rejection is required." />

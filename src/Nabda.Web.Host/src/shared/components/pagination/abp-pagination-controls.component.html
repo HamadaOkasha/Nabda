@@ -6,12 +6,12 @@
                     <li class="page-item" [class.disabled]="p.isFirstPage()">
                         @if (!p.isFirstPage()) {
                             <a class="page-link" href="javascript:;" (click)="p.previous()">
-                                <i class="fas fa-chevron-left"></i>
+                                <i class="fas fa-chevron-left dir-icon"></i>
                             </a>
                         }
                         @if (p.isFirstPage()) {
                             <a class="page-link" href="javascript:;">
-                                <i class="fas fa-chevron-left"></i>
+                                <i class="fas fa-chevron-left dir-icon"></i>
                             </a>
                         }
                     </li>
@@ -30,12 +30,12 @@
                     <li class="page-item" [class.disabled]="p.isLastPage()">
                         @if (!p.isLastPage()) {
                             <a class="page-link" href="javascript:;" (click)="p.next()">
-                                <i class="fas fa-chevron-right"></i>
+                                <i class="fas fa-chevron-right dir-icon"></i>
                             </a>
                         }
                         @if (p.isLastPage()) {
                             <a class="page-link" href="javascript:;">
-                                <i class="fas fa-chevron-right"></i>
+                                <i class="fas fa-chevron-right dir-icon"></i>
                             </a>
                         }
                     </li>

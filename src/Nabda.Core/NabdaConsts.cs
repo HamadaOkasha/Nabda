@@ -4,6 +4,9 @@ public class NabdaConsts
 {
     public const string LocalizationSourceName = "Nabda";
 
+    /// <summary>Arabic. English is the only other language.</summary>
+    public const string DefaultLanguage = "ar";
+
     public const string ConnectionStringName = "Default";
 
     public const bool MultiTenancyEnabled = true;
@@ -18,6 +21,9 @@ public class NabdaConsts
 
     /// <summary>Needed only when seeding has to create an admin user.</summary>
     public const string InitialAdminPasswordKey = "App:InitialAdminPassword";
+
+    /// <summary>The user name of the first host admin. Optional.</summary>
+    public const string InitialAdminUserNameKey = "App:InitialAdminUserName";
 
     public const int MaxPageSize = 100;
 

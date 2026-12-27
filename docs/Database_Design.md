@@ -104,8 +104,8 @@ protected override Expression<Func<TEntity, bool>> CreateFilterExpression<TEntit
 - `IClinicData`: the row belongs to the current tenant, and its `TenantId` does not change.
 - `IHasOwnerDoctor`: the same tenant rules, the owner does not change, and a row with no tenant is written only by its own doctor.
 - `SensitiveAccessLog` rows are added only, never changed or deleted.
-- The one exception: while tenant provisioning has `AssignOwnerToClinic` enabled on its unit of work, an owned row may move from no tenant to a tenant.
-- `ExecuteUpdate`, `ExecuteDelete` and raw SQL are not checked.
+- The one exception: while tenant provisioning has `AssignOwnerToClinic` enabled on its unit of work, an owned row may move from no tenant to the current tenant.
+- `ExecuteUpdate`, `ExecuteDelete`, ABP's `BatchUpdateAsync` and `BatchDeleteAsync`, and raw SQL are not checked (the batch methods also skip our filters).
 
 **Time.** `Clock` uses UTC: timestamps are stored, compared and returned by the API in UTC (values end in `Z`). Use `Clock.Now`, never `DateTime.Now`.
 
@@ -116,6 +116,8 @@ Rules for using them:
 - The public doctor page and public booking do not turn filters off. They find the doctor from the page link, then switch to that clinic with `SetTenantId`.
 - Do not enable ABP's `UseAbpQueryCompiler` option. Its cache key does not include these filters.
 - Raw SQL bypasses all filters, so it must include the tenant condition itself.
+- Every ID a client sends is loaded through a filtered repository before it is saved on a row.
+- A link between two clinic tables is a composite foreign key on (`TenantId`, `Id`), so a row cannot point into another clinic.
 
 ## 2. General conventions
 

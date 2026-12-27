@@ -50,6 +50,8 @@ public partial class NabdaDbContext : AbpZeroDbContext<Tenant, Role, User, Nabda
 
     public DbSet<OtpCode> OtpCodes { get; set; }
 
+    public DbSet<KnownDevice> KnownDevices { get; set; }
+
     public DbSet<Branch> Branches { get; set; }
     public DbSet<Service> Services { get; set; }
     public DbSet<ProcedureRequirement> ProcedureRequirements { get; set; }

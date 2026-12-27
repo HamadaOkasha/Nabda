@@ -98,6 +98,7 @@ public class SessionRevocation_Tests : NabdaTestBase
             TenancyName = "Another",
             Name = "Another",
             AdminEmailAddress = "admin@another.example",
+            AdminPhoneNumber = "01012345678",
             AdminPassword = TestAdminPassword,
             IsActive = true
         });

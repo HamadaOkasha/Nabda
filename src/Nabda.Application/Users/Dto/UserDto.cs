@@ -11,7 +11,7 @@ namespace Nabda.Users.Dto;
 public class UserDto : EntityDto<long>
 {
     [Required]
-    [StringLength(AbpUserBase.MaxUserNameLength)]
+    [StringLength(AbpUserBase.MaxUserNameLength, MinimumLength = 2)]
     public string UserName { get; set; }
 
     [Required]
@@ -29,6 +29,7 @@ public class UserDto : EntityDto<long>
 
     public bool IsActive { get; set; }
 
+    [StringLength(AbpUserBase.MaxNameLength + AbpUserBase.MaxSurnameLength + 1)]
     public string FullName { get; set; }
 
     public DateTime? LastLoginTime { get; set; }

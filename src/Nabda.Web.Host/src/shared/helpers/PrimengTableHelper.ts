@@ -4,7 +4,7 @@ import { Paginator } from 'primeng/paginator';
 import { Table } from 'primeng/table';
 
 export class PrimengTableHelper {
-    predefinedRecordsCountPerPage = [5, 10, 25, 50, 100, 250, 500];
+    predefinedRecordsCountPerPage = [5, 10, 25, 50, 100];
 
     defaultRecordsCountPerPage = 10;
 

@@ -93,5 +93,11 @@
     <text name="IncorrectAdminPassword" value="Your admin password did not match the one on record. Please try again." />
     <text name="OnlyAdminsCanResetPasswords" value="Only administrators may reset passwords." />
     <text name="Favorites" value="Favorites" />
+    <text name="ValidationMaxLength" value="Please enter no more than {1} characters" />
+    <text name="ValidationMinLength" value="Please enter at least {1} characters" />
+    <text name="ValidationLength" value="Please enter between {2} and {1} characters" />
+    <text name="ValidationRange" value="Please enter a number from {1} to {2}" />
+    <text name="InvalidTenancyName" value="Use at least 2 English letters, digits, - or _, starting with a letter" />
+    <text name="InvalidSorting" value="The list cannot be sorted this way" />
   </texts>
 </localizationDictionary>

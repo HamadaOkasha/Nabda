@@ -24,4 +24,11 @@ public class NabdaConsts
 
     /// <summary>For every user, unless a tenant's password settings say otherwise.</summary>
     public const int MinPasswordLength = 8;
+
+    public const int MaxKeywordLength = 256;
+
+    public const int MaxSortingLength = 128;
+
+    /// <summary>The most rows one page of a list can hold.</summary>
+    public const int MaxPageSize = 100;
 }

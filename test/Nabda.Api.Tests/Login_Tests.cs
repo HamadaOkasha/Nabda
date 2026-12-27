@@ -9,6 +9,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Nabda.Authorization.Login;
 using Nabda.Authorization.Users;
 using Shouldly;
+using System.Net.Http.Json;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -489,7 +490,9 @@ public class Login_Tests : ApiTestBase
         // The person is told what is wrong, not that something failed inside
         using (var refused = await CreateAsync("12345"))
         {
-            (await refused.Content.ReadAsStringAsync()).ShouldContain("Enter a valid Egyptian mobile number.");
+            var body = await refused.Content.ReadFromJsonAsync<JsonElement>();
+            // Arabic is the default language
+            body.GetProperty("error").GetProperty("message").GetString().ShouldBe("أدخل رقم موبايل مصري صحيح.");
         }
 
         using var created = await CreateAsync(phone);

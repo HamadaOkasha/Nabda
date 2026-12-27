@@ -1,6 +1,8 @@
+using Abp.Domain.Entities;
 using Abp.Domain.Repositories;
 using Abp.Domain.Services;
 using Abp.UI;
+using Microsoft.EntityFrameworkCore;
 using System.Collections.Generic;
 using System.Linq;
 using System.Security.Cryptography;
@@ -8,7 +10,10 @@ using System.Threading.Tasks;
 
 namespace Nabda.Bookings;
 
-/// <summary>The one place where an appointment is created or changes status, with its history.</summary>
+/// <summary>
+/// The one place where an appointment is created or changes status, with its history. What takes a time needs a
+/// <see cref="BookingContext"/>, which only <see cref="BookingTransaction"/> gives.
+/// </summary>
 public class AppointmentManager : DomainService
 {
     /// <summary>No 0, O, 1 or I, which are read wrongly.</summary>
@@ -19,7 +24,7 @@ public class AppointmentManager : DomainService
     /// <summary>
     /// From a status, to these. The others are final. A rescheduling that moves a confirmed appointment keeps its status
     /// and is not listed. Leaving <see cref="AppointmentStatus.ReschedulingPending"/> for Confirmed takes a time again, so
-    /// it belongs inside <see cref="BookingTransaction"/>.
+    /// only <see cref="ConfirmRescheduledAsync"/> does it.
     /// </summary>
     private static readonly IReadOnlyDictionary<AppointmentStatus, AppointmentStatus[]> Transitions =
         new Dictionary<AppointmentStatus, AppointmentStatus[]>
@@ -42,13 +47,16 @@ public class AppointmentManager : DomainService
 
     private readonly IRepository<Appointment, long> _appointments;
     private readonly IRepository<AppointmentStatusHistory, long> _history;
+    private readonly BookedSlotGuard _guard;
 
     public AppointmentManager(
         IRepository<Appointment, long> appointments,
-        IRepository<AppointmentStatusHistory, long> history)
+        IRepository<AppointmentStatusHistory, long> history,
+        BookedSlotGuard guard)
     {
         _appointments = appointments;
         _history = history;
+        _guard = guard;
         LocalizationSourceName = NabdaConsts.LocalizationSourceName;
     }
 
@@ -58,15 +66,18 @@ public class AppointmentManager : DomainService
     }
 
     /// <summary>
-    /// Saves a new appointment with its number and first history entry. It does not check that the time is free: call
-    /// it inside <see cref="BookingTransaction"/>.
+    /// Saves a new appointment of the context's clinic with its number and first history entry. It does not check that
+    /// the time is free: the work of the booking transaction does.
     /// </summary>
-    public async Task CreateAsync(Appointment appointment, AppointmentActor actor, string reason = null)
+    public async Task CreateAsync(
+        BookingContext context, Appointment appointment, AppointmentActor actor, string reason = null)
     {
         if (!InitialStatuses.Contains(appointment.Status))
         {
             throw NotAllowed();
         }
+
+        await _guard.AcceptAsync(context, appointment);
 
         appointment.Number ??= RandomNumberGenerator.GetString(NumberCharacters, Appointment.NumberLength);
         await _appointments.InsertAndGetIdAsync(appointment);
@@ -78,13 +89,42 @@ public class AppointmentManager : DomainService
         Appointment appointment, AppointmentStatus to, AppointmentActor actor, string reason = null)
     {
         var from = appointment.Status;
-        if (!CanChange(from, to))
+        if (!CanChange(from, to) ||
+            from == AppointmentStatus.ReschedulingPending && to == AppointmentStatus.Confirmed)
         {
             throw NotAllowed();
         }
 
+        await SetStatusAsync(appointment, to, actor, reason);
+    }
+
+    /// <summary>
+    /// Confirms an appointment that was waiting to be rescheduled, at the time it now has. That time must be free: the
+    /// work of the booking transaction checks it.
+    /// </summary>
+    public async Task ConfirmRescheduledAsync(
+        BookingContext context, long appointmentId, AppointmentActor actor, string reason = null)
+    {
+        var doctorId = context.DoctorId;
+        var appointment = await (await _appointments.GetAllAsync())
+            .FirstOrDefaultAsync(a => a.Id == appointmentId && a.DoctorId == doctorId)
+            ?? throw new EntityNotFoundException(typeof(Appointment), appointmentId);
+
+        context.RequireLocked(appointment.SessionDate, appointment.StartUtc, appointment.BlockedUntilUtc);
+        if (appointment.Status != AppointmentStatus.ReschedulingPending)
+        {
+            throw NotAllowed();
+        }
+
+        await SetStatusAsync(appointment, AppointmentStatus.Confirmed, actor, reason);
+    }
+
+    private Task SetStatusAsync(Appointment appointment, AppointmentStatus to, AppointmentActor actor, string reason)
+    {
+        var from = appointment.Status;
         appointment.Status = to;
-        await AddHistoryAsync(appointment, AppointmentAction.StatusChanged, from, actor, reason);
+
+        return AddHistoryAsync(appointment, AppointmentAction.StatusChanged, from, actor, reason);
     }
 
     private Task AddHistoryAsync(

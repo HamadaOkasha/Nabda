@@ -1,5 +1,6 @@
 using System;
 using System.ComponentModel.DataAnnotations;
+using System.Linq.Expressions;
 
 namespace Nabda.Bookings;
 
@@ -36,6 +37,12 @@ public class AppointmentHold : BookedSlot
 
     /// <summary>Set when the hold became an appointment.</summary>
     public long? AppointmentId { get; set; }
+
+    /// <summary>For queries: whether a hold takes its time at this moment, like <see cref="IsLive"/>.</summary>
+    public static Expression<Func<AppointmentHold, bool>> LiveAt(DateTime now)
+    {
+        return h => h.AppointmentId == null && h.ReleasedAt == null && h.ExpiresAt > now;
+    }
 
     public bool IsLive(DateTime now)
     {

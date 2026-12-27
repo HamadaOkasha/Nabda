@@ -48,6 +48,22 @@ public class AppointmentHold_Tests
         used.TryRelease(Now).ShouldBeFalse();
     }
 
+    [Fact]
+    public void The_Query_Should_Agree_With_IsLive()
+    {
+        var holds = new[]
+        {
+            NewHold(), new AppointmentHold { ExpiresAt = Now }, new AppointmentHold { ExpiresAt = Now.AddHours(1), ReleasedAt = Now },
+            new AppointmentHold { ExpiresAt = Now.AddHours(1), AppointmentId = 1 }
+        };
+        var query = AppointmentHold.LiveAt(Now).Compile();
+
+        foreach (var hold in holds)
+        {
+            query(hold).ShouldBe(hold.IsLive(Now));
+        }
+    }
+
     private static AppointmentHold NewHold()
     {
         var hold = new AppointmentHold();

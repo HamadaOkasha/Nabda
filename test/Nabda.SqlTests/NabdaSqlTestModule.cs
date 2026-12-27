@@ -50,6 +50,7 @@ public class NabdaSqlTestModule : AbpModule
             }
 
             options.DbContextOptions.ReplaceService<IModelCustomizer, SampleModelCustomizer>();
+            options.DbContextOptions.AddInterceptors(TestDeadlocks.Instance);
         });
 
         Configuration.ReplaceService<IConnectionStringResolver, TestConnectionStringResolver>(DependencyLifeStyle.Transient);

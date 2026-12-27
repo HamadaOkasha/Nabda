@@ -79,7 +79,7 @@ public class DoubleBooking_Tests : BookingSqlTestBase, IDisposable
 
         // No lock, and no look for an overlap
         var results = await AllAtOnceAsync(clinic, _ => Transaction(gate: false, appLock: new Tests.FakeAppLock())
-            .RunAsync(clinic.DoctorId, wish.Dates, _ => SaveAppointmentAsync(clinic, wish)));
+            .RunAsync(clinic.DoctorId, wish.Dates, context => SaveAppointmentAsync(clinic, wish, context)));
 
         results.Count(r => r == Booked).ShouldBe(1);
         results.Count(r => r == nameof(BookingRefusal.SlotTaken)).ShouldBe(Attempts - 1);

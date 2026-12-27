@@ -4,7 +4,6 @@ using Abp.EntityFrameworkCore;
 using Abp.Localization;
 using Abp.Runtime.Session;
 using Microsoft.EntityFrameworkCore;
-using Nabda.Authorization.Login;
 using Nabda.Authorization.Users;
 using Nabda.Bookings;
 using Nabda.Branches;
@@ -82,49 +81,57 @@ public abstract class BookingSqlTestBase : NabdaSqlTestBase
             throw context.SlotTaken();
         }
 
-        return asHold ? await SaveHoldAsync(clinic, wish, context.Now) : await SaveAppointmentAsync(clinic, wish);
+        if (asHold)
+        {
+            var hold = NewHold(clinic, wish);
+            await Resolve<AppointmentHoldManager>().CreateAsync(context, hold);
+
+            return hold.PublicId.ToString();
+        }
+
+        return await SaveAppointmentAsync(clinic, wish, context);
     }
 
     protected async Task<bool> IsTakenAsync(Wish wish, DateTime now)
     {
         var (start, end) = (wish.StartUtc, wish.BlockedUntilUtc);
 
-        return await (await Resolve<IRepository<Appointment, long>>().GetAllAsync()).AsNoTracking().AnyAsync(a =>
-                   (a.Status == AppointmentStatus.Pending || a.Status == AppointmentStatus.Confirmed) &&
-                   a.StartUtc < end && start < a.BlockedUntilUtc) ||
-               await (await Resolve<IRepository<AppointmentHold, long>>().GetAllAsync()).AsNoTracking().AnyAsync(h =>
-                   h.AppointmentId == null && h.ReleasedAt == null && h.ExpiresAt > now &&
-                   h.StartUtc < end && start < h.BlockedUntilUtc);
+        return await (await Resolve<IRepository<Appointment, long>>().GetAllAsync()).AsNoTracking()
+                   .Where(Appointment.TakesTime)
+                   .AnyAsync(a => a.StartUtc < end && start < a.BlockedUntilUtc) ||
+               await (await Resolve<IRepository<AppointmentHold, long>>().GetAllAsync()).AsNoTracking()
+                   .Where(AppointmentHold.LiveAt(now))
+                   .AnyAsync(h => h.StartUtc < end && start < h.BlockedUntilUtc);
     }
 
-    protected async Task<string> SaveAppointmentAsync(Clinic clinic, Wish wish, Action<Appointment> change = null)
+    protected async Task<string> SaveAppointmentAsync(Clinic clinic, Wish wish, BookingContext context)
     {
         var appointment = NewAppointment(clinic, wish);
-        change?.Invoke(appointment);
-
-        // A new appointment is pending or confirmed; a test may want the row of a later status
-        var status = appointment.Status;
-        appointment.Status = AppointmentStatus.Confirmed;
-        await Resolve<AppointmentManager>().CreateAsync(appointment, AppointmentActor.Patient);
-        appointment.Status = status;
+        await Resolve<AppointmentManager>().CreateAsync(context, appointment, AppointmentActor.Patient);
 
         return appointment.Number;
     }
 
-    private async Task<string> SaveHoldAsync(Clinic clinic, Wish wish, DateTime now)
+    /// <summary>A row as it is, past the managers and the booking transaction, in any status.</summary>
+    protected Task<string> AddRowAsync(Clinic clinic, Wish wish, Action<Appointment> change = null)
     {
-        var publicId = Guid.NewGuid();
-        var hold = new AppointmentHold
+        return InClinicAsync(clinic, context =>
         {
-            PublicId = publicId,
-            Phone = wish.Phone,
-            TokenHash = SecretToken.Hash(Resolve<HoldTokens>().Create(publicId))
-        };
-        Fill(hold, clinic, wish);
-        hold.Start(now);
-        await Resolve<IRepository<AppointmentHold, long>>().InsertAsync(hold);
+            var appointment = NewAppointment(clinic, wish);
+            appointment.Number = Guid.NewGuid().ToString("N")[..Appointment.NumberLength];
+            change?.Invoke(appointment);
+            context.Add(appointment);
 
-        return publicId.ToString();
+            return Task.FromResult(appointment.Number);
+        });
+    }
+
+    protected static AppointmentHold NewHold(Clinic clinic, Wish wish)
+    {
+        var hold = new AppointmentHold { Phone = wish.Phone };
+        Fill(hold, clinic, wish);
+
+        return hold;
     }
 
     protected static Appointment NewAppointment(Clinic clinic, Wish wish)

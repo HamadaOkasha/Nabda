@@ -1,4 +1,8 @@
+using System;
+using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
+using System.Linq;
+using System.Linq.Expressions;
 
 namespace Nabda.Bookings;
 
@@ -46,6 +50,15 @@ public class Appointment : BookedSlot
     public const int NumberLength = 8;
     public const int MaxRequirementsLength = 4000;
 
+    /// <summary>An appointment in one of these takes its time. The others have given it back.</summary>
+    public static readonly IReadOnlyList<AppointmentStatus> TimeTakingStatuses = new[]
+    {
+        AppointmentStatus.Pending, AppointmentStatus.Confirmed, AppointmentStatus.Completed
+    };
+
+    /// <summary>For queries: whether the status is one of <see cref="TimeTakingStatuses"/>.</summary>
+    public static Expression<Func<Appointment, bool>> TakesTime { get; } = BuildTakesTime();
+
     /// <summary>Random, so that numbers cannot be guessed. Unique across the platform.</summary>
     [StringLength(NumberLength)]
     public string Number { get; set; }
@@ -76,4 +89,15 @@ public class Appointment : BookedSlot
     public int RescheduleCount { get; set; }
 
     public long? OriginalAppointmentId { get; set; }
+
+    private static Expression<Func<Appointment, bool>> BuildTakesTime()
+    {
+        var appointment = Expression.Parameter(typeof(Appointment), "a");
+        var status = Expression.Property(appointment, nameof(Status));
+        var any = TimeTakingStatuses
+            .Select(s => (Expression)Expression.Equal(status, Expression.Constant(s)))
+            .Aggregate(Expression.OrElse);
+
+        return Expression.Lambda<Func<Appointment, bool>>(any, appointment);
+    }
 }

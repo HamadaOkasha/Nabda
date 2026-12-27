@@ -37,14 +37,15 @@ public class AffectedAppointments : DomainService
     public async Task<List<Appointment>> GetAsync(AppointmentScope scope)
     {
         var now = Clock.Now;
-        var today = EgyptTime.Today(now);
+        // A session that runs past midnight has yesterday's date
+        var yesterday = EgyptTime.Today(now).AddDays(-1);
 
         var query = (await _appointments.GetAllAsync())
             .AsNoTracking()
             .Where(a => a.Status == AppointmentStatus.Pending ||
                         a.Status == AppointmentStatus.Confirmed ||
                         a.Status == AppointmentStatus.ReschedulingPending)
-            .Where(a => a.EndUtc > now || (a.EndUtc == null && a.SessionDate >= today));
+            .Where(a => a.EndUtc > now || (a.EndUtc == null && a.SessionDate >= yesterday));
 
         var period = scope.Period;
         foreach (var branchId in new[] { scope.BranchId, period?.BranchId }.OfType<int>())

@@ -3,6 +3,7 @@ using Abp.Domain.Repositories;
 using Abp.Domain.Services;
 using Abp.Domain.Uow;
 using Abp.Runtime.Session;
+using Abp.Runtime.Validation;
 using Abp.Timing;
 using Microsoft.EntityFrameworkCore;
 using Nabda.Doctors;
@@ -93,6 +94,12 @@ public class BookingTransaction : DomainService
         Func<BookingContext, Task<string>> work,
         Func<Task<bool>> isTaken = null)
     {
+        if (request.Key == Guid.Empty)
+        {
+            // A client that forgot to choose one would share it with every other such client
+            throw new AbpValidationException("An idempotency key cannot be empty.");
+        }
+
         var tenantId = GetTenantId();
         var key = new RecordKey(
             string.Create(CultureInfo.InvariantCulture, $"{tenantId}:{request.Operation}"),
@@ -131,7 +138,7 @@ public class BookingTransaction : DomainService
 
         using var entry = await _gate.EnterAsync(doctorId, ordered) ?? throw Refuse(BookingRefusal.TryAgain);
 
-        if (isTaken != null && await InUnitOfWorkAsync(tenantId, false, isTaken))
+        if (isTaken != null && await LooksTakenAsync(tenantId, isTaken))
         {
             first = await FindResultAsync<T>(tenantId, key);
             return first.Found ? first.Result : throw Refuse(BookingRefusal.SlotTaken);
@@ -194,7 +201,16 @@ public class BookingTransaction : DomainService
             return recorded.Result;
         }
 
-        var result = await work(new BookingContext(tenantId, doctorId, now, dates, Refuse));
+        var context = new BookingContext(tenantId, doctorId, now, dates, Refuse);
+        T result;
+        try
+        {
+            result = await work(context);
+        }
+        finally
+        {
+            context.Close();
+        }
 
         if (key != null)
         {
@@ -211,11 +227,41 @@ public class BookingTransaction : DomainService
         return result;
     }
 
-    private Task<(bool Found, T Result)> FindResultAsync<T>(int tenantId, RecordKey key)
+    /// <summary>A deadlock counts as "not taken": the work looks again, inside the locks.</summary>
+    private async Task<bool> LooksTakenAsync(int tenantId, Func<Task<bool>> isTaken)
     {
-        return key == null
-            ? Task.FromResult<(bool, T)>(default)
-            : InUnitOfWorkAsync(tenantId, false, () => ReadResultAsync<T>(key));
+        try
+        {
+            return await InUnitOfWorkAsync(tenantId, false, isTaken);
+        }
+        catch (Exception exception) when (_errors.IsDeadlock(exception))
+        {
+            return false;
+        }
+    }
+
+    private async Task<(bool Found, T Result)> FindResultAsync<T>(int tenantId, RecordKey key)
+    {
+        if (key == null)
+        {
+            return default;
+        }
+
+        for (var retries = 0; ; retries++)
+        {
+            try
+            {
+                return await InUnitOfWorkAsync(tenantId, false, () => ReadResultAsync<T>(key));
+            }
+            catch (Exception exception) when (_errors.IsDeadlock(exception))
+            {
+                if (retries == MaxDeadlockRetries)
+                {
+                    Logger.Warn("A booking gave up after repeated deadlocks.", exception);
+                    throw Refuse(BookingRefusal.TryAgain);
+                }
+            }
+        }
     }
 
     /// <summary>A key is only used with <see cref="RunOnceAsync"/>, where the result is a string.</summary>

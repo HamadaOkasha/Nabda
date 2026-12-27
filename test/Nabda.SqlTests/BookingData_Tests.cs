@@ -3,6 +3,7 @@ using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using Nabda.Bookings;
 using Nabda.Scheduling;
+using Nabda.Timing;
 using Shouldly;
 using System;
 using System.Linq;
@@ -29,15 +30,18 @@ public class BookingData_Tests : BookingSqlTestBase
     public async Task The_Index_Should_Keep_A_Start_Time_Only_For_These_Statuses(AppointmentStatus status, bool keeps)
     {
         var clinic = await CreateClinicAsync();
-        await AddAsync(clinic, At(Monday, 10), a => a.Status = status);
+        await AddRowAsync(clinic, At(Monday, 10), a => a.Status = status);
+
+        // The query and the index agree on which rows take a time
+        (await InClinicAsync(clinic, c => c.Appointments.Where(Appointment.TakesTime).CountAsync())).ShouldBe(keeps ? 1 : 0);
 
         if (keeps)
         {
-            await ShouldFailOnAsync(BookingIndexes.AppointmentSlot, () => AddAsync(clinic, At(Monday, 10)));
+            await ShouldFailOnAsync(BookingIndexes.AppointmentSlot, () => AddRowAsync(clinic, At(Monday, 10)));
         }
         else
         {
-            await AddAsync(clinic, At(Monday, 10));
+            await AddRowAsync(clinic, At(Monday, 10));
         }
     }
 
@@ -47,10 +51,10 @@ public class BookingData_Tests : BookingSqlTestBase
         var clinic = await CreateClinicAsync();
         var other = await CreateClinicAsync();
 
-        await AddAsync(clinic, new Wish(Monday, null));
-        await AddAsync(clinic, new Wish(Monday, null));
-        await AddAsync(clinic, At(Monday, 10));
-        await AddAsync(other, At(Monday, 10));
+        await AddRowAsync(clinic, new Wish(Monday, null));
+        await AddRowAsync(clinic, new Wish(Monday, null));
+        await AddRowAsync(clinic, At(Monday, 10));
+        await AddRowAsync(other, At(Monday, 10));
     }
 
     [Fact]
@@ -58,7 +62,7 @@ public class BookingData_Tests : BookingSqlTestBase
     {
         var mine = await CreateClinicAsync();
         var theirs = await CreateClinicAsync();
-        await AddAsync(theirs, At(Monday, 10));
+        await AddRowAsync(theirs, At(Monday, 10));
         var theirAppointment = await InClinicAsync(theirs, c => c.Appointments.Select(a => a.Id).SingleAsync());
 
         foreach (var change in new Action<Appointment>[]
@@ -70,7 +74,7 @@ public class BookingData_Tests : BookingSqlTestBase
                      a => a.OriginalAppointmentId = theirAppointment
                  })
         {
-            await ShouldFailOnAsync("FK_Appointments_", () => AddAsync(mine, At(Monday, 11), change));
+            await ShouldFailOnAsync("FK_Appointments_", () => AddRowAsync(mine, At(Monday, 11), change));
         }
 
         await ShouldFailOnAsync("FK_AppointmentStatusHistory_Appointments", () => InClinicAsync(mine, context =>
@@ -88,7 +92,12 @@ public class BookingData_Tests : BookingSqlTestBase
     public async Task Status_Changes_Should_Be_Saved_With_Their_History_And_Guarded_By_The_Row_Version()
     {
         var clinic = await CreateClinicAsync();
-        await AddAsync(clinic, At(Monday, 10));
+        var wish = At(Monday, 10);
+        using (ActFor(clinic))
+        {
+            await Transaction().RunAsync(clinic.DoctorId, wish.Dates, context => SaveAppointmentAsync(clinic, wish, context));
+        }
+
         var stale = await InClinicAsync(clinic, c => c.Appointments.AsNoTracking().SingleAsync());
 
         await InClinicAsync(clinic, async context =>
@@ -121,14 +130,14 @@ public class BookingData_Tests : BookingSqlTestBase
         var other = await CreateClinicAsync();
         var past = Monday.AddYears(-10);
 
-        var ten = await AddAsync(clinic, At(Monday, 10));
-        var noon = await AddAsync(clinic, At(Monday, 12));
-        var untimed = await AddAsync(clinic, new Wish(Monday, null));
-        var nextWeek = await AddAsync(clinic, At(Monday.AddDays(7), 10));
-        await AddAsync(clinic, At(Monday, 13), a => a.Status = AppointmentStatus.CancelledByPatient);
-        await AddAsync(clinic, At(past, 10));
-        await AddAsync(clinic, new Wish(past, null));
-        await AddAsync(other, At(Monday, 10));
+        var ten = await AddRowAsync(clinic, At(Monday, 10));
+        var noon = await AddRowAsync(clinic, At(Monday, 12));
+        var untimed = await AddRowAsync(clinic, new Wish(Monday, null));
+        var nextWeek = await AddRowAsync(clinic, At(Monday.AddDays(7), 10));
+        await AddRowAsync(clinic, At(Monday, 13), a => a.Status = AppointmentStatus.CancelledByPatient);
+        await AddRowAsync(clinic, At(past, 10));
+        await AddRowAsync(clinic, new Wish(past, null));
+        await AddRowAsync(other, At(Monday, 10));
 
         async Task ShouldList(AppointmentScope scope, params string[] expected)
         {
@@ -136,7 +145,12 @@ public class BookingData_Tests : BookingSqlTestBase
             found.Select(a => a.Number).ShouldBe(expected, ignoreOrder: true);
         }
 
-        var all = new[] { ten, noon, untimed, nextWeek };
+        // A session of yesterday may still be running past midnight, the day before is over
+        var today = EgyptTime.Today(Clock.Now);
+        var lastNight = await AddRowAsync(clinic, new Wish(today.AddDays(-1), null));
+        await AddRowAsync(clinic, new Wish(today.AddDays(-2), null));
+
+        var all = new[] { ten, noon, untimed, nextWeek, lastNight };
         await ShouldList(new AppointmentScope(), all);
         await ShouldList(new AppointmentScope(BranchId: clinic.BranchId), all);
         await ShouldList(new AppointmentScope(ServiceId: clinic.ServiceId), all);
@@ -154,11 +168,6 @@ public class BookingData_Tests : BookingSqlTestBase
         {
             FromDate = Monday, ToDate = Monday, StartTime = new TimeOnly(12, 15), EndTime = new TimeOnly(13, 0)
         }), noon, untimed);
-    }
-
-    private Task<string> AddAsync(Clinic clinic, Wish wish, Action<Appointment> change = null)
-    {
-        return InClinicAsync(clinic, _ => SaveAppointmentAsync(clinic, wish, change));
     }
 
     private static async Task ShouldFailOnAsync(string name, Func<Task> save)

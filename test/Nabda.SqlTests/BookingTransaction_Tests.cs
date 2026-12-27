@@ -50,9 +50,10 @@ public class BookingTransaction_Tests : BookingSqlTestBase
                 await Resolve<IAppLock>().AcquireAsync($"Test:{clinic.TenantId}:{serviceId}");
             }
 
+            // One statement: reading first and writing after could lose the other booking's change
             var context = await ContextAsync();
-            (await context.Services.SingleAsync(s => s.Id == serviceId)).DurationMinutes++;
-            await context.SaveChangesAsync();
+            await context.Services.Where(s => s.Id == serviceId)
+                .ExecuteUpdateAsync(set => set.SetProperty(s => s.DurationMinutes, s => s.DurationMinutes + 1));
         }
 
         // Different dates, so that the booking locks let both run
@@ -98,6 +99,61 @@ public class BookingTransaction_Tests : BookingSqlTestBase
 
         exception.Refusal.ShouldBe(BookingRefusal.TryAgain);
         runs.ShouldBe(1 + BookingTransaction.MaxDeadlockRetries);
+    }
+
+    [Fact]
+    public async Task A_Deadlock_In_The_Quick_Check_Should_Leave_The_Decision_To_The_Work()
+    {
+        var clinic = await CreateClinicAsync();
+        using var session = ActFor(clinic);
+
+        var result = await Transaction().RunAsync(clinic.DoctorId, new[] { Monday }, _ => Task.FromResult("ran"),
+            () => throw new AppLockDeadlockException("quick check"));
+
+        result.ShouldBe("ran");
+    }
+
+    [Theory]
+    [InlineData(BookingTransaction.MaxDeadlockRetries, true)]
+    [InlineData(BookingTransaction.MaxDeadlockRetries + 1, false)]
+    public async Task A_Deadlock_While_Looking_Up_The_Key_Should_Be_Retried(int deadlocks, bool succeeds)
+    {
+        var clinic = await CreateClinicAsync();
+        using var session = ActFor(clinic);
+        Task<string> Run() => Transaction().RunOnceAsync(
+            new IdempotentRequest("Book", Guid.NewGuid(), "body"), clinic.DoctorId, new[] { Monday },
+            _ => Task.FromResult("ran"));
+
+        TestDeadlocks.Instance.Table = "IdempotencyRecords";
+        TestDeadlocks.Instance.Remaining = deadlocks;
+        try
+        {
+            if (succeeds)
+            {
+                (await Run()).ShouldBe("ran");
+            }
+            else
+            {
+                (await Should.ThrowAsync<BookingRefusedException>(Run)).Refusal.ShouldBe(BookingRefusal.TryAgain);
+            }
+
+            TestDeadlocks.Instance.Remaining.ShouldBe(0);
+        }
+        finally
+        {
+            TestDeadlocks.Instance.Remaining = 0;
+        }
+    }
+
+    [Fact]
+    public async Task An_Empty_Key_Should_Be_Refused()
+    {
+        var clinic = await CreateClinicAsync();
+        using var session = ActFor(clinic);
+
+        await Should.ThrowAsync<Abp.Runtime.Validation.AbpValidationException>(() => Transaction().RunOnceAsync(
+            new IdempotentRequest("Book", Guid.Empty, "body"), clinic.DoctorId, new[] { Monday },
+            _ => Task.FromResult("ran")));
     }
 
     [Fact]

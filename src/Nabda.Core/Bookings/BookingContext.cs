@@ -4,10 +4,14 @@ using System.Linq;
 
 namespace Nabda.Bookings;
 
-/// <summary>What the work of a booking transaction knows once it holds the locks.</summary>
+/// <summary>
+/// Proof that the booking locks are held, and what is known once they are. Only <see cref="BookingTransaction"/> makes
+/// one, and it ends with the work, so that what needs a context cannot be done without the locks.
+/// </summary>
 public class BookingContext
 {
     private readonly Func<BookingRefusal, BookingRefusedException> _refuse;
+    private bool _isClosed;
 
     public int TenantId { get; }
 
@@ -18,7 +22,7 @@ public class BookingContext
 
     public IReadOnlyList<DateOnly> LockedDates { get; }
 
-    public BookingContext(
+    internal BookingContext(
         int tenantId,
         int doctorId,
         DateTime now,
@@ -38,10 +42,20 @@ public class BookingContext
     /// </summary>
     public void RequireLocked(DateOnly sessionDate, DateTime? startUtc, DateTime? blockedUntilUtc)
     {
+        if (_isClosed)
+        {
+            throw new InvalidOperationException("The booking transaction of this context has ended.");
+        }
+
         if (BookingDates.For(sessionDate, startUtc, blockedUntilUtc).Except(LockedDates).Any())
         {
             throw _refuse(BookingRefusal.TryAgain);
         }
+    }
+
+    internal void Close()
+    {
+        _isClosed = true;
     }
 
     public BookingRefusedException SlotTaken()

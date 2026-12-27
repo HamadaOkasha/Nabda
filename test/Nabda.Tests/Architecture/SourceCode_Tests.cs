@@ -61,6 +61,7 @@ public class SourceCode_Tests
         ("Nabda.Core/Authorization/Login/PasswordResetManager.cs", "SetTenantId", "Changes the password of each account of a proven phone number, in its own tenant"),
         ("Nabda.Core/Authorization/Login/PasswordChangedNotification.cs", "SetTenantId", "Reads the one account whose password was changed, in its own tenant"),
         ("Nabda.Application/Users/UserAppService.cs", "SetTenantId", "Platform staff unlock an account of a clinic, which needs Pages.Users"),
+        ("Nabda.Core/Authorization/Users/UserManager.cs", "SetTenantId", "Reads whether an account is active in its own tenant"),
         ("Nabda.Core/Notifications/NotificationManager.cs", "SetTenantId", "Notification templates and logs, platform data, are used outside any tenant"),
         ("Nabda.Core/Otp/OtpManager.cs", "SetTenantId", "One-time codes, platform data, are used outside any tenant"),
         ("Nabda.Core/Outbox/OutboxProcessor.cs", "AbpSession.Use", "A message is handled as the tenant that wrote it")

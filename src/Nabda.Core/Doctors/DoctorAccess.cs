@@ -19,7 +19,8 @@ namespace Nabda.Doctors;
 /// every one that only reads. Take <see cref="IHasOwnerDoctor.OwnerDoctorId"/> of new rows from the result, never from
 /// the request. Set their TenantId too, from the current tenant, and that of a link from its parent: ABP fills it by
 /// itself only for <c>IMustHaveTenant</c>.
-/// A user who has been disabled is refused at once, although their token and permissions still stand.
+/// A user who has been disabled is refused at once, although their token still stands: the permission check of
+/// <see cref="UserManager"/> refuses them, and so does this class for a doctor who has no permissions.
 /// </summary>
 public class DoctorAccess : DomainService
 {
@@ -68,8 +69,7 @@ public class DoctorAccess : DomainService
         int? doctorId = null;
         if (userId != null && tenantId != null)
         {
-            // The permission check of ABP does not look at this
-            if (await IsActiveUserAsync(userId.Value) && await IsGrantedAnyAsync(anyOfPermissions))
+            if (await IsGrantedAnyAsync(anyOfPermissions))
             {
                 doctorId = (await _doctors.FirstOrDefaultAsync(d => d.TenantId == tenantId))?.Id;
             }
@@ -136,7 +136,7 @@ public class DoctorAccess : DomainService
     {
         var doctorId = _currentDoctor.DoctorId;
         var user = doctorId == null ? null : await _users.FirstOrDefaultAsync(userId);
-        if (user?.UserType != UserType.Applicant || !await IsActiveUserAsync(userId))
+        if (user?.UserType != UserType.Applicant || !user.IsActive)
         {
             return null;
         }

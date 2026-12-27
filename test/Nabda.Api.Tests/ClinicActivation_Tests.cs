@@ -55,7 +55,7 @@ public class ClinicActivation_Tests : ApiTestBase
 
         // Payment
         var name = Guid.NewGuid().ToString("N");
-        var planId = Id(await CallAsync(staff, "Plan/Create", new { nameAr = name, nameEn = name, monthlyPrice = 300, maxBranches = 2 }));
+        var planId = Id(await CallAsync(staff, "Plan/Create", new { nameAr = name, nameEn = name, monthlyPrice = 300, maxBranches = 2, maxReceptionists = 1 }));
         var clinic = await ClinicAsync(staff, applicationId, stage: 1);
         var activate = new
         {
@@ -90,6 +90,20 @@ public class ClinicActivation_Tests : ApiTestBase
         (await GetAsync(clinicToken, availability)).GetProperty("notBookableReason").ValueKind.ShouldBe(JsonValueKind.Null);
         clinic = await ClinicAsync(staff, applicationId, stage: 3);
         clinic.GetProperty("periodEnd").GetString().ShouldNotBeNull();
+
+        // A receptionist signs in, sees only what was given, and is refused at once when disabled
+        var receptionPhone = NewPhone();
+        var staffId = (await CallAsync(clinicToken, "Staff/Create", new
+        {
+            name = "Sara", phoneNumber = receptionPhone, password = Password, permissions = new[] { "Clinic.Appointments.Create" }
+        })).GetProperty("id").GetInt64();
+        var reception = await TokenAsync(await PortalLoginAsync(receptionPhone));
+        await GetAsync(reception, availability);
+        (await SendAsync(HttpMethod.Get, Services + "Staff/GetAll", reception)).StatusCode.ShouldBe(HttpStatusCode.Forbidden);
+        (await SendAsync(HttpMethod.Get, Services + "Subscription/Get", reception)).StatusCode.ShouldBe(HttpStatusCode.Forbidden);
+        await CallAsync(clinicToken, "Staff/Deactivate", new { id = staffId });
+        (await SendAsync(HttpMethod.Get, Services + availability, reception)).IsSuccessStatusCode.ShouldBeFalse();
+        (await PortalLoginAsync(receptionPhone)).IsSuccessStatusCode.ShouldBeFalse();
 
         // Renewal, then suspension
         await CallAsync(staff, "ClinicActivation/Renew", new

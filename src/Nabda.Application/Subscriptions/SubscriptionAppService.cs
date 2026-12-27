@@ -1,3 +1,4 @@
+using Abp.Application.Features;
 using Abp.Authorization;
 using Abp.Domain.Entities;
 using Abp.Domain.Repositories;
@@ -6,6 +7,7 @@ using Abp.Runtime.Session;
 using Abp.Timing;
 using Nabda.Authorization;
 using Nabda.Branches;
+using Nabda.Features;
 using Nabda.Subscriptions.Dto;
 using Nabda.Timing;
 using System.Threading.Tasks;
@@ -18,13 +20,18 @@ public class SubscriptionAppService : NabdaAppServiceBase, ISubscriptionAppServi
     private readonly IRepository<Subscription> _subscriptions;
     private readonly IRepository<SubscriptionPlan> _plans;
     private readonly IBranchLimit _branchLimit;
+    private readonly IFeatureChecker _featureChecker;
 
     public SubscriptionAppService(
-        IRepository<Subscription> subscriptions, IRepository<SubscriptionPlan> plans, IBranchLimit branchLimit)
+        IRepository<Subscription> subscriptions,
+        IRepository<SubscriptionPlan> plans,
+        IBranchLimit branchLimit,
+        IFeatureChecker featureChecker)
     {
         _subscriptions = subscriptions;
         _plans = plans;
         _branchLimit = branchLimit;
+        _featureChecker = featureChecker;
     }
 
     public async Task<SubscriptionDto> GetAsync()
@@ -41,7 +48,8 @@ public class SubscriptionAppService : NabdaAppServiceBase, ISubscriptionAppServi
             MonthlyPrice = plan.MonthlyPrice,
             Stage = ClinicActivationAppService.GetStage(subscription, EgyptTime.Today(Clock.Now)),
             PeriodEnd = subscription.PeriodEnd,
-            MaxBranches = await _branchLimit.GetMaxActiveAsync(tenantId)
+            MaxBranches = await _branchLimit.GetMaxActiveAsync(tenantId),
+            MaxReceptionists = int.Parse(await _featureChecker.GetValueAsync(tenantId, NabdaFeatures.MaxReceptionists))
         };
     }
 }

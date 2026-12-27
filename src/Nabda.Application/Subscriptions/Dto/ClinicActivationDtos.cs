@@ -158,4 +158,6 @@ public class SubscriptionDto
     public DateOnly? PeriodEnd { get; set; }
 
     public int MaxBranches { get; set; }
+
+    public int MaxReceptionists { get; set; }
 }

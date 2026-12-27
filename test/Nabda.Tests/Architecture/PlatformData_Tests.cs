@@ -16,6 +16,7 @@ using Nabda.Notifications;
 using Nabda.Otp;
 using Nabda.Outbox;
 using Nabda.Specialties;
+using Nabda.Staff;
 using Nabda.Subscriptions;
 using Nabda.Users;
 using Shouldly;
@@ -40,6 +41,7 @@ public class PlatformData_Tests : NabdaTestBase
         (typeof(DoctorApplicationManager), "The rules of an application, found from the signed-in account"),
         (typeof(DoctorDocumentManager), "A doctor's uploads, for the doctor of the signed-in account"),
         (typeof(DoctorReviewManager), "What a reviewer decides, for callers that need Platform.Doctors.ReviewLicense"),
+        (typeof(StaffManager), "The receptionists of the current clinic"),
         (typeof(ClinicActivationManager), "Creates and extends clinics, for callers that need Platform permissions"),
         (typeof(ClinicActivationAppService), "Needs Platform permissions"),
         (typeof(PlatformPaymentManager), "Records a payment, for ClinicActivationManager"),

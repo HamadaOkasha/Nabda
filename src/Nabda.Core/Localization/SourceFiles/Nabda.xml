@@ -201,6 +201,11 @@
     <text name="PaymentNoteRequired" value="Less than the price was paid. Write why this is accepted." />
     <text name="PlanNotAvailable" value="This plan is not on sale. Choose another one." />
     <text name="PlanNameTaken" value="Another plan has this name." />
+    <text name="MaxReceptionists" value="Active receptionists" />
+    <text name="StaffPhoneTaken" value="Someone in this clinic already uses this phone number." />
+    <text name="StaffNameInvalid" value="Enter a name of up to {0} letters." />
+    <text name="StaffPermissionNotAllowed" value="One of these permissions cannot be given to a receptionist." />
+    <text name="StaffLimitReached" value="Your plan allows {0} active receptionists. Deactivate one first." />
     <text name="DoctorAccountNotActive" value="This doctor's account is not active." />
     <text name="DoctorAccountStatusChangeNotAllowed" value="The account already has this status." />
     <text name="DoctorDocumentsNotValid" value="The licence and the syndicate card must both be accepted and valid." />

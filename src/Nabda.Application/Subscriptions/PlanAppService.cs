@@ -70,6 +70,8 @@ public class PlanAppService : NabdaAppServiceBase, IPlanAppService
         await _plans.InsertOrUpdateAndGetIdAsync(plan);
         await _editionManager.SetFeatureValueAsync(
             plan.Id, NabdaFeatures.MaxBranches, input.MaxBranches.ToString(CultureInfo.InvariantCulture));
+        await _editionManager.SetFeatureValueAsync(
+            plan.Id, NabdaFeatures.MaxReceptionists, input.MaxReceptionists.ToString(CultureInfo.InvariantCulture));
         await CurrentUnitOfWork.SaveChangesAsync();
 
         return await ToDtoAsync(plan);
@@ -77,17 +79,25 @@ public class PlanAppService : NabdaAppServiceBase, IPlanAppService
 
     private async Task<PlanDto> ToDtoAsync(SubscriptionPlan plan)
     {
-        var maxBranches = await _editionManager.GetFeatureValueOrNullAsync(plan.Id, NabdaFeatures.MaxBranches);
-
         return new PlanDto
         {
             Id = plan.Id,
             NameAr = plan.NameAr,
             NameEn = plan.Name,
             MonthlyPrice = plan.MonthlyPrice,
-            MaxBranches = maxBranches == null ? NabdaFeatureProvider.DefaultMaxBranches : int.Parse(maxBranches),
+            MaxBranches = await GetLimitAsync(
+                plan, NabdaFeatures.MaxBranches, NabdaFeatureProvider.DefaultMaxBranches),
+            MaxReceptionists = await GetLimitAsync(
+                plan, NabdaFeatures.MaxReceptionists, NabdaFeatureProvider.DefaultMaxReceptionists),
             IsActive = plan.IsActive,
             SortOrder = plan.SortOrder
         };
+    }
+
+    private async Task<int> GetLimitAsync(SubscriptionPlan plan, string feature, int defaultValue)
+    {
+        var value = await _editionManager.GetFeatureValueOrNullAsync(plan.Id, feature);
+
+        return value == null ? defaultValue : int.Parse(value);
     }
 }

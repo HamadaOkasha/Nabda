@@ -201,6 +201,11 @@
     <text name="PaymentNoteRequired" value="المبلغ أقل من السعر. اكتب سبب قبوله." />
     <text name="PlanNotAvailable" value="هذه الباقة غير متاحة. اختر باقة أخرى." />
     <text name="PlanNameTaken" value="هناك باقة أخرى بهذا الاسم." />
+    <text name="MaxReceptionists" value="عدد موظفي الاستقبال النشطين" />
+    <text name="StaffPhoneTaken" value="رقم الهاتف مستخدم بالفعل في هذه العيادة." />
+    <text name="StaffNameInvalid" value="أدخل اسمًا لا يزيد عن {0} حرفًا." />
+    <text name="StaffPermissionNotAllowed" value="إحدى هذه الصلاحيات لا يمكن منحها لموظف الاستقبال." />
+    <text name="StaffLimitReached" value="باقتك تسمح بعدد {0} من موظفي الاستقبال النشطين. أوقف أحدهم أولًا." />
     <text name="DoctorAccountNotActive" value="حساب هذا الطبيب غير نشط." />
     <text name="DoctorAccountStatusChangeNotAllowed" value="الحساب على هذه الحالة بالفعل." />
     <text name="DoctorDocumentsNotValid" value="يجب أن يكون الترخيص وكارنيه النقابة مقبولين وساريين." />

@@ -2896,6 +2896,9 @@ namespace Nabda.Migrations
                     b.Property<int>("Status")
                         .HasColumnType("int");
 
+                    b.Property<int?>("TenantId")
+                        .HasColumnType("int");
+
                     b.HasKey("Id");
 
                     b.HasIndex("OutboxMessageId", "Channel")
@@ -2966,6 +2969,10 @@ namespace Nabda.Migrations
                         .HasMaxLength(32)
                         .HasColumnType("varbinary(32)");
 
+                    b.Property<byte[]>("CodeSeed")
+                        .HasMaxLength(16)
+                        .HasColumnType("varbinary(16)");
+
                     b.Property<DateTime?>("ConsumedAt")
                         .HasColumnType("datetime2");
 
@@ -3000,6 +3007,9 @@ namespace Nabda.Migrations
                     b.Property<DateTime?>("SendFailedAt")
                         .HasColumnType("datetime2");
 
+                    b.Property<DateTime?>("SmsBackupAt")
+                        .HasColumnType("datetime2");
+
                     b.Property<DateTime?>("VerifiedAt")
                         .HasColumnType("datetime2");
 
@@ -3015,6 +3025,9 @@ namespace Nabda.Migrations
 
                     b.HasIndex("PublicId")
                         .IsUnique();
+
+                    b.HasIndex("SmsBackupAt")
+                        .HasFilter("[SmsBackupAt] IS NOT NULL");
 
                     b.HasIndex("ClientIp", "CreationTime");
 

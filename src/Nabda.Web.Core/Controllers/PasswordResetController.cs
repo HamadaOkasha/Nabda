@@ -6,14 +6,16 @@ using Microsoft.AspNetCore.Mvc;
 using Nabda.Authentication;
 using Nabda.Authorization.Login;
 using Nabda.Models.TokenAuth;
+using Nabda.Notifications;
 using Nabda.Otp;
 using System.Threading.Tasks;
 
 namespace Nabda.Controllers
 {
     /// <summary>
-    /// A forgotten password, in three steps: ask for a code, verify it, set the new password with the proof. No
-    /// answer depends on whether the phone has an account. Nothing here is audited.
+    /// A forgotten password, in three steps: ask for a code, verify it, set the new password with the proof. A code
+    /// that did not arrive by WhatsApp can also be asked for by SMS. No answer depends on whether the phone has an
+    /// account. Nothing here is audited.
     /// </summary>
     [Route("api/[controller]/[action]")]
     [DisableAuditing]
@@ -57,8 +59,28 @@ namespace Nabda.Controllers
                     return new ResetCodeResultModel
                     {
                         Reference = result.Reference.Value,
-                        ResendAfterSeconds = result.ResendAfterSeconds
+                        ResendAfterSeconds = result.ResendAfterSeconds,
+                        Channel = result.Channel == NotificationChannel.WhatsApp ? "whatsapp" : "sms",
+                        CanSendBySms = result.CanSendBySms
                     };
+            }
+        }
+
+        [HttpPost]
+        [UnitOfWork(IsDisabled = true)]
+        public async Task SendCodeBySms([FromBody] SendResetCodeBySmsModel model)
+        {
+            if (!await _guard.AllowsAsync(model.CaptchaToken))
+            {
+                throw new UserFriendlyException(L("PasswordResetUnavailable"));
+            }
+
+            var result = await _otpManager.SendBySmsAsync(model.Reference, model.Phone, GetPurpose(model));
+
+            // One answer for every refusal. A message that timed out may still arrive, so it is not an error.
+            if (result.Status == OtpRequestStatus.NotAllowed)
+            {
+                throw new UserFriendlyException(L("PasswordResetSmsRefused"));
             }
         }
 

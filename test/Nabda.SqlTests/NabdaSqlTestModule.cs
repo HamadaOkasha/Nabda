@@ -71,7 +71,9 @@ public class NabdaSqlTestModule : AbpModule
             Component.For<NotificationSettings>().Instance(new NotificationSettings
             {
                 IsDevelopment = true,
-                SmsProvider = "Scripted"
+                SmsProvider = "Scripted",
+                // Tests of WhatsApp turn it on
+                WhatsAppProvider = "Disabled"
             }));
     }
 

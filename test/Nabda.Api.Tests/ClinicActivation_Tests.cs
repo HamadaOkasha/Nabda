@@ -55,7 +55,9 @@ public class ClinicActivation_Tests : ApiTestBase
 
         // Payment
         var name = Guid.NewGuid().ToString("N");
-        var planId = Id(await CallAsync(staff, "Plan/Create", new { nameAr = name, nameEn = name, monthlyPrice = 300, maxBranches = 2, maxReceptionists = 1 }));
+        var plan = await CallAsync(staff, "Plan/Create", new { nameAr = name, nameEn = name, monthlyPrice = 300, maxBranches = 2, maxReceptionists = 1 });
+        plan.GetProperty("maxBranches").GetInt32().ShouldBe(2);
+        var planId = Id(plan);
         var clinic = await ClinicAsync(staff, applicationId, stage: 1);
         var activate = new
         {
@@ -117,6 +119,17 @@ public class ClinicActivation_Tests : ApiTestBase
             JsonContent.Create(new { name = "c", address = "a", geoUnitId }))).IsSuccessStatusCode.ShouldBeFalse();
         (await GetAsync(clinicToken, availability)).GetProperty("notBookableReason").ValueKind.ShouldBe(JsonValueKind.Number);
         await ClinicAsync(staff, applicationId, stage: 3);
+
+        // A clinic with payments is never deleted
+        var tenantId = (await UserInClinicAsync(userId)).TenantId;
+        (await SendAsync(HttpMethod.Delete, Services + "Tenant/Delete?id=" + tenantId, staff)).IsSuccessStatusCode.ShouldBeFalse();
+        (await GetAsync(clinicToken, "Subscription/Get")).GetProperty("stage").GetInt32().ShouldBe(3);
+    }
+
+    private Task<User> UserInClinicAsync(long userId)
+    {
+        return InUnitOfWorkAsync(services => services.GetRequiredService<IRepository<User, long>>().GetAll()
+            .IgnoreQueryFilters().SingleAsync(u => u.Id == userId));
     }
 
     private async Task<string> StaffWithoutPermissionAsync()

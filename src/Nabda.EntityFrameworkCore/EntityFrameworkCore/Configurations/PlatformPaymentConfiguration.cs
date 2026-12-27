@@ -15,7 +15,8 @@ public class PlatformPaymentConfiguration : IEntityTypeConfiguration<PlatformPay
         builder.HasOne<Doctor>().WithMany().HasForeignKey(p => p.DoctorId).OnDelete(DeleteBehavior.Restrict);
         builder.HasOne<SubscriptionPlan>().WithMany().HasForeignKey(p => p.PlanId).OnDelete(DeleteBehavior.Restrict);
 
-        builder.HasIndex(p => new { p.Method, p.ReferenceNumber }).IsUnique().HasFilter("[ReferenceNumber] IS NOT NULL");
+        // Whatever the method: one transfer is easily recorded once as InstaPay and once as a bank transfer
+        builder.HasIndex(p => p.ReferenceNumber).IsUnique().HasFilter("[ReferenceNumber] IS NOT NULL");
         builder.ToTable(t => t.HasCheckConstraint("CK_PlatformPayments_Amount", "[Amount] >= 0 AND [Months] BETWEEN 1 AND 12"));
     }
 }

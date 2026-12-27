@@ -74,10 +74,19 @@ public class PlanAppService : NabdaAppServiceBase, IPlanAppService
             plan.Id, NabdaFeatures.MaxReceptionists, input.MaxReceptionists.ToString(CultureInfo.InvariantCulture));
         await CurrentUnitOfWork.SaveChangesAsync();
 
-        return await ToDtoAsync(plan);
+        // The cache has the old limits until this transaction ends
+        return ToDto(plan, input.MaxBranches, input.MaxReceptionists);
     }
 
     private async Task<PlanDto> ToDtoAsync(SubscriptionPlan plan)
+    {
+        return ToDto(
+            plan,
+            await GetLimitAsync(plan, NabdaFeatures.MaxBranches, NabdaFeatureProvider.DefaultMaxBranches),
+            await GetLimitAsync(plan, NabdaFeatures.MaxReceptionists, NabdaFeatureProvider.DefaultMaxReceptionists));
+    }
+
+    private static PlanDto ToDto(SubscriptionPlan plan, int maxBranches, int maxReceptionists)
     {
         return new PlanDto
         {
@@ -85,10 +94,8 @@ public class PlanAppService : NabdaAppServiceBase, IPlanAppService
             NameAr = plan.NameAr,
             NameEn = plan.Name,
             MonthlyPrice = plan.MonthlyPrice,
-            MaxBranches = await GetLimitAsync(
-                plan, NabdaFeatures.MaxBranches, NabdaFeatureProvider.DefaultMaxBranches),
-            MaxReceptionists = await GetLimitAsync(
-                plan, NabdaFeatures.MaxReceptionists, NabdaFeatureProvider.DefaultMaxReceptionists),
+            MaxBranches = maxBranches,
+            MaxReceptionists = maxReceptionists,
             IsActive = plan.IsActive,
             SortOrder = plan.SortOrder
         };

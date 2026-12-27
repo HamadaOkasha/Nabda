@@ -83,14 +83,16 @@ public class PaymentInput
     [Range(0, (double)SubscriptionPlan.MaxPrice * PlatformPayment.MaxMonths)]
     public decimal Amount { get; set; }
 
-    public DateOnly PaidOn { get; set; }
+    /// <summary>The day in Egypt.</summary>
+    [Required]
+    public DateOnly? PaidOn { get; set; }
 
     /// <summary>Needed when less than the price was paid.</summary>
     [StringLength(PlatformPayment.MaxNoteLength)]
     [DisableAuditing] // It is on the payment
     public string Note { get; set; }
 
-    public PaymentDetails ToDetails() => new(Months, Method, ReferenceNumber, Amount, PaidOn, Note);
+    public PaymentDetails ToDetails() => new(Months, Method, ReferenceNumber, Amount, PaidOn.Value, Note);
 }
 
 public class ActivateClinicInput

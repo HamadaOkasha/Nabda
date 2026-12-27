@@ -140,6 +140,8 @@ These come from the plan for phases 8 and 9. None is needed for the trial.
 | What happens to branches above the limit of the chosen plan? | The oldest published ones stay active. The others are paused, not deleted |
 | Can a clinic change its plan when it renews? | Not yet. During the trial a renewal keeps the plan |
 | What may a suspended clinic do? | Sign in and read. No changes and no new bookings |
+| Who sets a receptionist's first password? | The doctor. The receptionist can change it after signing in |
+| What happens to a receptionist's phone number when it changes? | The doctor removes the account and creates a new one |
 
 ## Decided
 

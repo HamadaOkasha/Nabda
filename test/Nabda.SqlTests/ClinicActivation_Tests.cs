@@ -41,6 +41,9 @@ public class ClinicActivation_Tests : DoctorSqlTestBase
             new Setting(null, userId, LocalizationSettingNames.DefaultLanguage, "en")));
         var branches = await AddBranchesAsync(userId, true, true);
         await DeleteBranchAsync(userId, branches[1]);
+        var bystander = await PublishedDoctorAsync();
+        await AddBranchesAsync(bystander, true);
+        var bystanderId = (await DoctorAsync(bystander)).Id;
 
         await ActivateAsync(userId, await PlanAsync());
 
@@ -62,6 +65,8 @@ public class ClinicActivation_Tests : DoctorSqlTestBase
             (await context.Branches.IgnoreQueryFilters().Where(b => b.OwnerDoctorId == doctor.Id).ToListAsync())
                 .ShouldAllBe(b => b.TenantId == tenantId);
             (await context.Branches.SingleAsync()).Id.ShouldBe(branches[0]);
+            (await context.Branches.IgnoreQueryFilters().SingleAsync(b => b.OwnerDoctorId == bystanderId))
+                .TenantId.ShouldBeNull();
             (await context.DoctorSettings.CountAsync()).ShouldBe(1);
             var subscription = await context.Subscriptions.SingleAsync(s => s.TenantId == tenantId);
             subscription.State.ShouldBe(SubscriptionState.PendingApproval);
@@ -104,7 +109,12 @@ public class ClinicActivation_Tests : DoctorSqlTestBase
         var reference = "ref-" + Guid.NewGuid().ToString("N");
 
         var errors = await ParallelAsync(2, i => ErrorAsync(() => ActivateAsync(
-            doctors[i], planId, Cash() with { Method = PlatformPaymentMethod.InstaPay, ReferenceNumber = reference })));
+            doctors[i], planId, Cash() with
+            {
+                // The same transfer, recorded by two people in their own way
+                Method = i == 0 ? PlatformPaymentMethod.InstaPay : PlatformPaymentMethod.BankTransfer,
+                ReferenceNumber = i == 0 ? reference : " " + reference.ToUpperInvariant().Insert(6, " ")
+            })));
 
         errors.Single(e => e != null).ShouldBe(Text("PaymentReferenceUsed"));
         var refused = doctors[errors[0] == null ? 1 : 0];
@@ -135,6 +145,37 @@ public class ClinicActivation_Tests : DoctorSqlTestBase
     }
 
     [Fact]
+    public async Task A_Failure_After_The_Rows_Have_Moved_Should_Move_Them_Back()
+    {
+        var userId = await PublishedDoctorAsync();
+        var doctorId = (await DoctorAsync(userId)).Id;
+        await AddBranchesAsync(userId, true);
+        var planId = await PlanAsync(maxBranches: 4);
+        // The limit is read after the move
+        await InUnitOfWorkAsync(async () => (await (await ContextAsync()).EditionFeatureSettings
+            .SingleAsync(f => f.EditionId == planId && f.Name == NabdaFeatures.MaxBranches)).Value = "broken");
+
+        await Should.ThrowAsync<FormatException>(() => ActivateAsync(userId, planId));
+
+        (await UserAsync(userId)).TenantId.ShouldBeNull();
+        (await InUnitOfWorkAsync(async () => await (await ContextAsync()).Branches.IgnoreQueryFilters()
+            .SingleAsync(b => b.OwnerDoctorId == doctorId))).TenantId.ShouldBeNull();
+        await InUnitOfWorkAsync(async () =>
+            (await (await ContextAsync()).Subscriptions.CountAsync(s => s.PlanId == planId)).ShouldBe(0));
+    }
+
+    [Fact]
+    public async Task A_Suspended_Doctor_Should_Change_Nothing()
+    {
+        var userId = await PublishedDoctorAsync();
+        await Activation.SuspendAsync((await DoctorAsync(userId)).Id, "Complaint");
+
+        await ShouldBeRefusedAsync(() => UploadAsync(userId, DocumentType.SyndicateCard, "C-9"), "DoctorAccountNotActive");
+        await ShouldBeRefusedAsync(() => Resolve<DoctorProfileChangeManager>().RequestAsync(
+            userId, new ProfileChangeRequest("Other Name", null, null, null)), "DoctorAccountNotActive");
+    }
+
+    [Fact]
     public async Task Bad_Payments_Should_Be_Refused()
     {
         var userId = await PublishedDoctorAsync();
@@ -149,7 +190,8 @@ public class ClinicActivation_Tests : DoctorSqlTestBase
         await Refused(Cash() with { Method = PlatformPaymentMethod.Free }, "PaymentAmountInvalid");
         await Refused(Cash() with { Amount = Price - 1 }, "PaymentNoteRequired");
         await Refused(Cash() with { Months = 2 }, "PaymentNoteRequired");
-        await Refused(Cash() with { PaidOn = Today.AddDays(1) }, "PaymentDateInFuture");
+        await Refused(Cash() with { PaidOn = Today.AddDays(1) }, "PaymentDateInvalid");
+        await Refused(Cash() with { PaidOn = default }, "PaymentDateInvalid");
         await Refused(Cash() with { Method = PlatformPaymentMethod.Wallet, ReferenceNumber = " " }, "PaymentReferenceRequired");
 
         await ActivateAsync(userId, planId, Cash() with { Method = PlatformPaymentMethod.Free, Amount = 0, Note = "Trial" });

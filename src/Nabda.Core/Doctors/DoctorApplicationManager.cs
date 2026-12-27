@@ -107,9 +107,11 @@ public class DoctorApplicationManager : DomainService
     public Task<T> ChangeAsync<T>(long userId, Func<Doctor, DoctorApplication, Task<T>> change)
     {
         return RunLockedAsync(d => d.UserId == userId, (doctor, application) =>
-            application.Status == ApplicationStatus.LicenseReview
-                ? throw new UserFriendlyException(L("ApplicationUnderReview"))
-                : change(doctor, application));
+            doctor.AccountStatus != AccountStatus.Active
+                ? throw new UserFriendlyException(L("DoctorAccountNotActive"))
+                : application.Status == ApplicationStatus.LicenseReview
+                    ? throw new UserFriendlyException(L("ApplicationUnderReview"))
+                    : change(doctor, application));
     }
 
     /// <summary>

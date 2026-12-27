@@ -195,11 +195,12 @@
     <text name="DoctorMessage_SubscriptionRenewed" value="Nabda: your subscription was renewed and is valid until {0}." />
     <text name="PaymentMonthsOutOfRange" value="Choose from 1 to {0} months." />
     <text name="PaymentAmountInvalid" value="Enter the amount in pounds, with two decimals at most. Only free time has an amount of 0." />
-    <text name="PaymentDateInFuture" value="The payment date cannot be in the future." />
+    <text name="PaymentDateInvalid" value="Enter the day of the payment, within the last year." />
     <text name="PaymentReferenceRequired" value="Enter the reference number of the transfer." />
     <text name="PaymentReferenceUsed" value="A payment with this reference number is already recorded." />
     <text name="PaymentNoteRequired" value="Less than the price was paid. Write why this is accepted." />
     <text name="PlanNotAvailable" value="This plan is not on sale. Choose another one." />
+    <text name="ClinicCannotBeDeleted" value="This clinic belongs to a doctor and has payments. Suspend the doctor instead." />
     <text name="PlanNameTaken" value="Another plan has this name." />
     <text name="MaxReceptionists" value="Active receptionists" />
     <text name="StaffPhoneTaken" value="Someone in this clinic already uses this phone number." />

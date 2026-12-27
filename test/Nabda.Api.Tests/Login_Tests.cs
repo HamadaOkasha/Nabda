@@ -486,6 +486,12 @@ public class Login_Tests : ApiTestBase
             refused.IsSuccessStatusCode.ShouldBeFalse();
         }
 
+        // The person is told what is wrong, not that something failed inside
+        using (var refused = await CreateAsync("12345"))
+        {
+            (await refused.Content.ReadAsStringAsync()).ShouldContain("Enter a valid Egyptian mobile number.");
+        }
+
         using var created = await CreateAsync(phone);
         var tenantId = (await ResultAsync(created)).GetProperty("id").GetInt32();
 

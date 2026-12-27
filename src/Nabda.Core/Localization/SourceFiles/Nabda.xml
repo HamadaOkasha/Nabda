@@ -8,8 +8,10 @@
     <text name="UserEmailIsNotConfirmedAndCanNotLogin">Your email address is not confirmed. You can not login.</text>
     <text name="UserLockedOutMessage">The user account has been locked out. Please try again later.</text>
     <text name="TenancyName" value="Doctor's short name" />
+    <text name="TenancyNameHint" value="2 to 64 English letters, digits, - or _, starting with a letter" />
     <text name="UserNameOrEmail" value="User name or email" />
     <text name="Password" value="Password" />
+    <text name="PasswordLengthHint" value="8 to 32 characters" />
     <text name="ResetPassword" value="Reset Password" />
     <text name="UpdatePassword" value="Update Password" />
     <text name="RememberMe" value="Remember me" />
@@ -50,6 +52,7 @@
     <text name="EditTenant">Edit doctor</text>
     <text name="EditUser">Edit user</text>
     <text name="ThisFieldIsRequired">This field is required</text>
+    <text name="CheckEnteredData" value="Please check the data you entered" />
     <text name="Permissions">Permissions</text>
     <text name="RoleDescription">Role description</text>
     <text name="Create">Create</text>

@@ -8,8 +8,10 @@
     <text name="UserEmailIsNotConfirmedAndCanNotLogin" value="لم يتم تأكيد بريدك الإلكتروني، ولا يمكنك تسجيل الدخول." />
     <text name="UserLockedOutMessage" value="تم قفل حساب المستخدم. يرجى المحاولة لاحقًا." />
     <text name="TenancyName" value="المعرّف المختصر للطبيب" />
+    <text name="TenancyNameHint" value="من 2 إلى 64 حرفًا من الحروف الإنجليزية أو الأرقام أو - أو _، ويبدأ بحرف" />
     <text name="UserNameOrEmail" value="اسم المستخدم أو البريد الإلكتروني" />
     <text name="Password" value="كلمة المرور" />
+    <text name="PasswordLengthHint" value="من 8 إلى 32 حرفًا" />
     <text name="ResetPassword" value="إعادة تعيين كلمة المرور" />
     <text name="UpdatePassword" value="تغيير كلمة المرور" />
     <text name="RememberMe" value="تذكرني" />
@@ -50,6 +52,7 @@
     <text name="EditTenant" value="تعديل بيانات الطبيب" />
     <text name="EditUser" value="تعديل المستخدم" />
     <text name="ThisFieldIsRequired" value="هذا الحقل مطلوب" />
+    <text name="CheckEnteredData" value="يرجى مراجعة البيانات المدخلة" />
     <text name="Permissions" value="الصلاحيات" />
     <text name="RoleDescription" value="وصف الدور" />
     <text name="Create" value="إضافة" />

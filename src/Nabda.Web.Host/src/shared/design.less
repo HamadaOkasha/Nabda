@@ -456,6 +456,12 @@ label:not(.form-check-label):not(.custom-file-label) {
 .form-control.is-invalid:focus {
     box-shadow: 0 0 0 3px fade(@danger, 28%);
 }
+// Sign-in fields have no label to carry the star of a required field
+.login-card-body .form-group.required .input-group-text:after {
+    color: #d00;
+    content: '*';
+    margin-inline-start: 3px;
+}
 .login-card-body .input-group .input-group-text {
     border-start-end-radius: @radius;
     border-end-end-radius: @radius;

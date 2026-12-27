@@ -1,7 +1,7 @@
 ﻿<div [@routerTransition]>
     <h4 class="auth-title">{{ 'LogIn' | localize }}</h4>
-    <form novalidate autocomplete="off" #loginForm="ngForm" (ngSubmit)="login()">
-        <div class="form-group">
+    <form novalidate autocomplete="off" (validSubmit)="login()">
+        <div class="form-group required">
             <div class="input-group">
                 <input
                     type="text"
@@ -10,7 +10,7 @@
                     [(ngModel)]="authService.authenticateModel.userNameOrEmailAddress"
                     [placeholder]="'UserNameOrEmail' | localize"
                     required
-                    maxlength="256"
+                    maxChars="256"
                     #userNameOrEmailAddressModel="ngModel"
                     #userNameOrEmailAddressEl />
                 <div class="input-group-append">
@@ -23,7 +23,7 @@
                 [control]="userNameOrEmailAddressModel"
                 [controlEl]="userNameOrEmailAddressEl"></abp-validation-summary>
         </div>
-        <div class="form-group">
+        <div class="form-group required">
             <div class="input-group">
                 <input
                     type="password"
@@ -32,7 +32,7 @@
                     [(ngModel)]="authService.authenticateModel.password"
                     [placeholder]="'Password' | localize"
                     required
-                    maxlength="32"
+                    maxChars="32"
                     #passwordModel="ngModel"
                     #passwordEl />
                 <div class="input-group-append">
@@ -60,7 +60,7 @@
             <button
                 type="submit"
                 class="btn btn-primary btn-block"
-                [disabled]="!loginForm.form.valid || submitting"
+                [disabled]="submitting"
                 [attr.aria-busy]="submitting">
                 @if (submitting) {
                     <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>

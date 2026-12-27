@@ -1,6 +1,8 @@
-import { Directive, forwardRef, Attribute } from '@angular/core';
-import { Validator, AbstractControl, NG_VALIDATORS } from '@angular/forms';
+import { Attribute, Directive, forwardRef, OnDestroy } from '@angular/core';
+import { AbstractControl, NG_VALIDATORS, ValidationErrors, Validator } from '@angular/forms';
+import { Subscription } from 'rxjs';
 
+/** For the confirming field: `validateEqual` names the field it must repeat. */
 @Directive({
     selector:
         // tslint:disable-next-line:directive-selector
@@ -14,46 +16,20 @@ import { Validator, AbstractControl, NG_VALIDATORS } from '@angular/forms';
     ],
     standalone: true,
 })
-export class EqualValidator implements Validator {
-    constructor(
-        @Attribute('validateEqual') public validateEqual: string,
-        @Attribute('reverse') public reverse: string
-    ) {}
+export class EqualValidator implements Validator, OnDestroy {
+    private changes: Subscription;
 
-    private get isReverse() {
-        if (!this.reverse) {
-            return false;
-        }
-        return this.reverse === 'true' ? true : false;
+    constructor(@Attribute('validateEqual') public validateEqual: string) {}
+
+    validate(control: AbstractControl): ValidationErrors | null {
+        const other = control.root.get(this.validateEqual);
+        // The other field may change after this one was filled in
+        this.changes ??= other?.valueChanges.subscribe(() => control.updateValueAndValidity());
+
+        return other && control.value !== other.value ? { validateEqual: true } : null;
     }
 
-    validate(control: AbstractControl): { [key: string]: any } {
-        // self value
-        const value = control.value;
-
-        // second control
-        const control2 = control.root.get(this.validateEqual);
-
-        // value not equal
-        if (control2 && value !== control2.value && !this.isReverse) {
-            return {
-                validateEqual: true,
-            };
-        }
-
-        // value equal and reverse
-        if (control2 && value === control2.value && this.isReverse) {
-            delete control2.errors['validateEqual'];
-            if (!Object.keys(control2.errors).length) {
-                control2.setErrors(null);
-            }
-        }
-
-        // value not equal and reverse
-        if (control2 && value !== control2.value && this.isReverse) {
-            control2.setErrors({ validateEqual: true });
-        }
-
-        return null;
+    ngOnDestroy(): void {
+        this.changes?.unsubscribe();
     }
 }

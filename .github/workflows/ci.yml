@@ -94,6 +94,8 @@ jobs:
       # Without the prettier package the lint hangs instead of failing, hence the short limit
       - run: yarn lint
         timeout-minutes: 5
+      - name: Every form validates the same way
+        run: yarn check:forms
       - run: yarn ng build --configuration production
       - name: The committed right-to-left style sheet matches AdminLTE
         run: yarn rtl:css && git diff --exit-code -- src/assets/css

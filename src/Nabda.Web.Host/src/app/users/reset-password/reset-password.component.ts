@@ -2,23 +2,16 @@ import { Component, OnInit, Injector, ChangeDetectorRef } from '@angular/core';
 import { AppComponentBase } from '@shared/app-component-base';
 import { UserServiceProxy, ResetPasswordDto } from '@shared/service-proxies/service-proxies';
 import { BsModalRef } from 'ngx-bootstrap/modal';
-import { FormsModule } from '@angular/forms';
 import { AbpModalHeaderComponent } from '../../../shared/components/modal/abp-modal-header.component';
-import { AbpValidationSummaryComponent } from '../../../shared/components/validation/abp-validation.summary.component';
 import { AbpModalFooterComponent } from '../../../shared/components/modal/abp-modal-footer.component';
 import { LocalizePipe } from '@shared/pipes/localize.pipe';
+import { FORM_IMPORTS } from '@shared/forms/form-imports';
 
 @Component({
     selector: 'app-reset-password',
     templateUrl: './reset-password.component.html',
     standalone: true,
-    imports: [
-        FormsModule,
-        AbpModalHeaderComponent,
-        AbpValidationSummaryComponent,
-        AbpModalFooterComponent,
-        LocalizePipe,
-    ],
+    imports: [...FORM_IMPORTS, AbpModalHeaderComponent, AbpModalFooterComponent, LocalizePipe],
 })
 export class ResetPasswordDialogComponent extends AppComponentBase implements OnInit {
     public isLoading = false;

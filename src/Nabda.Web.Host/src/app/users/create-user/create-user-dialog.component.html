@@ -1,4 +1,4 @@
-<form class="form-horizontal" autocomplete="off" #createUserModal="ngForm" (ngSubmit)="save()">
+<form class="form-horizontal" autocomplete="off" (validSubmit)="save()">
     <abp-modal-header [title]="'CreateNewUser' | localize" (onCloseClick)="bsModalRef.hide()"></abp-modal-header>
     <div class="modal-body">
         @if (loading) {
@@ -20,7 +20,7 @@
                                 name="name"
                                 id="name"
                                 required
-                                maxlength="64"
+                                maxChars="64"
                                 [(ngModel)]="user.name"
                                 #nameModel="ngModel"
                                 #nameEl />
@@ -38,7 +38,7 @@
                                 name="surname"
                                 id="surname"
                                 required
-                                maxlength="64"
+                                maxChars="64"
                                 [(ngModel)]="user.surname"
                                 #surnameModel="ngModel"
                                 #surnameEl />
@@ -59,7 +59,7 @@
                                 id="userName"
                                 required
                                 minlength="2"
-                                maxlength="256"
+                                maxChars="256"
                                 [(ngModel)]="user.userName"
                                 #userNameModel="ngModel"
                                 #userNameEl />
@@ -80,15 +80,17 @@
                                 id="password"
                                 required
                                 minlength="8"
-                                maxlength="32"
-                                validateEqual="confirmPassword"
-                                reverse="true"
+                                maxChars="32"
+                                aria-describedby="passwordHint"
                                 [(ngModel)]="user.password"
                                 #passwordModel="ngModel"
                                 #passwordEl />
                             <abp-validation-summary
                                 [control]="passwordModel"
                                 [controlEl]="passwordEl"></abp-validation-summary>
+                            <small id="passwordHint" class="form-text text-muted">
+                                {{ 'PasswordLengthHint' | localize }}
+                            </small>
                         </div>
                     </div>
                     <div class="form-group row required">
@@ -103,9 +105,8 @@
                                 id="confirmPassword"
                                 required
                                 minlength="8"
-                                maxlength="32"
+                                maxChars="32"
                                 validateEqual="password"
-                                reverse="false"
                                 ngModel
                                 #confirmPasswordModel="ngModel"
                                 #confirmPasswordEl />
@@ -126,8 +127,8 @@
                                 name="emailAddress"
                                 id="emailAddress"
                                 required
-                                maxlength="256"
-                                pattern="^\w+([\.-]?\w+)*@\w+([\.-]?\w+)*(\.\w{1,})+$"
+                                maxChars="256"
+                                emailFormat
                                 [(ngModel)]="user.emailAddress"
                                 #emailAddressModel="ngModel"
                                 #emailAddressEl />
@@ -178,6 +179,6 @@
     <abp-modal-footer
         [cancelDisabled]="saving"
         [saving]="saving"
-        [saveDisabled]="!createUserModal.form.valid || saving || loading"
+        [saveDisabled]="loading"
         (onCancelClick)="bsModalRef.hide()"></abp-modal-footer>
 </form>

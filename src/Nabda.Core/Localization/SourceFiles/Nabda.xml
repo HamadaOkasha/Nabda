@@ -153,7 +153,7 @@
     <text name="DocumentNumberTooLong" value="The number cannot be longer than {0} characters." />
     <text name="DocumentExpiryDateRequired" value="Enter the expiry date of the document." />
     <text name="DocumentAlreadyExpired" value="This document has already expired." />
-    <text name="TooManyUploads" value="You have uploaded too many files. Please contact support." />
+    <text name="TooManyUploads" value="You have uploaded too many files this month. Try again in a few days." />
     <text name="LicenseNumberTaken" value="This licence number is used by another doctor. If it is yours, please contact support." />
     <text name="PublishRequirement_FullName" value="Your name" />
     <text name="PublishRequirement_Specialty" value="An available specialty" />

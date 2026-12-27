@@ -129,10 +129,13 @@ public class DoctorRegistrationManager : DomainService
     {
         var userName = _userManager.NormalizeName(GetUserName(phone));
 
-        // A deleted account keeps its phone: registering again must not give the name to a new one.
-        using (UnitOfWorkManager.Current.DisableFilter(AbpDataFilters.SoftDelete))
+        // A deleted account keeps its phone: registering again must not give the name to a new one. A doctor's account
+        // can be in a clinic, under another user name. Receptionists and patients may register as doctors.
+        using (UnitOfWorkManager.Current.DisableFilter(AbpDataFilters.SoftDelete, AbpDataFilters.MayHaveTenant))
         {
-            if (await _users.GetAll().AnyAsync(u => u.TenantId == null && u.NormalizedUserName == userName))
+            if (await _users.GetAll().AnyAsync(u =>
+                    (u.TenantId == null && u.NormalizedUserName == userName) ||
+                    (u.PhoneNumber == phone && (u.UserType == UserType.Applicant || u.UserType == UserType.Doctor))))
             {
                 throw new UserFriendlyException(L("DoctorAlreadyRegistered"));
             }

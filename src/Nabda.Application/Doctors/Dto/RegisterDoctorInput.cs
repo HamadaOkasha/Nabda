@@ -6,6 +6,9 @@ namespace Nabda.Doctors.Dto;
 
 public class RegisterDoctorInput
 {
+    // An empty form field is no address, which [EmailAddress] would refuse
+    private string _contactEmail;
+
     [Required]
     [StringLength(64)]
     public string Proof { get; set; }
@@ -23,5 +26,9 @@ public class RegisterDoctorInput
 
     [EmailAddress]
     [StringLength(Doctor.MaxEmailLength)]
-    public string ContactEmail { get; set; }
+    public string ContactEmail
+    {
+        get => _contactEmail;
+        set => _contactEmail = string.IsNullOrWhiteSpace(value) ? null : value.Trim();
+    }
 }

@@ -4,6 +4,9 @@ namespace Nabda.Doctors.Dto;
 
 public class UpdateDoctorProfileInput
 {
+    // An empty form field is no address, which [EmailAddress] would refuse
+    private string _contactEmail;
+
     [Required]
     [StringLength(Doctor.MaxNameLength)]
     public string FullName { get; set; }
@@ -24,5 +27,9 @@ public class UpdateDoctorProfileInput
 
     [EmailAddress]
     [StringLength(Doctor.MaxEmailLength)]
-    public string ContactEmail { get; set; }
+    public string ContactEmail
+    {
+        get => _contactEmail;
+        set => _contactEmail = string.IsNullOrWhiteSpace(value) ? null : value.Trim();
+    }
 }

@@ -118,6 +118,30 @@ public class DoctorRegistration_Tests : NabdaSqlTestBase, IAsyncLifetime
         (await CountAccountsAsync()).ShouldBe(1);
     }
 
+    [Theory]
+    [InlineData(UserType.Doctor, true)]
+    [InlineData(UserType.Receptionist, false)]
+    public async Task A_Phone_In_A_Clinic_Should_Be_Refused_Only_For_Its_Doctor(UserType type, bool refused)
+    {
+        await InUnitOfWorkAsync(() =>
+        {
+            var user = NewHostUser("c" + _phoneNumber.Substring(1), type);
+            user.TenantId = 987654;
+            user.PhoneNumber = _phoneNumber;
+            return Resolve<IRepository<User, long>>().InsertAndGetIdAsync(user);
+        });
+
+        var proof = await ProofAsync();
+        if (refused)
+        {
+            await ShouldBeRefusedAsync(proof, "DoctorAlreadyRegistered");
+        }
+        else
+        {
+            (await RegisterAsync(proof)).TenantId.ShouldBeNull();
+        }
+    }
+
     [Fact]
     public async Task A_Patient_Should_Be_Able_To_Register_As_A_Doctor()
     {

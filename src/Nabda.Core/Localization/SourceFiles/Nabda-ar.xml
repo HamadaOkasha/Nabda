@@ -153,7 +153,7 @@
     <text name="DocumentNumberTooLong" value="يجب ألا يزيد الرقم على {0} حرفًا." />
     <text name="DocumentExpiryDateRequired" value="أدخل تاريخ انتهاء المستند." />
     <text name="DocumentAlreadyExpired" value="هذا المستند منتهي الصلاحية." />
-    <text name="TooManyUploads" value="رفعت عددًا كبيرًا من الملفات. يرجى التواصل مع الدعم." />
+    <text name="TooManyUploads" value="رفعت عددًا كبيرًا من الملفات هذا الشهر. حاول مرة أخرى بعد عدة أيام." />
     <text name="LicenseNumberTaken" value="رقم الترخيص هذا مستخدم لدى طبيب آخر. إذا كان رقمك، يرجى التواصل مع الدعم." />
     <text name="PublishRequirement_FullName" value="اسمك" />
     <text name="PublishRequirement_Specialty" value="تخصص متاح" />

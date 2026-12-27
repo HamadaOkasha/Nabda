@@ -36,7 +36,7 @@ public class SourceCode_Tests
 
     private static readonly (string File, string Call, string Reason)[] AllowedBypasses =
     {
-        ("Nabda.Core/Doctors/DoctorRegistrationManager.cs", "DisableFilter", "A deleted host account, which has no clinic data, must still block registering its phone again"),
+        ("Nabda.Core/Doctors/DoctorRegistrationManager.cs", "DisableFilter", "A doctor's account, also a deleted one or one in a clinic, must block registering its phone again; only that it exists is told"),
         ("Nabda.Core/Authorization/Login/PasswordLoginManager.cs", "DisableFilter", "A login finds the accounts of a phone number in every clinic, before anyone is signed in"),
         ("Nabda.Core/Authorization/Login/PasswordResetManager.cs", "DisableFilter", "A reset finds the accounts of a proven phone number in every clinic, before anyone is signed in"),
         ("Nabda.Core/Authorization/Login/LoginTicketManager.cs", "ExecuteUpdate", "A login ticket, platform data, is consumed in one statement so that it works only once"),

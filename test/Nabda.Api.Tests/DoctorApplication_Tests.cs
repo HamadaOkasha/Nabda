@@ -209,14 +209,20 @@ public class DoctorApplication_Tests : ApiTestBase
             { new StringContent(((int)type).ToString()), "type" },
             { new ByteArrayContent(Encoding.ASCII.GetBytes("%PDF-1.7\n%%EOF")), "file", "a.pdf" }
         };
+        // Read in the language of the request, Arabic: the day and month must not change places
+        var expiryDate = DateTime.UtcNow.AddYears(1).ToString("yyyy") + "-03-04";
         if (number != null)
         {
             form.Add(new StringContent(number), "number");
-            form.Add(new StringContent(DateTime.UtcNow.AddYears(1).ToString("yyyy-MM-dd")), "expiryDate");
+            form.Add(new StringContent(expiryDate), "expiryDate");
         }
 
         var document = await ResultAsync(await SendAsync(HttpMethod.Post, "/api/DoctorUpload/Document", token, form));
         document.GetProperty("number").GetString().ShouldBe(number);
+        if (number != null)
+        {
+            document.GetProperty("expiryDate").GetString().ShouldStartWith(expiryDate);
+        }
 
         return document.GetProperty("fileId").GetString();
     }

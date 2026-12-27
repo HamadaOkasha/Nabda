@@ -12,6 +12,7 @@
     <RootNamespace>Nabda</RootNamespace>
   </PropertyGroup>
   <ItemGroup>
+    <EmbeddedResource Include="Doctors\Agreements\*.txt" />
     <EmbeddedResource Include="Localization\SourceFiles\*.xml;Localization\AbpExtensions\*.xml" Exclude="bin\**;obj\**;**\*.xproj;packages\**;@(EmbeddedResource)" />
   </ItemGroup>
   <ItemGroup>

@@ -34,6 +34,7 @@ namespace Nabda.Web.Host.Startup
                 CreatePathLimiter(configuration, "TokenAuth", path => path.StartsWithSegments("/api/TokenAuth") && !IsSessionPath(path)),
                 CreatePathLimiter(configuration, "PasswordReset", path => path.StartsWithSegments("/api/PasswordReset")),
                 CreatePathLimiter(configuration, "ChangePassword", path => path.StartsWithSegments("/api/services/app/Profile/ChangePassword")),
+                CreatePathLimiter(configuration, "DoctorRegistration", path => path.StartsWithSegments("/api/services/app/DoctorRegistration")),
                 CreateGlobalLimiter(configuration)
             };
 

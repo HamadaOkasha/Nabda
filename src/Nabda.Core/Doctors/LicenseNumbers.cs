@@ -1,3 +1,4 @@
+using Microsoft.EntityFrameworkCore;
 using Nabda.Text;
 using System.Linq;
 
@@ -6,6 +7,12 @@ namespace Nabda.Doctors;
 public static class LicenseNumbers
 {
     public const int MaxLength = 32;
+
+    /// <summary>True if saving was refused because another doctor has the number.</summary>
+    public static bool IsTaken(DbUpdateException exception)
+    {
+        return exception.InnerException?.Message.Contains("IX_Doctors_LicenseNumber") == true;
+    }
 
     /// <summary>
     /// The form in which a licence number is stored and compared, so that one licence cannot be claimed twice by

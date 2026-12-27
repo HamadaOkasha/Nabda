@@ -117,6 +117,7 @@ These settings are in `src/Nabda.Web.Host/appsettings.json`. Override them with 
 | `RateLimiting:TokenAuth` | 10 per 60 s | Requests to `/api/TokenAuth` per client IP. |
 | `RateLimiting:PasswordReset` | 10 per 60 s | Requests to `/api/PasswordReset` per client IP. |
 | `RateLimiting:ChangePassword` | 10 per 60 s | Requests to `/api/services/app/Profile/ChangePassword` per client IP. |
+| `RateLimiting:DoctorRegistration` | 20 per 60 s | Requests to `/api/services/app/DoctorRegistration` (anonymous) per client IP. Sending a code also has the OTP limits, and needs a CAPTCHA verifier: outside Development it is refused until a provider is added. |
 
 For the IP limits, an IPv6 client is its /64 prefix. Behind a proxy that terminates TLS, set `App:KnownProxies`. Without it, requests are redirected in a loop, and all callers share the proxy's IP limit.
 

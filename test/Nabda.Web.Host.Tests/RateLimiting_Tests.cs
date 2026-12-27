@@ -12,6 +12,7 @@ public class RateLimiting_Tests
     [InlineData(Login)]
     [InlineData("/api/PasswordReset/RequestCode")]
     [InlineData("/api/services/app/Profile/ChangePassword")]
+    [InlineData("/api/services/app/DoctorRegistration/SendOtp")]
     public async Task Should_Reject_With_Retry_After_Over_The_Limit(string path)
     {
         using var host = await PipelineTestHost.StartAsync();

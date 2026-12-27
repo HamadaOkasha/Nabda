@@ -141,7 +141,6 @@
     <text name="BackToLogin" value="العودة إلى تسجيل الدخول" />
     <text name="Unlock" value="إلغاء القفل" />
     <text name="UserUnlocked" value="يمكن لـ {0} تسجيل الدخول من جديد." />
-    <text name="PasswordResetUnavailable" value="استعادة كلمة المرور غير متاحة حالياً." />
     <text name="OtpLimitReached" value="تم طلب رموز كثيرة. حاول مرة أخرى لاحقاً." />
     <text name="PasswordResetCodeRejected" value="الرمز غير صحيح أو انتهت صلاحيته." />
     <text name="PasswordResetSmsRefused" value="لا يمكن إرسال هذا الرمز برسالة نصية الآن. استخدم الرمز الذي وصلك أو اطلب رمزًا جديدًا." />
@@ -151,6 +150,29 @@
     <text name="DoctorDocumentStatusChangeNotAllowed" value="هذه الخطوة غير مسموح بها في حالة المستند الحالية." />
     <text name="RejectReasonRequired" value="سبب الرفض مطلوب." />
     <text name="ReasonTooLong" value="يجب ألا يزيد السبب على {0} حرفًا." />
+    <text name="CaptchaNotAccepted" value="تعذّر التأكد من أنك لست برنامجًا آليًا. حاول مرة أخرى لاحقًا." />
+    <text name="CodeNotAccepted" value="الرمز غير صحيح أو لم يعد صالحًا." />
+    <text name="RegistrationProofNotAccepted" value="انتهت صلاحية التحقق من الهاتف أو تم استخدامه. إذا كنت قد سجّلت بالفعل فسجّل الدخول، وإلا فاطلب رمزًا جديدًا." />
+    <text name="DoctorAlreadyRegistered" value="رقم الهاتف هذا مسجّل بالفعل كطبيب. يرجى تسجيل الدخول." />
+    <text name="SpecialtyNotAvailable" value="هذا التخصص غير متاح." />
+    <text name="NameTooLong" value="يجب ألا يزيد الاسم على {0} حرفًا." />
+    <text name="ApplicationUnderReview" value="طلبك قيد المراجعة ولا يمكن تعديله الآن." />
+    <text name="ProfileChangeNeedsReview" value="بعد النشر، يحتاج تغيير الاسم أو التخصص أو اللقب إلى مراجعة." />
+    <text name="AgreementHasChanged" value="تغيّرت الاتفاقية. يرجى قراءتها مرة أخرى." />
+    <text name="DocumentTypeRequired" value="اختر نوع المستند." />
+    <text name="DocumentNumberRequired" value="أدخل الرقم المكتوب على المستند." />
+    <text name="DocumentNumberTooLong" value="يجب ألا يزيد الرقم على {0} حرفًا." />
+    <text name="DocumentExpiryDateRequired" value="أدخل تاريخ انتهاء المستند." />
+    <text name="DocumentAlreadyExpired" value="هذا المستند منتهي الصلاحية." />
+    <text name="TooManyUploads" value="رفعت عددًا كبيرًا من الملفات هذا الشهر. حاول مرة أخرى بعد عدة أيام." />
+    <text name="LicenseNumberTaken" value="رقم الترخيص هذا مستخدم لدى طبيب آخر. إذا كان رقمك، يرجى التواصل مع الدعم." />
+    <text name="PublishRequirement_FullName" value="اسمك" />
+    <text name="PublishRequirement_Specialty" value="تخصص متاح" />
+    <text name="PublishRequirement_PracticeLicense" value="ترخيص مزاولة المهنة ساري، برقمه وتاريخ انتهائه" />
+    <text name="PublishRequirement_SyndicateCard" value="كارنيه النقابة ساري، برقمه وتاريخ انتهائه" />
+    <text name="PublishRequirement_GraduationCertificate" value="شهادة التخرج" />
+    <text name="PublishRequirement_DataProcessingAgreement" value="الموافقة على اتفاقية معالجة البيانات" />
+    <text name="PublishRequirement_PublishedBranch" value="فرع منشور ومتاح للحجز" />
     <text name="ClinicSetupAccessDenied" value="غير مسموح لك بتنفيذ هذا الإجراء." />
     <text name="BookingSlotTaken">هذا الموعد حُجز للتو. من فضلك اختر موعداً آخر.</text>
     <text name="BookingTryAgain">تعذّر إتمام الحجز الآن. من فضلك حاول مرة أخرى.</text>

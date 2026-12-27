@@ -50,7 +50,6 @@ namespace Nabda.Web.Host.Startup
             AuthConfigurer.Configure(services, _appConfiguration);
 
             services.AddSignalR();
-            services.AddSingleton<IPasswordResetGuard, DevelopmentOnlyPasswordResetGuard>();
 
             // Configure CORS for angular2 UI
             var loginOptions = LoginOptions.Create(_appConfiguration, _hostingEnvironment.IsDevelopment());

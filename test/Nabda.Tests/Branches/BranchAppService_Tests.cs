@@ -368,7 +368,7 @@ public class BranchAppService_Tests : ClinicSetupTestBase
     private async Task<bool> HasPublishedBranchAsync(int doctorId)
     {
         using var unitOfWork = Resolve<IUnitOfWorkManager>().Begin();
-        var result = await Resolve<BranchManager>().HasPublishedBranchAsync(doctorId);
+        var result = await Resolve<Nabda.Doctors.IPublishedBranchCheck>().HasPublishedBranchAsync(doctorId);
         await unitOfWork.CompleteAsync();
 
         return result;

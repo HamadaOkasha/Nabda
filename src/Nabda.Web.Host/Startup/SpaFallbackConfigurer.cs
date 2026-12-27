@@ -17,6 +17,7 @@ namespace Nabda.Web.Host.Startup
 
                 var path = context.Request.Path.Value;
                 if (context.Response.StatusCode == 404
+                    && !context.Response.HasStarted // An answer already on its way stays as it is
                     && !Path.HasExtension(path)
                     && !path.StartsWith("/api/services", StringComparison.InvariantCultureIgnoreCase)
                     && !context.Request.Path.StartsWithSegments("/api/files"))

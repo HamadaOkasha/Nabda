@@ -32,7 +32,7 @@ public abstract class FileStorage_TestBase : NabdaTestBase
     }
 
     protected async Task<StoredFile> SaveAsync(
-        byte[] content, FileCategory category = FileCategory.DoctorDocument, int? tenantId = null)
+        byte[] content, FileCategory category = FileCategory.ClinicReceipt, int? tenantId = null)
     {
         return await Manager.SaveAsync(new MemoryStream(content), category, new StoredFileOwner { TenantId = tenantId });
     }

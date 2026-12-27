@@ -141,7 +141,6 @@
     <text name="BackToLogin" value="Back to sign in" />
     <text name="Unlock" value="Unlock" />
     <text name="UserUnlocked" value="{0} can sign in again." />
-    <text name="PasswordResetUnavailable" value="Password reset is not available yet." />
     <text name="OtpLimitReached" value="Too many codes were requested. Try again later." />
     <text name="PasswordResetCodeRejected" value="The code is wrong or has expired." />
     <text name="PasswordResetSmsRefused" value="This code cannot be sent by SMS now. Use the code you received, or ask for a new one." />
@@ -151,6 +150,29 @@
     <text name="DoctorDocumentStatusChangeNotAllowed" value="This step is not allowed in the current state of the document." />
     <text name="RejectReasonRequired" value="A reason for the rejection is required." />
     <text name="ReasonTooLong" value="The reason cannot be longer than {0} characters." />
+    <text name="CaptchaNotAccepted" value="We could not confirm that you are not a robot. Please try again later." />
+    <text name="CodeNotAccepted" value="The code is wrong or no longer valid." />
+    <text name="RegistrationProofNotAccepted" value="The phone verification has expired or was already used. If you already registered, sign in. Otherwise ask for a new code." />
+    <text name="DoctorAlreadyRegistered" value="This phone number is already registered as a doctor. Please sign in." />
+    <text name="SpecialtyNotAvailable" value="This specialty is not available." />
+    <text name="NameTooLong" value="The name cannot be longer than {0} characters." />
+    <text name="ApplicationUnderReview" value="Your request is being reviewed and cannot be changed now." />
+    <text name="ProfileChangeNeedsReview" value="After publishing, changing the name, specialty or title needs a review." />
+    <text name="AgreementHasChanged" value="The agreement has changed. Please read it again." />
+    <text name="DocumentTypeRequired" value="Choose the type of the document." />
+    <text name="DocumentNumberRequired" value="Enter the number written on the document." />
+    <text name="DocumentNumberTooLong" value="The number cannot be longer than {0} characters." />
+    <text name="DocumentExpiryDateRequired" value="Enter the expiry date of the document." />
+    <text name="DocumentAlreadyExpired" value="This document has already expired." />
+    <text name="TooManyUploads" value="You have uploaded too many files this month. Try again in a few days." />
+    <text name="LicenseNumberTaken" value="This licence number is used by another doctor. If it is yours, please contact support." />
+    <text name="PublishRequirement_FullName" value="Your name" />
+    <text name="PublishRequirement_Specialty" value="An available specialty" />
+    <text name="PublishRequirement_PracticeLicense" value="A valid practice licence, with its number and expiry date" />
+    <text name="PublishRequirement_SyndicateCard" value="A valid syndicate card, with its number and expiry date" />
+    <text name="PublishRequirement_GraduationCertificate" value="Your graduation certificate" />
+    <text name="PublishRequirement_DataProcessingAgreement" value="Accepting the data processing agreement" />
+    <text name="PublishRequirement_PublishedBranch" value="A branch that is published and active" />
     <text name="ClinicSetupAccessDenied" value="You are not allowed to do this." />
     <text name="BookingSlotTaken">That time has just been booked. Please choose another one.</text>
     <text name="BookingTryAgain">The booking could not be completed just now. Please try again.</text>

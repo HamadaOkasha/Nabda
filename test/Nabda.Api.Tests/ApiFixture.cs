@@ -1,3 +1,4 @@
+using Nabda.Captcha;
 using Abp.AspNetCore.Dependency;
 using Abp.Configuration;
 using Abp.Dependency;
@@ -14,12 +15,15 @@ using Microsoft.Data.SqlClient;
 using Microsoft.Extensions.DependencyInjection;
 using Nabda.Authorization.Users;
 using Nabda.Data;
+using Nabda.Doctors;
+using Nabda.Notifications;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.Hosting;
 using Nabda.SqlTests;
 using Nabda.Web.Host.Startup;
 using System;
+using System.Threading;
 using System.Collections.Generic;
 using System.IO;
 using System.Net.Http;
@@ -28,10 +32,16 @@ using Xunit;
 
 namespace Nabda.Api.Tests;
 
-/// <summary>Stands in for the doctor profiles, for any account type, so that the token code decides who gets one.</summary>
+/// <summary>
+/// The real lookup, with a stand-in for accounts without a doctor profile, of any type, so that the token code
+/// decides who gets one.
+/// </summary>
 public class UserIdAsDoctorId : IDoctorIdLookup
 {
-    public Task<int?> FindAsync(User user) => Task.FromResult<int?>((int)user.Id);
+    public async Task<int?> FindAsync(User user)
+    {
+        return await IocManager.Instance.Resolve<DoctorIdLookup>().FindAsync(user) ?? (int)user.Id;
+    }
 }
 
 /// <summary>
@@ -98,21 +108,23 @@ public class PublicPageProbe : IPageFilter
     }
 }
 
-/// <summary>The real guard, unless a test allows codes: outside Development it refuses them all.</summary>
-public class SwitchablePasswordResetGuard : IPasswordResetGuard
+/// <summary>Stands for the branches of phase 5.</summary>
+public class EveryDoctorHasABranch : IPublishedBranchCheck
 {
-    private readonly DevelopmentOnlyPasswordResetGuard _real;
+    public Task<bool> HasPublishedBranchAsync(int doctorId) => Task.FromResult(true);
+}
 
-    public SwitchablePasswordResetGuard(IWebHostEnvironment environment)
+/// <summary>Accepts every token unless a test says otherwise. Null stands for a server with no provider.</summary>
+public class SwitchableCaptchaVerifier : ICaptchaVerifier
+{
+    private readonly MissingCaptchaVerifier _real = new();
+
+    public Func<string, bool> Accepts { get; set; } = _ => true;
+
+    public Task<bool> VerifyAsync(string token)
     {
-        _real = new DevelopmentOnlyPasswordResetGuard(environment);
-    }
-
-    public bool AllowAll { get; set; } = true;
-
-    public Task<bool> AllowsAsync(string captchaToken)
-    {
-        return AllowAll ? Task.FromResult(true) : _real.AllowsAsync(captchaToken);
+        var accepts = Accepts;
+        return accepts == null ? _real.VerifyAsync(token) : Task.FromResult(accepts(token));
     }
 }
 
@@ -148,6 +160,8 @@ public sealed class ApiFixture : IAsyncLifetime
     public TestServer Server => _host.GetTestServer();
 
     public string ConnectionString => _database.ConnectionString;
+
+    public SwitchableCaptchaVerifier Captcha { get; } = new();
 
     public async Task InitializeAsync()
     {
@@ -185,6 +199,7 @@ public sealed class ApiFixture : IAsyncLifetime
             ["RateLimiting__Pages__PermitLimit"] = PublicPageLimit.ToString(),
             ["FileStorage__RootPath"] = _files,
             ["RateLimiting__PasswordReset__PermitLimit"] = "100000",
+            ["RateLimiting__DoctorRegistration__PermitLimit"] = "100000",
             ["Notifications__Sms__Provider"] = "Scripted",
             ["Notifications__Email__Provider"] = "Disabled",
             ["Notifications__WhatsApp__Provider"] = "Disabled"
@@ -215,15 +230,19 @@ public sealed class ApiFixture : IAsyncLifetime
                 .ConfigureTestServices(services =>
                 {
                     services.AddSingleton<IPasswordHasher<User>>(new ConflictingPasswordHasher(_database.ConnectionString));
-                    services.AddSingleton<IPasswordResetGuard, SwitchablePasswordResetGuard>();
                     services.Configure<MvcOptions>(options => options.Filters.Add(new PublicPageProbe()));
                 }))
             .UseCastleWindsor(IocManager.Instance.IocContainer)
             .StartAsync();
 
-        // There are no doctor profiles yet: every account that may have one gets its user ID
+        // Accounts made by the login tests have no doctor profile: they get their user ID
         IocManager.Instance.IocContainer.Register(
             Component.For<IDoctorIdLookup>().ImplementedBy<UserIdAsDoctorId>().LifestyleTransient().IsDefault());
+
+        IocManager.Instance.IocContainer.Register(
+            Component.For<ICaptchaVerifier>().Instance(Captcha).IsDefault(),
+            // Branches come in phase 5
+            Component.For<IPublishedBranchCheck>().ImplementedBy<EveryDoctorHasABranch>().IsDefault());
 
         await RaiseCodeLimitsAsync();
 

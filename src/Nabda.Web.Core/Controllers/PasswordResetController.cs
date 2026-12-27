@@ -3,8 +3,8 @@ using Abp.Domain.Uow;
 using Abp.UI;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Nabda.Authentication;
 using Nabda.Authorization.Login;
+using Nabda.Captcha;
 using Nabda.Models.TokenAuth;
 using Nabda.Notifications;
 using Nabda.Otp;
@@ -25,25 +25,25 @@ namespace Nabda.Controllers
     {
         private readonly OtpManager _otpManager;
         private readonly PasswordResetManager _passwordResetManager;
-        private readonly IPasswordResetGuard _guard;
+        private readonly ICaptchaVerifier _captcha;
 
         public PasswordResetController(
             OtpManager otpManager,
             PasswordResetManager passwordResetManager,
-            IPasswordResetGuard guard)
+            ICaptchaVerifier captcha)
         {
             _otpManager = otpManager;
             _passwordResetManager = passwordResetManager;
-            _guard = guard;
+            _captcha = captcha;
         }
 
         [HttpPost]
         [UnitOfWork(IsDisabled = true)]
         public async Task<ResetCodeResultModel> RequestCode([FromBody] RequestResetCodeModel model)
         {
-            if (!await _guard.AllowsAsync(model.CaptchaToken))
+            if (!await _captcha.VerifyAsync(model.CaptchaToken))
             {
-                throw new UserFriendlyException(L("PasswordResetUnavailable"));
+                throw new UserFriendlyException(L("CaptchaNotAccepted"));
             }
 
             var result = await _otpManager.RequestAsync(model.Phone, GetPurpose(model));
@@ -70,9 +70,9 @@ namespace Nabda.Controllers
         [UnitOfWork(IsDisabled = true)]
         public async Task SendCodeBySms([FromBody] SendResetCodeBySmsModel model)
         {
-            if (!await _guard.AllowsAsync(model.CaptchaToken))
+            if (!await _captcha.VerifyAsync(model.CaptchaToken))
             {
-                throw new UserFriendlyException(L("PasswordResetUnavailable"));
+                throw new UserFriendlyException(L("CaptchaNotAccepted"));
             }
 
             var result = await _otpManager.SendBySmsAsync(model.Reference, model.Phone, GetPurpose(model));

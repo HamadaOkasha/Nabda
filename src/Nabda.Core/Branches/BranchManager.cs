@@ -52,12 +52,6 @@ public class BranchManager : DomainService
         LocalizationSourceName = NabdaConsts.LocalizationSourceName;
     }
 
-    /// <summary>A doctor's page is published only with a branch that is published and active.</summary>
-    public async Task<bool> HasPublishedBranchAsync(int doctorId)
-    {
-        return await _branches.CountAsync(b => b.OwnerDoctorId == doctorId && b.IsPublished && b.IsActive) > 0;
-    }
-
     public async Task<Branch> CreateAsync(int doctorId, BranchDetails details)
     {
         if (await _branches.CountAsync(b => b.OwnerDoctorId == doctorId) >= MaxTotal)

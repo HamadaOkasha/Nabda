@@ -179,16 +179,15 @@ public class PasswordReset_Tests : ApiTestBase
     [Fact]
     public async Task Without_A_Captcha_Provider_No_Code_Should_Be_Sent_Outside_Development()
     {
-        var guard = (SwitchablePasswordResetGuard)Api.Services.GetRequiredService<IPasswordResetGuard>();
         var phone = NewPhone();
-        guard.AllowAll = false;
+        Api.Captcha.Accepts = null;
         try
         {
             (await RequestAsync(phone, "portal")).StatusCode.ShouldNotBe(HttpStatusCode.OK);
         }
         finally
         {
-            guard.AllowAll = true;
+            Api.Captcha.Accepts = _ => true;
         }
 
         Sms.Sent.ShouldNotContain(m => m.Recipient == "+2" + phone);

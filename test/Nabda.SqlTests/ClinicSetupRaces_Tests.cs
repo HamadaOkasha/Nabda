@@ -193,6 +193,33 @@ public class ClinicSetupRaces_Tests : NabdaSqlTestBase
         });
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task Platform_Staff_Should_Learn_Whether_A_Doctor_Has_A_Published_Branch(bool paid)
+    {
+        var doctor = await CreateApplicantAsync(paid);
+        var other = await CreateApplicantAsync(paid);
+        var branchId = (await ActAsync(doctor, () => CreateBranchAsync(doctor))).Id;
+        TestCurrentDoctor.Id.Value = null;
+        Task<bool> HasBranchAsync(Owner owner) => InUnitOfWorkAsync(
+            () => new PublishedBranchCheck(Resolve<IRepository<Branch>>(), Resolve<IUnitOfWorkManager>()).HasPublishedBranchAsync(owner.DoctorId));
+        async Task SetAsync(bool published, bool active) => await ActAsync(doctor, () => InUnitOfWorkAsync(async () =>
+        {
+            var branch = await (await ContextAsync()).Branches.SingleAsync(b => b.Id == branchId);
+            branch.IsPublished = published;
+            branch.IsActive = active;
+        }));
+
+        await SetAsync(published: false, active: true);
+        (await HasBranchAsync(doctor)).ShouldBeFalse();
+        await SetAsync(published: true, active: false);
+        (await HasBranchAsync(doctor)).ShouldBeFalse();
+        await SetAsync(published: true, active: true);
+        (await HasBranchAsync(doctor)).ShouldBeTrue();
+        (await HasBranchAsync(other)).ShouldBeFalse();
+    }
+
     [Fact]
     public async Task A_Unit_Should_Not_Be_Placed_Under_One_That_Is_Being_Deleted()
     {

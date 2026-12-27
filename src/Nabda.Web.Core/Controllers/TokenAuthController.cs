@@ -1,6 +1,5 @@
 ﻿using Abp.Auditing;
 using Abp.Domain.Uow;
-using Abp.Runtime.Security;
 using Abp.Timing;
 using Abp.UI;
 using Nabda.Authentication;
@@ -13,7 +12,6 @@ using Microsoft.AspNetCore.Mvc;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
-using System.IdentityModel.Tokens.Jwt;
 using System.Linq;
 using System.Security.Claims;
 using System.Threading.Tasks;
@@ -32,32 +30,28 @@ namespace Nabda.Controllers
     [IgnoreAntiforgeryToken] // JSON bodies, and RefreshHeader where a cookie acts, already stop cross-site requests
     public class TokenAuthController : NabdaControllerBase
     {
+        private const string CookiePath = "/api/TokenAuth";
+
         /// <summary>Must be sent with Refresh and Logout. Another site cannot add it without our CORS policy.</summary>
         public const string RefreshHeader = "X-Nabda-Refresh";
 
-        private const string CookiePath = "/api/TokenAuth";
-        private static readonly TimeSpan AccessTokenLifetime = TimeSpan.FromMinutes(15);
-
-        private readonly TokenAuthConfiguration _configuration;
         private readonly PasswordLoginManager _passwordLoginManager;
         private readonly LoginTicketManager _ticketManager;
         private readonly RefreshTokenManager _refreshTokenManager;
-        private readonly LoginClaimsFactory _claimsFactory;
+        private readonly PortalSessionIssuer _sessions;
         private readonly LoginOptions _loginOptions;
 
         public TokenAuthController(
-            TokenAuthConfiguration configuration,
             PasswordLoginManager passwordLoginManager,
             LoginTicketManager ticketManager,
             RefreshTokenManager refreshTokenManager,
-            LoginClaimsFactory claimsFactory,
+            PortalSessionIssuer sessions,
             LoginOptions loginOptions)
         {
-            _configuration = configuration;
             _passwordLoginManager = passwordLoginManager;
             _ticketManager = ticketManager;
             _refreshTokenManager = refreshTokenManager;
-            _claimsFactory = claimsFactory;
+            _sessions = sessions;
             _loginOptions = loginOptions;
         }
 
@@ -81,7 +75,7 @@ namespace Nabda.Controllers
 
             if (accounts.Count == 1)
             {
-                return await StartSessionAsync(accounts[0].User, LoginClient.Portal, model.RememberMe, model.DeviceName);
+                return await _sessions.StartAsync(accounts[0].User, LoginClient.Portal, model.RememberMe, model.DeviceName);
             }
 
             var users = accounts.Select(a => a.User).ToList();
@@ -107,7 +101,7 @@ namespace Nabda.Controllers
                 throw await LoginFailedAsync(started);
             }
 
-            return await StartSessionAsync(choice.User, LoginClient.Portal, choice.RememberMe, choice.DeviceName);
+            return await _sessions.StartAsync(choice.User, LoginClient.Portal, choice.RememberMe, choice.DeviceName);
         }
 
         [HttpPost]
@@ -125,7 +119,7 @@ namespace Nabda.Controllers
 
             RememberDevice(LoginClient.Patient, device);
 
-            return await StartSessionAsync(accounts[0].User, LoginClient.Patient, model.RememberMe, model.DeviceName);
+            return await _sessions.StartAsync(accounts[0].User, LoginClient.Patient, model.RememberMe, model.DeviceName);
         }
 
         /// <summary>
@@ -151,7 +145,7 @@ namespace Nabda.Controllers
                 return StatusCode(StatusCodes.Status403Forbidden);
             }
 
-            if (!Request.Cookies.TryGetValue(CookieName(client), out var token))
+            if (!Request.Cookies.TryGetValue(PortalSessionIssuer.CookieName(client), out var token))
             {
                 return Unauthorized();
             }
@@ -162,7 +156,7 @@ namespace Nabda.Controllers
             switch (result.Status)
             {
                 case RefreshStatus.Success:
-                    return await CreateSessionAsync(result.Token, client);
+                    return await _sessions.CreateAsync(result.Token, client);
                 case RefreshStatus.Retry:
                     return StatusCode(StatusCodes.Status409Conflict);
                 default:
@@ -186,43 +180,15 @@ namespace Nabda.Controllers
                     return StatusCode(StatusCodes.Status403Forbidden);
                 }
 
-                if (Request.Cookies.TryGetValue(CookieName(client), out var token))
+                if (Request.Cookies.TryGetValue(PortalSessionIssuer.CookieName(client), out var token))
                 {
                     await _refreshTokenManager.RevokeFamilyAsync(token, client);
                 }
 
-                Response.Cookies.Delete(CookieName(client), CreateCookieOptions(null));
+                _sessions.DeleteCookie(client);
             }
 
             return NoContent();
-        }
-
-        private async Task<LoginResultModel> StartSessionAsync(User user, LoginClient client, bool rememberMe, string deviceName)
-        {
-            var issued = await _refreshTokenManager.IssueAsync(user, client, rememberMe, deviceName);
-
-            return await CreateSessionAsync(issued, client);
-        }
-
-        private async Task<LoginResultModel> CreateSessionAsync(IssuedRefreshToken issued, LoginClient client)
-        {
-            var claims = await _claimsFactory.CreateAsync(issued.UserId, issued.TenantId);
-            var accessToken = CreateAccessToken(CreateJwtClaims(claims));
-
-            // Without "remember me" the browser forgets the cookie when it closes.
-            var isPersistent = client == LoginClient.Patient || issued.RememberMe;
-            Response.Cookies.Append(CookieName(client), issued.Token,
-                CreateCookieOptions(isPersistent ? new DateTimeOffset(DateTime.SpecifyKind(issued.ExpiresAt, DateTimeKind.Utc)) : (DateTimeOffset?)null));
-            Response.Headers["Cache-Control"] = "no-store";
-
-            return new LoginResultModel
-            {
-                AccessToken = accessToken,
-                EncryptedAccessToken = GetEncryptedAccessToken(accessToken),
-                ExpireInSeconds = (int)AccessTokenLifetime.TotalSeconds,
-                UserId = issued.UserId,
-                UserType = claims.First(c => c.Type == NabdaClaimTypes.UserType).Value
-            };
         }
 
         private LoginDevice ReadDevice(LoginClient client)
@@ -253,11 +219,6 @@ namespace Nabda.Controllers
                 IsEssential = true,
                 Expires = expires
             };
-        }
-
-        private static string CookieName(LoginClient client)
-        {
-            return client == LoginClient.Patient ? "nabda_rt_patient" : "nabda_rt_portal";
         }
 
         private static bool TryGetClient(string value, out LoginClient client)
@@ -305,43 +266,6 @@ namespace Nabda.Controllers
             await Task.Delay((int)(step - started.ElapsedMilliseconds % step));
 
             return new UserFriendlyException(L("LoginFailedOrLocked"));
-        }
-
-        private string CreateAccessToken(IEnumerable<Claim> claims)
-        {
-            var now = Clock.Now;
-
-            var jwtSecurityToken = new JwtSecurityToken(
-                issuer: _configuration.Issuer,
-                audience: _configuration.Audience,
-                claims: claims,
-                notBefore: now,
-                expires: now.Add(AccessTokenLifetime),
-                signingCredentials: _configuration.SigningCredentials
-            );
-
-            return new JwtSecurityTokenHandler().WriteToken(jwtSecurityToken);
-        }
-
-        private static List<Claim> CreateJwtClaims(IEnumerable<Claim> identityClaims)
-        {
-            var claims = identityClaims.ToList();
-            var nameIdClaim = claims.First(c => c.Type == ClaimTypes.NameIdentifier);
-
-            // Specifically add the jti (random nonce), iat (issued timestamp), and sub (subject/user) claims.
-            claims.AddRange(new[]
-            {
-                new Claim(JwtRegisteredClaimNames.Sub, nameIdClaim.Value),
-                new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString()),
-                new Claim(JwtRegisteredClaimNames.Iat, new DateTimeOffset(Clock.Now).ToUnixTimeSeconds().ToString(), ClaimValueTypes.Integer64)
-            });
-
-            return claims;
-        }
-
-        private string GetEncryptedAccessToken(string accessToken)
-        {
-            return SimpleStringCipher.Instance.Encrypt(accessToken);
         }
     }
 }

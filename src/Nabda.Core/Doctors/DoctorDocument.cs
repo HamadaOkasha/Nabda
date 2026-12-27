@@ -31,6 +31,11 @@ public class DoctorDocument : FullAuditedEntity<long>
     // It is copied to the doctor, so it must fit there.
     public const int MaxNumberLength = LicenseNumbers.MaxLength;
 
+    public static bool NeedsNumberAndExpiry(DocumentType type)
+    {
+        return type == DocumentType.PracticeLicense || type == DocumentType.SyndicateCard;
+    }
+
     public int DoctorId { get; set; }
 
     public DocumentType Type { get; set; }

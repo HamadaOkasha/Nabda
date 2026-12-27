@@ -29,6 +29,8 @@ Questions still open, and what to use meanwhile, are in [Open_Decisions.md](Open
 
 ## 2. Rules for every task
 
+These rules apply to the screens and code that already exist as well as to everything built from now on. When you change an old screen that breaks a rule, fix it in the same task.
+
 **A task is done when:**
 
 - The acceptance criteria are met, with automated tests for the rules.
@@ -54,6 +56,17 @@ Questions still open, and what to use meanwhile, are in [Open_Decisions.md](Open
 
 - Use reactive forms, generated service proxies, and logical CSS properties (`margin-inline-start`, not `margin-left`).
 - Hiding a button is for convenience only. The server always checks the permission.
+- Every link in the side menu has a favorite star. Links added to the menu's route list get it without extra code.
+
+**Forms and tables**
+
+The README section "Adding a screen" has an example to copy.
+
+- Every form uses `FORM_IMPORTS` and `(validSubmit)`. The save button is disabled only while saving, so that pressing it shows what is wrong and moves to the first field with a problem.
+- Every field has `abp-validation-summary`, which shows its error under it. Required fields have the `required` class, which adds the red star. Every text field has a length limit. `yarn check:forms` fails the build otherwise.
+- Every rule exists on both sides, in the form and in the input DTO, with a specific message in Arabic and English. Every input string has `[StringLength]`, every `Sorting` has `[AllowedSorting]`, and a page holds at most 100 rows. A test enforces this.
+- Every table extends `PagedListingComponentBase` and uses `app-table-filter`, the placeholder rows and `app-pulse-loader`. It shows "No data" only after the last request returns.
+- Filters are kept in the page address, so that refresh, back and shared links keep them. Never put patient data there.
 
 **All devices**
 

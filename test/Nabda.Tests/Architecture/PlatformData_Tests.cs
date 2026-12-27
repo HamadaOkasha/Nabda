@@ -62,6 +62,7 @@ public class PlatformData_Tests : NabdaTestBase
         (typeof(GeoUnitAppService), "Needs Platform.Geography, except for reading the active units"),
         (typeof(SpecialtyManager), "The rules of the specialties"),
         (typeof(SpecialtyAppService), "Needs Platform.Specialties, except for reading the active specialties"),
+        (typeof(BookingEligibility), "Tells only whether a doctor can be booked, and why not"),
         (typeof(DoctorAccess), "Finds the caller's own doctor and checks that both accounts are active"),
         (typeof(DoctorSpecialtyUsage), "Tells only whether any doctor uses a specialty"),
         (typeof(DoctorReviewManager), "What a reviewer decides, for callers that need Platform.Doctors.ReviewLicense"),

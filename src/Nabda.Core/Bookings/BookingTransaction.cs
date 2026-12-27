@@ -109,6 +109,12 @@ public class BookingTransaction : DomainService
         return RunCoreAsync(doctorId, dates, work, isTaken, key);
     }
 
+    /// <summary>Reads as the current clinic, before or after a booking. What is read may change at once.</summary>
+    public Task<T> ReadAsync<T>(Func<Task<T>> read)
+    {
+        return InUnitOfWorkAsync(GetTenantId(), false, read);
+    }
+
     private async Task<T> RunCoreAsync<T>(
         int doctorId,
         IReadOnlyCollection<DateOnly> dates,
@@ -322,6 +328,8 @@ public class BookingTransaction : DomainService
             BookingRefusal.SlotTaken => L("BookingSlotTaken"),
             BookingRefusal.TryAgain => L("BookingTryAgain"),
             BookingRefusal.KeyReused => L("BookingKeyReused"),
+            BookingRefusal.NotAvailable => L("BookingNotAvailable"),
+            BookingRefusal.HoldExpired => L("BookingHoldExpired"),
             _ => throw new ArgumentOutOfRangeException(nameof(refusal), refusal, null)
         };
 

@@ -96,7 +96,7 @@ A failing check blocks a merge only after this is set up in GitHub. Do it after 
 3. Turn on **Require status checks to pass**, add the five checks above, and turn on **Require branches to be up to date before merging**.
 4. Turn on **Block force pushes** and **Restrict deletions**.
 
-GitHub does not enforce rulesets on private repositories of free accounts and organizations.
+This works while the repository is public. On a free plan, GitHub does not enforce rulesets on private repositories.
 
 ## Health checks, HTTPS and rate limits
 
@@ -189,10 +189,13 @@ In `Development`, the `Fake` provider sends nothing, and `GET /dev/inbox` shows 
 | `Nabda.Core` | **Models** | Entities, domain services, permissions, settings, localization texts |
 | `Nabda.Application` | **Services** | Application services and DTOs |
 | `Nabda.Web.Core` | **API** | Shared web code: controllers, token authentication, API generation |
-| `Nabda.Web.Host` | **Front end** | The Angular client in `src/`, plus API startup and configuration |
+| `Nabda.Web.Host` | **Front end** | The Angular client in `src/`, the public site, plus API startup and configuration |
 | `Nabda.EntityFrameworkCore` | Database | `NabdaDbContext`, migrations, custom repositories, seed data |
 | `Nabda.Migrator` | Tool | Console app that migrates and seeds the database |
-| `Nabda.Tests` | Tests | Integration tests for application services |
+| `Nabda.Tests` | Tests | Application services, and the guard rules in `Architecture` |
+| `Nabda.Web.Host.Tests` | Tests | HTTPS, proxies and rate limits |
+| `Nabda.SqlTests` | Tests | Locks, indexes and SQL, on a real SQL Server |
+| `Nabda.Api.Tests` | Tests | The whole API, on a real SQL Server |
 
 Where new code goes:
 
@@ -431,7 +434,7 @@ Each heading links to the full documentation.
 ### [Authorization](https://aspnetboilerplate.com/Pages/Documents/Authorization) and [permissions](https://aspnetboilerplate.com/Pages/Documents/Zero/Permission-Management)
 
 - `[AbpAuthorize("Permission")]` requires a permission, and `[AbpAuthorize]` only a signed-in user.
-- **Services without the attribute are open to anonymous callers.**
+- **Services without the attribute are open to anonymous callers.** Mark those with `[AbpAllowAnonymous]`, or a guard test fails.
 - In code, use `PermissionChecker.IsGrantedAsync`. A permission set directly on a user overrides their roles.
 
 ### [Multi-tenancy](https://aspnetboilerplate.com/Pages/Documents/Multi-Tenancy) and [data filters](https://aspnetboilerplate.com/Pages/Documents/Data-Filters)

@@ -62,12 +62,12 @@ Questions the product owner will answer later. Until then, development uses the 
 | **Needed before** | Any real patient data is stored |
 | **Who answers** | The legal adviser |
 
-## 7. GitHub plan
+## 7. GitHub repository
 
 | | |
 |---|---|
-| **Question** | Pay for a GitHub plan that can block merging when a check fails? |
-| **For now** | Free plan. Checks run and show failures on a private repository, but do not block a merge |
+| **Question** | Should the repository stay public? Everyone can read the code and the business plan, and the MIT licence lets them use the code. If it becomes private, do we pay for a GitHub plan that can block merging when a check fails? |
+| **For now** | Public, on the free plan. Changes are merged only when all checks pass. Blocking other merges can be turned on for free while it is public (see the README) |
 | **Needed before** | A second developer joins |
 
 ## 8. Doctor registration
@@ -87,7 +87,7 @@ These come from the plan for phase 4. Each needs an answer before doctors can re
 
 | | |
 |---|---|
-| **Question** | What is the most we may spend on messages in a day? May we show an "I am not a robot" check? One is recommended before public booking opens |
+| **Question** | What is the most we may spend on messages in a day? May we show an "I am not a robot" check, and from which service? One is recommended before public booking opens |
 | **For now** | At most 300 verification messages an hour and 2,000 a day on the whole platform, and 10 a day for each phone, with a warning at half of the hourly limit. Outside development, no code is sent to an anonymous visitor until a robot check service is set up |
 | **Needed before** | Launch |
 

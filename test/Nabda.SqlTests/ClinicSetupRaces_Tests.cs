@@ -315,7 +315,7 @@ public class ClinicSetupRaces_Tests : NabdaSqlTestBase
             context.Add(doctor);
             if (paid)
             {
-                foreach (var permission in new[] { "Clinic.Branches", "Clinic.Services" })
+                foreach (var permission in new[] { "Clinic.Branches", "Clinic.Services", "Clinic.Schedule" })
                 {
                     context.UserPermissions.Add(new Abp.Authorization.Users.UserPermissionSetting
                     {

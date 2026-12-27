@@ -190,9 +190,9 @@ namespace Nabda.Migrations
                 column: "DoctorId");
 
             migrationBuilder.CreateIndex(
-                name: "IX_PlatformPayments_Method_ReferenceNumber",
+                name: "IX_PlatformPayments_ReferenceNumber",
                 table: "PlatformPayments",
-                columns: new[] { "Method", "ReferenceNumber" },
+                column: "ReferenceNumber",
                 unique: true,
                 filter: "[ReferenceNumber] IS NOT NULL");
 

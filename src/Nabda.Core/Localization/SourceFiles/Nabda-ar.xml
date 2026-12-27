@@ -195,11 +195,12 @@
     <text name="DoctorMessage_SubscriptionRenewed" value="نبضة: تم تجديد اشتراكك وهو سارٍ حتى {0}." />
     <text name="PaymentMonthsOutOfRange" value="اختر من شهر إلى {0} شهرًا." />
     <text name="PaymentAmountInvalid" value="أدخل المبلغ بالجنيه، بحد أقصى رقمين عشريين. المبلغ صفر للفترة المجانية فقط." />
-    <text name="PaymentDateInFuture" value="لا يمكن أن يكون تاريخ الدفع في المستقبل." />
+    <text name="PaymentDateInvalid" value="أدخل يوم الدفع، خلال السنة الماضية." />
     <text name="PaymentReferenceRequired" value="أدخل الرقم المرجعي للتحويل." />
     <text name="PaymentReferenceUsed" value="تم تسجيل دفعة بهذا الرقم المرجعي من قبل." />
     <text name="PaymentNoteRequired" value="المبلغ أقل من السعر. اكتب سبب قبوله." />
     <text name="PlanNotAvailable" value="هذه الباقة غير متاحة. اختر باقة أخرى." />
+    <text name="ClinicCannotBeDeleted" value="هذه العيادة تخص طبيبًا ولها مدفوعات. أوقف حساب الطبيب بدلًا من حذفها." />
     <text name="PlanNameTaken" value="هناك باقة أخرى بهذا الاسم." />
     <text name="DoctorAccountNotActive" value="حساب هذا الطبيب غير نشط." />
     <text name="DoctorAccountStatusChangeNotAllowed" value="الحساب على هذه الحالة بالفعل." />

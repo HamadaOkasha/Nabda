@@ -3,6 +3,7 @@ using Abp.Domain.Services;
 using Abp.Timing;
 using Abp.UI;
 using Microsoft.EntityFrameworkCore;
+using Nabda.Doctors;
 using Nabda.Timing;
 using System;
 using System.Threading.Tasks;
@@ -27,7 +28,7 @@ public class PlatformPaymentManager : DomainService
     /// <summary>True if saving was refused because the transfer has already been recorded.</summary>
     public static bool IsReferenceUsed(DbUpdateException exception)
     {
-        return exception.InnerException?.Message.Contains("IX_PlatformPayments_Method_ReferenceNumber") == true;
+        return exception.InnerException?.Message.Contains("IX_PlatformPayments_ReferenceNumber") == true;
     }
 
     public async Task<PlatformPayment> RecordAsync(int doctorId, SubscriptionPlan plan, PaymentDetails details)
@@ -44,17 +45,19 @@ public class PlatformPaymentManager : DomainService
             throw new UserFriendlyException(L("PaymentAmountInvalid"));
         }
 
-        if (details.PaidOn > EgyptTime.Today(Clock.Now))
+        var today = EgyptTime.Today(Clock.Now);
+        if (details.PaidOn > today || details.PaidOn < today.AddYears(-1))
         {
-            throw new UserFriendlyException(L("PaymentDateInFuture"));
+            throw new UserFriendlyException(L("PaymentDateInvalid"));
         }
 
-        var reference = Clean(details.ReferenceNumber)?.ToUpperInvariant();
+        // Written as a licence number is, so that one transfer typed in two ways is still one
+        var reference = LicenseNumbers.Normalize(details.ReferenceNumber);
         if (isFree || details.Method == PlatformPaymentMethod.Cash)
         {
             reference = null;
         }
-        else if (reference == null)
+        else if (reference == null || reference.Length > PlatformPayment.MaxReferenceNumberLength)
         {
             throw new UserFriendlyException(L("PaymentReferenceRequired"));
         }

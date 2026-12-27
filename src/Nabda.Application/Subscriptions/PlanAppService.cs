@@ -72,20 +72,26 @@ public class PlanAppService : NabdaAppServiceBase, IPlanAppService
             plan.Id, NabdaFeatures.MaxBranches, input.MaxBranches.ToString(CultureInfo.InvariantCulture));
         await CurrentUnitOfWork.SaveChangesAsync();
 
-        return await ToDtoAsync(plan);
+        // The cache has the old limit until this transaction ends
+        return ToDto(plan, input.MaxBranches);
     }
 
     private async Task<PlanDto> ToDtoAsync(SubscriptionPlan plan)
     {
         var maxBranches = await _editionManager.GetFeatureValueOrNullAsync(plan.Id, NabdaFeatures.MaxBranches);
 
+        return ToDto(plan, maxBranches == null ? NabdaFeatureProvider.DefaultMaxBranches : int.Parse(maxBranches));
+    }
+
+    private static PlanDto ToDto(SubscriptionPlan plan, int maxBranches)
+    {
         return new PlanDto
         {
             Id = plan.Id,
             NameAr = plan.NameAr,
             NameEn = plan.Name,
             MonthlyPrice = plan.MonthlyPrice,
-            MaxBranches = maxBranches == null ? NabdaFeatureProvider.DefaultMaxBranches : int.Parse(maxBranches),
+            MaxBranches = maxBranches,
             IsActive = plan.IsActive,
             SortOrder = plan.SortOrder
         };

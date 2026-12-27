@@ -3865,7 +3865,7 @@ namespace Nabda.Migrations
 
                     b.HasIndex("PlanId");
 
-                    b.HasIndex("Method", "ReferenceNumber")
+                    b.HasIndex("ReferenceNumber")
                         .IsUnique()
                         .HasFilter("[ReferenceNumber] IS NOT NULL");
 

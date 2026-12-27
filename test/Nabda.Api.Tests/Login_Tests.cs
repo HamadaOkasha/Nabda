@@ -411,29 +411,18 @@ public class Login_Tests : ApiTestBase
     }
 
     [Fact]
-    public async Task Old_Login_Should_Be_Off_Unless_Configured()
+    public async Task Old_Login_Should_Be_Gone()
     {
-        var authenticate = new { userNameOrEmailAddress = "admin", password = Password };
-        var available = new { tenancyName = "Default" };
         var paths = new (string, object)[]
         {
-            ("/api/TokenAuth/Authenticate", authenticate),
-            ("/api/tokenauth/authenticate/", authenticate),
-            ("/api/services/app/Account/IsTenantAvailable", available),
-            ("/api/services/app/account/istenantavailable/", available)
+            ("/api/TokenAuth/Authenticate", new { userNameOrEmailAddress = "admin", password = Password }),
+            ("/api/services/app/Account/IsTenantAvailable", new { tenancyName = "Default" })
         };
 
         foreach (var (path, body) in paths)
         {
-            using var off = await PostAsync(path, body);
-            off.StatusCode.ShouldBe(HttpStatusCode.NotFound, path);
-        }
-
-        using var legacy = EnableLegacyLogin();
-        foreach (var (path, body) in paths)
-        {
-            using var on = await PostAsync(path, body);
-            await ResultAsync(on);
+            using var response = await PostAsync(path, body);
+            response.StatusCode.ShouldBe(HttpStatusCode.NotFound, path);
         }
     }
 

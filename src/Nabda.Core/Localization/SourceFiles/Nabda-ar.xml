@@ -1,19 +1,12 @@
 ﻿<?xml version="1.0" encoding="utf-8" ?>
 <localizationDictionary culture="ar">
   <texts>
-    <text name="InvalidUserNameOrPassword" value="اسم المستخدم أو كلمة المرور غير صحيحة" />
-    <text name="ThereIsNoTenantDefinedWithName{0}" value="لا توجد عيادة بالاسم {0}" />
-    <text name="TenantIsNotActive" value="العيادة {0} غير مفعّلة." />
-    <text name="UserIsNotActiveAndCanNotLogin" value="المستخدم {0} غير مفعّل ولا يمكنه تسجيل الدخول." />
-    <text name="UserEmailIsNotConfirmedAndCanNotLogin" value="لم يتم تأكيد بريدك الإلكتروني، ولا يمكنك تسجيل الدخول." />
-    <text name="UserLockedOutMessage" value="تم قفل حساب المستخدم. يرجى المحاولة لاحقًا." />
     <text name="TenancyName" value="المعرّف المختصر للعيادة" />
     <text name="Password" value="كلمة المرور" />
     <text name="ResetPassword" value="إعادة تعيين كلمة المرور" />
     <text name="UpdatePassword" value="تغيير كلمة المرور" />
     <text name="RememberMe" value="تذكرني" />
     <text name="LogIn" value="تسجيل الدخول" />
-    <text name="LoginFailed" value="تعذّر تسجيل الدخول!" />
     <text name="UserName" value="اسم المستخدم" />
     <text name="Name" value="الاسم" />
     <text name="Surname" value="اسم العائلة" />

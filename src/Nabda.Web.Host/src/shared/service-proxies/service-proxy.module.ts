@@ -13,7 +13,6 @@ import { AuthInterceptor } from '@shared/auth/auth.interceptor';
         ApiServiceProxies.TenantServiceProxy,
         ApiServiceProxies.UserServiceProxy,
         ApiServiceProxies.TokenAuthServiceProxy,
-        ApiServiceProxies.AccountServiceProxy,
         ApiServiceProxies.ConfigurationServiceProxy,
         ApiServiceProxies.ProfileServiceProxy,
         { provide: AbpHttpConfigurationService, useClass: NabdaHttpConfigurationService },

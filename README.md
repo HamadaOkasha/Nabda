@@ -215,7 +215,9 @@ The method name prefix sets the HTTP verb:
 | `Patch` | PATCH |
 | `Create`, `Insert`, `Post`, anything else | POST |
 
-The old sign-in below is on only when `App:LegacyLoginEnabled` is true, as it is in Development. The new logins are under `/api/TokenAuth` too; in other environments list each site that may refresh a session in `App:PortalOrigins` and `App:PatientOrigins`. To sign in the old way, post `userNameOrEmailAddress` and `password` to `/api/TokenAuth/Authenticate`, then send the returned `accessToken` as `Authorization: Bearer <token>`. Tokens last one day. Add an `Abp-TenantId` header to sign in to a tenant (the `Default` tenant is 1); without it, you sign in as a host user. Only this endpoint reads the header: every other request takes its tenant from the token.
+Sign in with `POST /api/TokenAuth/PortalLogin`: `login` is a phone number, or the user name or email of platform staff, and `password`. When the password fits several accounts, the answer lists them with a `ticket`; send it to `SelectClinic` with the chosen `accountId`. Patients use `PatientLogin`. Send the returned `accessToken` as `Authorization: Bearer <token>`. It lasts 15 minutes. The tenant comes from the token, never from the request.
+
+The login also sets the refresh token as a cookie that scripts cannot read. `Refresh` trades it for a new one and an access token, and `Logout` ends the session. Both take `{"client":"portal"}` or `"patient"` and the `X-Nabda-Refresh` header, and are accepted only from the sites listed in `App:PortalOrigins` and `App:PatientOrigins`. In `Development` a missing list is `App:CorsOrigins`.
 
 Responses are wrapped in an envelope with `success`, `result` and `error`. Use `[DontWrapResult]` to turn that off for a class or method.
 

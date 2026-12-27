@@ -25,7 +25,7 @@ using System.Threading.Tasks;
 namespace Nabda.SqlTests;
 
 /// <summary>
-/// Clinics to book in, and the smallest booking there can be: look for an overlap, then save.
+/// Clinics to book in, and the smallest booking there can be: save through a manager, which looks for an overlap.
 /// </summary>
 public abstract class BookingSqlTestBase : NabdaSqlTestBase
 {
@@ -71,16 +71,9 @@ public abstract class BookingSqlTestBase : NabdaSqlTestBase
             .AddNamed("appLock", appLock ?? Resolve<IAppLock>()));
     }
 
-    /// <summary>The overlap check and the save, to run inside the booking transaction.</summary>
+    /// <summary>The save, to run inside the booking transaction.</summary>
     protected async Task<string> SaveAsync(Clinic clinic, Wish wish, BookingContext context, bool asHold = false)
     {
-        context.RequireLocked(wish.SessionDate, wish.StartUtc, wish.BlockedUntilUtc);
-
-        if (await IsTakenAsync(wish, context.Now))
-        {
-            throw context.SlotTaken();
-        }
-
         if (asHold)
         {
             var hold = NewHold(clinic, wish);
@@ -92,6 +85,7 @@ public abstract class BookingSqlTestBase : NabdaSqlTestBase
         return await SaveAppointmentAsync(clinic, wish, context);
     }
 
+    /// <summary>A quick check, as a caller of the booking transaction would make it.</summary>
     protected async Task<bool> IsTakenAsync(Wish wish, DateTime now)
     {
         var (start, end) = (wish.StartUtc, wish.BlockedUntilUtc);

@@ -32,8 +32,7 @@ public class AppointmentHoldManager : DomainService
     }
 
     /// <summary>
-    /// Saves a new live hold of the context's clinic. It does not check that the time is free: the work of the booking
-    /// transaction does.
+    /// Saves a new live hold of the context's clinic, if its time is free.
     /// </summary>
     public async Task CreateAsync(BookingContext context, AppointmentHold hold)
     {
@@ -83,7 +82,7 @@ public class AppointmentHoldManager : DomainService
         appointment.BlockedUntilUtc = hold.BlockedUntilUtc;
         appointment.UsesReservedSlot = hold.UsesReservedSlot;
         appointment.Price = hold.Price;
-        await _appointments.CreateAsync(context, appointment, actor);
+        await _appointments.CreateAsync(context, appointment, actor, null, convertedHoldId: hold.Id);
 
         hold.AppointmentId = appointment.Id;
         return true;

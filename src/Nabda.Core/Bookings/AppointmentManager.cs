@@ -66,18 +66,23 @@ public class AppointmentManager : DomainService
     }
 
     /// <summary>
-    /// Saves a new appointment of the context's clinic with its number and first history entry. It does not check that
-    /// the time is free: the work of the booking transaction does.
+    /// Saves a new appointment of the context's clinic with its number and first history entry, if its time is free.
     /// </summary>
-    public async Task CreateAsync(
+    public Task CreateAsync(
         BookingContext context, Appointment appointment, AppointmentActor actor, string reason = null)
+    {
+        return CreateAsync(context, appointment, actor, reason, convertedHoldId: null);
+    }
+
+    internal async Task CreateAsync(
+        BookingContext context, Appointment appointment, AppointmentActor actor, string reason, long? convertedHoldId)
     {
         if (!InitialStatuses.Contains(appointment.Status))
         {
             throw NotAllowed();
         }
 
-        await _guard.AcceptAsync(context, appointment);
+        await _guard.AcceptAsync(context, appointment, convertedHoldId);
 
         appointment.Number ??= RandomNumberGenerator.GetString(NumberCharacters, Appointment.NumberLength);
         await _appointments.InsertAndGetIdAsync(appointment);
@@ -99,8 +104,7 @@ public class AppointmentManager : DomainService
     }
 
     /// <summary>
-    /// Confirms an appointment that was waiting to be rescheduled, at the time it now has. That time must be free: the
-    /// work of the booking transaction checks it.
+    /// Confirms an appointment that was waiting to be rescheduled, at the time it now has, if that time is free.
     /// </summary>
     public async Task ConfirmRescheduledAsync(
         BookingContext context, long appointmentId, AppointmentActor actor, string reason = null)
@@ -116,6 +120,7 @@ public class AppointmentManager : DomainService
             throw NotAllowed();
         }
 
+        await _guard.RequireFreeAsync(context, appointment, appointmentId: appointment.Id);
         await SetStatusAsync(appointment, AppointmentStatus.Confirmed, actor, reason);
     }
 

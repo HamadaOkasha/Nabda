@@ -45,6 +45,10 @@ public class NabdaCoreModule : AbpModule
         Configuration.UnitOfWork.RegisterFilter(NabdaDataFilters.AssignOwnerToClinic, false);
         Configuration.UnitOfWork.IsolationLevel = System.Transactions.IsolationLevel.ReadCommitted; // ABP's default reads uncommitted data
 
+        Configuration.Caching.Configure(
+            UserManager.ActiveCacheName,
+            cache => cache.DefaultAbsoluteExpireTimeFactory = _ => Clock.Now.AddMinutes(1));
+
         // Configure roles
         AppRoleConfig.Configure(Configuration.Modules.Zero().RoleManagement);
 

@@ -120,7 +120,7 @@ public class GeoUnitManager : DomainService
         }
         catch (TimeoutException)
         {
-            throw new UserFriendlyException(L("BookingTryAgain"));
+            throw new UserFriendlyException(L("PleaseTryAgain"));
         }
     }
 }

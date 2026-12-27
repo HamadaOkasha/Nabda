@@ -162,6 +162,7 @@
     <text name="ServiceBufferInvalid" value="The free time after a visit must be at most {0} minutes." />
     <text name="ServiceHasAppointments" value="This service has coming appointments. Deactivate it instead." />
     <text name="ProcedureNotAvailable">Procedures are not available yet. Choose another type.</text>
+    <text name="PleaseTryAgain">Someone else is changing the same data. Please try again.</text>
     <text name="PublicProductName" value="Nabda" />
     <text name="PublicLanguageName" value="English" />
     <text name="PublicSkipToContent" value="Skip to content" />

@@ -173,6 +173,23 @@
     <text name="PublishRequirement_GraduationCertificate" value="شهادة التخرج" />
     <text name="PublishRequirement_DataProcessingAgreement" value="الموافقة على اتفاقية معالجة البيانات" />
     <text name="PublishRequirement_PublishedBranch" value="فرع منشور ومتاح للحجز" />
+    <text name="DocumentType_GraduationCertificate" value="شهادة التخرج" />
+    <text name="DocumentType_PracticeLicense" value="ترخيص مزاولة المهنة" />
+    <text name="DocumentType_SyndicateCard" value="كارنيه النقابة" />
+    <text name="DocumentType_SpecialtyCertificate" value="شهادة التخصص" />
+    <text name="DoctorMessage_LicenseAccepted" value="نبضة: تم قبول ترخيصك. افتح نبضة لمعرفة الخطوة التالية." />
+    <text name="DoctorMessage_LicenseRejected" value="نبضة: طلبك يحتاج إلى تعديل. افتح نبضة لمعرفة المطلوب." />
+    <text name="DoctorMessage_DocumentAccepted" value="نبضة: تم قبول المستند: {0}." />
+    <text name="DoctorMessage_DocumentRejected" value="نبضة: لم يتم قبول المستند: {0}. افتح نبضة لمعرفة السبب." />
+    <text name="DoctorMessage_ProfileChangeAccepted" value="نبضة: تم قبول تعديلات صفحتك." />
+    <text name="DoctorMessage_ProfileChangeRejected" value="نبضة: لم يتم قبول تعديلات صفحتك. افتح نبضة لمعرفة السبب." />
+    <text name="DoctorMessage_DocumentExpiring" value="نبضة: المستند {0} سارٍ حتى {1}. ارفع المستند الجديد حتى لا تتوقف الحجوزات." />
+    <text name="DoctorMessage_DocumentExpired" value="نبضة: انتهت صلاحية المستند {0} في {1}. توقفت الحجوزات الجديدة حتى ترفع المستند الجديد ونقبله." />
+    <text name="DoctorProfileChangeStatusChangeNotAllowed" value="تمت مراجعة هذا الطلب من قبل." />
+    <text name="ReviewRequirementsMissing" value="هناك متطلب ناقص الآن، مثل مستند سارٍ أو فرع منشور. ارفض الطلب مع ذكر السبب." />
+    <text name="ReviewHasChanged" value="تغيّر هذا الطلب بعد أن فتحته. افتحه مرة أخرى." />
+    <text name="ProfileChangeNotNeeded" value="صفحتك غير منشورة بعد، لذلك يمكنك التعديل مباشرة." />
+    <text name="ProfileChangeEmpty" value="لا يوجد اختلاف عن بياناتك الحالية." />
     <text name="ClinicSetupAccessDenied" value="غير مسموح لك بتنفيذ هذا الإجراء." />
     <text name="BookingSlotTaken">هذا الموعد حُجز للتو. من فضلك اختر موعداً آخر.</text>
     <text name="BookingTryAgain">تعذّر إتمام الحجز الآن. من فضلك حاول مرة أخرى.</text>

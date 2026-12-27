@@ -144,6 +144,88 @@ public class DoctorApplication_Tests : ApiTestBase
         }
     }
 
+    [Fact]
+    public async Task Only_A_Reviewer_Should_See_And_Decide_What_Waits()
+    {
+        const string review = "/api/services/app/DoctorReview/";
+        var doctor = await CreateDoctorAsync();
+        await UploadAsync(doctor.Token, DocumentType.PracticeLicense, "LIC-REVIEW-1");
+        await UploadAsync(doctor.Token, DocumentType.SyndicateCard, "SYN-REVIEW-1");
+        await UploadAsync(doctor.Token, DocumentType.GraduationCertificate);
+        await ResultAsync(await SendAsync(HttpMethod.Post, Service + "AcceptAgreement", doctor.Token,
+            JsonContent.Create(new { version = DataProcessingAgreement.CurrentVersion })));
+        var applicationId = await InUnitOfWorkAsync(async services =>
+        {
+            var doctorId = (await services.GetRequiredService<IRepository<Doctor>>()
+                .SingleAsync(d => d.UserId == doctor.UserId)).Id;
+            return (await services.GetRequiredService<IRepository<DoctorApplication>>()
+                .SingleAsync(a => a.DoctorId == doctorId)).Id;
+        });
+        var reviewer = await TokenAsync(await PortalLoginAsync("admin"));
+        var staff = await CreateUserAsync(null, UserType.PlatformStaff);
+        var staffWithoutPermission = await TokenAsync(await PortalLoginAsync(staff.UserName));
+
+        // A draft is not the reviewer's to read
+        using (var draft = await SendAsync(HttpMethod.Get, review + "Get?id=" + applicationId, reviewer))
+        {
+            draft.StatusCode.ShouldBe(HttpStatusCode.NotFound);
+        }
+
+        await ResultAsync(await SendAsync(HttpMethod.Post, Service + "RequestPublish", doctor.Token));
+
+        foreach (var token in new[] { doctor.Token, staffWithoutPermission })
+        {
+            foreach (var (method, url) in new[]
+                     {
+                         (HttpMethod.Get, "GetWaiting"), (HttpMethod.Get, "Get?id=" + applicationId),
+                         (HttpMethod.Post, "AcceptApplication")
+                     })
+            {
+                using var refused = await SendAsync(method, review + url, token,
+                    method == HttpMethod.Post ? JsonContent.Create(new { id = applicationId, rowVersion = "AAAA" }) : null);
+                refused.StatusCode.ShouldBe(HttpStatusCode.Forbidden);
+            }
+        }
+
+        (await WaitingAsync(reviewer, applicationId)).ShouldBe(new[] { 1 });
+        var detail = await ResultAsync(await SendAsync(HttpMethod.Get, review + "Get?id=" + applicationId, reviewer));
+        detail.GetProperty("documents").GetArrayLength().ShouldBe(3);
+        detail.GetProperty("missingRequirements").GetArrayLength().ShouldBe(0);
+        detail.GetProperty("history").GetArrayLength().ShouldBe(1);
+        await ResultAsync(await SendAsync(HttpMethod.Post, review + "AcceptApplication", reviewer,
+            JsonContent.Create(new { id = applicationId, rowVersion = detail.GetProperty("rowVersion").GetString() })));
+        (await WaitingAsync(reviewer, applicationId)).ShouldBeEmpty();
+
+        // After publishing: a renewal and a change of the page wait on their own
+        await UploadAsync(doctor.Token, DocumentType.SyndicateCard, "SYN-REVIEW-2");
+        await ResultAsync(await SendAsync(HttpMethod.Post, Service + "RequestProfileChange", doctor.Token,
+            JsonContent.Create(new { fullName = "Changed Name" })));
+        (await WaitingAsync(reviewer, applicationId)).ShouldBe(new[] { 2, 3 }, ignoreOrder: true);
+        (await ResultAsync(await SendAsync(HttpMethod.Get, Service + "Get", doctor.Token)))
+            .GetProperty("lastProfileChange").GetProperty("newName").GetString().ShouldBe("Changed Name");
+
+        var change = (await ResultAsync(await SendAsync(HttpMethod.Get, review + "Get?id=" + applicationId, reviewer)))
+            .GetProperty("profileChange");
+        await ResultAsync(await SendAsync(HttpMethod.Post, review + "RejectProfileChange", reviewer, JsonContent.Create(new
+        {
+            id = change.GetProperty("id").GetInt64(),
+            rowVersion = change.GetProperty("rowVersion").GetString(),
+            reason = "Not on the licence"
+        })));
+        (await WaitingAsync(reviewer, applicationId)).ShouldBe(new[] { 2 });
+    }
+
+    private async Task<List<int>> WaitingAsync(string token, int applicationId)
+    {
+        var page = await ResultAsync(await SendAsync(
+            HttpMethod.Get, "/api/services/app/DoctorReview/GetWaiting?maxResultCount=100", token));
+
+        return page.GetProperty("items").EnumerateArray()
+            .Where(i => i.GetProperty("applicationId").GetInt32() == applicationId)
+            .Select(i => i.GetProperty("kind").GetInt32())
+            .ToList();
+    }
+
     private async Task<(long UserId, string Token)> CreateDoctorAsync()
     {
         var phone = NewPhone();

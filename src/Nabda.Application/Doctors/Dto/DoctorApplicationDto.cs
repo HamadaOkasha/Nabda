@@ -19,6 +19,9 @@ public class DoctorApplicationDto
 
     public string ContactEmail { get; set; }
 
+    /// <summary>The last request to change a published page. Null if there was none.</summary>
+    public ProfileChangeDto LastProfileChange { get; set; }
+
     /// <summary>Downloaded from /api/files.</summary>
     public Guid? ProfileImageId { get; set; }
 

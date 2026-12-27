@@ -5,7 +5,7 @@ using Abp.Timing;
 using Abp.UI;
 using Microsoft.EntityFrameworkCore;
 using Nabda.Files;
-using Nabda.Time;
+using Nabda.Timing;
 using System;
 using System.IO;
 using System.Linq;
@@ -76,7 +76,7 @@ public class DoctorDocumentManager : DomainService
             }
         }
 
-        if (expiryDate < EgyptTime.Today)
+        if (expiryDate < EgyptTime.Today(Clock.Now))
         {
             throw new UserFriendlyException(L("DocumentAlreadyExpired"));
         }

@@ -8,10 +8,11 @@ using Microsoft.EntityFrameworkCore;
 using Nabda.Locking;
 using Nabda.Specialties;
 using Nabda.Text;
-using Nabda.Time;
+using Nabda.Timing;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Linq.Expressions;
 using System.Threading.Tasks;
 using System.Transactions;
 
@@ -103,7 +104,39 @@ public class DoctorApplicationManager : DomainService
     /// Every change a doctor makes goes through here: in its own transaction, one at a time for each doctor, and
     /// never while the application is under review.
     /// </summary>
-    public async Task<T> ChangeAsync<T>(long userId, Func<Doctor, DoctorApplication, Task<T>> change)
+    public Task<T> ChangeAsync<T>(long userId, Func<Doctor, DoctorApplication, Task<T>> change)
+    {
+        return RunLockedAsync(d => d.UserId == userId, (doctor, application) =>
+            application.Status == ApplicationStatus.LicenseReview
+                ? throw new UserFriendlyException(L("ApplicationUnderReview"))
+                : change(doctor, application));
+    }
+
+    /// <summary>
+    /// For a reviewer or a worker, who has already been allowed: in its own transaction, and never while the doctor or
+    /// another reviewer changes the same application.
+    /// </summary>
+    internal Task<T> ChangeForReviewAsync<T>(int doctorId, Func<Doctor, DoctorApplication, Task<T>> change)
+    {
+        return RunLockedAsync(d => d.Id == doctorId, change);
+    }
+
+    private async Task<T> RunLockedAsync<T>(
+        Expression<Func<Doctor, bool>> which, Func<Doctor, DoctorApplication, Task<T>> change)
+    {
+        try
+        {
+            return await RunInTransactionAsync(which, change);
+        }
+        catch (DbUpdateException exception) when (LicenseNumbers.IsTaken(exception))
+        {
+            // The unique index is the backstop for a writer that did not take the lock.
+            throw new UserFriendlyException(L("LicenseNumberTaken"));
+        }
+    }
+
+    private async Task<T> RunInTransactionAsync<T>(
+        Expression<Func<Doctor, bool>> which, Func<Doctor, DoctorApplication, Task<T>> change)
     {
         using var unitOfWork = UnitOfWorkManager.Begin(new UnitOfWorkOptions
         {
@@ -117,17 +150,13 @@ public class DoctorApplicationManager : DomainService
         using (UnitOfWorkManager.Current.SetTenantId(null))
         {
             var doctorId = await _doctors.GetAll()
-                .Where(d => d.UserId == userId).Select(d => (int?)d.Id).FirstOrDefaultAsync()
-                ?? throw new EntityNotFoundException(typeof(Doctor), userId);
+                .Where(which).Select(d => (int?)d.Id).FirstOrDefaultAsync()
+                ?? throw new EntityNotFoundException("There is no such doctor.");
 
             // Read after the lock, so that the status is current.
             await _appLock.AcquireAsync("DoctorApplication:" + doctorId);
-            var (doctor, application) = await GetAsync(userId);
-
-            if (application.Status == ApplicationStatus.LicenseReview)
-            {
-                throw new UserFriendlyException(L("ApplicationUnderReview"));
-            }
+            var doctor = await _doctors.GetAsync(doctorId);
+            var application = await _applications.SingleAsync(a => a.DoctorId == doctorId);
 
             result = await change(doctor, application);
             await unitOfWork.CompleteAsync();
@@ -145,9 +174,7 @@ public class DoctorApplicationManager : DomainService
 
         return ChangeAsync(userId, async (doctor, application) =>
         {
-            var published = application.Status != ApplicationStatus.Draft &&
-                            application.Status != ApplicationStatus.LicenseRejected;
-            if (published && (name != doctor.FullName || profile.SpecialtyId != doctor.SpecialtyId ||
+            if (application.IsPublished && (name != doctor.FullName || profile.SpecialtyId != doctor.SpecialtyId ||
                               profile.RequestedTitle != doctor.RequestedTitle))
             {
                 throw new UserFriendlyException(L("ProfileChangeNeedsReview"));
@@ -231,47 +258,47 @@ public class DoctorApplicationManager : DomainService
     /// this it is only on the document, so that a draft cannot hold the number of another doctor.
     /// </summary>
     /// <returns>What is missing. Empty if the application was sent.</returns>
-    public async Task<List<PublishRequirement>> RequestPublishAsync(long userId)
+    public Task<List<PublishRequirement>> RequestPublishAsync(long userId)
     {
-        try
+        return ChangeAsync(userId, async (doctor, application) =>
         {
-            return await ChangeAsync(userId, async (doctor, application) =>
+            var missing = await GetMissingAsync(doctor, application);
+            if (missing.Count > 0)
             {
-                var missing = await GetMissingAsync(doctor, application);
-                if (missing.Count > 0)
-                {
-                    return missing;
-                }
-
-                var documents = await GetUsableDocumentsAsync(doctor.Id);
-                var license = LicenseNumbers.Normalize(Newest(documents, DocumentType.PracticeLicense).Number);
-
-                await _appLock.AcquireAsync("DoctorLicense:" + license);
-                if (await _doctors.GetAll().AnyAsync(d => d.Id != doctor.Id && d.LicenseNumber == license) ||
-                    await _changes.GetAll().AnyAsync(c => c.DoctorId != doctor.Id &&
-                        c.Status == ProfileChangeStatus.Pending && c.NewLicenseNumber == license))
-                {
-                    throw new UserFriendlyException(L("LicenseNumberTaken"));
-                }
-
-                doctor.LicenseNumber = license;
-                doctor.SyndicateNumber = Newest(documents, DocumentType.SyndicateCard).Number;
-                await _statusManager.ChangeAsync(application, ApplicationStatus.LicenseReview);
-
                 return missing;
-            });
-        }
-        catch (DbUpdateException exception) when (LicenseNumbers.IsTaken(exception))
+            }
+
+            var documents = await GetUsableDocumentsAsync(doctor.Id);
+            var license = LicenseNumbers.Normalize(Newest(documents, DocumentType.PracticeLicense).Number);
+            await ClaimLicenseNumberAsync(doctor.Id, license);
+
+            doctor.LicenseNumber = license;
+            doctor.SyndicateNumber = Newest(documents, DocumentType.SyndicateCard).Number;
+            await _statusManager.ChangeAsync(application, ApplicationStatus.LicenseReview);
+
+            return missing;
+        });
+    }
+
+    /// <summary>
+    /// Refuses a number that another doctor has or asks for, and keeps others from taking it until the transaction ends.
+    /// </summary>
+    /// <param name="license">As normalized by <see cref="LicenseNumbers"/>.</param>
+    internal async Task ClaimLicenseNumberAsync(int doctorId, string license)
+    {
+        await _appLock.AcquireAsync("DoctorLicense:" + license);
+        if (await _doctors.GetAll().AnyAsync(d => d.Id != doctorId && d.LicenseNumber == license) ||
+            await _changes.GetAll().AnyAsync(c => c.DoctorId != doctorId &&
+                c.Status == ProfileChangeStatus.Pending && c.NewLicenseNumber == license))
         {
-            // The unique index is the backstop for a writer that did not take the lock.
             throw new UserFriendlyException(L("LicenseNumberTaken"));
         }
     }
 
     /// <summary>Waiting for review or accepted, not expired, and with the number a licence or card needs.</summary>
-    private async Task<List<DoctorDocument>> GetUsableDocumentsAsync(int doctorId)
+    internal async Task<List<DoctorDocument>> GetUsableDocumentsAsync(int doctorId)
     {
-        var today = EgyptTime.Today;
+        var today = EgyptTime.Today(Clock.Now);
         var documents = await _documents.GetAll()
             .Where(d => d.DoctorId == doctorId &&
                         (d.Status == DocumentStatus.Pending || d.Status == DocumentStatus.Accepted))
@@ -288,7 +315,7 @@ public class DoctorApplicationManager : DomainService
         return documents.Where(d => d.Type == type).OrderByDescending(d => d.Id).First();
     }
 
-    private Task<bool> IsActiveSpecialtyAsync(int specialtyId)
+    internal Task<bool> IsActiveSpecialtyAsync(int specialtyId)
     {
         return _specialties.GetAll().AnyAsync(s => s.Id == specialtyId && s.IsActive);
     }

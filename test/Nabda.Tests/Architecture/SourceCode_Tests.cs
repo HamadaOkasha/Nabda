@@ -64,6 +64,7 @@ public class SourceCode_Tests
         ("Nabda.Core/Doctors/DoctorDocumentFileAccessPolicy.cs", "SetTenantId", "Reads the document and its doctor, platform data, outside any tenant"),
         ("Nabda.Core/Doctors/DoctorIdLookup.cs", "SetTenantId", "Finds the doctor, platform data, of an account that may be in a tenant"),
         ("Nabda.Core/Doctors/DoctorProfileImageFileAccessPolicy.cs", "SetTenantId", "Reads the doctor of a photo, platform data, outside any tenant"),
+        ("Nabda.Core/Doctors/DoctorNotification.cs", "SetTenantId", "Reads the phone number of one doctor, whose account belongs to the clinic after payment"),
         ("Nabda.Core/Doctors/DoctorRegistrationManager.cs", "SetTenantId", "Applicants and their profiles belong to no tenant"),
         ("Nabda.Core/Authorization/Login/PasswordResetManager.cs", "SetTenantId", "Changes the password of each account of a proven phone number, in its own tenant"),
         ("Nabda.Core/Authorization/Login/PasswordChangedNotification.cs", "SetTenantId", "Reads the one account whose password was changed, in its own tenant"),

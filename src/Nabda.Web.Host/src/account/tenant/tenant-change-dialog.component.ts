@@ -1,4 +1,4 @@
-import { Component, Injector } from '@angular/core';
+import { Component, Injector, ChangeDetectorRef } from '@angular/core';
 import { BsModalRef } from 'ngx-bootstrap/modal';
 import { AppComponentBase } from '@shared/app-component-base';
 import { AccountServiceProxy } from '@shared/service-proxies/service-proxies';
@@ -21,7 +21,8 @@ export class TenantChangeDialogComponent extends AppComponentBase {
     constructor(
         injector: Injector,
         private _accountService: AccountServiceProxy,
-        public bsModalRef: BsModalRef
+        public bsModalRef: BsModalRef,
+        private cd: ChangeDetectorRef
     ) {
         super(injector);
     }
@@ -52,9 +53,12 @@ export class TenantChangeDialogComponent extends AppComponentBase {
                         this.message.warn(this.l('ThereIsNoTenantDefinedWithName{0}', this.tenancyName));
                         break;
                 }
+                this.saving = false;
+                this.cd.markForCheck();
             },
             () => {
                 this.saving = false;
+                this.cd.markForCheck();
             }
         );
     }

@@ -21,6 +21,11 @@
               "src/assets",
               "src/favicon.ico",
               {
+                "glob": "adminlte.min.css",
+                "input": "node_modules/admin-lte-css-only/css",
+                "output": "/assets/css"
+              },
+              {
                 "glob": "abp.signalr.js",
                 "input": "node_modules/abp-web-resources/Abp/Framework/scripts/libs",
                 "output": "/assets/abp"
@@ -36,7 +41,10 @@
               "node_modules/sweetalert2/dist/sweetalert2.css",
               "src/assets/freeze-ui/freeze-ui.css",
               "node_modules/@fortawesome/fontawesome-free/css/all.min.css",
-              "node_modules/admin-lte-css-only/css/adminlte.min.css",
+              "node_modules/@fontsource/ibm-plex-sans-arabic/300.css",
+              "node_modules/@fontsource/ibm-plex-sans-arabic/400.css",
+              "node_modules/@fontsource/ibm-plex-sans-arabic/600.css",
+              "node_modules/@fontsource/ibm-plex-sans-arabic/700.css",
               "src/shared/core.less"
             ],
             "scripts": [
@@ -64,7 +72,14 @@
                   "maximumWarning": "6kb"
                 }
               ],
-              "optimization": true,
+              "optimization": {
+                "scripts": true,
+                "styles": {
+                  "minify": true,
+                  "inlineCritical": false
+                },
+                "fonts": true
+              },
               "outputHashing": "all",
               "sourceMap": false,
               "namedChunks": false,
@@ -124,6 +139,11 @@
               "src/assets",
               "src/favicon.ico",
               {
+                "glob": "adminlte.min.css",
+                "input": "node_modules/admin-lte-css-only/css",
+                "output": "/assets/css"
+              },
+              {
                 "glob": "abp.signalr.js",
                 "input": "node_modules/abp-web-resources/Abp/Framework/scripts/libs",
                 "output": "/assets/abp"
@@ -139,7 +159,10 @@
               "node_modules/sweetalert2/dist/sweetalert2.css",
               "src/assets/freeze-ui/freeze-ui.css",
               "node_modules/@fortawesome/fontawesome-free/css/all.min.css",
-              "node_modules/admin-lte-css-only/css/adminlte.min.css",
+              "node_modules/@fontsource/ibm-plex-sans-arabic/300.css",
+              "node_modules/@fontsource/ibm-plex-sans-arabic/400.css",
+              "node_modules/@fontsource/ibm-plex-sans-arabic/600.css",
+              "node_modules/@fontsource/ibm-plex-sans-arabic/700.css",
               "src/shared/core.less"
             ],
             "scripts": [

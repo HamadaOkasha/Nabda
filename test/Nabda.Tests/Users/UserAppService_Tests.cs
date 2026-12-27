@@ -1,5 +1,7 @@
 ﻿using Abp.Application.Services.Dto;
 using Abp.Domain.Entities;
+using Abp.Localization;
+using Abp.UI;
 using Nabda.Authorization.Users;
 using Nabda.Users;
 using Nabda.Users.Dto;
@@ -108,6 +110,19 @@ public class UserAppService_Tests : NabdaTestBase
             var johnNashUser = await context.Users.FirstOrDefaultAsync(u => u.UserName == "john.nash");
             johnNashUser.ShouldNotBeNull();
         });
+    }
+
+    [Fact]
+    public async Task ResetPassword_With_A_Wrong_Admin_Password_Should_Say_So()
+    {
+        var input = new ResetPasswordDto { AdminPassword = "not-the-password", UserId = 1, NewPassword = "new-password-1" };
+
+        using (CultureInfoHelper.Use("en"))
+        {
+            var exception = await Should.ThrowAsync<UserFriendlyException>(() => _userAppService.ResetPassword(input));
+
+            exception.Message.ShouldContain("admin password");
+        }
     }
 
     private Task<User> AddHostUserAsync(UserType type, bool isActive = true)

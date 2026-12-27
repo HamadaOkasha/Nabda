@@ -49,6 +49,7 @@ public class UserAppService : AsyncCrudAppService<User, UserDto, long, PagedUser
         _abpSession = abpSession;
         _logInManager = logInManager;
         _refreshTokenManager = refreshTokenManager;
+        LocalizationSourceName = NabdaConsts.LocalizationSourceName;
     }
 
     public override async Task<UserDto> CreateAsync(CreateUserDto input)
@@ -193,14 +194,14 @@ public class UserAppService : AsyncCrudAppService<User, UserDto, long, PagedUser
     {
         if (_abpSession.UserId == null)
         {
-            throw new UserFriendlyException("Please log in before attempting to reset password.");
+            throw new UserFriendlyException(L("LogInToResetPassword"));
         }
 
         var currentUser = await _userManager.GetUserByIdAsync(_abpSession.GetUserId());
         var loginAsync = await _logInManager.LoginAsync(currentUser.UserName, input.AdminPassword, shouldLockout: false);
         if (loginAsync.Result != AbpLoginResultType.Success)
         {
-            throw new UserFriendlyException("Your 'Admin Password' did not match the one on record.  Please try again.");
+            throw new UserFriendlyException(L("IncorrectAdminPassword"));
         }
 
         if (currentUser.IsDeleted || !currentUser.IsActive)
@@ -211,7 +212,7 @@ public class UserAppService : AsyncCrudAppService<User, UserDto, long, PagedUser
         var roles = await _userManager.GetRolesAsync(currentUser);
         if (!roles.Contains(StaticRoleNames.Host.Admin))
         {
-            throw new UserFriendlyException("Only administrators may reset passwords.");
+            throw new UserFriendlyException(L("OnlyAdminsCanResetPasswords"));
         }
 
         var user = await GetEntityByIdAsync(input.UserId);

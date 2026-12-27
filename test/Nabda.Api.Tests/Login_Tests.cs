@@ -93,7 +93,9 @@ public class Login_Tests : ApiTestBase
         };
 
         failures.Distinct().Count().ShouldBe(1);
-        failures[0].Item2.ShouldContain("temporarily locked");
+        // Arabic is the default language
+        JsonDocument.Parse(failures[0].Item2).RootElement.GetProperty("error").GetProperty("message").GetString()
+            .ShouldContain("الحساب مقفل مؤقتاً");
     }
 
     [Fact]

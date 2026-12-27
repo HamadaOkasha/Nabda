@@ -83,7 +83,7 @@ public class HostRoleAndUserCreator
                 UserName = AbpUserBase.AdminUserName,
                 Name = "admin",
                 Surname = "admin",
-                EmailAddress = "admin@aspnetboilerplate.com",
+                EmailAddress = "admin@nabda.local",
                 IsEmailConfirmed = true,
                 IsActive = true
             };

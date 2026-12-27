@@ -1,4 +1,4 @@
-import { Component, Injector } from '@angular/core';
+import { Component, Injector, ChangeDetectorRef } from '@angular/core';
 import { Router } from '@angular/router';
 import { finalize } from 'rxjs/operators';
 import { appModuleAnimation } from '@shared/animations/routerTransition';
@@ -19,12 +19,6 @@ import { LocalizePipe } from '@shared/pipes/localize.pipe';
 export class ChangePasswordComponent extends AppComponentBase {
     saving = false;
     changePasswordDto = new ChangePasswordDto();
-    newPasswordValidationErrors: Partial<AbpValidationError>[] = [
-        {
-            name: 'pattern',
-            localizationKey: 'PasswordsMustBeAtLeast8CharactersContainLowercaseUppercaseNumber',
-        },
-    ];
     confirmNewPasswordValidationErrors: Partial<AbpValidationError>[] = [
         {
             name: 'validateEqual',
@@ -35,7 +29,8 @@ export class ChangePasswordComponent extends AppComponentBase {
     constructor(
         injector: Injector,
         private profileServiceProxy: ProfileServiceProxy,
-        private router: Router
+        private router: Router,
+        private cd: ChangeDetectorRef
     ) {
         super(injector);
     }
@@ -48,11 +43,12 @@ export class ChangePasswordComponent extends AppComponentBase {
             .pipe(
                 finalize(() => {
                     this.saving = false;
+                    this.cd.markForCheck();
                 })
             )
             .subscribe((success) => {
                 if (success) {
-                    abp.message.success('Password changed successfully', 'Success');
+                    abp.message.success(this.l('PasswordChangedSuccessfully'));
                     this.router.navigate(['/']);
                 }
             });

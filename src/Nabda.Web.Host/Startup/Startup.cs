@@ -112,7 +112,7 @@ namespace Nabda.Web.Host.Startup
             app.UseRateLimiter(); // After authentication, so limits can be per user
             app.UseAuthorization();
 
-            app.UseAbpRequestLocalization();
+            app.UseAbpRequestLocalization(LocalizationConfigurer.IgnoreBrowserLanguage);
 
             app.UseEndpoints(endpoints =>
             {

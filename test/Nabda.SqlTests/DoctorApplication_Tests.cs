@@ -86,6 +86,18 @@ public class DoctorApplication_Tests : NabdaSqlTestBase, IAsyncLifetime
         (await Applications.RequestPublishAsync(userId)).ShouldBe(new[] { PublishRequirement.PracticeLicense });
         await ChangeLicenseExpiryAsync(userId, NextYear);
 
+        // Nor without a published and active branch (PHASE 5 gives the real answer).
+        var branches = Resolve<FakeBranches>();
+        branches.HasBranch = false;
+        try
+        {
+            (await Applications.RequestPublishAsync(userId)).ShouldBe(new[] { PublishRequirement.PublishedBranch });
+        }
+        finally
+        {
+            branches.HasBranch = true;
+        }
+
         (await Applications.RequestPublishAsync(userId)).ShouldBeEmpty();
 
         var doctor = await DoctorAsync(userId);

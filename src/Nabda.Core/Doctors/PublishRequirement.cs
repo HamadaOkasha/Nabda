@@ -4,10 +4,6 @@ namespace Nabda.Doctors;
 /// What a doctor needs before asking to publish. The names are the codes sent to the client, and each has a text
 /// "PublishRequirement_{name}". Every value is checked by <see cref="DoctorApplicationManager"/>.
 /// </summary>
-/// <remarks>
-/// Phase 5 adds PublishedBranch here, and its check in the manager. A test fails once a branch entity exists
-/// without it.
-/// </remarks>
 public enum PublishRequirement
 {
     FullName = 1,
@@ -15,5 +11,8 @@ public enum PublishRequirement
     PracticeLicense = 3,
     SyndicateCard = 4,
     GraduationCertificate = 5,
-    DataProcessingAgreement = 6
+    DataProcessingAgreement = 6,
+
+    /// <summary>See <see cref="IPublishedBranchCheck"/>: phase 5 connects it to the branches.</summary>
+    PublishedBranch = 7
 }

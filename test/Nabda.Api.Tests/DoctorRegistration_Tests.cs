@@ -1,3 +1,6 @@
+using System.Collections.Generic;
+using System.Linq;
+using Nabda.SqlTests;
 using System.Net.Http.Headers;
 using Abp.Auditing;
 using Abp.Dependency;
@@ -35,19 +38,31 @@ public class DoctorRegistration_Tests
         _api = api;
     }
 
-    // One test: the verifier that lets the later steps through cannot be taken back once registered.
     [Fact]
     public async Task Registration_Over_Http_Should_Need_A_Captcha_Leave_No_Secrets_And_Not_Reveal_Accounts()
     {
+        try
+        {
+            await RegisterOverHttpAsync();
+        }
+        finally
+        {
+            _api.Captcha.Accepts = _ => true;
+        }
+    }
+
+    private async Task RegisterOverHttpAsync()
+    {
+        _api.Captcha.Accepts = null;
+        var codesBefore = await ScalarAsync("SELECT COUNT(*) FROM OtpCodes");
         // As on a real server, where no CAPTCHA provider is chosen yet.
         var refused = await PostAsync("SendOtp", new { phoneNumber = Phone, captchaToken = CaptchaToken });
         refused.GetProperty("success").GetBoolean().ShouldBeFalse();
         ErrorOf(refused).ShouldContain("برنامجًا آليًا"); // Arabic is the default language
-        _api.Messages.ShouldBeEmpty();
-        (await ScalarAsync("SELECT COUNT(*) FROM OtpCodes")).ShouldBe(0);
+        CodesSent().ShouldBeEmpty();
+        (await ScalarAsync("SELECT COUNT(*) FROM OtpCodes")).ShouldBe(codesBefore);
 
-        IocManager.Instance.IocContainer.Register(
-            Component.For<ICaptchaVerifier>().ImplementedBy<PassingCaptchaVerifier>().IsDefault());
+        _api.Captcha.Accepts = token => token == CaptchaToken;
 
         // Audit anonymous calls too, so that what keeps the secrets out is the service itself.
         IocManager.Instance.Resolve<IAuditingConfiguration>().IsEnabledForAnonymousUsers = true;
@@ -58,14 +73,14 @@ public class DoctorRegistration_Tests
             ErrorOf(await PostAsync("SendOtp", new { phoneNumber = Phone, captchaToken = token })).ShouldContain("برنامجًا آليًا");
         }
 
-        _api.Messages.ShouldBeEmpty();
-        (await ScalarAsync("SELECT COUNT(*) FROM OtpCodes")).ShouldBe(0);
+        CodesSent().ShouldBeEmpty();
+        (await ScalarAsync("SELECT COUNT(*) FROM OtpCodes")).ShouldBe(codesBefore);
 
         var sent = (await PostAsync("SendOtp", new { phoneNumber = Phone, captchaToken = CaptchaToken }))
             .GetProperty("result");
         sent.GetProperty("sent").GetBoolean().ShouldBeTrue();
         var reference = sent.GetProperty("reference").GetString();
-        var code = Regex.Match(_api.Messages.Last(), "[0-9]{6}").Value;
+        var code = Regex.Match(CodesSent().Last(), "[0-9]{6}").Value;
 
         var verified = await PostAsync("VerifyOtp", new { reference, phoneNumber = Phone, code });
         var proof = verified.GetProperty("result").GetProperty("proof").GetString();
@@ -130,7 +145,7 @@ public class DoctorRegistration_Tests
     {
         var sent = (await PostAsync("SendOtp", new { phoneNumber, captchaToken = CaptchaToken })).GetProperty("result");
         var reference = sent.GetProperty("reference").GetString();
-        var code = Regex.Match(_api.Messages.Last(), "[0-9]{6}").Value;
+        var code = Regex.Match(CodesSent().Last(), "[0-9]{6}").Value;
         var wrong = code == "000000" ? "111111" : "000000";
         var verify = await PostAsync("VerifyOtp", new { reference, phoneNumber, code = wrong });
 
@@ -163,6 +178,13 @@ public class DoctorRegistration_Tests
         response.EnsureSuccessStatusCode();
     }
 
+    private static IEnumerable<string> CodesSent()
+    {
+        return IocManager.Instance.Resolve<SmsScript>().Sent
+            .Where(m => m.Recipient == "+2" + Phone || m.Recipient == "+2" + UnknownPhone)
+            .Select(m => m.Body);
+    }
+
     private async Task<string> AuditLogAsync()
     {
         var rows = new List<string>();
@@ -189,10 +211,5 @@ public class DoctorRegistration_Tests
         await using var command = new SqlCommand(sql, connection);
 
         return (int)await command.ExecuteScalarAsync();
-    }
-
-    private class PassingCaptchaVerifier : ICaptchaVerifier
-    {
-        public Task<bool> VerifyAsync(string token) => Task.FromResult(token == CaptchaToken);
     }
 }

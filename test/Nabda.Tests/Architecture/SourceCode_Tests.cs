@@ -38,6 +38,7 @@ public class SourceCode_Tests
     {
         ("Nabda.Core/Doctors/DoctorRegistrationManager.cs", "DisableFilter", "A deleted host account, which has no clinic data, must still block registering its phone again"),
         ("Nabda.Core/Authorization/Login/PasswordLoginManager.cs", "DisableFilter", "A login finds the accounts of a phone number in every clinic, before anyone is signed in"),
+        ("Nabda.Core/Authorization/Login/PasswordResetManager.cs", "DisableFilter", "A reset finds the accounts of a proven phone number in every clinic, before anyone is signed in"),
         ("Nabda.Core/Authorization/Login/LoginTicketManager.cs", "ExecuteUpdate", "A login ticket, platform data, is consumed in one statement so that it works only once"),
         ("Nabda.EntityFrameworkCore/EntityFrameworkCore/Repositories/OutboxMessageRepository.cs", "raw SQL", "Claiming outbox messages, platform data, needs lock hints"),
         ("Nabda.EntityFrameworkCore/EntityFrameworkCore/Repositories/OutboxMessageRepository.cs", "ExecuteUpdate", "An outbox message, platform data, is saved only while its claim still holds"),
@@ -62,6 +63,9 @@ public class SourceCode_Tests
         ("Nabda.Core/Doctors/DoctorIdLookup.cs", "SetTenantId", "Finds the doctor, platform data, of an account that may be in a tenant"),
         ("Nabda.Core/Doctors/DoctorProfileImageFileAccessPolicy.cs", "SetTenantId", "Reads the doctor of a photo, platform data, outside any tenant"),
         ("Nabda.Core/Doctors/DoctorRegistrationManager.cs", "SetTenantId", "Applicants and their profiles belong to no tenant"),
+        ("Nabda.Core/Authorization/Login/PasswordResetManager.cs", "SetTenantId", "Changes the password of each account of a proven phone number, in its own tenant"),
+        ("Nabda.Core/Authorization/Login/PasswordChangedNotification.cs", "SetTenantId", "Reads the one account whose password was changed, in its own tenant"),
+        ("Nabda.Application/Users/UserAppService.cs", "SetTenantId", "Platform staff unlock an account of a clinic, which needs Pages.Users"),
         ("Nabda.Core/Notifications/NotificationManager.cs", "SetTenantId", "Notification templates and logs, platform data, are used outside any tenant"),
         ("Nabda.Core/Otp/OtpManager.cs", "SetTenantId", "One-time codes, platform data, are used outside any tenant"),
         ("Nabda.Core/Outbox/OutboxProcessor.cs", "AbpSession.Use", "A message is handled as the tenant that wrote it")

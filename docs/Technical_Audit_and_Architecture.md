@@ -122,7 +122,7 @@ platform admins         offline later) ──────┘     ├──► Pr
                                                    └──► Redis (when a second API server is added)
 ```
 
-- **Public site:** search, doctor pages, booking, and patient accounts. It is separate so that search engines can read doctor pages and patients download less code. It uses ASP.NET Core Razor Pages (decided 27 December 2026), so it runs beside the API without a Node.js server.
+- **Public site:** search, doctor pages, booking, and patient accounts. It is separate so that search engines can read doctor pages and patients download less code. It uses ASP.NET Core Razor Pages in `Nabda.Web.Host` (decided 27 December 2026), so it needs no extra project or Node.js server.
 - **Portal:** doctor, reception and platform administration. Only this application gets offline mode.
 - **Hosting:** all parts, including backups, must be inside Egypt (spec 25.1).
 

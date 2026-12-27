@@ -29,6 +29,7 @@ public class DoctorApplicationManager : DomainService
     private readonly IRepository<Specialty> _specialties;
     private readonly DoctorStatusManager _statusManager;
     private readonly IAppLock _appLock;
+    private readonly IPublishedBranchCheck _branches;
 
     public DoctorApplicationManager(
         IRepository<Doctor> doctors,
@@ -37,7 +38,8 @@ public class DoctorApplicationManager : DomainService
         IRepository<DoctorProfileChange, long> changes,
         IRepository<Specialty> specialties,
         DoctorStatusManager statusManager,
-        IAppLock appLock)
+        IAppLock appLock,
+        IPublishedBranchCheck branches)
     {
         _doctors = doctors;
         _applications = applications;
@@ -46,6 +48,7 @@ public class DoctorApplicationManager : DomainService
         _specialties = specialties;
         _statusManager = statusManager;
         _appLock = appLock;
+        _branches = branches;
 
         LocalizationSourceName = NabdaConsts.LocalizationSourceName;
     }
@@ -209,6 +212,7 @@ public class DoctorApplicationManager : DomainService
                         documents.Any(d => d.Type == DocumentType.GraduationCertificate),
                     PublishRequirement.DataProcessingAgreement =>
                         application.AgreementVersion == DataProcessingAgreement.CurrentVersion,
+                    PublishRequirement.PublishedBranch => await _branches.HasPublishedBranchAsync(doctor.Id),
                     _ => throw new NotSupportedException($"{requirement} has no check.")
                 };
 

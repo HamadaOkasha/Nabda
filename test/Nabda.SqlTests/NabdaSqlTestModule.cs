@@ -1,3 +1,5 @@
+using System.Threading.Tasks;
+using Nabda.Doctors;
 ﻿using Abp.Auditing;
 using Abp.Configuration.Startup;
 using Abp.Dependency;
@@ -63,6 +65,7 @@ public class NabdaSqlTestModule : AbpModule
         Configuration.ReplaceService<IClientInfoProvider, TestClientInfoProvider>(DependencyLifeStyle.Singleton);
 
         IocManager.IocContainer.Register(
+            Component.For<IPublishedBranchCheck, FakeBranches>().ImplementedBy<FakeBranches>().IsDefault(),
             Component.For<FileStorageOptions>().Instance(new FileStorageOptions(StoredFile_Tests.Root)),
             Component.For<ILogger>().Instance(new RecordingLogger()),
             Component.For<NotificationSettings>().Instance(new NotificationSettings
@@ -81,4 +84,12 @@ public class NabdaSqlTestModule : AbpModule
         IdentityRegistrar.Register(services);
         WindsorRegistrationHelper.CreateServiceProvider(IocManager.IocContainer, services);
     }
+}
+
+/// <summary>Stands for the branches of phase 5: every doctor has a published one, unless a test says not.</summary>
+public class FakeBranches : IPublishedBranchCheck
+{
+    public bool HasBranch { get; set; } = true;
+
+    public Task<bool> HasPublishedBranchAsync(int doctorId) => Task.FromResult(HasBranch);
 }

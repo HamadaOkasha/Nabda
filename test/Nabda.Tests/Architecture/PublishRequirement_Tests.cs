@@ -23,16 +23,16 @@ public class PublishRequirement_Tests
     }
 
     /// <summary>
-    /// From phase 5, publishing needs one published branch (D-03). This fails as soon as there is a branch entity
-    /// and publishing does not ask for one.
+    /// Publishing needs one published branch (D-03). Until there are branches a stand-in answers "none"; this fails
+    /// as soon as there is a branch entity and the stand-in is still there.
     /// </summary>
     [Fact]
-    public void Publishing_Should_Need_A_Branch_Once_There_Are_Branches()
+    public void The_Branch_Stand_In_Should_Go_Once_There_Are_Branches()
     {
         var hasBranches = NabdaCode.Classes.Any(c => c.Name == "Branch" || c.Name == "DoctorBranch");
-        var needsBranch = Enum.GetNames<PublishRequirement>().Contains("PublishedBranch");
+        var hasStandIn = NabdaCode.Classes.Any(c => c.Name == nameof(NoPublishedBranchCheck));
 
-        needsBranch.ShouldBe(hasBranches,
-            "Add PublishRequirement.PublishedBranch, its check in DoctorApplicationManager and its texts.");
+        hasStandIn.ShouldBe(!hasBranches,
+            "Let BranchManager implement IPublishedBranchCheck and delete NoPublishedBranchCheck.");
     }
 }

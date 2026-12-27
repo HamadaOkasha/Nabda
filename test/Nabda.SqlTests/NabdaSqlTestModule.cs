@@ -1,6 +1,7 @@
 ﻿using Abp.Auditing;
 using Abp.Configuration.Startup;
 using Abp.Dependency;
+using Abp.Domain.Uow;
 using Abp.EntityFrameworkCore.Configuration;
 using Abp.Modules;
 using Abp.Net.Mail;
@@ -51,6 +52,7 @@ public class NabdaSqlTestModule : AbpModule
             options.DbContextOptions.ReplaceService<IModelCustomizer, SampleModelCustomizer>();
         });
 
+        Configuration.ReplaceService<IConnectionStringResolver, TestConnectionStringResolver>(DependencyLifeStyle.Transient);
         Configuration.BackgroundJobs.IsJobExecutionEnabled = false;
 
         // Use database for language management

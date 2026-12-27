@@ -1,3 +1,4 @@
+using Abp.Dependency;
 using Abp.Domain.Uow;
 using System;
 using System.Threading.Tasks;
@@ -15,6 +16,8 @@ public abstract class NabdaSqlTestBase
     {
         _fixture = fixture;
     }
+
+    protected IIocManager IocManager => _fixture.IocManager;
 
     protected T Resolve<T>()
     {

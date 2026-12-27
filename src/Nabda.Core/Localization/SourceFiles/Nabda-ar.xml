@@ -128,6 +128,18 @@
     <text name="LogoutFailed" value="تعذّر تسجيل الخروج. حاول مرة أخرى." />
     <text name="Back" value="رجوع" />
     <text name="AdminPhoneNumber" value="رقم موبايل مدير العيادة" />
+    <text name="ForgotPassword" value="نسيت كلمة المرور؟" />
+    <text name="SendCode" value="أرسل الرمز" />
+    <text name="PhoneNumber" value="رقم الموبايل" />
+    <text name="EnterCodeSentTo" value="أدخل الرمز الذي أرسلناه إلى" />
+    <text name="VerificationCode" value="الرمز" />
+    <text name="EnterSixDigitCode" value="أدخل الرمز المكوّن من 6 أرقام." />
+    <text name="Verify" value="تحقّق" />
+    <text name="ResendCode" value="أعد إرسال الرمز" />
+    <text name="ResendCodeIn" value="يمكنك إعادة الإرسال بعد {0} ثانية" />
+    <text name="BackToLogin" value="العودة إلى تسجيل الدخول" />
+    <text name="Unlock" value="إلغاء القفل" />
+    <text name="UserUnlocked" value="يمكن لـ {0} تسجيل الدخول من جديد." />
     <text name="PasswordResetUnavailable" value="استعادة كلمة المرور غير متاحة حالياً." />
     <text name="OtpLimitReached" value="تم طلب رموز كثيرة. حاول مرة أخرى لاحقاً." />
     <text name="PasswordResetCodeRejected" value="الرمز غير صحيح أو انتهت صلاحيته." />

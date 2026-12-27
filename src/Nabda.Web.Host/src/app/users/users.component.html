@@ -191,6 +191,10 @@
                                             <i class="fas fa-lock"></i>
                                             {{ 'ResetPassword' | localize }}
                                         </button>
+                                        <button type="button" class="btn btn-sm btn-row mx-2" (click)="unlock(record)">
+                                            <i class="fas fa-unlock"></i>
+                                            {{ 'Unlock' | localize }}
+                                        </button>
                                     </td>
                                 </tr>
                             </ng-template>

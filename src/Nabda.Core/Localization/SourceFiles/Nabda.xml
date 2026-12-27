@@ -128,6 +128,18 @@
     <text name="LogoutFailed" value="Could not log out. Please try again." />
     <text name="Back" value="Back" />
     <text name="AdminPhoneNumber" value="Admin mobile number" />
+    <text name="ForgotPassword" value="Forgot password?" />
+    <text name="SendCode" value="Send code" />
+    <text name="PhoneNumber" value="Mobile number" />
+    <text name="EnterCodeSentTo" value="Enter the code we sent to" />
+    <text name="VerificationCode" value="Code" />
+    <text name="EnterSixDigitCode" value="Enter the 6-digit code." />
+    <text name="Verify" value="Verify" />
+    <text name="ResendCode" value="Send the code again" />
+    <text name="ResendCodeIn" value="Send again in {0} seconds" />
+    <text name="BackToLogin" value="Back to sign in" />
+    <text name="Unlock" value="Unlock" />
+    <text name="UserUnlocked" value="{0} can sign in again." />
     <text name="PasswordResetUnavailable" value="Password reset is not available yet." />
     <text name="OtpLimitReached" value="Too many codes were requested. Try again later." />
     <text name="PasswordResetCodeRejected" value="The code is wrong or has expired." />

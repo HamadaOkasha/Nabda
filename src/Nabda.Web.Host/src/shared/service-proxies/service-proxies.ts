@@ -559,6 +559,182 @@ export class GeoUnitServiceProxy {
 }
 
 @Injectable()
+export class PasswordResetServiceProxy {
+    private http: HttpClient;
+    private baseUrl: string;
+    protected jsonParseReviver: ((key: string, value: any) => any) | undefined = undefined;
+
+    constructor(@Inject(HttpClient) http: HttpClient, @Optional() @Inject(API_BASE_URL) baseUrl?: string) {
+        this.http = http;
+        this.baseUrl = baseUrl ?? "";
+    }
+
+    /**
+     * @param body (optional) 
+     * @return OK
+     */
+    requestCode(body: RequestResetCodeModel | undefined): Observable<ResetCodeResultModel> {
+        let url_ = this.baseUrl + "/api/PasswordReset/RequestCode";
+        url_ = url_.replace(/[?&]$/, "");
+
+        const content_ = JSON.stringify(body);
+
+        let options_ : any = {
+            body: content_,
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Content-Type": "application/json",
+                "Accept": "text/plain"
+            })
+        };
+
+        return this.http.request("post", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processRequestCode(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processRequestCode(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<ResetCodeResultModel>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<ResetCodeResultModel>;
+        }));
+    }
+
+    protected processRequestCode(response: HttpResponseBase): Observable<ResetCodeResultModel> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result200 = ResetCodeResultModel.fromJS(resultData200);
+            return _observableOf(result200);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    /**
+     * @param body (optional) 
+     * @return OK
+     */
+    verifyCode(body: VerifyResetCodeModel | undefined): Observable<ResetProofResultModel> {
+        let url_ = this.baseUrl + "/api/PasswordReset/VerifyCode";
+        url_ = url_.replace(/[?&]$/, "");
+
+        const content_ = JSON.stringify(body);
+
+        let options_ : any = {
+            body: content_,
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Content-Type": "application/json",
+                "Accept": "text/plain"
+            })
+        };
+
+        return this.http.request("post", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processVerifyCode(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processVerifyCode(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<ResetProofResultModel>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<ResetProofResultModel>;
+        }));
+    }
+
+    protected processVerifyCode(response: HttpResponseBase): Observable<ResetProofResultModel> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result200 = ResetProofResultModel.fromJS(resultData200);
+            return _observableOf(result200);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    /**
+     * @param body (optional) 
+     * @return OK
+     */
+    setPassword(body: SetForgottenPasswordModel | undefined): Observable<void> {
+        let url_ = this.baseUrl + "/api/PasswordReset/SetPassword";
+        url_ = url_.replace(/[?&]$/, "");
+
+        const content_ = JSON.stringify(body);
+
+        let options_ : any = {
+            body: content_,
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Content-Type": "application/json",
+            })
+        };
+
+        return this.http.request("post", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processSetPassword(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processSetPassword(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<void>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<void>;
+        }));
+    }
+
+    protected processSetPassword(response: HttpResponseBase): Observable<void> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return _observableOf(null as any);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+}
+
+@Injectable()
 export class ProfileServiceProxy {
     private http: HttpClient;
     private baseUrl: string;
@@ -2486,6 +2662,58 @@ export class UserServiceProxy {
     }
 
     /**
+     * @param body (optional) 
+     * @return OK
+     */
+    unlock(body: UnlockUserDto | undefined): Observable<void> {
+        let url_ = this.baseUrl + "/api/services/app/User/Unlock";
+        url_ = url_.replace(/[?&]$/, "");
+
+        const content_ = JSON.stringify(body);
+
+        let options_ : any = {
+            body: content_,
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Content-Type": "application/json",
+            })
+        };
+
+        return this.http.request("post", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processUnlock(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processUnlock(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<void>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<void>;
+        }));
+    }
+
+    protected processUnlock(response: HttpResponseBase): Observable<void> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return _observableOf(null as any);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    /**
      * @return OK
      */
     getRoles(): Observable<RoleDtoListResultDto> {
@@ -4178,6 +4406,104 @@ export interface IPublicSpecialtyDtoListResultDto {
     items: PublicSpecialtyDto[] | undefined;
 }
 
+export class RequestResetCodeModel implements IRequestResetCodeModel {
+    client: string;
+    phone: string;
+    captchaToken: string | undefined;
+
+    constructor(data?: IRequestResetCodeModel) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.client = _data["client"];
+            this.phone = _data["phone"];
+            this.captchaToken = _data["captchaToken"];
+        }
+    }
+
+    static fromJS(data: any): RequestResetCodeModel {
+        data = typeof data === 'object' ? data : {};
+        let result = new RequestResetCodeModel();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["client"] = this.client;
+        data["phone"] = this.phone;
+        data["captchaToken"] = this.captchaToken;
+        return data;
+    }
+
+    clone(): RequestResetCodeModel {
+        const json = this.toJSON();
+        let result = new RequestResetCodeModel();
+        result.init(json);
+        return result;
+    }
+}
+
+export interface IRequestResetCodeModel {
+    client: string;
+    phone: string;
+    captchaToken: string | undefined;
+}
+
+export class ResetCodeResultModel implements IResetCodeResultModel {
+    reference: string;
+    resendAfterSeconds: number;
+
+    constructor(data?: IResetCodeResultModel) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.reference = _data["reference"];
+            this.resendAfterSeconds = _data["resendAfterSeconds"];
+        }
+    }
+
+    static fromJS(data: any): ResetCodeResultModel {
+        data = typeof data === 'object' ? data : {};
+        let result = new ResetCodeResultModel();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["reference"] = this.reference;
+        data["resendAfterSeconds"] = this.resendAfterSeconds;
+        return data;
+    }
+
+    clone(): ResetCodeResultModel {
+        const json = this.toJSON();
+        let result = new ResetCodeResultModel();
+        result.init(json);
+        return result;
+    }
+}
+
+export interface IResetCodeResultModel {
+    reference: string;
+    resendAfterSeconds: number;
+}
+
 export class ResetPasswordDto implements IResetPasswordDto {
     adminPassword: string;
     userId: number;
@@ -4227,6 +4553,49 @@ export interface IResetPasswordDto {
     adminPassword: string;
     userId: number;
     newPassword: string;
+}
+
+export class ResetProofResultModel implements IResetProofResultModel {
+    proof: string | undefined;
+
+    constructor(data?: IResetProofResultModel) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.proof = _data["proof"];
+        }
+    }
+
+    static fromJS(data: any): ResetProofResultModel {
+        data = typeof data === 'object' ? data : {};
+        let result = new ResetProofResultModel();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["proof"] = this.proof;
+        return data;
+    }
+
+    clone(): ResetProofResultModel {
+        const json = this.toJSON();
+        let result = new ResetProofResultModel();
+        result.init(json);
+        return result;
+    }
+}
+
+export interface IResetProofResultModel {
+    proof: string | undefined;
 }
 
 export class RoleDto implements IRoleDto {
@@ -4669,6 +5038,57 @@ export interface ISessionModel {
     client: string;
 }
 
+export class SetForgottenPasswordModel implements ISetForgottenPasswordModel {
+    client: string;
+    proof: string;
+    newPassword: string;
+
+    constructor(data?: ISetForgottenPasswordModel) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.client = _data["client"];
+            this.proof = _data["proof"];
+            this.newPassword = _data["newPassword"];
+        }
+    }
+
+    static fromJS(data: any): SetForgottenPasswordModel {
+        data = typeof data === 'object' ? data : {};
+        let result = new SetForgottenPasswordModel();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["client"] = this.client;
+        data["proof"] = this.proof;
+        data["newPassword"] = this.newPassword;
+        return data;
+    }
+
+    clone(): SetForgottenPasswordModel {
+        const json = this.toJSON();
+        let result = new SetForgottenPasswordModel();
+        result.init(json);
+        return result;
+    }
+}
+
+export interface ISetForgottenPasswordModel {
+    client: string;
+    proof: string;
+    newPassword: string;
+}
+
 export class SpecialtyDto implements ISpecialtyDto {
     id: number;
     nameAr: string | undefined;
@@ -4942,6 +5362,53 @@ export interface ITenantLoginInfoDto {
     id: number;
     tenancyName: string | undefined;
     name: string | undefined;
+}
+
+export class UnlockUserDto implements IUnlockUserDto {
+    userId: number;
+    tenantId: number | undefined;
+
+    constructor(data?: IUnlockUserDto) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.userId = _data["userId"];
+            this.tenantId = _data["tenantId"];
+        }
+    }
+
+    static fromJS(data: any): UnlockUserDto {
+        data = typeof data === 'object' ? data : {};
+        let result = new UnlockUserDto();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["userId"] = this.userId;
+        data["tenantId"] = this.tenantId;
+        return data;
+    }
+
+    clone(): UnlockUserDto {
+        const json = this.toJSON();
+        let result = new UnlockUserDto();
+        result.init(json);
+        return result;
+    }
+}
+
+export interface IUnlockUserDto {
+    userId: number;
+    tenantId: number | undefined;
 }
 
 export class UpdateGeoUnitDto implements IUpdateGeoUnitDto {
@@ -5253,6 +5720,61 @@ export interface IUserLoginInfoDto {
     surname: string | undefined;
     userName: string | undefined;
     emailAddress: string | undefined;
+}
+
+export class VerifyResetCodeModel implements IVerifyResetCodeModel {
+    client: string;
+    reference: string;
+    phone: string;
+    code: string;
+
+    constructor(data?: IVerifyResetCodeModel) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.client = _data["client"];
+            this.reference = _data["reference"];
+            this.phone = _data["phone"];
+            this.code = _data["code"];
+        }
+    }
+
+    static fromJS(data: any): VerifyResetCodeModel {
+        data = typeof data === 'object' ? data : {};
+        let result = new VerifyResetCodeModel();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["client"] = this.client;
+        data["reference"] = this.reference;
+        data["phone"] = this.phone;
+        data["code"] = this.code;
+        return data;
+    }
+
+    clone(): VerifyResetCodeModel {
+        const json = this.toJSON();
+        let result = new VerifyResetCodeModel();
+        result.init(json);
+        return result;
+    }
+}
+
+export interface IVerifyResetCodeModel {
+    client: string;
+    reference: string;
+    phone: string;
+    code: string;
 }
 
 export class ApiException extends Error {

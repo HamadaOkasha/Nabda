@@ -3,6 +3,7 @@ import { AppComponentBase } from '@shared/app-component-base';
 import { accountModuleAnimation } from '@shared/animations/routerTransition';
 import { AppAuthService } from '@shared/auth/app-auth.service';
 import { FormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 import { AbpValidationSummaryComponent } from '../../shared/components/validation/abp-validation.summary.component';
 import { LocalizePipe } from '@shared/pipes/localize.pipe';
 import { LoginResultModel, PortalLoginModel, SelectClinicModel } from '@shared/service-proxies/service-proxies';
@@ -11,7 +12,7 @@ import { LoginResultModel, PortalLoginModel, SelectClinicModel } from '@shared/s
     templateUrl: './login.component.html',
     animations: [accountModuleAnimation()],
     standalone: true,
-    imports: [FormsModule, AbpValidationSummaryComponent, LocalizePipe],
+    imports: [FormsModule, RouterLink, AbpValidationSummaryComponent, LocalizePipe],
 })
 export class LoginComponent extends AppComponentBase {
     submitting = false;

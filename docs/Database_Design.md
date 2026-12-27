@@ -306,9 +306,11 @@ Clinic staff never query `Patients` directly. They start from `TenantPatients`, 
 
 ```sql
 CREATE UNIQUE INDEX UX_Appointments_Slot
-ON Appointments (TenantId, LocalDate, StartTime)
-WHERE StartTime IS NOT NULL AND IsDeleted = 0 AND Status IN (0, 1, 3);
+ON Appointments (TenantId, StartUtc)
+WHERE StartUtc IS NOT NULL AND IsDeleted = 0 AND Status IN (0, 1, 3);
 ```
+
+It is on `StartUtc` because the local hour repeats when daylight saving ends.
 
 It does not include a doctor column because each tenant is one doctor. It only catches identical start times. Overlaps are caught by the check inside the lock.
 
@@ -321,14 +323,14 @@ Other indexes: (TenantId, LocalDate, Status), (TenantId, TenantPatientId, LocalD
 
 ### Booking lock
 
-```sql
-EXEC @result = sp_getapplock
-    @Resource = N'nabda:booking:{TenantId}:{yyyy-MM-dd}',
-    @LockMode = 'Exclusive', @LockOwner = 'Transaction', @LockTimeout = 5000;
--- A result below 0 means the lock was not obtained: stop and ask the patient to try again
-```
+Creating or extending a hold, confirming, rescheduling and walk-in booking all run in `BookingTransaction`, which takes these application locks in its transaction, in this order:
 
-Creating a hold, confirming, rescheduling and walk-in booking all use this lock. Rescheduling locks both dates, earliest first, to avoid deadlocks. The lock was tested: it is released on commit.
+| Lock | Mode | Purpose |
+|---|---|---|
+| `Doctor:{DoctorId}` | Shared | Changes of the doctor's setup take it exclusive, so that no booking runs meanwhile |
+| `Booking:{TenantId}:{yyyy-MM-dd}` (`BookingTransaction.DateLockName`) | Exclusive | One per date: the session date and every Egypt date the blocked time touches, earliest first |
+
+Each waits at most 5 seconds; then nothing is saved and the patient is asked to try again. A deadlock repeats the work in a new transaction. Rescheduling passes the dates of both times. The locks are released on commit.
 
 ## 8. Messages and reliability
 

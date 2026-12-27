@@ -12,6 +12,7 @@ using Nabda.Authorization;
 using Nabda.Authorization.Login;
 using Nabda.Authorization.Roles;
 using Nabda.Authorization.Users;
+using Nabda.Locking;
 using Nabda.Roles.Dto;
 using Nabda.Users.Dto;
 using Microsoft.AspNetCore.Identity;
@@ -32,6 +33,7 @@ public class UserAppService : AsyncCrudAppService<User, UserDto, long, PagedUser
     private readonly IAbpSession _abpSession;
     private readonly LogInManager _logInManager;
     private readonly RefreshTokenManager _refreshTokenManager;
+    private readonly IAppLock _appLock;
 
     public UserAppService(
         IRepository<User, long> repository,
@@ -40,7 +42,8 @@ public class UserAppService : AsyncCrudAppService<User, UserDto, long, PagedUser
         IRepository<Role> roleRepository,
         IAbpSession abpSession,
         LogInManager logInManager,
-        RefreshTokenManager refreshTokenManager)
+        RefreshTokenManager refreshTokenManager,
+        IAppLock appLock)
         : base(repository)
     {
         _userManager = userManager;
@@ -49,6 +52,7 @@ public class UserAppService : AsyncCrudAppService<User, UserDto, long, PagedUser
         _abpSession = abpSession;
         _logInManager = logInManager;
         _refreshTokenManager = refreshTokenManager;
+        _appLock = appLock;
     }
 
     public override async Task<UserDto> CreateAsync(CreateUserDto input)
@@ -122,6 +126,23 @@ public class UserAppService : AsyncCrudAppService<User, UserDto, long, PagedUser
         {
             entity.IsActive = false;
         });
+    }
+
+    /// <summary>
+    /// Ends the lockout after too many wrong passwords. Only platform staff hold the permission of this class,
+    /// so it reaches the accounts of clinics too, which have no administrator of their own for it.
+    /// </summary>
+    public async Task Unlock(UnlockUserDto input)
+    {
+        using (CurrentUnitOfWork.SetTenantId(input.TenantId))
+        {
+            await _appLock.AcquireAsync(PasswordLoginManager.GetAccountLockName(input.UserId));
+
+            var user = await _userManager.GetUserByIdAsync(input.UserId);
+            user.AccessFailedCount = 0;
+            user.LockoutEndDateUtc = null;
+            await CurrentUnitOfWork.SaveChangesAsync();
+        }
     }
 
     public async Task<ListResultDto<RoleDto>> GetRoles()

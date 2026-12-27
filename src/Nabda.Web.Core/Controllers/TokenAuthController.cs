@@ -87,11 +87,15 @@ namespace Nabda.Controllers
         public async Task<LoginResultModel> PortalLogin([FromBody] PortalLoginModel model)
         {
             var started = Stopwatch.StartNew();
-            var accounts = await VerifyAsync(() => _passwordLoginManager.VerifyPortalAsync(model.Login, model.Password));
+            var device = ReadDevice(LoginClient.Portal);
+            var accounts = await VerifyAsync(
+                () => _passwordLoginManager.VerifyPortalAsync(model.Login, model.Password, device));
             if (accounts.Count == 0)
             {
                 throw await LoginFailedAsync(started);
             }
+
+            RememberDevice(LoginClient.Portal, device);
 
             if (accounts.Count == 1)
             {
@@ -129,11 +133,15 @@ namespace Nabda.Controllers
         public async Task<LoginResultModel> PatientLogin([FromBody] PatientLoginModel model)
         {
             var started = Stopwatch.StartNew();
-            var accounts = await VerifyAsync(() => _passwordLoginManager.VerifyPatientAsync(model.Phone, model.Password));
+            var device = ReadDevice(LoginClient.Patient);
+            var accounts = await VerifyAsync(
+                () => _passwordLoginManager.VerifyPatientAsync(model.Phone, model.Password, device));
             if (accounts.Count != 1)
             {
                 throw await LoginFailedAsync(started);
             }
+
+            RememberDevice(LoginClient.Patient, device);
 
             return await StartSessionAsync(accounts[0].User, LoginClient.Patient, model.RememberMe, model.DeviceName);
         }
@@ -278,6 +286,23 @@ namespace Nabda.Controllers
                 UserId = issued.UserId,
                 UserType = claims.First(c => c.Type == NabdaClaimTypes.UserType).Value
             };
+        }
+
+        private LoginDevice ReadDevice(LoginClient client)
+        {
+            return new LoginDevice(Request.Cookies[DeviceCookieName(client)]);
+        }
+
+        /// <summary>Kept when signing out: it is what tells the owner's browser from a stranger's.</summary>
+        private void RememberDevice(LoginClient client, LoginDevice device)
+        {
+            Response.Cookies.Append(DeviceCookieName(client), device.Issued,
+                CreateCookieOptions(new DateTimeOffset(Clock.Now, TimeSpan.Zero).Add(KnownDeviceManager.Lifetime)));
+        }
+
+        private static string DeviceCookieName(LoginClient client)
+        {
+            return client == LoginClient.Patient ? "nabda_dev_patient" : "nabda_dev_portal";
         }
 
         private CookieOptions CreateCookieOptions(DateTimeOffset? expires)

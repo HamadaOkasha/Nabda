@@ -1,6 +1,7 @@
 import { ChangeDetectorRef, Component, computed, DestroyRef, Injector, OnInit, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AppComponentBase } from '@shared/app-component-base';
+import { LayoutStoreService } from '@shared/layout/layout-store.service';
 import { Router, RouterEvent, NavigationEnd, PRIMARY_OUTLET, RouterLink } from '@angular/router';
 import { BehaviorSubject, fromEvent } from 'rxjs';
 import { filter } from 'rxjs/operators';
@@ -28,7 +29,8 @@ export class SidebarMenuComponent extends AppComponentBase implements OnInit {
         injector: Injector,
         private router: Router,
         private cd: ChangeDetectorRef,
-        private destroyRef: DestroyRef
+        private destroyRef: DestroyRef,
+        private layoutStore: LayoutStoreService
     ) {
         super(injector);
     }
@@ -55,6 +57,10 @@ export class SidebarMenuComponent extends AppComponentBase implements OnInit {
         this.router.events.pipe(filter((e) => e instanceof NavigationEnd)).subscribe((event: NavigationEnd) => {
             this.activateCurrentUrl(event.url);
             this.cd.markForCheck();
+            // On small screens the menu covers the page. true hides it
+            if (window.innerWidth < 992) {
+                this.layoutStore.setSidebarExpanded(true);
+            }
         });
     }
 

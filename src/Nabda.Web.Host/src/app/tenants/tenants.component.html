@@ -22,7 +22,11 @@
                         <div class="col-md-6">
                             <div class="input-group">
                                 <div class="input-group-prepend">
-                                    <button type="button" class="btn btn-primary" (click)="list()">
+                                    <button
+                                        type="button"
+                                        class="btn btn-primary"
+                                        [attr.aria-label]="'Search' | localize"
+                                        (click)="list()">
                                         <i class="fas fa-search"></i>
                                     </button>
                                 </div>
@@ -37,6 +41,7 @@
                                     <button
                                         type="button"
                                         class="btn btn-default"
+                                        [attr.aria-label]="'Filter' | localize"
                                         (click)="advancedFiltersVisible = !advancedFiltersVisible">
                                         <i
                                             class="fas"
@@ -123,40 +128,39 @@
                             rows="{{ primengTableHelper.defaultRecordsCountPerPage }}"
                             [paginator]="false"
                             [lazy]="true"
-                            [loading]="primengTableHelper.isLoading()"
-                            [tableStyle]="{ 'min-width': '50rem' }">
+                            [loading]="primengTableHelper.isLoading()">
                             <ng-template pTemplate="header">
-                                <tr>
-                                    <th style="min-width: 150px" pSortableColumn="tenancyName">
+                                <tr role="row">
+                                    <th pSortableColumn="tenancyName">
                                         {{ 'TenancyName' | localize }}
                                         <p-sortIcon field="tenancyName"></p-sortIcon>
                                     </th>
-                                    <th style="min-width: 150px" pSortableColumn="name">
+                                    <th pSortableColumn="name">
                                         {{ 'Name' | localize }}
                                         <p-sortIcon field="name"></p-sortIcon>
                                     </th>
-                                    <th style="min-width: 150px">
+                                    <th role="columnheader">
                                         {{ 'IsActive' | localize }}
                                     </th>
-                                    <th style="min-width: 130px">
+                                    <th role="columnheader">
                                         {{ 'Actions' | localize }}
                                     </th>
                                 </tr>
                             </ng-template>
 
                             <ng-template pTemplate="body" let-record="$implicit">
-                                <tr>
-                                    <td>
+                                <tr role="row">
+                                    <td role="cell" [attr.data-label]="'TenancyName' | localize">
                                         <span dir="ltr">
                                             {{ record.tenancyName }}
                                         </span>
                                     </td>
-                                    <td>
+                                    <td role="cell" [attr.data-label]="'Name' | localize">
                                         <span>
                                             {{ record.name }}
                                         </span>
                                     </td>
-                                    <td>
+                                    <td role="cell" [attr.data-label]="'IsActive' | localize">
                                         <span
                                             class="badge"
                                             [class.badge-success]="record.isActive"
@@ -164,17 +168,22 @@
                                             {{ (record.isActive ? 'Yes' : 'No') | localize }}
                                         </span>
                                     </td>
-                                    <td>
-                                        <button type="button" class="btn btn-sm btn-row" (click)="editTenant(record)">
-                                            <i class="fas fa-pencil-alt"></i>
-                                            {{ 'Edit' | localize }}
+                                    <td role="cell" class="row-actions">
+                                        <button
+                                            type="button"
+                                            class="btn btn-sm btn-row"
+                                            [title]="'Edit' | localize"
+                                            (click)="editTenant(record)">
+                                            <i class="fas fa-pencil-alt" aria-hidden="true"></i>
+                                            <span class="btn-text">{{ 'Edit' | localize }}</span>
                                         </button>
                                         <button
                                             type="button"
-                                            class="btn btn-sm btn-row btn-row-danger mx-2"
+                                            class="btn btn-sm btn-row btn-row-danger"
+                                            [title]="'Delete' | localize"
                                             (click)="delete(record)">
-                                            <i class="fas fa-trash"></i>
-                                            {{ 'Delete' | localize }}
+                                            <i class="fas fa-trash" aria-hidden="true"></i>
+                                            <span class="btn-text">{{ 'Delete' | localize }}</span>
                                         </button>
                                     </td>
                                 </tr>
@@ -192,7 +201,10 @@
                 <div class="card-footer table-card-footer bg-white border-top">
                     <div class="row">
                         <div class="col-sm-4 col-12 text-sm-left text-center">
-                            <button class="btn btn-default" (click)="refresh()">
+                            <button
+                                class="btn btn-default"
+                                [attr.aria-label]="'Refresh' | localize"
+                                (click)="refresh()">
                                 <i class="fas fa-redo-alt"></i>
                             </button>
                         </div>

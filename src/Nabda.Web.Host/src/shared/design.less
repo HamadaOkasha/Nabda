@@ -523,3 +523,247 @@ label:not(.form-check-label):not(.custom-file-label) {
         padding-inline-end: 1rem;
     }
 }
+
+.sidebar-dark-primary .user-panel .info {
+    color: fade(#fff, 92%);
+}
+
+// Responsive tables. Each td needs role="cell" and data-label; the actions td needs class="row-actions"
+.visually-hidden-mixin() {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    min-width: 0;
+    margin: -1px;
+    padding: 0;
+    border: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+.row-actions .btn + .btn {
+    margin-inline-start: 0.5rem;
+}
+.row-actions .btn-text {
+    margin-inline-start: 0.25rem;
+}
+@media (min-width: 1280px) {
+    .table-wrapper .p-datatable-table {
+        min-width: 50rem;
+    }
+    .table-wrapper .p-datatable-thead > tr > th {
+        min-width: 150px;
+        &:last-child {
+            min-width: 130px;
+        }
+    }
+}
+// Long values wrap instead of pushing the actions off the screen
+@media (min-width: 768px) {
+    .table-wrapper .p-datatable-tbody > tr > td:not(.row-actions) {
+        overflow-wrap: anywhere;
+        white-space: normal;
+    }
+}
+@media (min-width: 768px) and (max-width: 1279.98px) {
+    .table-wrapper .p-datatable-tbody > tr > td:not(.row-actions) {
+        min-width: 7rem;
+    }
+    .table-wrapper .p-datatable-tbody > tr > td.row-actions {
+        width: 1%;
+    }
+}
+@media (min-width: 768px) and (max-width: 1199.98px) {
+    // Buttons move to a second line so the table never scrolls sideways; their text stays on one line
+    .table-wrapper .p-datatable-tbody > tr > td.row-actions {
+        min-width: 11.5rem;
+        white-space: normal;
+        .btn {
+            margin: 0.125rem;
+            white-space: nowrap;
+        }
+    }
+}
+// Icons alone only with a mouse: touch has no tooltip to name them
+@media (min-width: 768px) and (max-width: 1199.98px) and (hover: hover) and (pointer: fine) {
+    .table-wrapper .p-datatable-tbody > tr > td.row-actions {
+        min-width: 0;
+        white-space: nowrap;
+    }
+    .row-actions .btn {
+        position: relative;
+    }
+    .row-actions .btn-text {
+        .visually-hidden-mixin();
+    }
+}
+@media (max-width: 767.98px) {
+    .table-wrapper .table-responsive {
+        overflow: visible;
+    }
+    .table-wrapper .p-datatable-table,
+    .table-wrapper .p-datatable-thead,
+    .table-wrapper .p-datatable-tbody,
+    .table-wrapper .p-datatable-tbody > tr {
+        display: block;
+    }
+    .table-wrapper .p-datatable-thead > tr {
+        background-color: @canvas;
+        border-block-end: 1px solid @line;
+        display: flex;
+        flex-wrap: wrap;
+        position: relative;
+    }
+    .table-wrapper .p-datatable-thead > tr > th {
+        align-items: center;
+        border: 0;
+        display: flex;
+        gap: 0.25rem;
+        min-height: 44px;
+        padding: 0.5rem 0.75rem;
+        &:not(.p-datatable-sortable-column) {
+            .visually-hidden-mixin();
+            min-height: 0;
+        }
+    }
+    .table-wrapper .p-datatable-tbody > tr {
+        border-block-end: 1px solid @line;
+        padding: 0.5rem 1rem;
+        &:last-child {
+            border-block-end: 0;
+        }
+    }
+    .table-wrapper .p-datatable-tbody > tr > td {
+        align-items: baseline;
+        border: 0;
+        display: grid;
+        gap: 0.75rem;
+        grid-template-columns: minmax(6rem, 35%) minmax(0, 1fr);
+        padding: 0.375rem 0;
+        white-space: normal;
+        &::before {
+            color: @muted;
+            content: attr(data-label);
+            font-weight: 500;
+        }
+        // Left to right values still line up with the others in Arabic
+        > * {
+            justify-self: start;
+            max-width: 100%;
+            overflow-wrap: anywhere;
+        }
+    }
+    .table-wrapper .p-datatable-tbody > tr > td.row-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        &::before {
+            content: none;
+        }
+        > .btn {
+            flex: 1 1 auto;
+            margin: 0;
+        }
+    }
+    // Keeps the spinner on screen over a long list
+    .table-wrapper .p-datatable-mask {
+        align-items: flex-start;
+        > * {
+            margin-block: 2rem;
+            position: sticky;
+            top: 45vh;
+        }
+    }
+}
+
+// A checkbox beside a form label lines up with the label's text
+.col-form-label + div > .custom-control:first-child {
+    margin-block-start: calc(0.375rem + 1px);
+}
+
+// Touch sizes
+@media (max-width: 991.98px), (pointer: coarse) {
+    .btn {
+        min-height: 44px;
+        min-width: 44px;
+        padding-block: 0.5625rem;
+    }
+    .form-control,
+    .custom-select {
+        font-size: 16px;
+        min-height: 44px;
+    }
+    // Beats the 14px !important in core.less; iOS zooms into smaller inputs
+    .table-wrapper .form-control {
+        font-size: 16px !important;
+    }
+    .dropdown-item {
+        padding-block: 0.625rem;
+    }
+    // The label covers the drawn box, so a tap on either toggles it
+    .custom-control {
+        min-height: 44px;
+        .custom-control-label {
+            line-height: 1.5rem;
+            margin-inline-start: -1.5rem;
+            min-height: 44px;
+            min-width: 44px;
+            padding-block: 0.625rem;
+            padding-inline-start: 1.5rem;
+            &::before,
+            &::after {
+                inset-inline-start: 0;
+                top: 0.875rem;
+            }
+        }
+    }
+    // 44px tall, so the box sits lower than on desktop
+    .col-form-label + div > .custom-control:first-child {
+        margin-block-start: -3px;
+    }
+    .nav-tabs .nav-link,
+    .swal2-actions button {
+        min-height: 44px;
+    }
+    .main-header {
+        padding-block: 6px;
+    }
+    .main-header .nav-link {
+        height: 44px;
+        padding-block: 0.625rem;
+    }
+    .nav-sidebar .nav-item > .nav-link {
+        padding-block: 0.7rem;
+        > .right,
+        > p > .right {
+            top: 0.9rem;
+        }
+    }
+    .favorite-toggle {
+        width: 44px;
+    }
+    account-languages a,
+    tenant-change a {
+        align-items: center;
+        display: inline-flex;
+        justify-content: center;
+        min-height: 44px;
+        min-width: 44px;
+    }
+    .table-wrapper .p-paginator {
+        gap: 0;
+        padding-inline: 0;
+        button {
+            height: 44px;
+            min-width: 44px;
+        }
+        .p-select {
+            align-items: center;
+            min-height: 44px;
+        }
+    }
+    .table-wrapper .p-paginator-pages {
+        flex-wrap: wrap;
+        gap: 0;
+    }
+}

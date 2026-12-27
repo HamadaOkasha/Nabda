@@ -77,6 +77,8 @@
     <text name="TotalRecordsCount" value="الإجمالي: {0}" />
     <text name="Search" value="بحث" />
     <text name="Clear" value="مسح" />
+    <text name="Refresh" value="تحديث" />
+    <text name="Filter" value="تصفية" />
     <text name="ResetPasswordStepOneInfo" value="1. أدخل كلمة مرور المسؤول الخاصة بك" />
     <text name="ResetPasswordStepTwoInfo" value="2. انسخ كلمة المرور العشوائية هذه لإرسالها إلى المستخدم" />
     <text name="UsersActivation" value="تفعيل المستخدمين" />

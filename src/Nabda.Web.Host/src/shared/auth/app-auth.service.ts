@@ -42,6 +42,7 @@ export class AppAuthService {
         }
 
         const initialUrl = UrlHelper.initialUrl;
-        location.href = initialUrl.indexOf('/login') > 0 ? AppConsts.appBaseUrl : initialUrl;
+        const askedForPage = /\/app(\/|$)/.test(new URL(initialUrl).pathname);
+        location.href = askedForPage ? initialUrl : AppConsts.homeUrl;
     }
 }

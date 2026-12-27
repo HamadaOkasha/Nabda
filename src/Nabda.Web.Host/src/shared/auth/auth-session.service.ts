@@ -72,7 +72,7 @@ export class AuthSessionService {
     end(): void {
         clearTimeout(this._timer);
         this._accessToken = this._encryptedAccessToken = null;
-        location.href = AppConsts.appBaseUrl;
+        location.href = AppConsts.loginUrl;
     }
 
     private async requestRefresh(mayRetry = true): Promise<boolean> {

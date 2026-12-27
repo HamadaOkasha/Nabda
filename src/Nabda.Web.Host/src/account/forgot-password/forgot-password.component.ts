@@ -89,7 +89,7 @@ export class ForgotPasswordComponent extends AppComponentBase implements OnDestr
         this.submit(this._passwordResetService.setPassword(model), () => {
             abp.message.success(this.l('PasswordChangedSuccessfully')).then(() => {
                 // Every session of the account has ended, this browser's too
-                location.href = AppConsts.appBaseUrl;
+                location.href = AppConsts.loginUrl;
             });
         });
     }

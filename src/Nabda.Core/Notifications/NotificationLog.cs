@@ -27,6 +27,9 @@ public class NotificationLog : Entity<long>, IHasCreationTime
 
     public NotificationChannel Channel { get; set; }
 
+    /// <summary>The clinic the message was for, or null. Not a data filter.</summary>
+    public int? TenantId { get; set; }
+
     public string Provider { get; set; }
 
     /// <summary>The masked phone number, or the masked email address for email.</summary>

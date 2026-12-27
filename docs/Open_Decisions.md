@@ -10,6 +10,8 @@ Questions the product owner will answer later. Until then, development uses the 
 |---|---|
 | **Question** | Do we connect to WhatsApp directly through Meta or through a provider? Which SMS company in Egypt is the backup? |
 | **Decided** | WhatsApp first, SMS as the backup |
+| **Still open** | Meta directly or a reseller? Which SMS company and sender name? Who starts Meta's business verification, and with which phone number? |
+| **Also** | Is paying for both messages acceptable when WhatsApp takes over 5 seconds? For now: yes |
 | **For now** | A fake sender for development. No real message is sent |
 | **Needed before** | The first test with real phones. Ask early: the WhatsApp account, its message templates and the SMS sender name all need approval |
 | **To compare** | Monthly fees as well as the price per message, delivery to all four networks, Arabic text, sender name registration, delivery reports. Long Arabic texts count as several SMS |
@@ -88,7 +90,7 @@ These come from the plan for phase 4. Each needs an answer before doctors can re
 | | |
 |---|---|
 | **Question** | What is the most we may spend on messages in a day? May we show an "I am not a robot" check, and from which service? One is recommended before public booking opens |
-| **For now** | At most 300 verification messages an hour and 2,000 a day on the whole platform, and 10 a day for each phone, with a warning at half of the hourly limit. Outside development, no code is sent to an anonymous visitor until a robot check service is set up |
+| **For now** | At most 300 verification messages an hour and 2,000 a day on the whole platform, and 10 a day for each phone, with a warning at half of the hourly limit. Outside development, no code is sent to an anonymous visitor until a robot check service is set up. The daily limit of a phone and the platform limits also count SMS backups; the hourly limit of a phone counts codes |
 | **Needed before** | Launch |
 
 ## 10. Monthly message allowance

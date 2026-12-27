@@ -8,6 +8,7 @@ using Nabda.Authorization.Roles;
 using Nabda.Authorization.Users;
 using Nabda.Configuration;
 using Nabda.Data;
+using Nabda.Features;
 using Nabda.Localization;
 using Nabda.MultiTenancy;
 using Nabda.Timing;
@@ -22,6 +23,9 @@ public class NabdaCoreModule : AbpModule
         Clock.Provider = ClockProviders.Utc; // Timestamps are stored, compared and returned in UTC
 
         IocManager.AddConventionalRegistrar(new UsageRegistrar());
+
+        // A host without current time zone data for Egypt must not start.
+        _ = EgyptTime.Zone;
 
         Configuration.Auditing.IsEnabledForAnonymousUsers = true;
 
@@ -41,10 +45,15 @@ public class NabdaCoreModule : AbpModule
         Configuration.UnitOfWork.RegisterFilter(NabdaDataFilters.AssignOwnerToClinic, false);
         Configuration.UnitOfWork.IsolationLevel = System.Transactions.IsolationLevel.ReadCommitted; // ABP's default reads uncommitted data
 
+        Configuration.Caching.Configure(
+            UserManager.ActiveCacheName,
+            cache => cache.DefaultAbsoluteExpireTimeFactory = _ => Clock.Now.AddMinutes(1));
+
         // Configure roles
         AppRoleConfig.Configure(Configuration.Modules.Zero().RoleManagement);
 
         Configuration.Settings.Providers.Add<AppSettingProvider>();
+        Configuration.Features.Providers.Add<NabdaFeatureProvider>();
     }
 
     public override void Initialize()

@@ -9,6 +9,7 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="..\Nabda.Tests\Isolation\SampleEntities.cs" Link="SampleEntities.cs" />
+    <Compile Include="..\Nabda.Tests\FakeAppLock.cs" Link="FakeAppLock.cs" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.0" />

@@ -2,6 +2,7 @@ using Abp;
 using Abp.AspNetCore;
 using Abp.AspNetCore.Dependency;
 using Abp.Dependency;
+using Abp.Domain.Repositories;
 using Abp.Domain.Uow;
 using Abp.Modules;
 using Abp.Runtime.Security;
@@ -15,6 +16,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.IdentityModel.Tokens;
+using Nabda.Authorization.Users;
 using Nabda.EntityFrameworkCore;
 using Nabda.Files;
 using Nabda.Identity;
@@ -46,6 +48,8 @@ public class FilesTestModule : AbpModule
     {
         Configuration.UnitOfWork.IsTransactional = false;
         Configuration.BackgroundJobs.IsJobExecutionEnabled = false;
+        // Each host of these tests has its own events: the shared bus would call the handlers of disposed hosts
+        Configuration.EventBus.UseDefaultEventBus = false;
     }
 }
 
@@ -97,7 +101,8 @@ public sealed class FilesTestHost : IDisposable
             ["Authentication:JwtBearer:Audience"] = "Nabda",
             ["FileStorage:RootPath"] = storageRoot == null ? StorageRoot : Path.Combine(ContentRoot, storageRoot),
             ["Notifications:Sms:Provider"] = "Disabled",
-            ["Notifications:Email:Provider"] = "Disabled"
+            ["Notifications:Email:Provider"] = "Disabled",
+            ["Notifications:WhatsApp:Provider"] = "Disabled"
         }));
 
         var configuration = new ConfigurationBuilder()
@@ -151,7 +156,26 @@ public sealed class FilesTestHost : IDisposable
         return result;
     }
 
-    public void SignIn(long userId, int? tenantId = null)
+    /// <summary>Signs in as a new account: a token is refused unless its account exists and is active.</summary>
+    public async Task SignInAsync(long userId, int? tenantId = null)
+    {
+        await InUnitOfWorkAsync(async ioc =>
+        {
+            using (ioc.Resolve<IUnitOfWorkManager>().Current.SetTenantId(tenantId))
+            {
+                var user = new User
+                {
+                    Id = userId, TenantId = tenantId, UserName = "user", Name = "Test", Surname = "User",
+                    EmailAddress = "user@example.test", Password = "not-used", IsActive = true
+                };
+                user.SetNormalizedNames();
+                return await ioc.Resolve<IRepository<User, long>>().InsertAsync(user);
+            }
+        });
+        SendToken(userId, tenantId);
+    }
+
+    public void SendToken(long userId, int? tenantId = null)
     {
         var claims = new List<Claim> { new Claim(ClaimTypes.NameIdentifier, userId.ToString()) };
         if (tenantId.HasValue)

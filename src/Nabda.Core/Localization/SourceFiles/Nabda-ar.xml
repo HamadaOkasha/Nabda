@@ -135,6 +135,11 @@
     <text name="GeoUnitNameAlreadyExists" value="توجد وحدة بهذا الاسم في نفس المكان." />
     <text name="GeoUnitHasChildren" value="هذه الوحدة تحتوي على وحدات تابعة. يمكنك إيقافها بدلاً من حذفها." />
     <text name="GeoUnitInUse" value="هذه الوحدة مستخدمة. يمكنك إيقافها بدلاً من حذفها." />
+    <text name="OtpLimitReached" value="تم طلب رموز كثيرة. حاول مرة أخرى لاحقاً." />
+    <text name="PasswordResetCodeRejected" value="الرمز غير صحيح أو انتهت صلاحيته." />
+    <text name="PasswordResetSmsRefused" value="لا يمكن إرسال هذا الرمز برسالة نصية الآن. استخدم الرمز الذي وصلك أو اطلب رمزًا جديدًا." />
+    <text name="PasswordResetExpired" value="انتهت صلاحية الطلب. اطلب رمزاً جديداً." />
+    <text name="PasswordChangedMessage" value="تم تغيير كلمة مرور حسابك في نبضة. إذا لم تكن أنت، تواصل مع الدعم." />
     <text name="DoctorApplicationStatusChangeNotAllowed" value="هذه الخطوة غير مسموح بها في حالة الطلب الحالية." />
     <text name="DoctorDocumentStatusChangeNotAllowed" value="هذه الخطوة غير مسموح بها في حالة المستند الحالية." />
     <text name="RejectReasonRequired" value="سبب الرفض مطلوب." />
@@ -162,10 +167,25 @@
     <text name="PublishRequirement_GraduationCertificate" value="شهادة التخرج" />
     <text name="PublishRequirement_DataProcessingAgreement" value="الموافقة على اتفاقية معالجة البيانات" />
     <text name="PublishRequirement_PublishedBranch" value="فرع منشور ومتاح للحجز" />
-    <text name="OtpLimitReached" value="تم طلب رموز كثيرة. حاول مرة أخرى لاحقاً." />
-    <text name="PasswordResetCodeRejected" value="الرمز غير صحيح أو انتهت صلاحيته." />
-    <text name="PasswordResetExpired" value="انتهت صلاحية الطلب. اطلب رمزاً جديداً." />
-    <text name="PasswordChangedMessage" value="تم تغيير كلمة مرور حسابك في نبضة. إذا لم تكن أنت، تواصل مع الدعم." />
+    <text name="ClinicSetupAccessDenied" value="غير مسموح لك بتنفيذ هذا الإجراء." />
+    <text name="BookingSlotTaken">هذا الموعد حُجز للتو. من فضلك اختر موعداً آخر.</text>
+    <text name="BookingTryAgain">تعذّر إتمام الحجز الآن. من فضلك حاول مرة أخرى.</text>
+    <text name="BookingKeyReused">سبق إرسال هذا الطلب ببيانات مختلفة. من فضلك ابدأ من جديد.</text>
+    <text name="AppointmentStatusChangeNotAllowed">لا يمكن تغيير حالة الموعد إلى هذه الحالة.</text>
+    <text name="MaxBranches" value="الحد الأقصى للفروع المفعّلة" />
+    <text name="BranchLimitReached" value="تسمح باقتك بـ {0} فروع مفعّلة. أوقف فرعًا أولًا." />
+    <text name="BranchTotalLimitReached" value="لا يمكنك إضافة أكثر من {0} فرعًا." />
+    <text name="BranchAreaInvalid" value="اختر مركزًا أو مدينة أو قرية أو منطقة متاحة." />
+    <text name="BranchCoordinatesIncomplete" value="أدخل خط العرض وخط الطول معًا، أو اتركهما." />
+    <text name="BranchPhoneInvalid" value="أدخل رقم محمول مصريًا، أو رقمًا أرضيًا مع كود المحافظة." />
+    <text name="BranchHasAppointments" value="لهذا الفرع مواعيد قادمة. أوقفه بدلًا من حذفه." />
+    <text name="PaymentPolicyNotAvailable" value="المتاح حاليًا هو الدفع في العيادة فقط." />
+    <text name="ServicePriceInvalid" value="أدخل سعرًا صحيحًا، بحد أقصى خانتين عشريتين." />
+    <text name="ServiceDurationInvalid" value="يجب أن تكون المدة من {0} إلى {1} دقيقة." />
+    <text name="ServiceBufferInvalid" value="يجب ألا يزيد الوقت الفاصل بعد الزيارة على {0} دقيقة." />
+    <text name="ServiceHasAppointments" value="لهذه الخدمة مواعيد قادمة. أوقفها بدلًا من حذفها." />
+    <text name="ProcedureNotAvailable">الإجراءات غير متاحة حاليًا. اختر نوعًا آخر.</text>
+    <text name="PleaseTryAgain">شخص آخر يعدّل نفس البيانات الآن. من فضلك حاول مرة أخرى.</text>
     <text name="PublicProductName" value="نبضة" />
     <text name="PublicLanguageName" value="العربية" />
     <text name="PublicSkipToContent" value="انتقل إلى المحتوى" />

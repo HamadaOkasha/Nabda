@@ -28,6 +28,30 @@ public class OtpCodeRepository : NabdaRepositoryBase<OtpCode, long>, IOtpCodeRep
             .FirstOrDefaultAsync();
     }
 
+    public async Task<DateTime?> GetNthNewestMessageTimeAsync(
+        Expression<Func<OtpCode, bool>> filter, DateTime since, int n)
+    {
+        var context = await GetContextAsync();
+        var codes = context.OtpCodes.Where(filter);
+
+        return await codes.Where(c => c.CreationTime > since).Select(c => c.CreationTime)
+            .Concat(codes.Where(c => c.SmsBackupAt > since).Select(c => c.SmsBackupAt.Value))
+            .OrderByDescending(time => time)
+            .Skip(n - 1)
+            .Select(time => (DateTime?)time)
+            .FirstOrDefaultAsync();
+    }
+
+    public async Task<bool> TryClaimSmsBackupAsync(long id, DateTime now, DateTime expiresAtLeast, int maxAttempts)
+    {
+        var context = await GetContextAsync();
+
+        return await context.OtpCodes
+            .Where(c => c.Id == id && c.SmsBackupAt == null && c.VerifiedAt == null
+                && c.ExpiresAt >= expiresAtLeast && c.Attempts < maxAttempts)
+            .ExecuteUpdateAsync(setters => setters.SetProperty(c => c.SmsBackupAt, now)) == 1;
+    }
+
     public async Task<bool> TryCountAttemptAsync(
         Guid publicId, string phone, OtpPurpose purpose, DateTime now, int maxAttempts)
     {

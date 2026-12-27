@@ -1,6 +1,4 @@
 export class AppConsts {
-    static readonly tenancyNamePlaceHolderInUrl = '{TENANCY_NAME}';
-
     static remoteServiceBaseUrl: string;
     static appBaseUrl: string;
     static readonly timeZone = 'Africa/Cairo';

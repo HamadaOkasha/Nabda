@@ -8,7 +8,6 @@
     <text name="UserEmailIsNotConfirmedAndCanNotLogin" value="لم يتم تأكيد بريدك الإلكتروني، ولا يمكنك تسجيل الدخول." />
     <text name="UserLockedOutMessage" value="تم قفل حساب المستخدم. يرجى المحاولة لاحقًا." />
     <text name="TenancyName" value="المعرّف المختصر للعيادة" />
-    <text name="UserNameOrEmail" value="اسم المستخدم أو البريد الإلكتروني" />
     <text name="Password" value="كلمة المرور" />
     <text name="ResetPassword" value="إعادة تعيين كلمة المرور" />
     <text name="UpdatePassword" value="تغيير كلمة المرور" />
@@ -33,11 +32,6 @@
     <text name="CreateNewUser" value="إضافة مستخدم جديد" />
     <text name="Yes" value="نعم" />
     <text name="No" value="لا" />
-    <text name="LeaveEmptyToSwitchToHost" value="اتركه فارغًا للتبديل إلى إدارة المنصة" />
-    <text name="CurrentTenant" value="العيادة الحالية" />
-    <text name="NotSelected" value="غير محددة" />
-    <text name="Change" value="تغيير" />
-    <text name="ChangeTenant" value="تغيير العيادة" />
     <text name="Roles" value="الأدوار" />
     <text name="DisplayName" value="الاسم المعروض" />
     <text name="Edit" value="تعديل" />
@@ -135,5 +129,10 @@
     <text name="GeoUnitNameAlreadyExists" value="توجد وحدة بهذا الاسم في نفس المكان." />
     <text name="GeoUnitHasChildren" value="هذه الوحدة تحتوي على وحدات تابعة. يمكنك إيقافها بدلاً من حذفها." />
     <text name="GeoUnitInUse" value="هذه الوحدة مستخدمة. يمكنك إيقافها بدلاً من حذفها." />
+    <text name="PhoneOrUserName" value="رقم الموبايل أو اسم المستخدم" />
+    <text name="ChooseClinic" value="اختر أين تريد الدخول" />
+    <text name="MyApplication" value="طلبي" />
+    <text name="LogoutFailed" value="تعذّر تسجيل الخروج. حاول مرة أخرى." />
+    <text name="Back" value="رجوع" />
   </texts>
 </localizationDictionary>

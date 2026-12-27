@@ -1,6 +1,7 @@
 import { Component, Injector, OnInit, Renderer2 } from '@angular/core';
 import { AppComponentBase } from '@shared/app-component-base';
 import { SignalRAspNetCoreHelper } from '@shared/helpers/SignalRAspNetCoreHelper';
+import { AuthSessionService } from '@shared/auth/auth-session.service';
 import { LayoutStoreService } from '@shared/layout/layout-store.service';
 import { HeaderComponent } from './layout/header.component';
 import { SidebarComponent } from './layout/sidebar.component';
@@ -18,7 +19,8 @@ export class AppComponent extends AppComponentBase implements OnInit {
     constructor(
         injector: Injector,
         private renderer: Renderer2,
-        private _layoutStore: LayoutStoreService
+        private _layoutStore: LayoutStoreService,
+        private _session: AuthSessionService
     ) {
         super(injector);
     }
@@ -26,7 +28,7 @@ export class AppComponent extends AppComponentBase implements OnInit {
     ngOnInit(): void {
         this.renderer.addClass(document.body, 'sidebar-mini');
 
-        SignalRAspNetCoreHelper.initSignalR();
+        SignalRAspNetCoreHelper.initSignalR(this._session);
 
         abp.event.on('abp.notifications.received', (userNotification) => {
             abp.notifications.showUiNotifyForUserNotification(userNotification);

@@ -1,0 +1,49 @@
+import { HttpErrorResponse, HttpEvent, HttpHandler, HttpInterceptor, HttpRequest } from '@angular/common/http';
+import { Injectable } from '@angular/core';
+import { EMPTY, Observable, from, throwError } from 'rxjs';
+import { catchError, switchMap } from 'rxjs/operators';
+import { AppConsts } from '@shared/AppConsts';
+import { AuthSessionService } from './auth-session.service';
+
+/**
+ * Sends cookies to the logins only, and repeats a request once when its access token had expired.
+ * Comes after AbpHttpInterceptor, so that ABP sees a 401 only if the repeat fails too.
+ */
+@Injectable()
+export class AuthInterceptor implements HttpInterceptor {
+    constructor(private _session: AuthSessionService) {}
+
+    intercept(request: HttpRequest<unknown>, next: HttpHandler): Observable<HttpEvent<unknown>> {
+        if (request.url.startsWith(`${AppConsts.remoteServiceBaseUrl}/api/TokenAuth/`)) {
+            return next.handle(request.clone({ withCredentials: true }));
+        }
+
+        const sentToken = this._session.accessToken;
+
+        return next.handle(request).pipe(
+            catchError((error: HttpErrorResponse) => {
+                if (error.status !== 401 || !sentToken) {
+                    return throwError(() => error);
+                }
+
+                // A request that was still on its way when the token was replaced only needs the new one
+                const signedIn =
+                    this._session.accessToken === sentToken
+                        ? from(this._session.refresh())
+                        : from(Promise.resolve(true));
+
+                return signedIn.pipe(
+                    switchMap((isSignedIn) => {
+                        if (!isSignedIn) {
+                            this._session.end();
+                            return EMPTY;
+                        }
+
+                        const authorization = `Bearer ${this._session.accessToken}`;
+                        return next.handle(request.clone({ setHeaders: { Authorization: authorization } }));
+                    })
+                );
+            })
+        );
+    }
+}

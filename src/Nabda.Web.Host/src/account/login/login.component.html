@@ -1,65 +1,82 @@
 ﻿<div [@routerTransition]>
     <h4 class="auth-title">{{ 'LogIn' | localize }}</h4>
-    <form novalidate autocomplete="off" #loginForm="ngForm" (ngSubmit)="login()">
-        <div class="form-group">
-            <div class="input-group">
-                <input
-                    type="text"
-                    class="form-control"
-                    name="userNameOrEmailAddress"
-                    [(ngModel)]="authService.authenticateModel.userNameOrEmailAddress"
-                    [placeholder]="'UserNameOrEmail' | localize"
-                    required
-                    maxlength="256"
-                    #userNameOrEmailAddressModel="ngModel"
-                    #userNameOrEmailAddressEl />
-                <div class="input-group-append">
-                    <div class="input-group-text">
-                        <span class="fas fa-user"></span>
-                    </div>
-                </div>
-            </div>
-            <abp-validation-summary
-                [control]="userNameOrEmailAddressModel"
-                [controlEl]="userNameOrEmailAddressEl"></abp-validation-summary>
-        </div>
-        <div class="form-group">
-            <div class="input-group">
-                <input
-                    type="password"
-                    class="form-control"
-                    name="password"
-                    [(ngModel)]="authService.authenticateModel.password"
-                    [placeholder]="'Password' | localize"
-                    required
-                    maxlength="32"
-                    #passwordModel="ngModel"
-                    #passwordEl />
-                <div class="input-group-append">
-                    <div class="input-group-text">
-                        <span class="fas fa-lock"></span>
-                    </div>
-                </div>
-            </div>
-            <abp-validation-summary [control]="passwordModel" [controlEl]="passwordEl"></abp-validation-summary>
-        </div>
-        <div class="form-group">
-            <div class="custom-control custom-checkbox">
-                <input
-                    type="checkbox"
-                    class="custom-control-input"
-                    id="rememberMe"
-                    name="rememberMe"
-                    [(ngModel)]="authService.rememberMe" />
-                <label for="rememberMe" class="custom-control-label">
-                    {{ 'RememberMe' | localize }}
-                </label>
-            </div>
-        </div>
-        <div class="form-group">
-            <button type="submit" class="btn btn-primary btn-block" [disabled]="!loginForm.form.valid || submitting">
-                {{ 'LogIn' | localize }}
+    @if (choice) {
+        <p class="text-center">{{ 'ChooseClinic' | localize }}</p>
+        @for (clinic of choice.clinics; track clinic.accountId) {
+            <button
+                type="button"
+                class="btn btn-default btn-block"
+                [disabled]="submitting"
+                (click)="selectClinic(clinic.accountId)">
+                {{ clinic.clinicName || ('MyApplication' | localize) }}
             </button>
-        </div>
-    </form>
+        }
+        <button type="button" class="btn btn-link btn-block" [disabled]="submitting" (click)="backToPassword()">
+            {{ 'Back' | localize }}
+        </button>
+    } @else {
+        <form novalidate autocomplete="off" #loginForm="ngForm" (ngSubmit)="login()">
+            <div class="form-group">
+                <div class="input-group">
+                    <input
+                        type="text"
+                        class="form-control"
+                        name="login"
+                        [(ngModel)]="model.login"
+                        [placeholder]="'PhoneOrUserName' | localize"
+                        autocomplete="username"
+                        required
+                        maxlength="256"
+                        #loginModel="ngModel"
+                        #loginEl />
+                    <div class="input-group-append">
+                        <div class="input-group-text">
+                            <span class="fas fa-user"></span>
+                        </div>
+                    </div>
+                </div>
+                <abp-validation-summary
+                    [control]="loginModel"
+                    [controlEl]="loginEl"></abp-validation-summary>
+            </div>
+            <div class="form-group">
+                <div class="input-group">
+                    <input
+                        type="password"
+                        class="form-control"
+                        name="password"
+                        [(ngModel)]="model.password"
+                        [placeholder]="'Password' | localize"
+                        required
+                        maxlength="32"
+                        #passwordModel="ngModel"
+                        #passwordEl />
+                    <div class="input-group-append">
+                        <div class="input-group-text">
+                            <span class="fas fa-lock"></span>
+                        </div>
+                    </div>
+                </div>
+                <abp-validation-summary [control]="passwordModel" [controlEl]="passwordEl"></abp-validation-summary>
+            </div>
+            <div class="form-group">
+                <div class="custom-control custom-checkbox">
+                    <input
+                        type="checkbox"
+                        class="custom-control-input"
+                        id="rememberMe"
+                        name="rememberMe"
+                        [(ngModel)]="model.rememberMe" />
+                    <label for="rememberMe" class="custom-control-label">
+                        {{ 'RememberMe' | localize }}
+                    </label>
+                </div>
+            </div>
+            <div class="form-group">
+                <button type="submit" class="btn btn-primary btn-block" [disabled]="!loginForm.form.valid || submitting">
+                    {{ 'LogIn' | localize }}
+                </button>
+            </div>
+        </form>
+    }
 </div>

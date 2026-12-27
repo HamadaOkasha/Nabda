@@ -1,11 +1,11 @@
 import { Component, Injector, ChangeDetectorRef } from '@angular/core';
-import { AbpSessionService } from 'abp-ng2-module';
 import { AppComponentBase } from '@shared/app-component-base';
 import { accountModuleAnimation } from '@shared/animations/routerTransition';
 import { AppAuthService } from '@shared/auth/app-auth.service';
 import { FormsModule } from '@angular/forms';
 import { AbpValidationSummaryComponent } from '../../shared/components/validation/abp-validation.summary.component';
 import { LocalizePipe } from '@shared/pipes/localize.pipe';
+import { LoginResultModel, PortalLoginModel, SelectClinicModel } from '@shared/service-proxies/service-proxies';
 
 @Component({
     templateUrl: './login.component.html',
@@ -15,25 +15,42 @@ import { LocalizePipe } from '@shared/pipes/localize.pipe';
 })
 export class LoginComponent extends AppComponentBase {
     submitting = false;
+    model = new PortalLoginModel({ login: '', password: '', rememberMe: false, deviceName: undefined });
+    /** Set when the password fits several accounts: the second step. */
+    choice: LoginResultModel;
 
     constructor(
         injector: Injector,
-        public authService: AppAuthService,
-        private _sessionService: AbpSessionService,
+        private _authService: AppAuthService,
         private cd: ChangeDetectorRef
     ) {
         super(injector);
     }
 
-    get multiTenancySideIsTeanant(): boolean {
-        return this._sessionService.tenantId > 0;
-    }
-
     login(): void {
         this.submitting = true;
-        this.authService.authenticate(() => {
-            this.submitting = false;
-            this.cd.markForCheck();
+        this._authService.login(this.model).subscribe({
+            next: (result) => {
+                if (result.requiresClinicChoice) {
+                    this.choice = result;
+                    this.submitting = false;
+                    this.cd.markForCheck();
+                }
+            },
+            error: () => this.backToPassword(),
         });
+    }
+
+    selectClinic(accountId: number): void {
+        this.submitting = true;
+        const model = new SelectClinicModel({ ticket: this.choice.ticket, accountId });
+        // A ticket works once, so a failure starts again with the password
+        this._authService.selectClinic(model).subscribe({ error: () => this.backToPassword() });
+    }
+
+    backToPassword(): void {
+        this.choice = undefined;
+        this.submitting = false;
+        this.cd.markForCheck();
     }
 }

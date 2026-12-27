@@ -203,7 +203,7 @@ public class ClinicSetupRaces_Tests : NabdaSqlTestBase
         var branchId = (await ActAsync(doctor, () => CreateBranchAsync(doctor))).Id;
         TestCurrentDoctor.Id.Value = null;
         Task<bool> HasBranchAsync(Owner owner) => InUnitOfWorkAsync(
-            () => Resolve<BranchManager>().HasPublishedBranchAsync(owner.DoctorId));
+            () => new PublishedBranchCheck(Resolve<IRepository<Branch>>(), Resolve<IUnitOfWorkManager>()).HasPublishedBranchAsync(owner.DoctorId));
         async Task SetAsync(bool published, bool active) => await ActAsync(doctor, () => InUnitOfWorkAsync(async () =>
         {
             var branch = await (await ContextAsync()).Branches.SingleAsync(b => b.Id == branchId);

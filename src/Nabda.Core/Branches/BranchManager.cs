@@ -1,12 +1,9 @@
 using Abp.Domain.Repositories;
 using Abp.Domain.Services;
-using Abp.Domain.Uow;
 using Abp.Runtime.Session;
 using Abp.UI;
 using Microsoft.EntityFrameworkCore;
 using Nabda.Bookings;
-using Nabda.Data;
-using Nabda.Doctors;
 using Nabda.Geography;
 using Nabda.Scheduling;
 using Nabda.Services;
@@ -24,7 +21,7 @@ public record BranchDetails(
 /// The rules of the branches. Call the methods that change one only after
 /// <see cref="Doctors.DoctorAccess.CheckForChangeAsync"/>: its lock keeps the limits.
 /// </summary>
-public class BranchManager : DomainService, IPublishedBranchCheck
+public class BranchManager : DomainService
 {
     /// <summary>Paused branches included.</summary>
     public const int MaxTotal = 20;
@@ -53,16 +50,6 @@ public class BranchManager : DomainService, IPublishedBranchCheck
         _branchLimit = branchLimit;
         _affectedAppointments = affectedAppointments;
         LocalizationSourceName = NabdaConsts.LocalizationSourceName;
-    }
-
-    /// <summary>A doctor's page is published only with a branch that is published and active.</summary>
-    /// <remarks>Platform staff and a doctor's own account ask too, without the clinic, so only the ID tells.</remarks>
-    public async Task<bool> HasPublishedBranchAsync(int doctorId)
-    {
-        using (CurrentUnitOfWork.DisableFilter(NabdaDataFilters.OwnerDoctor, AbpDataFilters.MayHaveTenant))
-        {
-            return await _branches.CountAsync(b => b.OwnerDoctorId == doctorId && b.IsPublished && b.IsActive) > 0;
-        }
     }
 
     public async Task<Branch> CreateAsync(int doctorId, BranchDetails details)

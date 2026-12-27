@@ -35,6 +35,12 @@ public class PasswordLoginManager : DomainService
     /// </summary>
     private static readonly TimeSpan LockTimeout = TimeSpan.FromMilliseconds(500);
 
+    /// <summary>
+    /// The owner waits longer, so that strangers who keep the account busy cannot shut them out. Still less
+    /// than the delay of a failed login, which hides it.
+    /// </summary>
+    private static readonly TimeSpan KnownDeviceLockTimeout = TimeSpan.FromMilliseconds(1500);
+
     /// <summary>Hides what was typed in a lock name, which can reach logs.</summary>
     private static readonly byte[] LockNameKey = RandomNumberGenerator.GetBytes(32);
 
@@ -44,6 +50,7 @@ public class PasswordLoginManager : DomainService
     private readonly IAppLock _appLock;
     private readonly IRepository<UserLoginAttempt, long> _loginAttemptRepository;
     private readonly IClientInfoProvider _clientInfoProvider;
+    private readonly KnownDeviceManager _knownDeviceManager;
 
     public PasswordLoginManager(
         IRepository<User, long> userRepository,
@@ -51,7 +58,8 @@ public class PasswordLoginManager : DomainService
         UserManager userManager,
         IAppLock appLock,
         IRepository<UserLoginAttempt, long> loginAttemptRepository,
-        IClientInfoProvider clientInfoProvider)
+        IClientInfoProvider clientInfoProvider,
+        KnownDeviceManager knownDeviceManager)
     {
         _userRepository = userRepository;
         _tenantRepository = tenantRepository;
@@ -59,47 +67,60 @@ public class PasswordLoginManager : DomainService
         _appLock = appLock;
         _loginAttemptRepository = loginAttemptRepository;
         _clientInfoProvider = clientInfoProvider;
+        _knownDeviceManager = knownDeviceManager;
     }
 
     /// <summary>The user name of a patient's account, made from the phone number.</summary>
     /// <param name="normalizedPhone">A number from <see cref="PhoneNumbers.TryNormalize"/>.</param>
     public static string GetPatientUserName(string normalizedPhone) => "p." + normalizedPhone.TrimStart('+');
 
+    /// <summary>The accounts that log in to the portal with this phone number, one per clinic.</summary>
+    public static Expression<Func<User, bool>> PortalAccounts(string normalizedPhone) =>
+        u => u.PhoneNumber == normalizedPhone &&
+             (u.UserType == UserType.Applicant ||
+              u.UserType == UserType.Doctor ||
+              u.UserType == UserType.Receptionist);
+
+    /// <param name="normalizedUserName">From <see cref="GetPatientUserName"/>, normalized.</param>
+    public static Expression<Func<User, bool>> PatientAccounts(string normalizedUserName) =>
+        u => u.TenantId == null && u.UserType == UserType.Patient && u.NormalizedUserName == normalizedUserName;
+
+    /// <summary>Held by everything that reads and then changes the failure count of an account.</summary>
+    public static string GetAccountLockName(long userId) => "Login:user:" + userId.ToString(CultureInfo.InvariantCulture);
+
     /// <summary>
     /// Doctors, receptionists and applicants by phone number; platform staff by user name or email.
     /// </summary>
     [UnitOfWork]
-    public virtual Task<List<LoginAccount>> VerifyPortalAsync(string login, string password)
+    public virtual Task<List<LoginAccount>> VerifyPortalAsync(string login, string password, LoginDevice device = null)
     {
         if (PhoneNumbers.TryNormalize(login, out var phone))
         {
-            return VerifyAsync(phone, password, u => u.PhoneNumber == phone &&
-                (u.UserType == UserType.Applicant ||
-                 u.UserType == UserType.Doctor ||
-                 u.UserType == UserType.Receptionist));
+            return VerifyAsync(phone, password, PortalAccounts(phone), device);
         }
 
         var name = _userManager.NormalizeName(login.Trim());
         var email = _userManager.NormalizeEmail(login.Trim());
 
         return VerifyAsync(name, password, u => u.TenantId == null && u.UserType == UserType.PlatformStaff &&
-            (u.NormalizedUserName == name || u.NormalizedEmailAddress == email));
+            (u.NormalizedUserName == name || u.NormalizedEmailAddress == email), device);
     }
 
     [UnitOfWork]
-    public virtual Task<List<LoginAccount>> VerifyPatientAsync(string phoneNumber, string password)
+    public virtual Task<List<LoginAccount>> VerifyPatientAsync(
+        string phoneNumber, string password, LoginDevice device = null)
     {
         // Text that is not a phone number goes through the same steps and finds nothing.
         var userName = PhoneNumbers.TryNormalize(phoneNumber, out var phone)
             ? _userManager.NormalizeName(GetPatientUserName(phone))
             : null;
 
-        return VerifyAsync(userName ?? phoneNumber, password, u => userName != null &&
-            u.TenantId == null && u.UserType == UserType.Patient && u.NormalizedUserName == userName);
+        return VerifyAsync(userName ?? phoneNumber, password,
+            userName != null ? PatientAccounts(userName) : u => false, device);
     }
 
     private async Task<List<LoginAccount>> VerifyAsync(
-        string lockKey, string password, Expression<Func<User, bool>> which)
+        string lockKey, string password, Expression<Func<User, bool>> which, LoginDevice device)
     {
         List<User> candidates;
         using (CurrentUnitOfWork.DisableFilter(AbpDataFilters.MayHaveTenant))
@@ -107,7 +128,11 @@ public class PasswordLoginManager : DomainService
             var users = await _userRepository.GetAllAsync();
             var ids = await users.Where(which).Select(u => u.Id).OrderBy(id => id).ToListAsync();
 
-            if (!await TryLockAsync(ids, lockKey))
+            var timeout = await _knownDeviceManager.IsKnownAsync(device?.Presented, ids)
+                ? KnownDeviceLockTimeout
+                : LockTimeout;
+
+            if (!await TryLockAsync(ids, lockKey, timeout))
             {
                 return new List<LoginAccount>();
             }
@@ -122,6 +147,8 @@ public class PasswordLoginManager : DomainService
             _userManager.PasswordHasher.VerifyHashedPassword(new User(), _dummyHash, password);
         }
 
+        // Read after the locks, like the failure counts of the accounts.
+        var known = await _knownDeviceManager.FindAsync(device?.Presented, candidates);
         var unlocked = new List<User>();
         var matched = new List<User>();
         foreach (var user in candidates)
@@ -146,7 +173,9 @@ public class PasswordLoginManager : DomainService
         {
             foreach (var user in candidates)
             {
-                await InTenantOfAsync(user, () => CountFailureAsync(user, unlocked.Contains(user)));
+                await InTenantOfAsync(user, () => known.TryGetValue(user.Id, out var knownDevice)
+                    ? CountDeviceFailureAsync(user, knownDevice)
+                    : CountFailureAsync(user, unlocked.Contains(user)));
             }
 
             return new List<LoginAccount>();
@@ -162,7 +191,8 @@ public class PasswordLoginManager : DomainService
         {
             string clinicName = null;
             var refusal =
-                !unlocked.Contains(user) ? AbpLoginResultType.LockedOut :
+                // A lockout that strangers caused does not stop a known device.
+                !unlocked.Contains(user) && !known.ContainsKey(user.Id) ? AbpLoginResultType.LockedOut :
                 !user.IsActive ? AbpLoginResultType.UserIsNotActive :
                 user.TenantId.HasValue && !clinics.TryGetValue(user.TenantId.Value, out clinicName)
                     ? AbpLoginResultType.TenantIsNotActive
@@ -174,11 +204,29 @@ public class PasswordLoginManager : DomainService
                 continue;
             }
 
-            await InTenantOfAsync(user, () => _userManager.ResetAccessFailedCountAsync(user));
+            // While locked, the count stays: the lockout still holds for everyone else.
+            if (unlocked.Contains(user))
+            {
+                await InTenantOfAsync(user, () => _userManager.ResetAccessFailedCountAsync(user));
+            }
+
             accounts.Add(new LoginAccount(user, clinicName));
         }
 
+        if (device != null && accounts.Count > 0)
+        {
+            device.Issued = await _knownDeviceManager.RememberAsync(
+                device.Presented, accounts.Select(a => a.User).ToList());
+        }
+
         return accounts;
+    }
+
+    /// <summary>A known device fails on its own count, and leaves that of the account alone.</summary>
+    private async Task CountDeviceFailureAsync(User user, KnownDevice device)
+    {
+        await _knownDeviceManager.CountFailureAsync(device, _userManager.Options.Lockout.MaxFailedAccessAttempts);
+        await RecordFailureAsync(user, AbpLoginResultType.InvalidPassword);
     }
 
     private async Task CountFailureAsync(User user, bool wasUnlocked)
@@ -214,17 +262,17 @@ public class PasswordLoginManager : DomainService
     /// Parallel attempts on an account take turns, or each would read the same failure count and lockout would
     /// never start. The lock is on the account, because many spellings of a name lead to the same one.
     /// </summary>
-    private async Task<bool> TryLockAsync(List<long> userIds, string typed)
+    private async Task<bool> TryLockAsync(List<long> userIds, string typed, TimeSpan timeout)
     {
         var names = userIds.Count > 0
-            ? userIds.Select(id => "Login:user:" + id.ToString(CultureInfo.InvariantCulture))
+            ? userIds.Select(GetAccountLockName)
             : new[] { "Login:none:" + Convert.ToHexString(HMACSHA256.HashData(LockNameKey, Encoding.UTF8.GetBytes(typed))) };
 
         try
         {
             foreach (var name in names)
             {
-                await _appLock.AcquireAsync(name, LockTimeout);
+                await _appLock.AcquireAsync(name, timeout);
             }
 
             return true;

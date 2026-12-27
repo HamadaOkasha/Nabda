@@ -38,6 +38,8 @@ public partial class NabdaDbContext : AbpZeroDbContext<Tenant, Role, User, Nabda
 
     public DbSet<OtpCode> OtpCodes { get; set; }
 
+    public DbSet<KnownDevice> KnownDevices { get; set; }
+
     public NabdaDbContext(DbContextOptions<NabdaDbContext> options)
         : base(options)
     {

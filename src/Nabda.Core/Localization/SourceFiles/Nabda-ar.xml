@@ -128,5 +128,10 @@
     <text name="LogoutFailed" value="تعذّر تسجيل الخروج. حاول مرة أخرى." />
     <text name="Back" value="رجوع" />
     <text name="AdminPhoneNumber" value="رقم موبايل مدير العيادة" />
+    <text name="PasswordResetUnavailable" value="استعادة كلمة المرور غير متاحة حالياً." />
+    <text name="OtpLimitReached" value="تم طلب رموز كثيرة. حاول مرة أخرى لاحقاً." />
+    <text name="PasswordResetCodeRejected" value="الرمز غير صحيح أو انتهت صلاحيته." />
+    <text name="PasswordResetExpired" value="انتهت صلاحية الطلب. اطلب رمزاً جديداً." />
+    <text name="PasswordChangedMessage" value="تم تغيير كلمة مرور حسابك في نبضة. إذا لم تكن أنت، تواصل مع الدعم." />
   </texts>
 </localizationDictionary>

@@ -57,7 +57,9 @@ public class DatabaseMigrateExecuter : ITransientDependency
         try
         {
             var initialAdminPassword = _configuration.Get<string>(NabdaConsts.InitialAdminPasswordKey);
-            _migrator.CreateOrMigrateForHost(context => SeedHelper.SeedHostDb(context, initialAdminPassword));
+            var initialAdminUserName = _configuration.Get<string>(NabdaConsts.InitialAdminUserNameKey);
+            _migrator.CreateOrMigrateForHost(
+                context => SeedHelper.SeedHostDb(context, initialAdminPassword, initialAdminUserName));
         }
         catch (Exception ex)
         {

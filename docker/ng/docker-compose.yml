@@ -13,6 +13,7 @@ services:
       Authentication__JwtBearer__SecurityKey: "${NABDA_JWT_KEY:?required}"
       Encryption__PassPhrase: "${NABDA_ENCRYPTION_PASSPHRASE:?required}"
       App__InitialAdminPassword: "${NABDA_INITIAL_ADMIN_PASSWORD:?required}"
+      App__InitialAdminUserName: "${NABDA_INITIAL_ADMIN_USERNAME:-}"
       App__ServerRootAddress: "http://localhost:44144/"
       App__ClientRootAddress: "http://localhost:4144/"
       App__CorsOrigins: "http://localhost:4144"

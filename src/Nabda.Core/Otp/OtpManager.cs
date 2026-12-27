@@ -181,6 +181,12 @@ public class OtpManager : DomainService
         {
             await _notifications.SendAsync(
                 NotificationChannel.Sms, phone, null, text, timeout: SendTimeout, tenantId: tenantId);
+
+            // The code is on its way now, so the resend wait applies to it again.
+            if (otp.SendFailedAt != null)
+            {
+                await SetSendFailedAtAsync(otp.Id, null);
+            }
         }
         catch (Exception exception)
         {
@@ -228,12 +234,7 @@ public class OtpManager : DomainService
         {
             // Only the type: the message of a provider error can quote the text.
             Logger.Warn($"OTP {otp.PublicId} was not sent: {exception.GetType().Name}.");
-            await InTransactionAsync(async () =>
-            {
-                var saved = await _codes.GetAsync(otp.Id);
-                saved.SendFailedAt = Clock.Now;
-                return true;
-            });
+            await SetSendFailedAtAsync(otp.Id, Clock.Now);
 
             return new OtpRequestResult(
                 OtpRequestStatus.SendFailed, otp.PublicId, Channel: channel, CanSendBySms: CanSendBySms());
@@ -241,6 +242,16 @@ public class OtpManager : DomainService
 
         return new OtpRequestResult(
             OtpRequestStatus.Sent, otp.PublicId, Seconds(resend), channel, CanSendBySms());
+    }
+
+    private Task<bool> SetSendFailedAtAsync(long id, DateTime? time)
+    {
+        return InTransactionAsync(async () =>
+        {
+            var saved = await _codes.GetAsync(id);
+            saved.SendFailedAt = time;
+            return true;
+        });
     }
 
     /// <summary>

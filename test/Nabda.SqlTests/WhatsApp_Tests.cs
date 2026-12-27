@@ -270,6 +270,20 @@ public class WhatsApp_Tests : NabdaSqlTestBase, IAsyncLifetime
     }
 
     [Fact]
+    public async Task An_Sms_After_A_Failed_Send_Should_Start_The_Resend_Wait_Again()
+    {
+        _settings.SmsProvider = "Disabled";
+        _whatsApp.OnSend = (_, _) => throw new InvalidOperationException("No");
+        var reference = (await RequestAsync()).Reference.Value;
+        _settings.SmsProvider = "Scripted";
+
+        (await SendBySmsAsync(reference)).Status.ShouldBe(OtpRequestStatus.Sent);
+
+        (await CodesAsync()).Single().SendFailedAt.ShouldBeNull();
+        (await RequestAsync()).Status.ShouldBe(OtpRequestStatus.LimitReached);
+    }
+
+    [Fact]
     public async Task A_Backup_Should_Count_Toward_The_Resend_Wait_And_The_Day_Of_The_Phone()
     {
         var reference = (await RequestAsync()).Reference.Value;

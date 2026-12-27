@@ -150,7 +150,7 @@ public class ClinicActivation_Tests : DoctorSqlTestBase
         var userId = await PublishedDoctorAsync();
         var doctorId = (await DoctorAsync(userId)).Id;
         await AddBranchesAsync(userId, true);
-        var planId = await PlanAsync();
+        var planId = await PlanAsync(maxBranches: 4);
         // The limit is read after the move
         await InUnitOfWorkAsync(async () => (await (await ContextAsync()).EditionFeatureSettings
             .SingleAsync(f => f.EditionId == planId && f.Name == NabdaFeatures.MaxBranches)).Value = "broken");

@@ -132,26 +132,6 @@ public abstract class ApiTestBase
         return await Api.Client.SendAsync(request);
     }
 
-    /// <summary>Turns the old login on until the result is disposed. It is off unless configured.</summary>
-    protected IDisposable EnableLegacyLogin()
-    {
-        var configuration = Api.Services.GetRequiredService<IWebHostEnvironment>().GetAppConfiguration();
-        configuration["App:LegacyLoginEnabled"] = "true";
-
-        return new Restore(() => configuration["App:LegacyLoginEnabled"] = null);
-    }
-
-    private sealed class Restore : IDisposable
-    {
-        private readonly Action _restore;
-
-        public Restore(Action restore)
-        {
-            _restore = restore;
-        }
-
-        public void Dispose() => _restore();
-    }
 
     protected Task<HttpResponseMessage> PortalLoginAsync(
         string login, string password = Password, bool rememberMe = false, int? tenantHeader = null)

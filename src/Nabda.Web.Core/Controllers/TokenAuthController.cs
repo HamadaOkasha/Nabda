@@ -1,18 +1,12 @@
 ﻿using Abp.Auditing;
-using Abp.Authorization;
-using Abp.Authorization.Users;
-using Abp.Configuration.Startup;
 using Abp.Domain.Uow;
-using Abp.MultiTenancy;
 using Abp.Timing;
 using Abp.UI;
 using Nabda.Authentication;
 using Nabda.Authentication.JwtBearer;
-using Nabda.Authorization;
 using Nabda.Authorization.Login;
 using Nabda.Authorization.Users;
 using Nabda.Models.TokenAuth;
-using Nabda.MultiTenancy;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using System;
@@ -41,11 +35,6 @@ namespace Nabda.Controllers
         /// <summary>Must be sent with Refresh and Logout. Another site cannot add it without our CORS policy.</summary>
         public const string RefreshHeader = "X-Nabda-Refresh";
 
-        private readonly LogInManager _logInManager;
-        private readonly ITenantCache _tenantCache;
-        private readonly AbpLoginResultTypeHelper _abpLoginResultTypeHelper;
-        private readonly TokenAuthConfiguration _configuration;
-        private readonly IMultiTenancyConfig _multiTenancyConfig;
         private readonly PasswordLoginManager _passwordLoginManager;
         private readonly LoginTicketManager _ticketManager;
         private readonly RefreshTokenManager _refreshTokenManager;
@@ -53,22 +42,12 @@ namespace Nabda.Controllers
         private readonly LoginOptions _loginOptions;
 
         public TokenAuthController(
-            LogInManager logInManager,
-            ITenantCache tenantCache,
-            AbpLoginResultTypeHelper abpLoginResultTypeHelper,
-            TokenAuthConfiguration configuration,
-            IMultiTenancyConfig multiTenancyConfig,
             PasswordLoginManager passwordLoginManager,
             LoginTicketManager ticketManager,
             RefreshTokenManager refreshTokenManager,
             PortalSessionIssuer sessions,
             LoginOptions loginOptions)
         {
-            _logInManager = logInManager;
-            _tenantCache = tenantCache;
-            _abpLoginResultTypeHelper = abpLoginResultTypeHelper;
-            _configuration = configuration;
-            _multiTenancyConfig = multiTenancyConfig;
             _passwordLoginManager = passwordLoginManager;
             _ticketManager = ticketManager;
             _refreshTokenManager = refreshTokenManager;
@@ -212,51 +191,6 @@ namespace Nabda.Controllers
             return NoContent();
         }
 
-        [HttpPost]
-        public async Task<AuthenticateResultModel> Authenticate([FromBody] AuthenticateModel model)
-        {
-            var loginResult = await GetLoginResultAsync(
-                model.UserNameOrEmailAddress,
-                model.Password,
-                GetTenancyNameOrNull()
-            );
-
-            var accessToken = CreateAccessToken(CreateJwtClaims(loginResult.Identity.Claims));
-
-            return new AuthenticateResultModel
-            {
-                AccessToken = accessToken,
-                EncryptedAccessToken = GetEncryptedAccessToken(accessToken),
-                ExpireInSeconds = (int)_configuration.Expiration.TotalSeconds,
-                UserId = loginResult.User.Id
-            };
-        }
-
-        // TEMPORARY until the client uses the logins above; then remove it together with this method. Tenant resolvers are off (NabdaWebCoreModule), so the tenant the
-        // client picked is read from its header here, for Authenticate only.
-        private string GetTenancyNameOrNull()
-        {
-            if (!int.TryParse(Request.Headers[_multiTenancyConfig.TenantIdResolveKey], out var tenantId))
-            {
-                return null;
-            }
-
-            return _tenantCache.GetOrNull(tenantId)?.TenancyName;
-        }
-
-        private async Task<AbpLoginResult<Tenant, User>> GetLoginResultAsync(string usernameOrEmailAddress, string password, string tenancyName)
-        {
-            var loginResult = await _logInManager.LoginAsync(usernameOrEmailAddress, password, tenancyName);
-
-            switch (loginResult.Result)
-            {
-                case AbpLoginResultType.Success:
-                    return loginResult;
-                default:
-                    throw _abpLoginResultTypeHelper.CreateExceptionForFailedLoginAttempt(loginResult.Result, usernameOrEmailAddress, tenancyName);
-            }
-        }
-
         private LoginDevice ReadDevice(LoginClient client)
         {
             return new LoginDevice(Request.Cookies[DeviceCookieName(client)]);
@@ -297,8 +231,8 @@ namespace Nabda.Controllers
         }
 
         /// <summary>
-        /// The old login counts failures without the new one's lock. When it changes an account in between,
-        /// the check starts again, and after a few times counts as failed like any other.
+        /// When something else changes an account during the check, it starts again, and after a few times
+        /// counts as failed like any other.
         /// </summary>
         private static async Task<List<LoginAccount>> VerifyAsync(Func<Task<List<LoginAccount>>> verify)
         {
@@ -333,12 +267,5 @@ namespace Nabda.Controllers
 
             return new UserFriendlyException(L("LoginFailedOrLocked"));
         }
-
-        // For Authenticate only
-        private string CreateAccessToken(IEnumerable<Claim> claims) => _sessions.CreateAccessToken(claims);
-
-        private static List<Claim> CreateJwtClaims(IEnumerable<Claim> identityClaims) => PortalSessionIssuer.CreateJwtClaims(identityClaims);
-
-        private static string GetEncryptedAccessToken(string accessToken) => PortalSessionIssuer.GetEncryptedAccessToken(accessToken);
     }
 }

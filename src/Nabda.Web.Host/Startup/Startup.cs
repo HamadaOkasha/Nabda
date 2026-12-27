@@ -111,7 +111,6 @@ namespace Nabda.Web.Host.Startup
             app.UseStaticFiles();
 
             app.UseRouting();
-            LegacyLoginConfigurer.Use(app, _appConfiguration);
 
             app.UseAuthentication();
             app.UseRateLimiter(); // After authentication, so limits can be per user

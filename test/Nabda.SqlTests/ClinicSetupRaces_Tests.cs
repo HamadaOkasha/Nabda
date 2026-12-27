@@ -17,6 +17,7 @@ using Nabda.Geography;
 using Nabda.Locking;
 using Nabda.MultiTenancy;
 using Nabda.Scheduling;
+using Nabda.Scheduling.Dto;
 using Nabda.Services;
 using Nabda.Services.Dto;
 using Nabda.Specialties;
@@ -55,6 +56,47 @@ public class ClinicSetupRaces_Tests : NabdaSqlTestBase
             .TotalCount.ShouldBe(5);
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task Parallel_Overlapping_Sessions_Should_Leave_One(bool paid)
+    {
+        var doctor = await CreateApplicantAsync(paid);
+        var branchId = (await ActAsync(doctor, () => CreateBranchAsync(doctor))).Id;
+        CreateSessionDto Session(int startHour) => new()
+        {
+            BranchId = branchId, DayOfWeek = DayOfWeek.Monday, StartTime = new TimeOnly(startHour, 0),
+            EndTime = new TimeOnly(1, 0), SlotMinutes = 20, OnlineBookingEnabled = true,
+            ValidFrom = new DateOnly(2030, 1, 1), ServiceIds = new List<int>(),
+            Breaks = new List<BreakDto> { new() { StartTime = new TimeOnly(23, 0), EndTime = new TimeOnly(0, 10) } }
+        };
+
+        var next = 10;
+        var creates = await RunWhileLockedAsync(AppLockNames.Doctor(doctor.DoctorId), 8, () => ActAsync(doctor,
+            () => Resolve<IScheduleSessionAppService>().CreateAsync(Session(Interlocked.Increment(ref next)))));
+
+        var errors = await ErrorsAsync(creates);
+        errors.Count.ShouldBe(7);
+        errors.ShouldAllBe(e => e is UserFriendlyException);
+        var sessions = await ActAsync(doctor, () => Resolve<IScheduleSessionAppService>().GetAllAsync(new GetSessionsDto()));
+        var session = sessions.Items.ShouldHaveSingleItem();
+        session.Breaks.ShouldHaveSingleItem().EndTime.ShouldBe(new TimeOnly(0, 10));
+
+        // The queries of leave run on a real database too
+        await ActAsync(doctor, async () =>
+        {
+            var exceptions = Resolve<IScheduleExceptionAppService>();
+            (await exceptions.CreateAsync(new CreateScheduleExceptionDto
+            {
+                FromDate = new DateOnly(2030, 1, 7), ToDate = new DateOnly(2030, 1, 7), ScheduleSessionId = session.Id
+            })).Saved.ShouldBeTrue();
+            var leave = (await exceptions.GetAllAsync(new GetScheduleExceptionsDto { From = new DateOnly(2030, 1, 7) }))
+                .Items.ShouldHaveSingleItem();
+            await exceptions.DeleteAsync(new EntityDto(leave.Id));
+            await Resolve<IScheduleSessionAppService>().DeleteAsync(new EntityDto(session.Id));
+        });
+    }
+
     [Fact]
     public async Task A_Change_That_Waited_While_The_Doctor_Paid_Should_Be_Refused()
     {
@@ -63,7 +105,11 @@ public class ClinicSetupRaces_Tests : NabdaSqlTestBase
         var changes = new Func<Task>[]
         {
             () => CreateBranchAsync(doctor),
-            () => Resolve<IServiceAppService>().CreateAsync(NewService())
+            () => Resolve<IServiceAppService>().CreateAsync(NewService()),
+            () => Resolve<IScheduleExceptionAppService>().CreateAsync(new CreateScheduleExceptionDto
+            {
+                FromDate = new DateOnly(2030, 1, 7), ToDate = new DateOnly(2030, 1, 7)
+            })
         };
 
         // As provisioning would: under the doctor's exclusive lock
@@ -78,7 +124,7 @@ public class ClinicSetupRaces_Tests : NabdaSqlTestBase
             });
 
         var errors = await ErrorsAsync(waiting);
-        errors.Count.ShouldBe(2);
+        errors.Count.ShouldBe(3);
         errors.ShouldAllBe(e => e is AbpAuthorizationException);
         await InUnitOfWorkAsync(async () =>
         {
@@ -296,7 +342,7 @@ public class ClinicSetupRaces_Tests : NabdaSqlTestBase
             context.Add(doctor);
             if (paid)
             {
-                foreach (var permission in new[] { "Clinic.Branches", "Clinic.Services" })
+                foreach (var permission in new[] { "Clinic.Branches", "Clinic.Services", "Clinic.Schedule" })
                 {
                     context.UserPermissions.Add(new Abp.Authorization.Users.UserPermissionSetting
                     {

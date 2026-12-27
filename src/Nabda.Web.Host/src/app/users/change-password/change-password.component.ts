@@ -1,7 +1,7 @@
 import { Component, Injector, ChangeDetectorRef } from '@angular/core';
-import { Router } from '@angular/router';
 import { finalize } from 'rxjs/operators';
 import { appModuleAnimation } from '@shared/animations/routerTransition';
+import { AuthSessionService } from '@shared/auth/auth-session.service';
 import { AppComponentBase } from '@shared/app-component-base';
 import { ChangePasswordDto, ProfileServiceProxy } from '@shared/service-proxies/service-proxies';
 import { AbpValidationError } from '@shared/components/validation/abp-validation.api';
@@ -29,7 +29,7 @@ export class ChangePasswordComponent extends AppComponentBase {
     constructor(
         injector: Injector,
         private profileServiceProxy: ProfileServiceProxy,
-        private router: Router,
+        private _session: AuthSessionService,
         private cd: ChangeDetectorRef
     ) {
         super(injector);
@@ -48,8 +48,8 @@ export class ChangePasswordComponent extends AppComponentBase {
             )
             .subscribe((success) => {
                 if (success) {
-                    abp.message.success(this.l('PasswordChangedSuccessfully'));
-                    this.router.navigate(['/']);
+                    // The server has ended every session of the account, so this one asks to sign in again
+                    abp.message.success(this.l('PasswordChangedSuccessfully')).then(() => this._session.end());
                 }
             });
     }

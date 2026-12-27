@@ -1,0 +1,511 @@
+// Nabda look and feel, on top of AdminLTE. Brand shades come from theme.less.
+@ink: #12302f;
+@muted: #566a66;
+@line: #dde6e4;
+@canvas: #f0f6f5;
+// Gradients and mint follow the reference design
+@deep: #0c3c46;
+@side-end: #1b6c5e;
+@btn-end: #148060;
+@mint: #32e0a1;
+@side-bg: linear-gradient(170deg, @deep 0%, #175554 50%, @side-end 100%);
+@btn-bg: linear-gradient(100deg, #104e4b 0%, @btn-end 100%);
+@success: #1f7a4d;
+@info: #2b6a94;
+@warning: #8f5b0c;
+@danger: #b53b3b;
+@radius: 8px;
+@radius-lg: 12px;
+@ring: 0 0 0 3px fade(@nabda-primary, 28%);
+
+body {
+    color: @ink;
+}
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+    color: inherit;
+    font-weight: 600;
+}
+label:not(.form-check-label):not(.custom-file-label) {
+    font-weight: 500;
+}
+.text-muted {
+    color: @muted !important;
+}
+
+// Shell
+.content-wrapper {
+    background-color: @canvas;
+}
+.content-header {
+    padding: 24px 8px 16px;
+    h1 {
+        font-size: 1.5rem;
+    }
+}
+.main-header {
+    border-bottom: 1px solid @line;
+}
+.main-header .nav-link {
+    border-radius: @radius;
+}
+.navbar-light .navbar-nav .nav-link {
+    color: @muted;
+    &:hover,
+    &:focus {
+        color: @nabda-primary;
+    }
+}
+.main-footer {
+    border-top: 1px solid @line;
+    color: @muted;
+    font-size: 0.875rem;
+}
+
+// Sidebar
+.main-sidebar.sidebar-dark-primary {
+    background: @side-bg;
+    box-shadow: none !important;
+    border-start-end-radius: 16px;
+}
+.sidebar-dark-primary .brand-link {
+    border-bottom: 1px solid fade(#fff, 10%);
+    color: #fff;
+}
+.sidebar-dark-primary .brand-text {
+    font-weight: 600;
+    letter-spacing: 0.01em;
+}
+.sidebar-dark-primary .user-panel {
+    border-bottom: 1px solid fade(#fff, 10%);
+}
+.sidebar-dark-primary .sidebar a {
+    color: fade(#fff, 92%);
+}
+.sidebar-dark-primary .nav-sidebar .nav-link {
+    border-radius: @radius;
+}
+.sidebar-dark-primary .nav-sidebar > .nav-item:hover > .nav-link,
+.sidebar-dark-primary .nav-sidebar > .nav-item.menu-open > .nav-link {
+    background-color: fade(#fff, 9%);
+    color: #fff;
+}
+.sidebar-dark-primary .nav-sidebar > .nav-item > .nav-link.active,
+.sidebar-dark-primary .nav-sidebar > .nav-item > .nav-link.active:hover {
+    background-color: fade(#fff, 12%);
+    color: #fff;
+    font-weight: 600;
+    box-shadow: inset -4px 0 0 @mint;
+}
+
+// Cards
+.card {
+    border: 1px solid @line;
+    border-radius: @radius-lg;
+    box-shadow: none;
+}
+.card-header,
+.card-footer {
+    background-color: transparent;
+    border-color: @line;
+}
+.card-title {
+    font-weight: 600;
+}
+
+// Buttons
+.btn {
+    border-radius: @radius;
+    font-weight: 500;
+    &:focus-visible {
+        box-shadow:
+            0 0 0 2px #fff,
+            0 0 0 4px @nabda-primary;
+    }
+}
+.btn-default {
+    background-color: #fff;
+    border-color: @line;
+    color: @ink;
+    &:hover {
+        background-color: @canvas;
+        border-color: @nabda-200;
+        color: @ink;
+    }
+}
+.btn-row {
+    background-color: #fff;
+    border-color: @line;
+    color: @nabda-primary;
+    &:hover {
+        background-color: @nabda-50;
+        border-color: @nabda-200;
+        color: @nabda-active;
+    }
+}
+.btn-row-danger {
+    color: @danger;
+    &:hover {
+        background-color: #fbeeee;
+        border-color: #e6bcbc;
+        color: #8f2c2c;
+    }
+}
+
+.btn-primary:not(:disabled):not(.disabled) {
+    background-image: @btn-bg;
+    border-color: transparent;
+    &:hover,
+    &:active {
+        background-image: linear-gradient(100deg, #0c3c46 0%, #106a50 100%);
+    }
+}
+.btn-primary:disabled,
+.btn-primary.disabled {
+    opacity: 0.55;
+}
+
+// Forms
+.form-control,
+.custom-select,
+.input-group-text {
+    border-color: #c9d6d3;
+    border-radius: @radius;
+}
+.form-control {
+    color: @ink;
+}
+.form-control:focus:not(.is-invalid):not(.is-valid) {
+    box-shadow: @ring;
+}
+
+// Tables
+.table-wrapper > .card-body {
+    padding: 0;
+}
+.p-datatable .p-datatable-thead > tr > th,
+.table thead th,
+.table thead.bg-light th {
+    background-color: @canvas;
+    border-color: @line;
+    color: @muted;
+    font-weight: 600;
+}
+.p-datatable .p-datatable-tbody > tr > td,
+.table td {
+    border-color: @line;
+    color: @ink;
+}
+.table-striped .p-datatable-tbody > tr:nth-of-type(odd) {
+    background-color: #fff;
+}
+.p-datatable .p-datatable-tbody > tr:hover,
+.table-hover tbody tr:hover {
+    background-color: @nabda-50;
+}
+
+// Status badges
+.tint(@bg, @fg) {
+    background-color: @bg;
+    color: @fg;
+}
+.badge {
+    border-radius: 999px;
+    font-weight: 500;
+    padding: 0.35em 0.7em;
+}
+.badge-primary {
+    .tint(@nabda-100, @nabda-active);
+}
+.badge-success {
+    .tint(#dff0e6, #17603c);
+}
+.badge-info {
+    .tint(#deebf4, #21536f);
+}
+.badge-warning {
+    .tint(#faedd2, #75490a);
+}
+.badge-danger {
+    .tint(#f8e1e1, #8f2c2c);
+}
+.badge-secondary {
+    .tint(#e6eceb, #43544f);
+}
+
+// Home tiles
+.small-box[class*='bg-'] {
+    background-color: #fff !important;
+    border: 1px solid @line;
+    border-radius: @radius-lg;
+    box-shadow: none;
+    color: @ink !important;
+    .icon > i {
+        color: @nabda-primary;
+        opacity: 0.18;
+    }
+    > .small-box-footer {
+        background-color: transparent;
+        border-top: 1px solid @line;
+        color: @nabda-primary !important;
+    }
+}
+.small-box[class*='bg-'] .icon > i {
+    font-size: 48px;
+    top: 18px;
+}
+.row > :first-child > .small-box[class*='bg-'] {
+    background-image: linear-gradient(160deg, #134a4f 0%, #1b7a62 100%);
+    border-color: transparent;
+    color: #fff !important;
+    .icon > i {
+        color: @mint;
+        opacity: 0.55;
+    }
+    > .small-box-footer {
+        border-color: fade(#fff, 18%);
+        color: #fff !important;
+    }
+}
+.info-box {
+    border: 1px solid @line;
+    border-radius: @radius-lg;
+    box-shadow: none;
+}
+.info-box .info-box-icon[class*='bg-'] {
+    background-color: @nabda-50 !important;
+    border-radius: @radius;
+    color: @nabda-primary !important;
+    box-shadow: none !important;
+}
+.alert {
+    border-radius: @radius-lg;
+}
+.alert-info {
+    background-color: #e6f0f6;
+    border-color: #c4dae7;
+    color: #21536f;
+}
+
+// Dialogs, menus, tabs
+.modal-content {
+    border: 0;
+    border-radius: @radius-lg;
+    box-shadow: 0 20px 50px fade(@ink, 22%);
+}
+.modal-header,
+.modal-footer {
+    border-color: @line;
+}
+.modal-title {
+    font-size: 1.2rem;
+}
+.dropdown-menu {
+    border: 1px solid @line;
+    border-radius: @radius;
+    box-shadow: 0 8px 24px fade(@ink, 12%);
+    overflow: hidden;
+}
+.dropdown-item:not(.active):not(:active):hover,
+.dropdown-item:not(.active):not(:active):focus {
+    background-color: @nabda-50;
+}
+.nav-tabs {
+    border-bottom-color: @line;
+}
+.nav-tabs .nav-link {
+    border: 0;
+    border-bottom: 2px solid transparent;
+    color: @muted;
+}
+.nav-tabs .nav-link.active {
+    background: transparent;
+    border-bottom-color: @nabda-primary;
+    color: @nabda-primary;
+    font-weight: 600;
+}
+.swal2-popup {
+    border-radius: @radius-lg;
+}
+
+// Sign in
+.login-card-body,
+.login-card-body label,
+.auth-title {
+    color: @ink;
+}
+.login-page {
+    background-color: #fff;
+    height: auto;
+    min-height: 100vh;
+    display: block;
+}
+.auth {
+    display: grid;
+    grid-template-columns: 5fr 6fr;
+    min-height: 100vh;
+}
+.auth-brand {
+    background: @side-bg;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    overflow: hidden;
+    padding: 48px;
+}
+.auth-brand svg {
+    display: block;
+    margin: 0 -48px;
+    width: calc(100% + 96px);
+}
+.auth-brand path {
+    fill: none;
+    stroke: @mint;
+    stroke-width: 5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+.auth-main {
+    align-items: center;
+    display: flex;
+    justify-content: center;
+    padding: 32px 24px;
+}
+.auth .login-box {
+    width: 100%;
+    max-width: 400px;
+}
+.auth .login-logo {
+    display: none;
+}
+.auth .card {
+    border: 0;
+}
+.auth .card-header,
+.auth .card-footer {
+    border: 0;
+    padding-left: 20px;
+    padding-right: 20px;
+}
+.auth-title {
+    font-size: 1.75rem;
+    margin-bottom: 24px;
+}
+@media (prefers-reduced-motion: no-preference) {
+    .auth-brand path {
+        animation: nabda-pulse 1.6s ease-out;
+    }
+}
+@keyframes nabda-pulse {
+    from {
+        stroke-dasharray: 1 1;
+        stroke-dashoffset: 1;
+    }
+    to {
+        stroke-dasharray: 1 1;
+        stroke-dashoffset: 0;
+    }
+}
+@media (max-width: 991.98px) {
+    .auth {
+        grid-template-columns: 1fr;
+    }
+    .auth-brand {
+        display: none;
+    }
+    .auth .login-logo {
+        display: block;
+    }
+}
+
+// Corrections where AdminLTE is more specific or uses fixed corners
+.sidebar-dark-primary .nav-treeview > .nav-item > .nav-link {
+    color: fade(#fff, 92%);
+}
+[dir='rtl'] .sidebar-dark-primary .nav-sidebar > .nav-item > .nav-link.active {
+    box-shadow: inset 4px 0 0 @mint;
+}
+.main-sidebar.sidebar-dark-primary a:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: -2px;
+}
+.btn-primary:not(:disabled):not(.disabled),
+.row > :first-child > .small-box[class*='bg-'] {
+    background-origin: border-box;
+}
+.card-header:first-child {
+    border-radius: (@radius-lg - 1) (@radius-lg - 1) 0 0;
+}
+.card-footer:last-child {
+    border-radius: 0 0 (@radius-lg - 1) (@radius-lg - 1);
+}
+.form-control::placeholder {
+    color: #667772;
+    opacity: 1;
+}
+.text-info {
+    color: @info !important;
+}
+.form-control.is-invalid:focus {
+    box-shadow: 0 0 0 3px fade(@danger, 28%);
+}
+.login-card-body .input-group .input-group-text {
+    border-start-end-radius: @radius;
+    border-end-end-radius: @radius;
+}
+.login-card-body .input-group .form-control:focus:not(.is-invalid):not(.is-valid) {
+    box-shadow: none;
+}
+.login-card-body .input-group:has(.form-control:focus) {
+    border-radius: @radius;
+    box-shadow: @ring;
+}
+.login-card-body .input-group:has(.form-control.is-invalid:focus) {
+    box-shadow: 0 0 0 3px fade(@danger, 28%);
+}
+// Leaves room for the arrow on nested menu items
+.nav-sidebar.nav-child-indent .nav-treeview {
+    padding-inline-start: 0.5rem;
+}
+.nav-sidebar .nav-treeview .nav-link {
+    font-size: 0.9375rem;
+}
+.swal2-title,
+.swal2-html-container {
+    color: @ink;
+}
+
+// Finger-sized controls on the sign-in pages and in dialogs
+@media (pointer: coarse) {
+    :is(.auth, .modal-content, .startup-error) {
+        .btn,
+        .form-control {
+            min-height: 44px;
+        }
+    }
+
+    button.swal2-styled {
+        min-height: 44px;
+    }
+
+    :is(.auth, .modal-content) .custom-control-label {
+        min-width: 44px;
+        min-height: 44px;
+        padding-block: 10px;
+
+        &::before,
+        &::after {
+            top: calc(0.25rem + 10px);
+        }
+    }
+
+    .auth .card-footer a {
+        display: inline-block;
+        min-height: 44px;
+        line-height: 44px;
+    }
+}

@@ -70,7 +70,7 @@ namespace Nabda.Authentication
         public async Task<LoginResultModel> CreateAsync(IssuedRefreshToken issued, LoginClient client)
         {
             var claims = await _claimsFactory.CreateAsync(issued.UserId, issued.TenantId);
-            var accessToken = CreateAccessToken(CreateJwtClaims(claims), AccessTokenLifetime);
+            var accessToken = CreateAccessToken(CreateJwtClaims(claims));
 
             // Without "remember me" the browser forgets the cookie when it closes.
             var isPersistent = client == LoginClient.Patient || issued.RememberMe;
@@ -98,7 +98,7 @@ namespace Nabda.Authentication
             return client == LoginClient.Patient ? "nabda_rt_patient" : "nabda_rt_portal";
         }
 
-        public string CreateAccessToken(IEnumerable<Claim> claims, TimeSpan? expiration = null)
+        private string CreateAccessToken(IEnumerable<Claim> claims)
         {
             var now = Clock.Now;
 
@@ -107,14 +107,14 @@ namespace Nabda.Authentication
                 audience: _configuration.Audience,
                 claims: claims,
                 notBefore: now,
-                expires: now.Add(expiration ?? _configuration.Expiration),
+                expires: now.Add(AccessTokenLifetime),
                 signingCredentials: _configuration.SigningCredentials
             );
 
             return new JwtSecurityTokenHandler().WriteToken(jwtSecurityToken);
         }
 
-        public static List<Claim> CreateJwtClaims(IEnumerable<Claim> identityClaims)
+        private static List<Claim> CreateJwtClaims(IEnumerable<Claim> identityClaims)
         {
             var claims = identityClaims.ToList();
             var nameIdClaim = claims.First(c => c.Type == ClaimTypes.NameIdentifier);
@@ -130,7 +130,7 @@ namespace Nabda.Authentication
             return claims;
         }
 
-        public static string GetEncryptedAccessToken(string accessToken)
+        private static string GetEncryptedAccessToken(string accessToken)
         {
             return SimpleStringCipher.Instance.Encrypt(accessToken);
         }

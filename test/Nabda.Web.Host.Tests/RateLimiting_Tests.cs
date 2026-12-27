@@ -6,7 +6,7 @@ namespace Nabda.Web.Host.Tests;
 
 public class RateLimiting_Tests
 {
-    private const string Login = "/api/TokenAuth/Authenticate";
+    private const string Login = "/api/TokenAuth/PortalLogin";
 
     [Theory]
     [InlineData(Login)]

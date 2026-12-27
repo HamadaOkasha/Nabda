@@ -1,4 +1,5 @@
 import { Component, ChangeDetectionStrategy } from '@angular/core';
+import { RouterLink } from '@angular/router';
 
 import { LocalizePipe } from '@shared/pipes/localize.pipe';
 
@@ -7,6 +8,6 @@ import { LocalizePipe } from '@shared/pipes/localize.pipe';
     templateUrl: './account-header.component.html',
     changeDetection: ChangeDetectionStrategy.OnPush,
     standalone: true,
-    imports: [LocalizePipe],
+    imports: [RouterLink, LocalizePipe],
 })
 export class AccountHeaderComponent {}

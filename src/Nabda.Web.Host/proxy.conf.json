@@ -1,0 +1,5 @@
+{
+    "/api": { "target": "https://localhost:44144", "secure": false },
+    "/AbpUserConfiguration": { "target": "https://localhost:44144", "secure": false },
+    "/signalr": { "target": "https://localhost:44144", "secure": false, "ws": true }
+}

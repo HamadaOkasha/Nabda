@@ -37,7 +37,9 @@ public class Authorization_Tests
         ("DoctorApplicationAppService", "Each caller reaches only the application of their own account; others get 404"),
         ("DoctorUploadController", "Each caller uploads only to the application of their own account; others get 404"),
         ("BranchAppService", "DoctorAccess checks the permission, because a doctor who has not paid yet has none"),
-        ("ServiceAppService", "DoctorAccess checks the permission, because a doctor who has not paid yet has none")
+        ("ServiceAppService", "DoctorAccess checks the permission, because a doctor who has not paid yet has none"),
+        ("ScheduleSessionAppService", "DoctorAccess checks the permission, because a doctor who has not paid yet has none"),
+        ("ScheduleExceptionAppService", "DoctorAccess checks the permission, because a doctor who has not paid yet has none")
     };
 
     [Fact]

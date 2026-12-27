@@ -101,5 +101,10 @@ public abstract class ClinicSetupTestBase : NabdaTestBase
                 .Where(r => (branchId == null || r.BranchId == branchId) && (serviceId == null || r.ServiceId == serviceId))
                 .Select(r => r.Id).ToList());
         }
+
+        public Task<IReadOnlyList<long>> GetFutureAsync(AppointmentScope scope)
+        {
+            return GetFutureAsync(scope.BranchId, scope.ServiceId);
+        }
     }
 }

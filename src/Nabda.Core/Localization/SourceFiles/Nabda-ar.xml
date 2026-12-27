@@ -54,5 +54,9 @@
     <text name="RejectReasonRequired" value="سبب الرفض مطلوب." />
     <text name="ReasonTooLong" value="يجب ألا يزيد السبب على {0} حرفًا." />
     <text name="ClinicSetupAccessDenied" value="غير مسموح لك بتنفيذ هذا الإجراء." />
+    <text name="BookingSlotTaken">هذا الموعد حُجز للتو. من فضلك اختر موعداً آخر.</text>
+    <text name="BookingTryAgain">تعذّر إتمام الحجز الآن. من فضلك حاول مرة أخرى.</text>
+    <text name="BookingKeyReused">سبق إرسال هذا الطلب ببيانات مختلفة. من فضلك ابدأ من جديد.</text>
+    <text name="AppointmentStatusChangeNotAllowed">لا يمكن تغيير حالة الموعد إلى هذه الحالة.</text>
   </texts>
 </localizationDictionary>

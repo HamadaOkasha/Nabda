@@ -170,5 +170,9 @@
     <text name="RejectReasonRequired" value="A reason for the rejection is required." />
     <text name="ReasonTooLong" value="The reason cannot be longer than {0} characters." />
     <text name="ClinicSetupAccessDenied" value="You are not allowed to do this." />
+    <text name="BookingSlotTaken">That time has just been booked. Please choose another one.</text>
+    <text name="BookingTryAgain">The booking could not be completed just now. Please try again.</text>
+    <text name="BookingKeyReused">This request was already sent with other details. Please start again.</text>
+    <text name="AppointmentStatusChangeNotAllowed">The appointment cannot change to that status.</text>
   </texts>
 </localizationDictionary>

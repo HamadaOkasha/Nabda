@@ -75,6 +75,13 @@ export class AuthSessionService {
         location.href = AppConsts.loginUrl;
     }
 
+    /**
+     * One tab at a time, for everything that sets the cookie, so that the last answer is the last action.
+     * Browsers without locks still have the retry on 409.
+     */
+    exclusively<T>(work: () => Promise<T>): Promise<T> {
+        return navigator.locks ? (navigator.locks.request('nabda-session', work) as Promise<T>) : work();
+    }
     private async requestRefresh(mayRetry = true): Promise<boolean> {
         try {
             const response = await this.post<{ result: LoginResultModel }>('Refresh');
@@ -124,10 +131,5 @@ export class AuthSessionService {
                 { withCredentials: true, headers: { 'X-Nabda-Refresh': '1' } }
             )
         );
-    }
-
-    /** One tab at a time. Browsers without locks still have the retry on 409. */
-    private exclusively<T>(work: () => Promise<T>): Promise<T> {
-        return navigator.locks ? (navigator.locks.request('nabda-session', work) as Promise<T>) : work();
     }
 }

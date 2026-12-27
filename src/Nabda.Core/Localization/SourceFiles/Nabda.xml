@@ -125,6 +125,7 @@
     <text name="PhoneOrUserName" value="Phone number or user name" />
     <text name="ChooseClinic" value="Choose where to sign in" />
     <text name="MyApplication" value="My application" />
+    <text name="ServerNotAnswering" value="The server did not answer. Please try again." />
     <text name="LogoutFailed" value="Could not log out. Please try again." />
     <text name="Back" value="Back" />
     <text name="AdminPhoneNumber" value="Admin mobile number" />

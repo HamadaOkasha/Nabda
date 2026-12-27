@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { Observable } from 'rxjs';
+import { Observable, firstValueFrom, from } from 'rxjs';
 import { tap } from 'rxjs/operators';
 import { AppConsts } from '@shared/AppConsts';
 import { UrlHelper } from '@shared/helpers/UrlHelper';
@@ -20,11 +20,11 @@ export class AppAuthService {
 
     /** Signs in, unless the password fits several accounts and one of them has to be chosen first. */
     login(model: PortalLoginModel): Observable<LoginResultModel> {
-        return this._tokenAuthService.portalLogin(model).pipe(tap((result) => this.enter(result)));
+        return this.signIn(() => this._tokenAuthService.portalLogin(model));
     }
 
     selectClinic(model: SelectClinicModel): Observable<LoginResultModel> {
-        return this._tokenAuthService.selectClinic(model).pipe(tap((result) => this.enter(result)));
+        return this.signIn(() => this._tokenAuthService.selectClinic(model));
     }
 
     logout(): void {
@@ -33,6 +33,13 @@ export class AppAuthService {
                 abp.localization.localize('LogoutFailed', AppConsts.localization.defaultLocalizationSourceName)
             );
         });
+    }
+
+    /** Waits for a refresh of another tab: its cookie must not replace the one of this login. */
+    private signIn(request: () => Observable<LoginResultModel>): Observable<LoginResultModel> {
+        return from(this._session.exclusively(() => firstValueFrom(request()))).pipe(
+            tap((result) => this.enter(result))
+        );
     }
 
     /** The application starts over, and gets its access token with the refresh cookie the login has set. */

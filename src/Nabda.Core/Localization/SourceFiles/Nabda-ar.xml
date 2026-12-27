@@ -125,6 +125,7 @@
     <text name="PhoneOrUserName" value="رقم الموبايل أو اسم المستخدم" />
     <text name="ChooseClinic" value="اختر أين تريد الدخول" />
     <text name="MyApplication" value="طلبي" />
+    <text name="ServerNotAnswering" value="لم يستجب الخادم. حاول مرة أخرى." />
     <text name="LogoutFailed" value="تعذّر تسجيل الخروج. حاول مرة أخرى." />
     <text name="Back" value="رجوع" />
     <text name="AdminPhoneNumber" value="رقم موبايل مدير العيادة" />

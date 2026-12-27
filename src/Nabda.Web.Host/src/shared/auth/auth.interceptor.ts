@@ -29,7 +29,7 @@ export class AuthInterceptor implements HttpInterceptor {
                 // A request that was still on its way when the token was replaced only needs the new one
                 const signedIn =
                     this._session.accessToken === sentToken
-                        ? from(this._session.refresh())
+                        ? from(this._session.refresh()).pipe(catchError((failure) => this.explain(failure)))
                         : from(Promise.resolve(true));
 
                 return signedIn.pipe(
@@ -45,5 +45,12 @@ export class AuthInterceptor implements HttpInterceptor {
                 );
             })
         );
+    }
+
+    /** Nothing else says why the request did nothing: ABP shows no message for an answer it cannot read. */
+    private explain(failure: HttpErrorResponse): Observable<never> {
+        const key = failure.status === 429 ? 'TooManyRequests' : 'ServerNotAnswering';
+        abp.message.error(abp.localization.localize(key, AppConsts.localization.defaultLocalizationSourceName));
+        return throwError(() => failure);
     }
 }

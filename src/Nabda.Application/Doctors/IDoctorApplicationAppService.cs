@@ -16,5 +16,9 @@ public interface IDoctorApplicationAppService : IApplicationService
 
     Task RemovePhotoAsync();
 
+    Task RequestProfileChangeAsync(RequestProfileChangeInput input);
+
+    Task CancelProfileChangeAsync();
+
     Task<RequestPublishOutput> RequestPublishAsync();
 }

@@ -20,13 +20,16 @@ public class DoctorApplicationAppService : NabdaAppServiceBase, IDoctorApplicati
 {
     private readonly DoctorApplicationManager _applicationManager;
     private readonly DoctorDocumentManager _documentManager;
+    private readonly DoctorProfileChangeManager _changeManager;
 
     public DoctorApplicationAppService(
         DoctorApplicationManager applicationManager,
-        DoctorDocumentManager documentManager)
+        DoctorDocumentManager documentManager,
+        DoctorProfileChangeManager changeManager)
     {
         _applicationManager = applicationManager;
         _documentManager = documentManager;
+        _changeManager = changeManager;
     }
 
     public async Task<DoctorApplicationDto> GetAsync()
@@ -49,6 +52,7 @@ public class DoctorApplicationAppService : NabdaAppServiceBase, IDoctorApplicati
             RejectReason = application.RejectReason,
             AgreementVersion = application.AgreementVersion,
             AgreementAcceptedAt = application.AgreementAcceptedAt,
+            LastProfileChange = ProfileChangeDto.From(await _changeManager.FindLastAsync(doctor.Id)),
             Documents = documents.Select(DoctorDocumentDto.From).ToList(),
             MissingRequirements = ToDtos(missing)
         };
@@ -68,6 +72,19 @@ public class DoctorApplicationAppService : NabdaAppServiceBase, IDoctorApplicati
             Bio = input.Bio,
             ContactEmail = input.ContactEmail
         });
+    }
+
+    [UnitOfWork(IsDisabled = true)]
+    public virtual Task RequestProfileChangeAsync(RequestProfileChangeInput input)
+    {
+        return _changeManager.RequestAsync(AbpSession.GetUserId(), new ProfileChangeRequest(
+            input.FullName, input.SpecialtyId, input.Title, input.LicenseNumber));
+    }
+
+    [UnitOfWork(IsDisabled = true)]
+    public virtual Task CancelProfileChangeAsync()
+    {
+        return _changeManager.CancelAsync(AbpSession.GetUserId());
     }
 
     public Task<AgreementDto> GetAgreementAsync()

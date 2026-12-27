@@ -2,6 +2,7 @@
 using Abp.Reflection.Extensions;
 using Abp.Threading.BackgroundWorkers;
 using Nabda.Configuration;
+using Nabda.Doctors;
 using Nabda.Outbox;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.Configuration;
@@ -30,7 +31,9 @@ namespace Nabda.Web.Host.Startup
         {
             if (_appConfiguration.GetValue("App:OutboxWorkerEnabled", true))
             {
-                IocManager.Resolve<IBackgroundWorkerManager>().Add(IocManager.Resolve<OutboxWorker>());
+                var workers = IocManager.Resolve<IBackgroundWorkerManager>();
+                workers.Add(IocManager.Resolve<OutboxWorker>());
+                workers.Add(IocManager.Resolve<DocumentExpiryWorker>());
             }
         }
     }

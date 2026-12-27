@@ -27,6 +27,10 @@ public class DoctorApplication : FullAuditedEntity
     /// <summary>Changed by <see cref="DoctorStatusManager"/> only.</summary>
     public ApplicationStatus Status { get; internal set; } = ApplicationStatus.Draft;
 
+    /// <summary>The licence was accepted. What a visitor would read needs a review from then on.</summary>
+    public bool IsPublished => Status != ApplicationStatus.Draft && Status != ApplicationStatus.LicenseReview &&
+                               Status != ApplicationStatus.LicenseRejected;
+
     public int? EditionId { get; set; }
 
     [StringLength(MaxAgreementVersionLength)]

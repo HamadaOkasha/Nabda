@@ -104,6 +104,42 @@ public class DoctorStatusManager : DomainService
         document.RejectReason = rejected ? reason : null;
     }
 
+    /// <summary>A reason is required to reject.</summary>
+    public void Change(DoctorProfileChange change, ProfileChangeStatus status, string reason = null)
+    {
+        if (change.Status != ProfileChangeStatus.Pending || status == ProfileChangeStatus.Pending)
+        {
+            throw new UserFriendlyException(L("DoctorProfileChangeStatusChangeNotAllowed"));
+        }
+
+        var rejected = status == ProfileChangeStatus.Rejected;
+        reason = CheckReason(reason, rejected);
+
+        change.ReviewedBy = _session.GetUserId();
+        change.ReviewedAt = Clock.Now;
+        change.Status = status;
+        change.RejectReason = rejected ? reason : null;
+    }
+
+    /// <summary>A required document has expired: no new bookings until a renewal is accepted.</summary>
+    public void RequireUpdate(Doctor doctor)
+    {
+        if (doctor.VerificationStatus != VerificationStatus.Rejected)
+        {
+            doctor.VerificationStatus = VerificationStatus.RequiresUpdate;
+        }
+    }
+
+    /// <summary>All required documents are valid again.</summary>
+    public void EndRequiredUpdate(Doctor doctor)
+    {
+        if (doctor.VerificationStatus == VerificationStatus.RequiresUpdate)
+        {
+            doctor.VerificationStatus =
+                doctor.FinalApprovedAt != null ? VerificationStatus.Approved : VerificationStatus.Pending;
+        }
+    }
+
     private string CheckReason(string reason, bool required)
     {
         reason = string.IsNullOrWhiteSpace(reason) ? null : reason.Trim();

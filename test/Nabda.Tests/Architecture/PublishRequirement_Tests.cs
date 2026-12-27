@@ -20,5 +20,15 @@ public class PublishRequirement_Tests
         {
             texts.ShouldContain($"name=\"PublishRequirement_{name}\"");
         }
+
+        foreach (var name in Enum.GetNames<DoctorMessage>())
+        {
+            texts.ShouldContain($"name=\"DoctorMessage_{name}\"");
+        }
+
+        foreach (var name in Enum.GetNames<DocumentType>())
+        {
+            texts.ShouldContain($"name=\"DocumentType_{name}\"");
+        }
     }
 }

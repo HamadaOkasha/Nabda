@@ -173,6 +173,23 @@
     <text name="PublishRequirement_GraduationCertificate" value="Your graduation certificate" />
     <text name="PublishRequirement_DataProcessingAgreement" value="Accepting the data processing agreement" />
     <text name="PublishRequirement_PublishedBranch" value="A branch that is published and active" />
+    <text name="DocumentType_GraduationCertificate" value="Graduation certificate" />
+    <text name="DocumentType_PracticeLicense" value="Practice licence" />
+    <text name="DocumentType_SyndicateCard" value="Syndicate card" />
+    <text name="DocumentType_SpecialtyCertificate" value="Specialty certificate" />
+    <text name="DoctorMessage_LicenseAccepted" value="Nabda: your licence was accepted. Open Nabda for the next step." />
+    <text name="DoctorMessage_LicenseRejected" value="Nabda: your request needs changes. Open Nabda to see what to correct." />
+    <text name="DoctorMessage_DocumentAccepted" value="Nabda: we accepted your document: {0}." />
+    <text name="DoctorMessage_DocumentRejected" value="Nabda: we could not accept your document: {0}. Open Nabda to see why." />
+    <text name="DoctorMessage_ProfileChangeAccepted" value="Nabda: the changes to your page were accepted." />
+    <text name="DoctorMessage_ProfileChangeRejected" value="Nabda: the changes to your page were not accepted. Open Nabda to see why." />
+    <text name="DoctorMessage_DocumentExpiring" value="Nabda: your document {0} is valid until {1}. Upload the new one, so that bookings do not stop." />
+    <text name="DoctorMessage_DocumentExpired" value="Nabda: your document {0} expired on {1}. New bookings have stopped until you upload the new one and we accept it." />
+    <text name="DoctorProfileChangeStatusChangeNotAllowed" value="This request was already reviewed." />
+    <text name="ReviewRequirementsMissing" value="Something is missing now, such as a valid document or a published branch. Reject the request with a reason." />
+    <text name="ReviewHasChanged" value="This request has changed since you opened it. Open it again." />
+    <text name="ProfileChangeNotNeeded" value="Your page is not published yet, so you can change this directly." />
+    <text name="ProfileChangeEmpty" value="Nothing is different from what you have now." />
     <text name="ClinicSetupAccessDenied" value="You are not allowed to do this." />
     <text name="BookingSlotTaken">That time has just been booked. Please choose another one.</text>
     <text name="BookingTryAgain">The booking could not be completed just now. Please try again.</text>

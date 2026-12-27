@@ -33,7 +33,11 @@ public class Authorization_Tests
     {
         ("ConfigurationAppService", "Changes the caller's own theme"),
         ("ProfileAppService", "Changes the caller's own language and password"),
-        ("FilesController", "The file's category policy decides who may read it")
+        ("FilesController", "The file's category policy decides who may read it"),
+        ("BranchAppService", "DoctorAccess checks the permission, because a doctor who has not paid yet has none"),
+        ("ServiceAppService", "DoctorAccess checks the permission, because a doctor who has not paid yet has none"),
+        ("ScheduleSessionAppService", "DoctorAccess checks the permission, because a doctor who has not paid yet has none"),
+        ("ScheduleExceptionAppService", "DoctorAccess checks the permission, because a doctor who has not paid yet has none")
     };
 
     [Fact]

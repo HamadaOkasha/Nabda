@@ -45,7 +45,7 @@ public class Files_Tests
         using var host = await FilesTestHost.StartAsync();
         var file = await SaveAsync(host, FileCategory.DoctorDocument);
         host.AllowAll(FileCategory.DoctorDocument);
-        host.SignIn(userId: 5);
+        await host.SignInAsync(userId: 5);
 
         var response = await host.Client.GetAsync($"/api/files/{file.Id}");
 
@@ -70,7 +70,7 @@ public class Files_Tests
         host.AllowAll(FileCategory.DoctorDocument);
         var tenantId = await host.InUnitOfWorkAsync(ioc => ioc.Resolve<IRepository<Tenant>>()
             .InsertAndGetIdAsync(new Tenant("clinic", "Clinic")));
-        host.SignIn(userId: 5, tenantId);
+        await host.SignInAsync(userId: 5, tenantId);
 
         var unknown = await DescribeAsync(await host.Client.GetAsync($"/api/files/{Guid.NewGuid()}"));
 
@@ -93,6 +93,19 @@ public class Files_Tests
 
         response.StatusCode.ShouldBe(HttpStatusCode.Unauthorized);
         (await LogCountAsync(host)).ShouldBe(0);
+    }
+
+    [Fact]
+    public async Task A_Token_Without_An_Account_Should_Be_Refused()
+    {
+        using var host = await FilesTestHost.StartAsync();
+        var file = await SaveAsync(host, FileCategory.DoctorDocument);
+        host.AllowAll(FileCategory.DoctorDocument);
+        host.SendToken(userId: 5);
+
+        var response = await host.Client.GetAsync($"/api/files/{file.Id}");
+
+        response.StatusCode.ShouldBe(HttpStatusCode.Unauthorized);
     }
 
     [Theory]

@@ -186,7 +186,8 @@ public sealed class ApiFixture : IAsyncLifetime
             ["FileStorage__RootPath"] = _files,
             ["RateLimiting__PasswordReset__PermitLimit"] = "100000",
             ["Notifications__Sms__Provider"] = "Scripted",
-            ["Notifications__Email__Provider"] = "Disabled"
+            ["Notifications__Email__Provider"] = "Disabled",
+            ["Notifications__WhatsApp__Provider"] = "Disabled"
         };
 
         // The host reads its configuration from the environment, over appsettings.json
@@ -198,7 +199,10 @@ public sealed class ApiFixture : IAsyncLifetime
         // Registered before the start, which checks that the configured SMS provider exists
         IocManager.Instance.IocContainer.Register(
             Component.For<SmsScript>().LifestyleSingleton(),
-            Component.For<INotificationSender, ScriptedSmsSender>().ImplementedBy<ScriptedSmsSender>());
+            Component.For<INotificationSender, ScriptedSmsSender>().ImplementedBy<ScriptedSmsSender>(),
+            // Disabled above: the WhatsApp tests turn it on
+            Component.For<WhatsAppScript>().LifestyleSingleton(),
+            Component.For<INotificationSender, ScriptedWhatsAppSender>().ImplementedBy<ScriptedWhatsAppSender>());
         CreateWebRoot();
 
         _host = await new HostBuilder()

@@ -3,6 +3,7 @@ using Nabda.Auditing;
 using Nabda.Authorization.Login;
 using Nabda.Authorization.Roles;
 using Nabda.Authorization.Users;
+using Nabda.Doctors;
 using Nabda.Files;
 using Nabda.MultiTenancy;
 using Nabda.Outbox;
@@ -10,6 +11,11 @@ using Nabda.Geography;
 using Nabda.Specialties;
 using Nabda.Notifications;
 using Nabda.Otp;
+using Nabda.Services;
+using Nabda.Scheduling;
+using Nabda.Payments;
+using Nabda.Branches;
+using Nabda.Bookings;
 using Microsoft.EntityFrameworkCore;
 
 namespace Nabda.EntityFrameworkCore;
@@ -28,6 +34,13 @@ public partial class NabdaDbContext : AbpZeroDbContext<Tenant, Role, User, Nabda
 
     public DbSet<SensitiveAccessLog> SensitiveAccessLogs { get; set; }
 
+    public DbSet<Doctor> Doctors { get; set; }
+    public DbSet<DoctorApplication> DoctorApplications { get; set; }
+    public DbSet<DoctorApplicationStatusHistory> DoctorApplicationStatusHistory { get; set; }
+    public DbSet<DoctorDocument> DoctorDocuments { get; set; }
+    public DbSet<DoctorProfileChange> DoctorProfileChanges { get; set; }
+    public DbSet<DocumentExpiryReminder> DocumentExpiryReminders { get; set; }
+
     public DbSet<GeoUnit> GeoUnits { get; set; }
 
     public DbSet<Specialty> Specialties { get; set; }
@@ -39,6 +52,22 @@ public partial class NabdaDbContext : AbpZeroDbContext<Tenant, Role, User, Nabda
     public DbSet<OtpCode> OtpCodes { get; set; }
 
     public DbSet<KnownDevice> KnownDevices { get; set; }
+
+    public DbSet<Branch> Branches { get; set; }
+    public DbSet<Service> Services { get; set; }
+    public DbSet<ProcedureRequirement> ProcedureRequirements { get; set; }
+    public DbSet<ServiceBranch> ServiceBranches { get; set; }
+    public DbSet<ScheduleSession> ScheduleSessions { get; set; }
+    public DbSet<ScheduleBreak> ScheduleBreaks { get; set; }
+    public DbSet<SessionService> SessionServices { get; set; }
+    public DbSet<ScheduleException> ScheduleExceptions { get; set; }
+    public DbSet<DoctorSettings> DoctorSettings { get; set; }
+    public DbSet<ClinicPaymentAccount> ClinicPaymentAccounts { get; set; }
+
+    public DbSet<AppointmentHold> AppointmentHolds { get; set; }
+    public DbSet<Appointment> Appointments { get; set; }
+    public DbSet<AppointmentStatusHistory> AppointmentStatusHistory { get; set; }
+    public DbSet<IdempotencyRecord> IdempotencyRecords { get; set; }
 
     public NabdaDbContext(DbContextOptions<NabdaDbContext> options)
         : base(options)

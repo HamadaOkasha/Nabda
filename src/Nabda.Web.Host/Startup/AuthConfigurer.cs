@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.IdentityModel.Tokens;
+using Nabda.Authorization.Users;
 using Nabda.Configuration;
 using System;
 using System.Linq;
@@ -50,9 +51,30 @@ namespace Nabda.Web.Host.Startup
 
                     options.Events = new JwtBearerEvents
                     {
-                        OnMessageReceived = QueryStringTokenResolver
+                        OnMessageReceived = QueryStringTokenResolver,
+                        OnTokenValidated = RefuseInactiveAccount
                     };
                 });
+            }
+        }
+
+        /* A token stays valid for a while after its account is disabled or deleted. Refusing it here also covers what
+         * needs no permission, only a signed-in user. */
+        private static async Task RefuseInactiveAccount(TokenValidatedContext context)
+        {
+            var userId = context.Principal.FindFirst(AbpClaimTypes.UserId);
+            if (userId == null)
+            {
+                return;
+            }
+
+            var tenantId = context.Principal.FindFirst(AbpClaimTypes.TenantId);
+            var userManager = context.HttpContext.RequestServices.GetRequiredService<UserManager>();
+            if (!await userManager.IsActiveAsync(
+                long.Parse(userId.Value),
+                tenantId == null ? (int?)null : int.Parse(tenantId.Value)))
+            {
+                context.Fail("The account cannot be used.");
             }
         }
 

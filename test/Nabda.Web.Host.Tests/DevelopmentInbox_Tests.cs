@@ -22,7 +22,10 @@ public class DevelopmentInbox_Tests
         var response = await host.GetTestClient().GetAsync("/dev/inbox");
 
         response.StatusCode.ShouldBe(HttpStatusCode.OK);
-        (await response.Content.ReadAsStringAsync()).ShouldContain("code 123456");
+        var body = await response.Content.ReadAsStringAsync();
+        body.ShouldContain("code 123456");
+        body.ShouldContain("\"channel\":\"WhatsApp\"");
+        body.ShouldContain("\"template\":{\"name\":\"Otp\",\"language\":\"ar\",\"values\":[{\"name\":\"Code\",\"value\":\"123456\"}]}");
     }
 
     [Theory]
@@ -40,7 +43,9 @@ public class DevelopmentInbox_Tests
     private static Task<IHost> StartAsync(string environment)
     {
         var inbox = new DevelopmentInbox();
-        inbox.Add(new NotificationMessage("+201012345678", null, "code 123456"));
+        inbox.Add(NotificationChannel.WhatsApp, new NotificationMessage(
+            "+201012345678", null, "code 123456",
+            Template: new MessageTemplate("Otp", "ar", new[] { new TemplateValue("Code", "123456") })));
 
         return new HostBuilder()
             .ConfigureWebHost(web => web

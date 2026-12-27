@@ -10,7 +10,20 @@ public static class PhoneNumbers
 {
     private static readonly Regex Mobile = new(@"^(?:\+20|0020|0)(1[0125][0-9]{8})$");
 
+    private static readonly Regex Landline = new(@"^(?:\+20|0020|0)([2-9][0-9]{7,8}|13[0-9]{7})$"); // 013 is Qalyubia
+
     public static bool TryNormalize(string input, out string normalized)
+    {
+        return TryNormalize(input, Mobile, out normalized);
+    }
+
+    /// <summary>A number with its area code, stored in the same form as a mobile number.</summary>
+    public static bool TryNormalizeLandline(string input, out string normalized)
+    {
+        return TryNormalize(input, Landline, out normalized);
+    }
+
+    private static bool TryNormalize(string input, Regex pattern, out string normalized)
     {
         // Spaces are allowed anywhere, and Arabic-Indic (U+0660) or Persian (U+06F0) digits are accepted.
         var text = new string((input ?? "")
@@ -20,7 +33,7 @@ public static class PhoneNumbers
                 : c)
             .ToArray());
 
-        var match = Mobile.Match(text);
+        var match = pattern.Match(text);
         normalized = match.Success ? "+20" + match.Groups[1].Value : null;
 
         return match.Success;

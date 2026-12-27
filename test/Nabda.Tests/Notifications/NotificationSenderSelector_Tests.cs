@@ -47,6 +47,24 @@ public class NotificationSenderSelector_Tests : NabdaTestBase
         selector.EnsureConfigured();
         selector.Get(NotificationChannel.Sms).ShouldBeOfType<FakeSmsSender>();
         selector.Get(NotificationChannel.Email).ShouldBeOfType<FakeEmailSender>();
+        selector.Get(NotificationChannel.WhatsApp).ShouldBeOfType<FakeWhatsAppSender>();
+    }
+
+    [Theory]
+    [InlineData(null, "is missing")]
+    [InlineData("Fake", "only in Development")]
+    [InlineData("Nobody", "unknown provider")]
+    public void Startup_Should_Fail_Outside_Development_Without_A_WhatsApp_Provider(string name, string problem)
+    {
+        var selector = Selector(false,
+            ("Notifications:Sms:Provider", "Disabled"),
+            ("Notifications:Email:Provider", "Disabled"),
+            ("Notifications:WhatsApp:Provider", name));
+
+        var message = Should.Throw<AbpInitializationException>(() => selector.EnsureConfigured()).Message;
+
+        message.ShouldContain("Notifications:WhatsApp:Provider");
+        message.ShouldContain(problem);
     }
 
     [Theory]
@@ -67,11 +85,13 @@ public class NotificationSenderSelector_Tests : NabdaTestBase
     [Theory]
     [InlineData(NotificationChannel.Sms)]
     [InlineData(NotificationChannel.Email)]
+    [InlineData(NotificationChannel.WhatsApp)]
     public async Task A_Disabled_Channel_Should_Start_With_One_Warning_And_Fail_Each_Send(NotificationChannel channel)
     {
         var selector = Selector(false,
             ("Notifications:Sms:Provider", "Disabled"),
-            ("Notifications:Email:Provider", "disabled"));
+            ("Notifications:Email:Provider", "disabled"),
+            ("Notifications:WhatsApp:Provider", "Disabled"));
         var sender = (DisabledNotificationSender)selector.Get(channel);
         var logger = Substitute.For<ILogger>();
         sender.Logger = logger;

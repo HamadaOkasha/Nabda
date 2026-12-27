@@ -21,7 +21,8 @@ services:
       App__PatientOrigins: "http://localhost:4144"
       FileStorage__RootPath: "/nabda-files"
       App__HttpsRedirection: "false"
-      # No SMS or email is sent until a real provider is set here. See "Notifications" in README.md.
+      # No WhatsApp message, SMS or email is sent until a real provider is set here. See "Notifications" in README.md.
+      Notifications__WhatsApp__Provider: "Disabled"
       Notifications__Sms__Provider: "Disabled"
       Notifications__Email__Provider: "Disabled"
     ports:

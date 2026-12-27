@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Text.RegularExpressions;
 
 namespace Nabda.Notifications;
@@ -7,6 +8,15 @@ namespace Nabda.Notifications;
 public static class NotificationTemplateRenderer
 {
     private static readonly Regex Placeholder = new(@"\{(\w+)\}|[{}]");
+
+    /// <returns>The placeholder names, each once, in the order of the text.</returns>
+    public static IEnumerable<string> GetNames(string template)
+    {
+        return Placeholder.Matches(template)
+            .Where(m => m.Groups[1].Success)
+            .Select(m => m.Groups[1].Value)
+            .Distinct();
+    }
 
     /// <summary>
     /// Replaces each {Name} with its value. A placeholder without a value, or a brace that is not part

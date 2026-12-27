@@ -1,6 +1,7 @@
 ﻿using Abp.Auditing;
 using Abp.Configuration.Startup;
 using Abp.Dependency;
+using Abp.Domain.Uow;
 using Abp.EntityFrameworkCore.Configuration;
 using Abp.Modules;
 using Abp.Net.Mail;
@@ -11,6 +12,7 @@ using Castle.Windsor.MsDependencyInjection;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.Extensions.DependencyInjection;
+using Nabda.Data;
 using Nabda.EntityFrameworkCore;
 using Nabda.Identity;
 using Nabda.Tests.Isolation;
@@ -49,8 +51,10 @@ public class NabdaSqlTestModule : AbpModule
             }
 
             options.DbContextOptions.ReplaceService<IModelCustomizer, SampleModelCustomizer>();
+            options.DbContextOptions.AddInterceptors(TestDeadlocks.Instance);
         });
 
+        Configuration.ReplaceService<IConnectionStringResolver, TestConnectionStringResolver>(DependencyLifeStyle.Transient);
         Configuration.BackgroundJobs.IsJobExecutionEnabled = false;
 
         // Use database for language management
@@ -62,11 +66,14 @@ public class NabdaSqlTestModule : AbpModule
         Configuration.ReplaceService<IClientInfoProvider, TestClientInfoProvider>(DependencyLifeStyle.Singleton);
 
         IocManager.IocContainer.Register(
+            Component.For<ICurrentDoctor>().ImplementedBy<TestCurrentDoctor>().IsDefault(),
             Component.For<ILogger>().Instance(new RecordingLogger()),
             Component.For<NotificationSettings>().Instance(new NotificationSettings
             {
                 IsDevelopment = true,
-                SmsProvider = "Scripted"
+                SmsProvider = "Scripted",
+                // Tests of WhatsApp turn it on
+                WhatsAppProvider = "Disabled"
             }));
     }
 

@@ -1,0 +1,178 @@
+using Abp.Domain.Entities;
+using Abp.Domain.Repositories;
+using Abp.Domain.Services;
+using Abp.Runtime.Session;
+using Abp.UI;
+using Microsoft.EntityFrameworkCore;
+using Nabda.Bookings;
+using Nabda.Branches;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
+
+namespace Nabda.Services;
+
+/// <summary>What the doctor writes about a service.</summary>
+public record ServiceDetails(
+    string NameAr,
+    string NameEn,
+    string Description,
+    ServiceType Type,
+    decimal Price,
+    int DurationMinutes,
+    int BufferMinutes,
+    PaymentPolicy PaymentPolicy,
+    decimal? DepositAmount,
+    bool NeedsApproval,
+    bool BookingEnabled);
+
+/// <summary>
+/// The rules of the services. Call the methods that change one only after
+/// <see cref="Doctors.DoctorAccess.CheckForChangeAsync"/>.
+/// </summary>
+public class ServiceManager : DomainService
+{
+    private readonly IRepository<Service> _services;
+    private readonly IRepository<ServiceBranch> _serviceBranches;
+    private readonly IRepository<Branch> _branches;
+    private readonly IAffectedAppointments _affectedAppointments;
+
+    public IAbpSession AbpSession { get; set; } = NullAbpSession.Instance;
+
+    public ServiceManager(
+        IRepository<Service> services,
+        IRepository<ServiceBranch> serviceBranches,
+        IRepository<Branch> branches,
+        IAffectedAppointments affectedAppointments)
+    {
+        _services = services;
+        _serviceBranches = serviceBranches;
+        _branches = branches;
+        _affectedAppointments = affectedAppointments;
+        LocalizationSourceName = NabdaConsts.LocalizationSourceName;
+    }
+
+    public async Task<Service> CreateAsync(int doctorId, ServiceDetails details)
+    {
+        var service = new Service { OwnerDoctorId = doctorId, TenantId = AbpSession.TenantId };
+        Set(service, details);
+        await _services.InsertAndGetIdAsync(service);
+
+        return service;
+    }
+
+    /// <summary>A new price or duration is for new bookings only.</summary>
+    public void Set(Service service, ServiceDetails details)
+    {
+        // Patients pay at the clinic until payments are taken (phase 12)
+        if (details.PaymentPolicy != PaymentPolicy.AtClinic || details.DepositAmount != null)
+        {
+            throw new UserFriendlyException(L("PaymentPolicyNotAvailable"));
+        }
+
+        // What a procedure asks of the patient cannot be entered yet
+        if (details.Type == ServiceType.Procedure)
+        {
+            throw new UserFriendlyException(L("ProcedureNotAvailable"));
+        }
+
+        if (details.Price < 0 || details.Price > Service.MaxPrice || decimal.Round(details.Price, 2) != details.Price)
+        {
+            throw new UserFriendlyException(L("ServicePriceInvalid"));
+        }
+
+        if (details.DurationMinutes < Service.MinDurationMinutes || details.DurationMinutes > Service.MaxDurationMinutes)
+        {
+            throw new UserFriendlyException(
+                L("ServiceDurationInvalid", Service.MinDurationMinutes, Service.MaxDurationMinutes));
+        }
+
+        if (details.BufferMinutes < 0 || details.BufferMinutes > Service.MaxBufferMinutes)
+        {
+            throw new UserFriendlyException(L("ServiceBufferInvalid", Service.MaxBufferMinutes));
+        }
+
+        service.NameAr = details.NameAr.Trim();
+        service.NameEn = details.NameEn?.Trim();
+        service.Description = details.Description?.Trim();
+        service.Type = details.Type;
+        service.Price = details.Price;
+        service.DurationMinutes = details.DurationMinutes;
+        service.BufferMinutes = details.BufferMinutes;
+        service.PaymentPolicy = details.PaymentPolicy;
+        service.DepositAmount = details.DepositAmount;
+        service.NeedsApproval = details.NeedsApproval;
+        service.BookingEnabled = details.BookingEnabled;
+    }
+
+    public async Task<ChangeResult> DeactivateAsync(Service service, int confirmedCount)
+    {
+        var result = ChangeResult.For(
+            await _affectedAppointments.GetFutureAsync(null, service.Id), confirmedCount);
+        if (result.Saved)
+        {
+            service.IsActive = false;
+        }
+
+        return result;
+    }
+
+    /// <summary>Makes these the branches that offer the service.</summary>
+    /// <exception cref="EntityNotFoundException">One of them is not a branch of the service's doctor.</exception>
+    public async Task<ChangeResult> SetBranchesAsync(
+        Service service, IReadOnlyCollection<int> branchIds, int confirmedCount)
+    {
+        var wanted = branchIds.Distinct().ToList();
+        var found = await _branches.GetAll()
+            .Where(b => b.OwnerDoctorId == service.OwnerDoctorId && wanted.Contains(b.Id))
+            .Select(b => b.Id)
+            .ToListAsync();
+        if (found.Count != wanted.Count)
+        {
+            throw new EntityNotFoundException(typeof(Branch), wanted.Except(found).First());
+        }
+
+        var links = await _serviceBranches.GetAllListAsync(l => l.ServiceId == service.Id);
+        var removed = links.Where(l => !wanted.Contains(l.BranchId)).ToList();
+
+        var affected = new List<long>();
+        foreach (var link in removed)
+        {
+            affected.AddRange(await _affectedAppointments.GetFutureAsync(link.BranchId, service.Id));
+        }
+
+        var result = ChangeResult.For(affected, confirmedCount);
+        if (!result.Saved)
+        {
+            return result;
+        }
+
+        foreach (var link in removed)
+        {
+            await _serviceBranches.DeleteAsync(link);
+        }
+
+        foreach (var branchId in wanted.Except(links.Select(l => l.BranchId)))
+        {
+            await _serviceBranches.InsertAsync(new ServiceBranch
+            {
+                TenantId = service.TenantId, OwnerDoctorId = service.OwnerDoctorId, ServiceId = service.Id,
+                BranchId = branchId
+            });
+        }
+
+        return result;
+    }
+
+    public async Task DeleteAsync(Service service)
+    {
+        if ((await _affectedAppointments.GetFutureAsync(null, service.Id)).Count > 0)
+        {
+            throw new UserFriendlyException(L("ServiceHasAppointments"));
+        }
+
+        // The sessions keep their rows for it: without any, a session would offer every service.
+        await _serviceBranches.DeleteAsync(l => l.ServiceId == service.Id);
+        await _services.DeleteAsync(service);
+    }
+}

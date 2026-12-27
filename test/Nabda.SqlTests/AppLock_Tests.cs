@@ -1,4 +1,4 @@
-using Abp.Domain.Uow;
+﻿using Abp.Domain.Uow;
 using Abp.EntityFrameworkCore;
 using Nabda.EntityFrameworkCore;
 using Nabda.Locking;
@@ -90,6 +90,41 @@ public class AppLock_Tests : NabdaSqlTestBase
             exception.Message.ShouldContain("'Kind'");
             exception.Message.ShouldNotContain(rest);
         });
+    }
+
+    [Fact]
+    public async Task Shared_Holders_Should_Run_Together()
+    {
+        var name = Guid.NewGuid().ToString();
+
+        await InUnitOfWorkAsync(async () =>
+        {
+            await _appLock.AcquireSharedAsync(name);
+
+            // The first transaction is still open while the second one takes its lock.
+            await InUnitOfWorkAsync(() => _appLock.AcquireSharedAsync(name, TimeSpan.FromSeconds(1)));
+        });
+    }
+
+    [Theory]
+    [InlineData(true)] // Shared keeps exclusive out
+    [InlineData(false)] // And the reverse
+    public async Task Shared_And_Exclusive_Should_Block_Each_Other(bool sharedFirst)
+    {
+        var name = Guid.NewGuid().ToString();
+        Task Take(bool shared) => shared
+            ? _appLock.AcquireSharedAsync(name, TimeSpan.FromMilliseconds(200))
+            : _appLock.AcquireAsync(name, TimeSpan.FromMilliseconds(200));
+
+        await InUnitOfWorkAsync(async () =>
+        {
+            await Take(sharedFirst);
+
+            await Should.ThrowAsync<TimeoutException>(() => InUnitOfWorkAsync(() => Take(!sharedFirst)));
+        });
+
+        // The lock goes with its transaction
+        await InUnitOfWorkAsync(() => Take(!sharedFirst));
     }
 
     [Fact]

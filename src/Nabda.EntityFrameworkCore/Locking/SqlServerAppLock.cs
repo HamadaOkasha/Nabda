@@ -28,7 +28,17 @@ public class SqlServerAppLock : IAppLock, ITransientDependency
         _unitOfWorkManager = unitOfWorkManager;
     }
 
-    public async Task AcquireAsync(string name, TimeSpan? timeout = null)
+    public Task AcquireAsync(string name, TimeSpan? timeout = null)
+    {
+        return AcquireAsync(name, "Exclusive", timeout);
+    }
+
+    public Task AcquireSharedAsync(string name, TimeSpan? timeout = null)
+    {
+        return AcquireAsync(name, "Shared", timeout);
+    }
+
+    private async Task AcquireAsync(string name, string mode, TimeSpan? timeout)
     {
         // The rest of a name can be personal data, such as a phone number, so messages leave it out.
         var kind = name.Split(':')[0];
@@ -45,7 +55,7 @@ public class SqlServerAppLock : IAppLock, ITransientDependency
         command.CommandType = CommandType.StoredProcedure;
         command.CommandTimeout = (int)wait.TotalSeconds + 30;
         command.Parameters.AddWithValue("@Resource", name);
-        command.Parameters.AddWithValue("@LockMode", "Exclusive");
+        command.Parameters.AddWithValue("@LockMode", mode);
         command.Parameters.AddWithValue("@LockOwner", "Transaction");
         command.Parameters.AddWithValue("@LockTimeout", (int)wait.TotalMilliseconds);
 
@@ -54,11 +64,16 @@ public class SqlServerAppLock : IAppLock, ITransientDependency
 
         await command.ExecuteNonQueryAsync();
 
-        // Negative means the lock was not taken: -1 is a timeout.
+        // Negative means the lock was not taken: -1 is a timeout, -3 a deadlock.
         var code = (int)result.Value;
         if (code == -1)
         {
             throw new TimeoutException($"Timed out after {wait.TotalSeconds}s waiting for the application lock '{kind}'.");
+        }
+
+        if (code == -3)
+        {
+            throw new AppLockDeadlockException($"Deadlock while waiting for the application lock '{kind}'.");
         }
 
         if (code < 0)

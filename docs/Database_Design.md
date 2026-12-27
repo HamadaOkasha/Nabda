@@ -112,7 +112,7 @@ protected override Expression<Func<TEntity, bool>> CreateFilterExpression<TEntit
 Rules for using them:
 
 - Never use `IMustHaveTenant` directly on a Nabda entity. Use `IClinicData`.
-- Only two places may turn off a filter: the licence review service (`OwnerDoctor`) and the patient's own bookings service (`ClinicData`, always with a `PatientId` condition).
+- Only three places may turn off a filter: the licence review service (`OwnerDoctor`), the patient's own bookings service (`ClinicData`, always with a `PatientId` condition) and the branches' geography usage check (`OwnerDoctor` and ABP's `MayHaveTenant`, returning only whether a unit is in use, so that platform staff cannot delete a used one).
 - The public doctor page and public booking do not turn filters off. They find the doctor from the page link, then switch to that clinic with `SetTenantId`.
 - Do not enable ABP's `UseAbpQueryCompiler` option. Its cache key does not include these filters.
 - Raw SQL bypasses all filters, so it must include the tenant condition itself.
@@ -147,7 +147,7 @@ ABP requires a unique username and a unique email within the platform. Patients 
 | Table | Type | Main columns | Rules |
 |---|---|---|---|
 | `RefreshTokens` | Platform | UserId, TokenHash, ExpiresAt, RevokedAt, DeviceName | Unique `TokenHash`. Store the hash only |
-| `OtpCodes` | Platform | Phone, Purpose, ReferenceId, CodeHash, ExpiresAt, Attempts, ConsumedAt | Index (Phone, Purpose, CreationTime). Store the hash only |
+| `OtpCodes` | Platform | Phone, Purpose, ReferenceId, CodeHash, CodeSeed, ExpiresAt, Attempts, SmsBackupAt, ConsumedAt | Index (Phone, Purpose, CreationTime). Store the hash of the code, and the seed that gives it only with the pass phrase. `SmsBackupAt` allows one SMS backup |
 
 ## 4. Doctors and onboarding
 
@@ -308,9 +308,11 @@ Clinic staff never query `Patients` directly. They start from `TenantPatients`, 
 
 ```sql
 CREATE UNIQUE INDEX UX_Appointments_Slot
-ON Appointments (TenantId, LocalDate, StartTime)
-WHERE StartTime IS NOT NULL AND IsDeleted = 0 AND Status IN (0, 1, 3);
+ON Appointments (TenantId, StartUtc)
+WHERE StartUtc IS NOT NULL AND IsDeleted = 0 AND Status IN (0, 1, 3);
 ```
+
+It is on `StartUtc` because the local hour repeats when daylight saving ends.
 
 It does not include a doctor column because each tenant is one doctor. It only catches identical start times. Overlaps are caught by the check inside the lock.
 
@@ -323,14 +325,14 @@ Other indexes: (TenantId, LocalDate, Status), (TenantId, TenantPatientId, LocalD
 
 ### Booking lock
 
-```sql
-EXEC @result = sp_getapplock
-    @Resource = N'nabda:booking:{TenantId}:{yyyy-MM-dd}',
-    @LockMode = 'Exclusive', @LockOwner = 'Transaction', @LockTimeout = 5000;
--- A result below 0 means the lock was not obtained: stop and ask the patient to try again
-```
+Creating or extending a hold, confirming, rescheduling and walk-in booking all run in `BookingTransaction`, which takes these application locks in its transaction, in this order:
 
-Creating a hold, confirming, rescheduling and walk-in booking all use this lock. Rescheduling locks both dates, earliest first, to avoid deadlocks. The lock was tested: it is released on commit.
+| Lock | Mode | Purpose |
+|---|---|---|
+| `Doctor:{DoctorId}` | Shared | Changes of the doctor's setup take it exclusive, so that no booking runs meanwhile |
+| `Booking:{TenantId}:{yyyy-MM-dd}` (`BookingTransaction.DateLockName`) | Exclusive | One per date: the session date and every Egypt date the blocked time touches, earliest first |
+
+Each waits at most 5 seconds; then nothing is saved and the patient is asked to try again. A deadlock repeats the work in a new transaction. Rescheduling passes the dates of both times. The locks are released on commit.
 
 ## 8. Messages and reliability
 
@@ -338,11 +340,11 @@ Creating a hold, confirming, rescheduling and walk-in booking all use this lock.
 |---|---|---|---|
 | `OutboxMessages` | Platform | TenantId, EventType, PayloadJson, NextAttemptAt, Attempts, LockedUntil, ProcessedAt, LastError | Index `NextAttemptAt` where not processed. The payload holds IDs only |
 | `NotificationTemplates` | Platform | EventType, Channel, Language, Body, IsActive | No medical information or specialty in SMS or WhatsApp |
-| `NotificationLogs` | Platform | OutboxMessageId, Channel, Provider, MaskedPhone, Status, ProviderMessageId, Cost | Unique (OutboxMessageId, Channel) stops repeat sending |
+| `NotificationLogs` | Platform | OutboxMessageId, TenantId, Channel, Provider, MaskedPhone, Status, ProviderMessageId, Cost | Unique (OutboxMessageId, Channel) stops repeat sending. `TenantId` records the clinic |
 | `IdempotencyRecords` | Platform | Scope, Key, RequestHash, ResultReference, ExpiresAt | Unique (Scope, Key) |
 | `SensitiveAccessLogs` | Platform | UserId, TenantId, EntityType, EntityId, Action | Append only. Used for documents and patient data, and later for medical records |
 
-OTP messages are the exception to the outbox. The code is sent directly after the transaction commits, because only its hash is stored.
+OTP messages are the exception to the outbox. The code is sent directly after the transaction commits, because the code is not stored.
 
 ## 9. Prepared for Release 2
 

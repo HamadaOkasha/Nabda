@@ -232,6 +232,37 @@ public static class SlotCalculator
         }
     }
 
+    /// <summary>The UTC times a leave or closure with times takes from the session of this date.</summary>
+    internal static IEnumerable<(DateTime From, DateTime To)> GetAwayPeriods(ScheduleException exception, ScheduleSession session, DateOnly date)
+    {
+        var start = exception.StartTime.Value;
+        var length = exception.EndTime.Value - start;
+
+        // For one session the dates and times are read like its breaks. Otherwise they are calendar times,
+        // so the neighbouring days can reach into the session too.
+        IEnumerable<DateTime> localStarts;
+        if (exception.ScheduleSessionId == null)
+        {
+            localStarts = new[] { date.AddDays(-1), date, date.AddDays(1) }
+                .Where(d => d >= exception.FromDate && d <= exception.ToDate)
+                .Select(d => d.ToDateTime(start));
+        }
+        else if (date >= exception.FromDate && date <= exception.ToDate)
+        {
+            // The period may start after the session does, or before it: a day earlier.
+            var sessionStart = date.ToDateTime(session.StartTime);
+            var later = sessionStart + (start - session.StartTime);
+            localStarts = new[] { later.AddDays(-1), later }
+                .Where(s => s < sessionStart + session.Length && s + length > sessionStart);
+        }
+        else
+        {
+            localStarts = [];
+        }
+
+        return localStarts.Select(s => (EgyptTime.ToUtcBoundary(s), EgyptTime.ToUtcBoundary(s + length)));
+    }
+
     private readonly record struct Period(DateTime From, DateTime To)
     {
         public bool Overlaps(DateTime from, DateTime to) => From < to && from < To;
@@ -283,7 +314,8 @@ public static class SlotCalculator
 
             Away = request.Exceptions
                 .Where(e => e.StartTime != null && e.AppliesTo(session))
-                .SelectMany(e => GetPeriods(e, session, date))
+                .SelectMany(e => GetAwayPeriods(e, session, date))
+                .Select(p => new Period(p.From, p.To))
                 .Where(p => p.From < p.To)
                 .ToList();
 
@@ -311,36 +343,6 @@ public static class SlotCalculator
             }
 
             return EndUtc - from >= length;
-        }
-
-        private static IEnumerable<Period> GetPeriods(ScheduleException exception, ScheduleSession session, DateOnly date)
-        {
-            var start = exception.StartTime.Value;
-            var length = exception.EndTime.Value - start;
-
-            // For one session the dates and times are read like its breaks. Otherwise they are calendar times,
-            // so the neighbouring days can reach into the session too.
-            IEnumerable<DateTime> localStarts;
-            if (exception.ScheduleSessionId == null)
-            {
-                localStarts = new[] { date.AddDays(-1), date, date.AddDays(1) }
-                    .Where(d => d >= exception.FromDate && d <= exception.ToDate)
-                    .Select(d => d.ToDateTime(start));
-            }
-            else if (date >= exception.FromDate && date <= exception.ToDate)
-            {
-                // The period may start after the session does, or before it: a day earlier.
-                var sessionStart = date.ToDateTime(session.StartTime);
-                var later = sessionStart + (start - session.StartTime);
-                localStarts = new[] { later.AddDays(-1), later }
-                    .Where(s => s < sessionStart + session.Length && s + length > sessionStart);
-            }
-            else
-            {
-                localStarts = [];
-            }
-
-            return localStarts.Select(s => ToPeriod(s, s + length));
         }
 
         private static Period ToPeriod(DateTime localFrom, DateTime localTo)

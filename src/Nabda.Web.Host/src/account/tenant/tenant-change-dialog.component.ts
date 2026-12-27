@@ -4,18 +4,19 @@ import { AppComponentBase } from '@shared/app-component-base';
 import { AccountServiceProxy } from '@shared/service-proxies/service-proxies';
 import { AppTenantAvailabilityState } from '@shared/AppEnums';
 import { IsTenantAvailableInput, IsTenantAvailableOutput } from '@shared/service-proxies/service-proxies';
-import { FormsModule } from '@angular/forms';
 import { AbpModalHeaderComponent } from '../../shared/components/modal/abp-modal-header.component';
 import { AbpModalFooterComponent } from '../../shared/components/modal/abp-modal-footer.component';
 import { LocalizePipe } from '@shared/pipes/localize.pipe';
+import { FORM_IMPORTS } from '@shared/forms/form-imports';
 
 @Component({
     templateUrl: './tenant-change-dialog.component.html',
     standalone: true,
-    imports: [FormsModule, AbpModalHeaderComponent, AbpModalFooterComponent, LocalizePipe],
+    imports: [...FORM_IMPORTS, AbpModalHeaderComponent, AbpModalFooterComponent, LocalizePipe],
 })
 export class TenantChangeDialogComponent extends AppComponentBase {
     saving = false;
+    readonly tenancyNameValidationErrors = [{ name: 'pattern', localizationKey: 'InvalidTenancyName' }];
     tenancyName = '';
 
     constructor(

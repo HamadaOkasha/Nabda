@@ -2,27 +2,21 @@ import { Component, Injector, OnInit, Output, EventEmitter, ChangeDetectorRef } 
 import { BsModalRef } from 'ngx-bootstrap/modal';
 import { AppComponentBase } from '@shared/app-component-base';
 import { CreateTenantDto, TenantServiceProxy } from '@shared/service-proxies/service-proxies';
-import { FormsModule } from '@angular/forms';
 import { AbpModalHeaderComponent } from '../../../shared/components/modal/abp-modal-header.component';
-import { AbpValidationSummaryComponent } from '../../../shared/components/validation/abp-validation.summary.component';
 import { AbpModalFooterComponent } from '../../../shared/components/modal/abp-modal-footer.component';
 import { LocalizePipe } from '@shared/pipes/localize.pipe';
+import { FORM_IMPORTS } from '@shared/forms/form-imports';
 
 @Component({
     templateUrl: 'create-tenant-dialog.component.html',
     standalone: true,
-    imports: [
-        FormsModule,
-        AbpModalHeaderComponent,
-        AbpValidationSummaryComponent,
-        AbpModalFooterComponent,
-        LocalizePipe,
-    ],
+    imports: [...FORM_IMPORTS, AbpModalHeaderComponent, AbpModalFooterComponent, LocalizePipe],
 })
 export class CreateTenantDialogComponent extends AppComponentBase implements OnInit {
     @Output() onSave = new EventEmitter<any>();
 
     saving = false;
+    readonly tenancyNameValidationErrors = [{ name: 'pattern', localizationKey: 'InvalidTenancyName' }];
     tenant: CreateTenantDto = new CreateTenantDto();
 
     constructor(

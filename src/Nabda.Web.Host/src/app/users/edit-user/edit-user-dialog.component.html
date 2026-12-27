@@ -1,4 +1,4 @@
-﻿<form class="form-horizontal" autocomplete="off" #editUserModal="ngForm" (ngSubmit)="save()">
+﻿<form class="form-horizontal" autocomplete="off" (validSubmit)="save()">
     <abp-modal-header [title]="'EditUser' | localize" (onCloseClick)="bsModalRef.hide()"></abp-modal-header>
     <div class="modal-body">
         @if (loading) {
@@ -20,7 +20,7 @@
                                 name="name"
                                 id="name"
                                 required
-                                maxlength="64"
+                                maxChars="64"
                                 [(ngModel)]="user.name"
                                 #nameModel="ngModel"
                                 #nameEl />
@@ -38,7 +38,7 @@
                                 name="surname"
                                 id="surname"
                                 required
-                                maxlength="64"
+                                maxChars="64"
                                 [(ngModel)]="user.surname"
                                 #surnameModel="ngModel"
                                 #surnameEl />
@@ -59,7 +59,7 @@
                                 id="userName"
                                 required
                                 minlength="2"
-                                maxlength="256"
+                                maxChars="256"
                                 [(ngModel)]="user.userName"
                                 #userNameModel="ngModel"
                                 #userNameEl />
@@ -79,8 +79,8 @@
                                 name="emailAddress"
                                 id="emailAddress"
                                 required
-                                maxlength="256"
-                                pattern="^\w+([\.-]?\w+)*@\w+([\.-]?\w+)*(\.\w{1,})+$"
+                                maxChars="256"
+                                emailFormat
                                 [(ngModel)]="user.emailAddress"
                                 #emailAddressModel="ngModel"
                                 #emailAddressEl />
@@ -131,6 +131,6 @@
     <abp-modal-footer
         [cancelDisabled]="saving"
         [saving]="saving"
-        [saveDisabled]="!editUserModal.form.valid || saving || loading"
+        [saveDisabled]="loading"
         (onCancelClick)="bsModalRef.hide()"></abp-modal-footer>
 </form>

@@ -1,4 +1,4 @@
-<form class="form-horizontal" autocomplete="off" #createRoleForm="ngForm" (ngSubmit)="save()">
+<form class="form-horizontal" autocomplete="off" (validSubmit)="save()">
     <abp-modal-header [title]="'CreateNewRole' | localize" (onCloseClick)="bsModalRef.hide()"></abp-modal-header>
     <div class="modal-body">
         @if (loading) {
@@ -21,7 +21,7 @@
                                 id="name"
                                 required
                                 minlength="2"
-                                maxlength="32"
+                                maxChars="32"
                                 [(ngModel)]="role.name"
                                 #nameModel="ngModel"
                                 #nameEl />
@@ -40,7 +40,7 @@
                                 id="displayName"
                                 required
                                 minlength="2"
-                                maxlength="32"
+                                maxChars="64"
                                 [(ngModel)]="role.displayName"
                                 #displayNameModel="ngModel"
                                 #displayNameEl />
@@ -59,7 +59,13 @@
                                 class="form-control"
                                 name="description"
                                 id="description"
-                                [(ngModel)]="role.description"></textarea>
+                                maxChars="5000"
+                                [(ngModel)]="role.description"
+                                #descriptionModel="ngModel"
+                                #descriptionEl></textarea>
+                            <abp-validation-summary
+                                [control]="descriptionModel"
+                                [controlEl]="descriptionEl"></abp-validation-summary>
                         </div>
                     </div>
                 </tab>
@@ -88,6 +94,6 @@
     <abp-modal-footer
         [cancelDisabled]="saving"
         [saving]="saving"
-        [saveDisabled]="!createRoleForm.form.valid || saving || loading"
+        [saveDisabled]="loading"
         (onCancelClick)="bsModalRef.hide()"></abp-modal-footer>
 </form>

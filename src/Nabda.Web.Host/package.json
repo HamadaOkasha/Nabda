@@ -8,6 +8,7 @@
         "e2e": "protractor",
         "hmr": "ng serve --host 0.0.0.0 --port 4144",
         "lint": "eslint",
+        "check:forms": "node scripts/check-forms.mjs",
         "rtl:css": "rtlcss node_modules/admin-lte-css-only/css/adminlte.min.css src/assets/css/adminlte.rtl.min.css",
         "ng": "ng",
         "start": "ng serve --host 0.0.0.0 --port 4144 --no-hmr",

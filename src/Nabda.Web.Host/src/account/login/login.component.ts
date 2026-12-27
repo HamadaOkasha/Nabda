@@ -3,15 +3,14 @@ import { AbpSessionService } from 'abp-ng2-module';
 import { AppComponentBase } from '@shared/app-component-base';
 import { accountModuleAnimation } from '@shared/animations/routerTransition';
 import { AppAuthService } from '@shared/auth/app-auth.service';
-import { FormsModule } from '@angular/forms';
-import { AbpValidationSummaryComponent } from '../../shared/components/validation/abp-validation.summary.component';
 import { LocalizePipe } from '@shared/pipes/localize.pipe';
+import { FORM_IMPORTS } from '@shared/forms/form-imports';
 
 @Component({
     templateUrl: './login.component.html',
     animations: [accountModuleAnimation()],
     standalone: true,
-    imports: [FormsModule, AbpValidationSummaryComponent, LocalizePipe],
+    imports: [...FORM_IMPORTS, LocalizePipe],
 })
 export class LoginComponent extends AppComponentBase {
     submitting = false;

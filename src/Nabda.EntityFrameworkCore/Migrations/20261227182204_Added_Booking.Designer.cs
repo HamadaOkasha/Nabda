@@ -12,7 +12,7 @@ using Nabda.EntityFrameworkCore;
 namespace Nabda.Migrations
 {
     [DbContext(typeof(NabdaDbContext))]
-    [Migration("20261227072915_Added_Booking")]
+    [Migration("20261227182204_Added_Booking")]
     partial class Added_Booking
     {
         /// <inheritdoc />
@@ -1420,6 +1420,46 @@ namespace Nabda.Migrations
                     b.HasIndex("EntityType", "EntityId");
 
                     b.ToTable("SensitiveAccessLogs", (string)null);
+                });
+
+            modelBuilder.Entity("Nabda.Authorization.Login.KnownDevice", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<DateTime>("CreationTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("ExpiresAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("FailedCount")
+                        .HasColumnType("int");
+
+                    b.Property<string>("SecurityStampHash")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<string>("TokenHash")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<long>("UserId")
+                        .HasColumnType("bigint");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TokenHash", "UserId")
+                        .IsUnique();
+
+                    b.HasIndex("UserId", "ExpiresAt");
+
+                    b.ToTable("KnownDevices");
                 });
 
             modelBuilder.Entity("Nabda.Authorization.Login.LoginTicket", b =>
@@ -3914,6 +3954,15 @@ namespace Nabda.Migrations
                         .IsRequired();
 
                     b.Navigation("WebhookEvent");
+                });
+
+            modelBuilder.Entity("Nabda.Authorization.Login.KnownDevice", b =>
+                {
+                    b.HasOne("Nabda.Authorization.Users.User", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("Nabda.Authorization.Login.RefreshToken", b =>

@@ -1,0 +1,183 @@
+// Brand colour. Keep in step with palette() in src/main.ts
+@nabda-primary: #19655b;
+@nabda-hover: #15564d;
+@nabda-active: #124740;
+@nabda-light: #45827a;
+@nabda-accent: #70a099;
+@nabda-100: #c8dad8;
+
+:root {
+    --primary: @nabda-primary;
+}
+
+a {
+    color: @nabda-primary;
+}
+a:hover {
+    color: @nabda-active;
+}
+
+.btn-primary {
+    background-color: @nabda-primary;
+    border-color: @nabda-primary;
+}
+.btn-primary:hover,
+.btn-primary:focus,
+.btn-primary.focus {
+    background-color: @nabda-hover;
+    border-color: @nabda-active;
+}
+.btn-primary.disabled,
+.btn-primary:disabled {
+    &,
+    &:hover {
+        background-color: @nabda-primary;
+        border-color: @nabda-primary;
+    }
+}
+.btn-primary:not(:disabled):not(.disabled):active,
+.btn-primary:not(:disabled):not(.disabled).active,
+.show > .btn-primary.dropdown-toggle {
+    background-color: @nabda-active;
+    border-color: @nabda-active;
+}
+
+.btn-outline-primary {
+    color: @nabda-primary;
+    border-color: @nabda-primary;
+}
+.btn-outline-primary:hover,
+.btn-outline-primary:not(:disabled):not(.disabled):active,
+.btn-outline-primary:not(:disabled):not(.disabled).active,
+.show > .btn-outline-primary.dropdown-toggle {
+    color: #fff;
+    background-color: @nabda-primary;
+    border-color: @nabda-primary;
+}
+.btn-outline-primary.disabled,
+.btn-outline-primary:disabled {
+    color: @nabda-primary;
+    background-color: transparent;
+}
+.btn-link {
+    color: @nabda-primary;
+}
+.btn-link:hover {
+    color: @nabda-active;
+}
+
+.bg-primary {
+    background-color: @nabda-primary !important;
+}
+a.bg-primary:hover,
+a.bg-primary:focus,
+button.bg-primary:hover,
+button.bg-primary:focus {
+    background-color: @nabda-active !important;
+}
+.text-primary {
+    color: @nabda-primary !important;
+}
+a.text-primary:hover,
+a.text-primary:focus {
+    color: @nabda-active !important;
+}
+.border-primary {
+    border-color: @nabda-primary !important;
+}
+.badge-primary {
+    background-color: @nabda-primary;
+}
+a.badge-primary:hover,
+a.badge-primary:focus {
+    background-color: @nabda-active;
+}
+.alert-primary {
+    background-color: @nabda-primary;
+    border-color: @nabda-hover;
+}
+.progress-bar {
+    background-color: @nabda-primary;
+}
+.card-primary:not(.card-outline) > .card-header {
+    background-color: @nabda-primary;
+}
+.card-primary.card-outline {
+    border-top-color: @nabda-primary;
+}
+
+.form-control:focus,
+.custom-select:focus,
+.login-card-body .input-group .form-control:focus,
+.login-card-body .input-group .form-control:focus ~ .input-group-prepend .input-group-text,
+.login-card-body .input-group .form-control:focus ~ .input-group-append .input-group-text {
+    border-color: @nabda-light;
+}
+
+.custom-control-input:checked ~ .custom-control-label::before,
+.custom-checkbox .custom-control-input:indeterminate ~ .custom-control-label::before {
+    border-color: @nabda-primary;
+    background-color: @nabda-primary;
+}
+.custom-control-input:focus ~ .custom-control-label::before {
+    box-shadow:
+        0 0 0 1px #fff,
+        0 0 0 0.2rem fade(@nabda-primary, 25%);
+}
+.custom-control-input:focus:not(:checked) ~ .custom-control-label::before {
+    border-color: @nabda-light;
+}
+.custom-control-input:not(:disabled):active ~ .custom-control-label::before {
+    background-color: @nabda-100;
+    border-color: @nabda-100;
+}
+.custom-checkbox .custom-control-input:disabled:checked ~ .custom-control-label::before,
+.custom-checkbox .custom-control-input:disabled:indeterminate ~ .custom-control-label::before,
+.custom-radio .custom-control-input:disabled:checked ~ .custom-control-label::before,
+.custom-switch .custom-control-input:disabled:checked ~ .custom-control-label::before {
+    background-color: fade(@nabda-primary, 50%);
+}
+
+.dropdown-item.active,
+.dropdown-item:active,
+.nav-pills .nav-link.active,
+.nav-pills .show > .nav-link {
+    background-color: @nabda-primary;
+}
+.nav-pills .nav-link:not(.active):hover {
+    color: @nabda-primary;
+}
+.list-group-item.active {
+    background-color: @nabda-primary;
+    border-color: @nabda-primary;
+}
+
+.page-link {
+    color: @nabda-primary;
+}
+.page-link:hover {
+    color: @nabda-active;
+}
+.page-link:focus {
+    box-shadow: 0 0 0 0.2rem fade(@nabda-primary, 25%);
+}
+.page-item.active .page-link {
+    background-color: @nabda-primary;
+    border-color: @nabda-primary;
+}
+
+.sidebar-dark-primary .nav-sidebar > .nav-item > .nav-link.active {
+    background-color: @nabda-primary;
+    box-shadow: inset 3px 0 0 @nabda-accent;
+}
+// The marker stays at the start of the item, which is the right side in Arabic
+[dir='rtl'] .sidebar-dark-primary .nav-sidebar > .nav-item > .nav-link.active {
+    box-shadow: inset -3px 0 0 @nabda-accent;
+}
+
+.swal2-container .swal2-styled.swal2-confirm {
+    background-color: @nabda-primary;
+}
+.swal2-container .swal2-styled.swal2-confirm:focus-visible {
+    box-shadow: 0 0 0 3px fade(@nabda-primary, 50%);
+}

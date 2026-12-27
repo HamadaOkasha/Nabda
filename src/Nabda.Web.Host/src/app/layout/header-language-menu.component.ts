@@ -1,5 +1,6 @@
 import { Component, ChangeDetectionStrategy, OnInit, Injector } from '@angular/core';
 import { AppComponentBase } from '@shared/app-component-base';
+import { rememberLanguage } from '@shared/helpers/LanguageDirection';
 import { ProfileServiceProxy, ChangeUserLanguageDto } from '@shared/service-proxies/service-proxies';
 import { filter as _filter } from 'lodash-es';
 import { BsDropdownDirective, BsDropdownToggleDirective, BsDropdownMenuDirective } from 'ngx-bootstrap/dropdown';
@@ -32,12 +33,7 @@ export class HeaderLanguageMenuComponent extends AppComponentBase implements OnI
         input.languageName = languageName;
 
         this._profileService.changeLanguage(input).subscribe(() => {
-            abp.utils.setCookieValue(
-                'Abp.Localization.CultureName',
-                languageName,
-                new Date(new Date().getTime() + 5 * 365 * 86400000), // 5 year
-                abp.appPath
-            );
+            rememberLanguage(languageName);
 
             window.location.reload();
         });

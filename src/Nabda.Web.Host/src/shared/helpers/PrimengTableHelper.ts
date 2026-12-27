@@ -1,7 +1,6 @@
 import { LazyLoadEvent } from 'primeng/api';
 import { Paginator } from 'primeng/paginator';
 import { Table } from 'primeng/table';
-import * as rtlDetect from 'rtl-detect';
 
 export class PrimengTableHelper {
     predefinedRecordsCountPerPage = [5, 10, 25, 50, 100, 250, 500];
@@ -91,18 +90,5 @@ export class PrimengTableHelper {
         }
 
         return false;
-    }
-
-    adjustScroll(table: Table) {
-        const rtl = rtlDetect.isRtlLang(abp.localization.currentLanguage.name);
-        if (!rtl) {
-            return;
-        }
-
-        const body: HTMLElement = table.el.nativeElement.querySelector('.p-datatable-scrollable-body');
-        const header: HTMLElement = table.el.nativeElement.querySelector('.p-datatable-scrollable-header');
-        body.addEventListener('scroll', () => {
-            header.scrollLeft = body.scrollLeft;
-        });
     }
 }

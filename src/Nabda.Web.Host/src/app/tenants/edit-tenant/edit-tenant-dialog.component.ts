@@ -53,6 +53,7 @@ export class EditTenantDialogComponent extends AppComponentBase implements OnIni
             },
             () => {
                 this.saving = false;
+                this.cd.markForCheck();
             }
         );
     }

@@ -1,5 +1,10 @@
 using Abp.AspNetCore.Dependency;
+using Abp.Configuration;
 using Abp.Dependency;
+using Abp.Domain.Uow;
+using Nabda.Authentication;
+using Nabda.Configuration;
+using Nabda.Notifications;
 using Abp.Runtime.Session;
 using Castle.MicroKernel.Registration;
 using Microsoft.AspNetCore.Identity;
@@ -93,6 +98,24 @@ public class PublicPageProbe : IPageFilter
     }
 }
 
+/// <summary>The real guard, unless a test allows codes: outside Development it refuses them all.</summary>
+public class SwitchablePasswordResetGuard : IPasswordResetGuard
+{
+    private readonly DevelopmentOnlyPasswordResetGuard _real;
+
+    public SwitchablePasswordResetGuard(IWebHostEnvironment environment)
+    {
+        _real = new DevelopmentOnlyPasswordResetGuard(environment);
+    }
+
+    public bool AllowAll { get; set; } = true;
+
+    public Task<bool> AllowsAsync(string captchaToken)
+    {
+        return AllowAll ? Task.FromResult(true) : _real.AllowsAsync(captchaToken);
+    }
+}
+
 /// <summary>One API for all test classes: ABP registers in a static container, so it can start only once.</summary>
 [CollectionDefinition(Name)]
 public class ApiCollection : ICollectionFixture<ApiFixture>
@@ -161,7 +184,8 @@ public sealed class ApiFixture : IAsyncLifetime
             ["RateLimiting__Refresh__PermitLimit"] = "100000",
             ["RateLimiting__Pages__PermitLimit"] = PublicPageLimit.ToString(),
             ["FileStorage__RootPath"] = _files,
-            ["Notifications__Sms__Provider"] = "Disabled",
+            ["RateLimiting__PasswordReset__PermitLimit"] = "100000",
+            ["Notifications__Sms__Provider"] = "Scripted",
             ["Notifications__Email__Provider"] = "Disabled"
         };
 
@@ -171,6 +195,10 @@ public sealed class ApiFixture : IAsyncLifetime
             Environment.SetEnvironmentVariable(setting.Key, setting.Value);
         }
 
+        // Registered before the start, which checks that the configured SMS provider exists
+        IocManager.Instance.IocContainer.Register(
+            Component.For<SmsScript>().LifestyleSingleton(),
+            Component.For<INotificationSender, ScriptedSmsSender>().ImplementedBy<ScriptedSmsSender>());
         CreateWebRoot();
 
         _host = await new HostBuilder()
@@ -183,6 +211,7 @@ public sealed class ApiFixture : IAsyncLifetime
                 .ConfigureTestServices(services =>
                 {
                     services.AddSingleton<IPasswordHasher<User>>(new ConflictingPasswordHasher(_database.ConnectionString));
+                    services.AddSingleton<IPasswordResetGuard, SwitchablePasswordResetGuard>();
                     services.Configure<MvcOptions>(options => options.Filters.Add(new PublicPageProbe()));
                 }))
             .UseCastleWindsor(IocManager.Instance.IocContainer)
@@ -192,8 +221,29 @@ public sealed class ApiFixture : IAsyncLifetime
         IocManager.Instance.IocContainer.Register(
             Component.For<IDoctorIdLookup>().ImplementedBy<UserIdAsDoctorId>().LifestyleTransient().IsDefault());
 
+        await RaiseCodeLimitsAsync();
+
         Client = _host.GetTestClient();
         Client.BaseAddress = new Uri("https://localhost");
+    }
+
+    /// <summary>All requests come from one address, and the limits have their own tests in Nabda.SqlTests.</summary>
+    private async Task RaiseCodeLimitsAsync()
+    {
+        using var scope = Services.CreateScope();
+        using var unitOfWork = scope.ServiceProvider.GetRequiredService<IUnitOfWorkManager>().Begin();
+        var settings = scope.ServiceProvider.GetRequiredService<ISettingManager>();
+
+        foreach (var name in new[]
+                 {
+                     AppSettingNames.OtpPerIpPerMinute, AppSettingNames.OtpPerIpPerHour,
+                     AppSettingNames.OtpPlatformPerHour, AppSettingNames.OtpPlatformPerDay
+                 })
+        {
+            await settings.ChangeSettingForApplicationAsync(name, "100000");
+        }
+
+        await unitOfWork.CompleteAsync();
     }
 
     public async Task DisposeAsync()

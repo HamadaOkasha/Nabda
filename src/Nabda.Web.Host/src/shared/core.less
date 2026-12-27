@@ -8,7 +8,7 @@
 
 .nav-user-menu .user-image {
     border-radius: 50%;
-    float: left;
+    float: inline-start;
     height: 2rem;
     margin-top: -4px;
     width: 2rem;
@@ -18,7 +18,7 @@
     color: #d00;
     content: '*';
     position: absolute;
-    margin-left: 3px;
+    margin-inline-start: 3px;
 }
 
 /* Sweet alert */
@@ -38,7 +38,7 @@ body.swal2-height-auto {
 .swal2-popup.swal2-toast .swal2-header,
 .swal2-popup.swal2-toast .swal2-title,
 .swal2-popup.swal2-toast .swal2-content {
-    text-align: left !important;
+    text-align: start !important;
     margin: 0 !important;
 }
 
@@ -74,4 +74,73 @@ table.table {
 .p-paginator .p-paginator-last,
 .p-paginator .p-paginator-current {
     color: #6c757d !important;
+}
+
+/* Arabic and Latin in one bundled font */
+body,
+.tooltip,
+.popover {
+    font-family: 'IBM Plex Sans Arabic', 'Segoe UI', Tahoma, sans-serif;
+}
+
+/* Values that are always written left to right */
+input[type='email'],
+input[type='password'],
+input[type='tel'],
+input[name='userName'],
+input[name='userNameOrEmailAddress'],
+input[name='emailAddress'],
+input[name='adminEmailAddress'],
+input[name='tenancyName'],
+input[name='NewPassword'] {
+    direction: ltr;
+}
+
+[dir='rtl'] {
+    input[type='email'],
+    input[type='password'],
+    input[type='tel'],
+    input[name='userName'],
+    input[name='userNameOrEmailAddress'],
+    input[name='emailAddress'],
+    input[name='adminEmailAddress'],
+    input[name='tenancyName'],
+    input[name='NewPassword'] {
+        text-align: right;
+    }
+
+    /* Icons that point somewhere */
+    .dir-icon {
+        display: inline-block;
+        scale: -1 1;
+    }
+
+    /* The flipped style sheet turns the open sub-menu chevron upwards */
+    .nav-sidebar .menu-open > .nav-link > .right {
+        transform: rotate(-90deg);
+    }
+}
+
+@import './theme';
+
+// ngx-bootstrap places right-aligned menus with an inline style, which the flipped style sheet cannot reach
+[dir='rtl'] .dropdown-menu.dropdown-menu-right {
+    left: 0 !important;
+    right: auto !important;
+}
+
+// Small screens scroll the table sideways instead of stacking the action buttons
+.table-wrapper td {
+    white-space: nowrap;
+}
+
+@media (max-width: 575px) {
+    .p-paginator .p-paginator-current {
+        flex-basis: 100%;
+        justify-content: center;
+    }
+
+    .p-paginator {
+        gap: 0;
+    }
 }

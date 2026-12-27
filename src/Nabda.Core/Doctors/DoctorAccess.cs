@@ -97,7 +97,7 @@ public class DoctorAccess : DomainService
         }
         catch (TimeoutException)
         {
-            throw new UserFriendlyException(L("BookingTryAgain"));
+            throw new UserFriendlyException(L("PleaseTryAgain"));
         }
 
         // The doctor may have paid while this request waited: its rows would belong to nobody.

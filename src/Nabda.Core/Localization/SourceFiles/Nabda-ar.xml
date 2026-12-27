@@ -158,7 +158,7 @@
     <text name="ServiceBufferInvalid" value="يجب ألا يزيد الوقت الفاصل بعد الزيارة على {0} دقيقة." />
     <text name="ServiceHasAppointments" value="لهذه الخدمة مواعيد قادمة. أوقفها بدلًا من حذفها." />
     <text name="ProcedureNotAvailable">الإجراءات غير متاحة حاليًا. اختر نوعًا آخر.</text>
-    <text name="BookingTryAgain">تعذّر إتمام الحجز الآن. من فضلك حاول مرة أخرى.</text>
+    <text name="PleaseTryAgain">شخص آخر يعدّل نفس البيانات الآن. من فضلك حاول مرة أخرى.</text>
     <text name="PublicProductName" value="نبضة" />
     <text name="PublicLanguageName" value="العربية" />
     <text name="PublicSkipToContent" value="انتقل إلى المحتوى" />

@@ -134,5 +134,6 @@
     <text name="MyApplication" value="طلبي" />
     <text name="LogoutFailed" value="تعذّر تسجيل الخروج. حاول مرة أخرى." />
     <text name="Back" value="رجوع" />
+    <text name="AdminPhoneNumber" value="رقم موبايل مدير العيادة" />
   </texts>
 </localizationDictionary>

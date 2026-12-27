@@ -134,5 +134,6 @@
     <text name="MyApplication" value="My application" />
     <text name="LogoutFailed" value="Could not log out. Please try again." />
     <text name="Back" value="Back" />
+    <text name="AdminPhoneNumber" value="Admin mobile number" />
   </texts>
 </localizationDictionary>

@@ -62,6 +62,29 @@
             </div>
         </div>
         <div class="form-group row required">
+            <label class="col-md-3 col-form-label" for="adminPhoneNumber">
+                {{ 'AdminPhoneNumber' | localize }}
+            </label>
+            <div class="col-md-9">
+                <input
+                    type="tel"
+                    class="form-control"
+                    name="adminPhoneNumber"
+                    id="adminPhoneNumber"
+                    dir="ltr"
+                    pattern="[+]?(\s*[0-9٠-٩۰-۹]){11,14}\s*"
+                    maxlength="32"
+                    required
+                    [(ngModel)]="tenant.adminPhoneNumber"
+                    #adminPhoneNumberModel="ngModel"
+                    #adminPhoneNumberEl />
+                <abp-validation-summary
+                    [control]="adminPhoneNumberModel"
+                    [controlEl]="adminPhoneNumberEl"
+                    [customValidationErrors]="phoneNumberErrors"></abp-validation-summary>
+            </div>
+        </div>
+        <div class="form-group row required">
             <label class="col-md-3 col-form-label" for="adminPassword">
                 {{ 'AdminPassword' | localize }}
             </label>

@@ -7,6 +7,10 @@ namespace Nabda.Locking;
 /// A named lock that makes requests wait for each other, on all instances of the application. Holders of the shared mode
 /// run together; the exclusive mode runs alone.
 /// </summary>
+/// <remarks>
+/// One transaction must never go from a shared to an exclusive lock on the same name: two transactions doing that wait
+/// for each other. Take the exclusive mode first.
+/// </remarks>
 public interface IAppLock
 {
     /// <summary>
@@ -14,6 +18,7 @@ public interface IAppLock
     /// Needs an active transactional unit of work.
     /// </summary>
     /// <exception cref="TimeoutException">Another transaction kept the lock for too long.</exception>
+    /// <exception cref="AppLockDeadlockException">The holder waits for this transaction.</exception>
     Task AcquireAsync(string name, TimeSpan? timeout = null);
 
     /// <summary>

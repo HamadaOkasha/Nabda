@@ -64,11 +64,16 @@ public class SqlServerAppLock : IAppLock, ITransientDependency
 
         await command.ExecuteNonQueryAsync();
 
-        // Negative means the lock was not taken: -1 is a timeout.
+        // Negative means the lock was not taken: -1 is a timeout, -3 a deadlock.
         var code = (int)result.Value;
         if (code == -1)
         {
             throw new TimeoutException($"Timed out after {wait.TotalSeconds}s waiting for the application lock '{kind}'.");
+        }
+
+        if (code == -3)
+        {
+            throw new AppLockDeadlockException($"Deadlock while waiting for the application lock '{kind}'.");
         }
 
         if (code < 0)

@@ -159,5 +159,17 @@
     <text name="ServiceHasAppointments" value="This service has coming appointments. Deactivate it instead." />
     <text name="ProcedureNotAvailable">Procedures are not available yet. Choose another type.</text>
     <text name="BookingTryAgain">The booking could not be completed just now. Please try again.</text>
+    <text name="PublicProductName" value="Nabda" />
+    <text name="PublicLanguageName" value="English" />
+    <text name="PublicSkipToContent" value="Skip to content" />
+    <text name="PublicHomeTitle" value="Doctor appointments" />
+    <text name="PublicHomeSentence" value="Nabda is being built to help patients book appointments with doctors and help doctors manage them." />
+    <text name="PublicHomeLink" value="Go to the home page" />
+    <text name="PublicNotFoundTitle" value="Page not found" />
+    <text name="PublicNotFoundText" value="There is no page at this address." />
+    <text name="PublicTooManyRequestsTitle" value="Too many requests" />
+    <text name="PublicTooManyRequestsText" value="Please wait a little and try again." />
+    <text name="PublicErrorTitle" value="Something went wrong" />
+    <text name="PublicErrorText" value="The page could not be shown. Please try again later." />
   </texts>
 </localizationDictionary>

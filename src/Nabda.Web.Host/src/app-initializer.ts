@@ -129,7 +129,7 @@ export class AppInitializer {
     /** A valid refresh cookie means the user is still signed in. */
     private restoreSession(fail: (error: unknown) => void, callback: () => void): void {
         // The token is in memory only. Cookies of the old login are removed, and ABP reads the token from here
-        abp.auth.clearToken();
+        abp.utils.deleteCookie(abp.auth.tokenCookieName, abp.appPath);
         abp.utils.deleteCookie(AppConsts.authorization.encryptedAuthTokenName, abp.appPath);
         abp.multiTenancy.setTenantIdCookie();
 

@@ -478,3 +478,34 @@ label:not(.form-check-label):not(.custom-file-label) {
 .swal2-html-container {
     color: @ink;
 }
+
+// Finger-sized controls on the sign-in pages and in dialogs
+@media (pointer: coarse) {
+    :is(.auth, .modal-content) {
+        .btn,
+        .form-control {
+            min-height: 44px;
+        }
+    }
+
+    button.swal2-styled {
+        min-height: 44px;
+    }
+
+    :is(.auth, .modal-content) .custom-control-label {
+        min-width: 44px;
+        min-height: 44px;
+        padding-block: 10px;
+
+        &::before,
+        &::after {
+            top: calc(0.25rem + 10px);
+        }
+    }
+
+    .auth .card-footer a {
+        display: inline-block;
+        min-height: 44px;
+        line-height: 44px;
+    }
+}

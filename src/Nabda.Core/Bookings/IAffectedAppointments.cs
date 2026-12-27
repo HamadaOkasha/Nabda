@@ -11,4 +11,7 @@ public interface IAffectedAppointments
     /// Called under the doctor's exclusive lock. At least one of the two is given.
     /// </summary>
     Task<IReadOnlyList<long>> GetFutureAsync(int? branchId, int? serviceId);
+
+    /// <summary>The same for any part of the setup, such as a session, or a leave that is about to be saved.</summary>
+    Task<IReadOnlyList<long>> GetFutureAsync(AppointmentScope scope);
 }

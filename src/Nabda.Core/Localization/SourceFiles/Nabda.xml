@@ -161,6 +161,21 @@
     <text name="ServiceDurationInvalid" value="The duration must be from {0} to {1} minutes." />
     <text name="ServiceBufferInvalid" value="The free time after a visit must be at most {0} minutes." />
     <text name="ServiceHasAppointments" value="This service has coming appointments. Deactivate it instead." />
+    <text name="SessionLimitReached" value="You cannot have more than {0} sessions." />
+    <text name="SessionsOverlap" value="This session overlaps another one, here or in another branch." />
+    <text name="SessionHasAppointments" value="This session has coming appointments. Give it an end date instead." />
+    <text name="ExceptionLimitReached" value="You cannot have more than {0} coming leaves and closures." />
+    <text name="ExceptionKeepsSessionsApart" value="An extra session was added in place of one that this leave cancels. Delete the extra session first." />
+    <text name="ScheduleEqualTimes" value="The start and end times must be different." />
+    <text name="ScheduleSlotMinutesOutOfRange" value="The time for each patient must be from {0} to {1} minutes." />
+    <text name="ScheduleCapacityRequired" value="Enter the number of patients." />
+    <text name="ScheduleCapacityNotAllowed" value="The number of patients is not used with this way of booking." />
+    <text name="ScheduleReservedPlacesOutOfRange" value="The places kept for the clinic cannot be more than the places of the session." />
+    <text name="ScheduleInvalidDateRange" value="Enter valid dates, with the end on or after the start." />
+    <text name="ScheduleDayNotInDateRange" value="The chosen day of the week does not occur between these dates." />
+    <text name="ScheduleBreakOutsideSession" value="Each break must be inside the session." />
+    <text name="ScheduleIncompleteTimes" value="Enter both the start and end times, or neither." />
+    <text name="ScheduleSettingOutOfRange" value="A setting is out of range. The cancellation deadline can be up to 48 hours." />
     <text name="ProcedureNotAvailable">Procedures are not available yet. Choose another type.</text>
     <text name="PleaseTryAgain">Someone else is changing the same data. Please try again.</text>
     <text name="PublicProductName" value="Nabda" />

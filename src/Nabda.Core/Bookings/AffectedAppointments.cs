@@ -33,11 +33,14 @@ public class AffectedAppointments : DomainService, IAffectedAppointments
         _sessions = sessions;
     }
 
-    public async Task<IReadOnlyList<long>> GetFutureAsync(int? branchId, int? serviceId)
+    public Task<IReadOnlyList<long>> GetFutureAsync(int? branchId, int? serviceId)
     {
-        var appointments = await GetAsync(new AppointmentScope(BranchId: branchId, ServiceId: serviceId));
+        return GetFutureAsync(new AppointmentScope(BranchId: branchId, ServiceId: serviceId));
+    }
 
-        return appointments.Select(a => a.Id).ToList();
+    public async Task<IReadOnlyList<long>> GetFutureAsync(AppointmentScope scope)
+    {
+        return (await GetAsync(scope)).Select(a => a.Id).ToList();
     }
 
     /// <summary>Not tracked, earliest first. Empty before payment, when there are no appointments.</summary>

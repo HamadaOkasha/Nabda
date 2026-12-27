@@ -7,21 +7,21 @@ import { RoleServiceProxy, RoleDto, RoleDtoPagedResultDto } from '@shared/servic
 import { CreateRoleDialogComponent } from './create-role/create-role-dialog.component';
 import { EditRoleDialogComponent } from './edit-role/edit-role-dialog.component';
 import { Table, TableModule } from 'primeng/table';
-import { LazyLoadEvent, PrimeTemplate } from 'primeng/api';
-import { ActivatedRoute } from '@angular/router';
-import { Paginator, PaginatorModule } from 'primeng/paginator';
-import { FormsModule } from '@angular/forms';
+import { Observable } from 'rxjs';
+import { PrimeTemplate } from 'primeng/api';
+import { PaginatorModule } from 'primeng/paginator';
 import { LocalizePipe } from '@shared/pipes/localize.pipe';
 import { PulseLoaderComponent } from '@shared/components/loader/pulse-loader.component';
 import { SkeletonRowComponent } from '@shared/components/loader/skeleton-row.component';
 import { TableStatusComponent } from '@shared/components/loader/table-status.component';
+import { TableEmptyComponent } from '@shared/components/table-filter/table-empty.component';
+import { TableFilterComponent } from '@shared/components/table-filter/table-filter.component';
 
 @Component({
     templateUrl: './roles.component.html',
     animations: [appModuleAnimation()],
     standalone: true,
     imports: [
-        FormsModule,
         TableModule,
         PrimeTemplate,
         PaginatorModule,
@@ -29,54 +29,22 @@ import { TableStatusComponent } from '@shared/components/loader/table-status.com
         PulseLoaderComponent,
         SkeletonRowComponent,
         TableStatusComponent,
+        TableFilterComponent,
+        TableEmptyComponent,
     ],
 })
 export class RolesComponent extends PagedListingComponentBase<RoleDto> {
     @ViewChild('dataTable', { static: true }) dataTable: Table;
-    @ViewChild('paginator', { static: true }) paginator: Paginator;
 
-    roles: RoleDto[] = [];
-    keyword = '';
+    protected override readonly filterKeys = ['keyword'];
 
     constructor(
         injector: Injector,
         private _rolesService: RoleServiceProxy,
         private _modalService: BsModalService,
-        private _activatedRoute: ActivatedRoute,
         cd: ChangeDetectorRef
     ) {
         super(injector, cd);
-        this.keyword = this._activatedRoute.snapshot.queryParams['keyword'] || '';
-    }
-
-    list(event?: LazyLoadEvent): void {
-        if (this.primengTableHelper.shouldResetPaging(event)) {
-            this.paginator.changePage(0);
-
-            if (this.primengTableHelper.records && this.primengTableHelper.records.length > 0) {
-                return;
-            }
-        }
-
-        this.primengTableHelper.showLoadingIndicator();
-
-        this._rolesService
-            .getAll(
-                this.keyword,
-                this.primengTableHelper.getSorting(this.dataTable),
-                this.primengTableHelper.getSkipCount(this.paginator, event),
-                this.primengTableHelper.getMaxResultCount(this.paginator, event)
-            )
-            .pipe(
-                finalize(() => {
-                    this.primengTableHelper.hideLoadingIndicator();
-                })
-            )
-            .subscribe((result: RoleDtoPagedResultDto) => {
-                this.primengTableHelper.records = result.items;
-                this.primengTableHelper.totalRecordsCount = result.totalCount;
-                this.cd.detectChanges();
-            });
     }
 
     delete(role: RoleDto): void {
@@ -121,5 +89,9 @@ export class RolesComponent extends PagedListingComponentBase<RoleDto> {
         createOrEditRoleDialog.content.onSave.subscribe(() => {
             this.refresh();
         });
+    }
+
+    protected fetch(sorting: string, skip: number, max: number): Observable<RoleDtoPagedResultDto> {
+        return this._rolesService.getAll(this.filters()['keyword'], sorting, max, skip);
     }
 }

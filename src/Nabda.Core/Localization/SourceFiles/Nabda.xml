@@ -76,9 +76,7 @@
     <text name="All">All</text>
     <text name="TotalRecordsCount">Total: {0}</text>
     <text name="Search">Search</text>
-    <text name="Clear">Clear</text>
     <text name="Refresh">Refresh</text>
-    <text name="Filter">Filter</text>
     <text name="ResetPasswordStepOneInfo">1. Enter your administrator password</text>
     <text name="ResetPasswordStepTwoInfo">2. Copy this random password so you can send it to the user</text>
     <text name="UsersActivation">Users activation</text>
@@ -87,6 +85,15 @@
     <text name="Dashboard" value="Dashboard" />
     <text name="Details" value="Details" />
     <text name="NoData" value="No data" />
+    <text name="Status" value="Status" />
+    <text name="Active" value="Active" />
+    <text name="Inactive" value="Inactive" />
+    <text name="AllRoles" value="All roles" />
+    <text name="ClearSearch" value="Clear search" />
+    <text name="ClearAll" value="Clear all" />
+    <text name="ResultCount" value="Results: {0}" />
+    <text name="NoMatches" value="No matches for these filters" />
+    <text name="Retry" value="Try again" />
     <text name="PasswordChangedSuccessfully" value="Password changed successfully" />
     <text name="PasswordReset" value="Password reset" />
     <text name="LogInToResetPassword" value="Please log in before attempting to reset password." />

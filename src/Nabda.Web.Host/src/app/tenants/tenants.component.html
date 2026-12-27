@@ -18,104 +18,14 @@
         <div class="container-fluid">
             <div class="card table-wrapper">
                 <div class="card-header">
-                    <div class="row">
-                        <div class="col-md-6">
-                            <div class="input-group">
-                                <div class="input-group-prepend">
-                                    <button
-                                        type="button"
-                                        class="btn btn-primary"
-                                        [attr.aria-label]="'Search' | localize"
-                                        (click)="list()">
-                                        <i class="fas fa-search"></i>
-                                    </button>
-                                </div>
-                                <input
-                                    type="text"
-                                    class="form-control"
-                                    name="keyword"
-                                    [placeholder]="'SearchWithThreeDot' | localize"
-                                    [(ngModel)]="keyword"
-                                    (keyup.enter)="list()" />
-                                <div class="input-group-append">
-                                    <button
-                                        type="button"
-                                        class="btn btn-default"
-                                        [attr.aria-label]="'Filter' | localize"
-                                        (click)="advancedFiltersVisible = !advancedFiltersVisible">
-                                        <i
-                                            class="fas"
-                                            [class.fa-angle-up]="advancedFiltersVisible"
-                                            [class.fa-angle-down]="!advancedFiltersVisible"></i>
-                                    </button>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    @if (advancedFiltersVisible) {
-                        <div class="card mb-0 mt-1">
-                            <div class="card-body">
-                                <form class="form-horizontal">
-                                    <div class="row">
-                                        <div class="col-md-6">
-                                            <div class="form-group row mb-0">
-                                                <label class="col-md-3 col-form-label">
-                                                    {{ 'IsActive' | localize }}
-                                                </label>
-                                                <div class="col-md-9 pt-2">
-                                                    <div class="custom-control custom-radio d-inline">
-                                                        <input
-                                                            type="radio"
-                                                            class="custom-control-input"
-                                                            id="isActiveAll"
-                                                            name="isActive"
-                                                            [(ngModel)]="isActive"
-                                                            [value]="undefined"
-                                                            checked />
-                                                        <label class="custom-control-label" for="isActiveAll">
-                                                            {{ 'All' | localize }}
-                                                        </label>
-                                                    </div>
-                                                    <div class="custom-control custom-radio d-inline mx-3">
-                                                        <input
-                                                            type="radio"
-                                                            class="custom-control-input"
-                                                            id="isActiveActive"
-                                                            name="isActive"
-                                                            [(ngModel)]="isActive"
-                                                            [value]="true" />
-                                                        <label class="custom-control-label" for="isActiveActive">
-                                                            {{ 'Yes' | localize }}
-                                                        </label>
-                                                    </div>
-                                                    <div class="custom-control custom-radio d-inline">
-                                                        <input
-                                                            type="radio"
-                                                            class="custom-control-input"
-                                                            id="isActivePassive"
-                                                            name="isActive"
-                                                            [(ngModel)]="isActive"
-                                                            [value]="false" />
-                                                        <label class="custom-control-label" for="isActivePassive">
-                                                            {{ 'No' | localize }}
-                                                        </label>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </form>
-                            </div>
-                            <div class="card-footer">
-                                <button type="button" class="btn btn-primary" (click)="list()">
-                                    {{ 'Search' | localize }}
-                                </button>
-                                <button type="button" class="btn btn-default float-right" (click)="clearFilters()">
-                                    {{ 'Clear' | localize }}
-                                </button>
-                            </div>
-                        </div>
-                    }
+                    <app-table-filter
+                        #filter
+                        [keyword]="filters()['keyword'] ?? ''"
+                        [status]="filters()['active'] ?? ''"
+                        [hasFilters]="hasFilters()"
+                        [total]="primengTableHelper.records ? primengTableHelper.totalRecordsCount : null"
+                        (filterChange)="setFilter($event)"
+                        (cleared)="clearFilters()"></app-table-filter>
                 </div>
                 <div class="card-body table-responsive table-striped">
                     <!--<Primeng-TurboTable-Start>-->
@@ -129,13 +39,14 @@
                             rows="{{ primengTableHelper.defaultRecordsCountPerPage }}"
                             [paginator]="false"
                             [lazy]="true"
+                            [lazyLoadOnInit]="false"
                             [loading]="primengTableHelper.isLoading()"
                             [showLoader]="!!primengTableHelper.records?.length">
                             <ng-template pTemplate="loadingicon">
                                 <app-pulse-loader></app-pulse-loader>
                             </ng-template>
                             <ng-template pTemplate="loadingbody">
-                                @for (row of primengTableHelper.skeletonRows(paginator.rows); track row) {
+                                @for (row of primengTableHelper.skeletonRows(rows); track row) {
                                     <tr
                                         appSkeletonRow
                                         [narrow]="[2]"
@@ -204,9 +115,11 @@
                             </ng-template>
                         </p-table>
                         @if (!primengTableHelper.isLoading() && primengTableHelper.totalRecordsCount == 0) {
-                            <div class="primeng-no-data">
-                                {{ 'NoData' | localize }}
-                            </div>
+                            <app-table-empty
+                                [failed]="loadFailed() && !primengTableHelper.records?.length"
+                                [filtered]="hasFilters()"
+                                (retry)="refresh()"
+                                (cleared)="filter.clearAll()"></app-table-empty>
                         }
                         <div class="ui-table-footer"></div>
                     </div>
@@ -226,9 +139,9 @@
                             <div class="float-sm-right m-auto">
                                 <div class="primeng-paging-container">
                                     <p-paginator
-                                        [rows]="primengTableHelper.defaultRecordsCountPerPage"
-                                        #paginator
-                                        (onPageChange)="list($event)"
+                                        [rows]="rows"
+                                        [first]="first()"
+                                        (onPageChange)="changePage($event)"
                                         [totalRecords]="primengTableHelper.totalRecordsCount"
                                         [rowsPerPageOptions]="primengTableHelper.predefinedRecordsCountPerPage"
                                         [showCurrentPageReport]="true"

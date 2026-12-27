@@ -14,6 +14,7 @@ using Castle.Windsor.MsDependencyInjection;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.Extensions.DependencyInjection;
+using Nabda.Bookings;
 using Nabda.Data;
 using Nabda.EntityFrameworkCore;
 using Nabda.Files;
@@ -69,6 +70,7 @@ public class NabdaSqlTestModule : AbpModule
         Configuration.ReplaceService<IClientInfoProvider, TestClientInfoProvider>(DependencyLifeStyle.Singleton);
 
         IocManager.IocContainer.Register(
+            Component.For<ISubscriptionStatus, TestSubscriptions>().ImplementedBy<TestSubscriptions>().IsDefault(),
             Component.For<IPublishedBranchCheck, FakeBranches>().ImplementedBy<FakeBranches>().IsDefault(),
             Component.For<FileStorageOptions>().Instance(new FileStorageOptions(StoredFile_Tests.Root)),
             Component.For<ICurrentDoctor>().ImplementedBy<TestCurrentDoctor>().IsDefault(),
@@ -94,6 +96,14 @@ public class NabdaSqlTestModule : AbpModule
 }
 
 /// <summary>Stands for the branches of phase 5: every doctor has a published one, unless a test says not.</summary>
+/// <summary>Every clinic has paid, except those named here.</summary>
+public class TestSubscriptions : ISubscriptionStatus
+{
+    public System.Collections.Concurrent.ConcurrentDictionary<int, bool> Ended { get; } = new();
+
+    public Task<bool> AllowsBookingAsync(int tenantId) => Task.FromResult(!Ended.ContainsKey(tenantId));
+}
+
 public class FakeBranches : IPublishedBranchCheck
 {
     public bool HasBranch { get; set; } = true;

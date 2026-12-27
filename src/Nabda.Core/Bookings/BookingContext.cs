@@ -60,6 +60,12 @@ public class BookingContext
 
     public BookingRefusedException SlotTaken()
     {
-        return _refuse(BookingRefusal.SlotTaken);
+        return Refuse(BookingRefusal.SlotTaken);
+    }
+
+    /// <summary>To throw: a refusal rolls everything back, and is not remembered for the key of the request.</summary>
+    public BookingRefusedException Refuse(BookingRefusal refusal)
+    {
+        return _refuse(refusal);
     }
 }

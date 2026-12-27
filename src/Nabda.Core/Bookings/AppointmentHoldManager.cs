@@ -56,6 +56,14 @@ public class AppointmentHoldManager : DomainService
         return hold.TryExtendForReceipt(context.Now);
     }
 
+    /// <returns>False if the hold is no longer live.</returns>
+    public async Task<bool> TryReleaseAsync(BookingContext context, long holdId)
+    {
+        var hold = await GetAsync(context, holdId);
+
+        return hold.TryRelease(context.Now);
+    }
+
     /// <summary>
     /// Creates the appointment of a live hold, for the time and price that were held. The caller gives the rest, such as
     /// the status and the copies of the service.

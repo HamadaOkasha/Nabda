@@ -177,6 +177,9 @@
     <text name="BookingSlotTaken">That time has just been booked. Please choose another one.</text>
     <text name="BookingTryAgain">The booking could not be completed just now. Please try again.</text>
     <text name="BookingKeyReused">This request was already sent with other details. Please start again.</text>
+    <text name="BookingNotAvailable" value="This time is not available. Please choose another one." />
+    <text name="BookingHoldExpired" value="We could keep the time only for a few minutes. Please choose a time again." />
+    <text name="AvailabilityDatesInvalid" value="Choose valid dates, at most {0} days." />
     <text name="AppointmentStatusChangeNotAllowed">The appointment cannot change to that status.</text>
     <text name="MaxBranches" value="Maximum active branches" />
     <text name="BranchLimitReached" value="Your plan allows {0} active branches. Pause one first." />

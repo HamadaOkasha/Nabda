@@ -8,6 +8,7 @@ using Microsoft.EntityFrameworkCore;
 using Nabda.Authorization;
 using Nabda.Authorization.Users;
 using Nabda.Bookings;
+using Nabda.Bookings.Dto;
 using Nabda.Branches;
 using Nabda.Branches.Dto;
 using Nabda.Scheduling;
@@ -229,6 +230,19 @@ public class ScheduleAppServices_Tests : ClinicSetupTestBase
         await RefusedAsync(() => Exceptions.CreateAsync(Leave()));
         await RefusedAsync(() => Settings.GetAsync());
 
+        // Who books needs the free times; who only looks at appointments does not
+        var free = new GetAvailabilityDto
+        {
+            BranchId = session.BranchId, ServiceId = await AsOwnerAsync(CreateServiceAsync), From = Day, To = Day
+        };
+        await RefusedAsync(() => Resolve<IAvailabilityAppService>().GetAsync(free));
+        AbpSession.UserId = AddUser(UserType.Receptionist, 1, PermissionNames.Clinic_Appointments_Create);
+        (await Resolve<IAvailabilityAppService>().GetAsync(free)).NotBookableReason.ShouldNotBeNull();
+        free.To = Day.AddDays(31);
+        await Should.ThrowAsync<UserFriendlyException>(() => Resolve<IAvailabilityAppService>().GetAsync(free));
+        free.To = null;
+        await Should.ThrowAsync<AbpValidationException>(() => Resolve<IAvailabilityAppService>().GetAsync(free));
+
         AbpSession.UserId = AddUser(UserType.Receptionist, 1);
         await RefusedAsync(() => GetAsync(session.Id));
         await RefusedAsync(() => Exceptions.GetAllAsync(new GetScheduleExceptionsDto()));
@@ -302,6 +316,16 @@ public class ScheduleAppServices_Tests : ClinicSetupTestBase
         settings.CancellationDeadlineHours = null;
         await Should.ThrowAsync<AbpValidationException>(() => Settings.UpdateAsync(settings));
         (await Settings.GetAsync()).CancellationDeadlineHours.ShouldBe(6);
+    }
+
+    private async Task<T> AsOwnerAsync<T>(Func<Task<T>> action)
+    {
+        var userId = AbpSession.UserId;
+        LoginAsDefaultTenantAdmin();
+        var result = await action();
+        AbpSession.UserId = userId;
+
+        return result;
     }
 
     private void ActAsOwner(bool paid)

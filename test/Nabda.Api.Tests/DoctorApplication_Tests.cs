@@ -144,54 +144,12 @@ public class DoctorApplication_Tests : ApiTestBase
         }
     }
 
-    private async Task<(long UserId, string Token)> CreateDoctorAsync()
-    {
-        var phone = NewPhone();
-        var user = await CreateUserAsync(null, UserType.Applicant, phone);
-        await InUnitOfWorkAsync(async services =>
-        {
-            var specialty = await services.GetRequiredService<IRepository<Specialty>>()
-                .FirstOrDefaultAsync(s => s.IsActive);
-            var doctorId = await services.GetRequiredService<IRepository<Doctor>>().InsertAndGetIdAsync(new Doctor
-            {
-                UserId = user.Id,
-                Slug = "t-" + Guid.NewGuid().ToString("N"),
-                FullName = "Test Doctor",
-                NormalizedName = "test doctor",
-                SpecialtyId = specialty.Id
-            });
-            await services.GetRequiredService<IRepository<DoctorApplication>>()
-                .InsertAsync(new DoctorApplication { DoctorId = doctorId });
-            return true;
-        });
-
-        return (user.Id, await TokenAsync(await PortalLoginAsync(phone)));
-    }
-
     private async Task<string> SignInAsync(int tenantId, UserType type)
     {
         var phone = NewPhone();
         await CreateUserAsync(tenantId, type, phone);
 
         return await TokenAsync(await PortalLoginAsync(phone));
-    }
-
-    private static async Task<string> TokenAsync(HttpResponseMessage login)
-    {
-        return (await ResultAsync(login)).GetProperty("accessToken").GetString();
-    }
-
-    private async Task<HttpResponseMessage> SendAsync(
-        HttpMethod method, string url, string token, HttpContent content = null, bool put = false)
-    {
-        // UpdateProfile is a PUT, by its name.
-        using var request = new HttpRequestMessage(put ? HttpMethod.Put : method, url) { Content = content };
-        if (token != null)
-        {
-            request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
-        }
-
-        return await Api.Client.SendAsync(request);
     }
 
     private static MultipartFormDataContent FileForm()

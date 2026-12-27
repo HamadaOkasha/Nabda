@@ -3,6 +3,7 @@ using Abp.Domain.Repositories;
 using Abp.Domain.Services;
 using Abp.UI;
 using Microsoft.EntityFrameworkCore;
+using Nabda.Locking;
 using Nabda.Text;
 using System.Threading.Tasks;
 
@@ -12,9 +13,11 @@ public class GeoUnitManager : DomainService
 {
     private readonly IRepository<GeoUnit> _geoUnits;
     private readonly IIocManager _iocManager;
+    private readonly IAppLock _appLock;
 
-    public GeoUnitManager(IRepository<GeoUnit> geoUnits, IIocManager iocManager)
+    public GeoUnitManager(IRepository<GeoUnit> geoUnits, IIocManager iocManager, IAppLock appLock)
     {
+        _appLock = appLock;
         _geoUnits = geoUnits;
         _iocManager = iocManager;
         LocalizationSourceName = NabdaConsts.LocalizationSourceName;
@@ -58,8 +61,23 @@ public class GeoUnitManager : DomainService
         geoUnit.NormalizedName = normalized;
     }
 
+    /// <summary>
+    /// Reads a unit that a new or changed row is going to refer to, and keeps it from being deleted until the
+    /// transaction ends.
+    /// </summary>
+    /// <returns>Null if there is no such unit.</returns>
+    public async Task<GeoUnit> LockForUseAsync(int geoUnitId)
+    {
+        await _appLock.AcquireSharedAsync(AppLockNames.GeoUnit(geoUnitId));
+
+        return await _geoUnits.GetAll().AsNoTracking().FirstOrDefaultAsync(u => u.Id == geoUnitId);
+    }
+
     public async Task DeleteAsync(GeoUnit geoUnit)
     {
+        // A unit must not come into use between the checks and the deletion
+        await _appLock.AcquireAsync(AppLockNames.GeoUnit(geoUnit.Id));
+
         if (await _geoUnits.GetAll().AnyAsync(u => u.ParentId == geoUnit.Id))
         {
             throw new UserFriendlyException(L("GeoUnitHasChildren"));

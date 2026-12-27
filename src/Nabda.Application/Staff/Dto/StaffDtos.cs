@@ -50,6 +50,7 @@ public class CreateStaffInput
 
     [Required]
     [StringLength(AbpUserBase.MaxPhoneNumberLength)]
+    [DisableAuditing]
     public string PhoneNumber { get; set; }
 
     [Required]

@@ -31,11 +31,8 @@ public class StaffAppService : NabdaAppServiceBase, IStaffAppService
 
     public async Task<StaffListDto> GetAllAsync()
     {
-        var items = new List<StaffDto>();
-        foreach (var user in await _staffManager.GetAllAsync())
-        {
-            items.Add(ToDto(user, await _staffManager.GetPermissionsAsync(user)));
-        }
+        var permissions = await _staffManager.GetPermissionsAsync();
+        var items = (await _staffManager.GetAllAsync()).Select(u => ToDto(u, permissions[u.Id].ToList())).ToList();
 
         return new StaffListDto
         {
@@ -60,7 +57,7 @@ public class StaffAppService : NabdaAppServiceBase, IStaffAppService
     public async Task<StaffDto> UpdateAsync(UpdateStaffInput input)
     {
         await CheckForChangeAsync();
-        var user = await _staffManager.GetAsync(input.Id);
+        var user = await _staffManager.GetForChangeAsync(input.Id);
         _staffManager.SetName(user, input.Name);
         await _staffManager.SetPermissionsAsync(user, input.Permissions);
         await CurrentUnitOfWork.SaveChangesAsync();
@@ -72,31 +69,31 @@ public class StaffAppService : NabdaAppServiceBase, IStaffAppService
     public async Task SetPasswordAsync(SetStaffPasswordInput input)
     {
         await CheckForChangeAsync();
-        await _staffManager.SetPasswordAsync(await _staffManager.GetAsync(input.Id), input.NewPassword);
+        await _staffManager.SetPasswordAsync(await _staffManager.GetForChangeAsync(input.Id), input.NewPassword);
     }
 
     public async Task ActivateAsync(EntityDto<long> input)
     {
         await CheckForChangeAsync();
-        await _staffManager.ActivateAsync(await _staffManager.GetAsync(input.Id));
+        await _staffManager.ActivateAsync(await _staffManager.GetForChangeAsync(input.Id));
     }
 
     public async Task DeactivateAsync(EntityDto<long> input)
     {
         await CheckForChangeAsync();
-        await _staffManager.DeactivateAsync(await _staffManager.GetAsync(input.Id));
+        await _staffManager.DeactivateAsync(await _staffManager.GetForChangeAsync(input.Id));
     }
 
     public async Task UnlockAsync(EntityDto<long> input)
     {
         await CheckForChangeAsync();
-        await _staffManager.EndLockoutAsync(await _staffManager.GetAsync(input.Id));
+        _staffManager.EndLockout(await _staffManager.GetForChangeAsync(input.Id));
     }
 
     public async Task DeleteAsync(EntityDto<long> input)
     {
         await CheckForChangeAsync();
-        await _staffManager.DeleteAsync(await _staffManager.GetAsync(input.Id));
+        await _staffManager.DeleteAsync(await _staffManager.GetForChangeAsync(input.Id));
     }
 
     // Also refuses a suspended clinic

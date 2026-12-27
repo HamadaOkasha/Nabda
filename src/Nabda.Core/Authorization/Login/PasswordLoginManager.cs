@@ -168,16 +168,20 @@ public class PasswordLoginManager : DomainService
             }
         }
 
-        // A password that fits one of the person's accounts is not a wrong guess at the others.
-        if (matched.Count == 0)
+        // A password that fits one of the person's accounts is not a wrong guess at the others. That it is the person's
+        // must be certain: anyone's phone can be given to a receptionist, with a password that a doctor chooses.
+        if (!matched.Any(IsOfThePhoneOwner))
         {
-            foreach (var user in candidates)
+            foreach (var user in candidates.Except(matched))
             {
                 await InTenantOfAsync(user, () => known.TryGetValue(user.Id, out var knownDevice)
                     ? CountDeviceFailureAsync(user, knownDevice)
                     : CountFailureAsync(user, unlocked.Contains(user)));
             }
+        }
 
+        if (matched.Count == 0)
+        {
             return new List<LoginAccount>();
         }
 
@@ -220,6 +224,11 @@ public class PasswordLoginManager : DomainService
         }
 
         return accounts;
+    }
+
+    private static bool IsOfThePhoneOwner(User user)
+    {
+        return user.UserType != UserType.Receptionist || user.IsPhoneNumberConfirmed;
     }
 
     /// <summary>A known device fails on its own count, and leaves that of the account alone.</summary>

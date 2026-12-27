@@ -3,6 +3,7 @@ using Abp.Authorization;
 using Abp.Authorization.Users;
 using Abp.Domain.Repositories;
 using Abp.Runtime.Security;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -244,6 +245,25 @@ public class Login_Tests : ApiTestBase
         var nextTicket = (await ResultAsync(next)).GetProperty("ticket").GetString();
         using var application = await PostAsync("SelectClinic", new { ticket = nextTicket, accountId = applicant.Id });
         Claim(Read(await ResultAsync(application)), AbpClaimTypes.TenantId).ShouldBeNull();
+    }
+
+    [Fact]
+    public async Task A_Password_That_A_Doctor_Chose_Should_Not_Hide_Guesses_At_Another_Account()
+    {
+        // Anyone's phone can be given to a receptionist of another clinic
+        const string chosen = "Chosen-2026!";
+        var phone = NewPhone();
+        var victim = await CreateUserAsync((await CreateTenantAsync()).Id, UserType.Doctor, phone);
+        var receptionist = await CreateUserAsync((await CreateTenantAsync()).Id, UserType.Receptionist, phone);
+        await ChangeUserAsync(receptionist.Id, user => user.Password = new PasswordHasher<User>().HashPassword(user, chosen));
+
+        (await PortalLoginAsync(phone, chosen)).StatusCode.ShouldBe(HttpStatusCode.OK);
+        (await ChangeUserAsync(victim.Id, _ => { })).AccessFailedCount.ShouldBe(1);
+
+        // Once the owner has proven the phone, their accounts are one person's
+        await ChangeUserAsync(receptionist.Id, user => user.IsPhoneNumberConfirmed = true);
+        (await PortalLoginAsync(phone, chosen)).StatusCode.ShouldBe(HttpStatusCode.OK);
+        (await ChangeUserAsync(victim.Id, _ => { })).AccessFailedCount.ShouldBe(1);
     }
 
     [Fact]
@@ -542,6 +562,17 @@ public class Login_Tests : ApiTestBase
                     .AsNoTracking()
                     .ToListAsync();
             }
+        });
+    }
+
+    private Task<User> ChangeUserAsync(long userId, Action<User> change)
+    {
+        return InUnitOfWorkAsync(async services =>
+        {
+            var user = await services.GetRequiredService<IRepository<User, long>>().GetAll()
+                .IgnoreQueryFilters().SingleAsync(u => u.Id == userId);
+            change(user);
+            return user;
         });
     }
 

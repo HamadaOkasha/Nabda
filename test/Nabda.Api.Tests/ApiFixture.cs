@@ -271,7 +271,13 @@ public sealed class ApiFixture : IAsyncLifetime
 
     public async Task DisposeAsync()
     {
-        _host?.Dispose();
+        if (_host != null)
+        {
+            // Stops the background workers, or one of them could take the connection that drops the database
+            await _host.StopAsync();
+            _host.Dispose();
+        }
+
         await _database.DropAsync();
 
         if (Directory.Exists(_files))

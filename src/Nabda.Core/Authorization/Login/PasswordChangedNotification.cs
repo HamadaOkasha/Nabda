@@ -4,6 +4,7 @@ using Abp.Localization;
 using Nabda.Authorization.Users;
 using Nabda.Notifications;
 using Nabda.Outbox;
+using System;
 using System.Globalization;
 using System.Text.Json;
 using System.Threading;
@@ -39,7 +40,7 @@ public class PasswordChangedNotification : IOutboxHandler
 
     public async Task HandleAsync(long messageId, string payloadJson, CancellationToken cancellationToken)
     {
-        if (await _notifications.WasSentAsync(messageId, NotificationChannel.Sms))
+        if (await _notifications.WasSentToPhoneAsync(messageId))
         {
             return;
         }
@@ -60,7 +61,12 @@ public class PasswordChangedNotification : IOutboxHandler
         var text = _localization.GetString(
             NabdaConsts.LocalizationSourceName, "PasswordChangedMessage", CultureInfo.GetCultureInfo(payload.Language));
 
-        await _notifications.SendAsync(
-            NotificationChannel.Sms, user.PhoneNumber, null, text, messageId, cancellationToken);
+        await _notifications.SendToPhoneAsync(
+            user.PhoneNumber,
+            text,
+            new MessageTemplate(Type, payload.Language, Array.Empty<TemplateValue>()),
+            messageId,
+            cancellationToken,
+            payload.TenantId);
     }
 }

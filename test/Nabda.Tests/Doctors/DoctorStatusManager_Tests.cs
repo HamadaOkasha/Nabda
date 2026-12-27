@@ -1,5 +1,6 @@
 using Abp.Domain.Repositories;
 using Abp.Domain.Uow;
+using Abp.Localization;
 using Abp.UI;
 using Microsoft.EntityFrameworkCore;
 using Nabda.Doctors;
@@ -24,6 +25,7 @@ public class DoctorStatusManager_Tests : NabdaTestBase
     [Fact]
     public async Task Application_Should_Allow_The_Phase_4_Transitions_Only()
     {
+        using var _ = CultureInfoHelper.Use("en");
         var legal = new[]
         {
             (ApplicationStatus.Draft, ApplicationStatus.LicenseReview),
@@ -73,6 +75,7 @@ public class DoctorStatusManager_Tests : NabdaTestBase
     [Fact]
     public void Document_Should_Allow_The_Legal_Transitions_Only()
     {
+        using var _ = CultureInfoHelper.Use("en");
         var legal = new[]
         {
             (DocumentStatus.Pending, DocumentStatus.Accepted),

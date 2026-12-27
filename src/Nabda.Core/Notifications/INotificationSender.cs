@@ -1,4 +1,5 @@
 using Abp.Dependency;
+using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -10,7 +11,23 @@ namespace Nabda.Notifications;
 /// The same for every attempt to send one outbox message in one channel, so that a repeat can be recognised.
 /// Null for notifications sent without the outbox.
 /// </param>
-public record NotificationMessage(string Recipient, string Subject, string Body, string Key = null);
+/// <param name="Template">
+/// For a WhatsApp message, which does not take free text. Null for the other channels.
+/// </param>
+public record NotificationMessage(
+    string Recipient,
+    string Subject,
+    string Body,
+    string Key = null,
+    MessageTemplate Template = null);
+
+/// <summary>What to fill in a template that the provider has approved.</summary>
+/// <param name="Name">The event type. The sender maps it to the approved name.</param>
+/// <param name="Language">The language of the recipient, such as "ar".</param>
+/// <param name="Values">In the order they appear in the text.</param>
+public record MessageTemplate(string Name, string Language, IReadOnlyList<TemplateValue> Values);
+
+public record TemplateValue(string Name, string Value);
 
 /// <param name="Cost">What the provider charged, if it says.</param>
 public record SendResult(string ProviderMessageId, decimal? Cost);

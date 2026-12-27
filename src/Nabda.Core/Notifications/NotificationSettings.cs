@@ -14,6 +14,8 @@ public class NotificationSettings
 
     public string EmailProvider { get; set; }
 
+    public string WhatsAppProvider { get; set; }
+
     public SmtpSettings Smtp { get; set; } = new();
 
     public static NotificationSettings Read(IConfiguration configuration, bool isDevelopment)
@@ -25,6 +27,7 @@ public class NotificationSettings
             IsDevelopment = isDevelopment,
             SmsProvider = configuration["Notifications:Sms:Provider"],
             EmailProvider = configuration["Notifications:Email:Provider"],
+            WhatsAppProvider = configuration["Notifications:WhatsApp:Provider"],
             Smtp = new SmtpSettings
             {
                 Host = smtp["Host"],

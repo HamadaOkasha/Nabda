@@ -22,6 +22,11 @@ public class SmsScript : ISingletonDependency
     }
 }
 
+/// <summary>The same for the test WhatsApp provider.</summary>
+public class WhatsAppScript : SmsScript
+{
+}
+
 public class ScriptedSmsSender : INotificationSender
 {
     private readonly SmsScript _script;
@@ -31,7 +36,7 @@ public class ScriptedSmsSender : INotificationSender
         _script = script;
     }
 
-    public NotificationChannel Channel => NotificationChannel.Sms;
+    public virtual NotificationChannel Channel => NotificationChannel.Sms;
 
     public string Provider => "Scripted";
 
@@ -45,6 +50,39 @@ public class ScriptedSmsSender : INotificationSender
         _script.Sent.Enqueue(message);
 
         return new SendResult("provider-id", 0.25m);
+    }
+}
+
+public class ScriptedWhatsAppSender : ScriptedSmsSender
+{
+    public ScriptedWhatsAppSender(WhatsAppScript script)
+        : base(script)
+    {
+    }
+
+    public override NotificationChannel Channel => NotificationChannel.WhatsApp;
+}
+
+/// <summary>A message to a phone, by WhatsApp with SMS as the backup.</summary>
+public class TestPhoneNotificationHandler : NotificationOutboxHandler
+{
+    public const string Type = "TestPhoneNotification";
+
+    public TestPhoneNotificationHandler(NotificationManager notifications)
+        : base(notifications)
+    {
+    }
+
+    public override string EventType => Type;
+
+    protected override Task<Notification> CreateNotificationAsync(string payloadJson, CancellationToken cancellationToken)
+    {
+        return Task.FromResult(new Notification(
+            NotificationChannel.WhatsApp,
+            TestNotificationHandler.Phone,
+            "en",
+            new System.Collections.Generic.Dictionary<string, string> { ["Value"] = TestNotificationHandler.Secret },
+            7));
     }
 }
 

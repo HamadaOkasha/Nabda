@@ -5,6 +5,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Nabda.Authentication;
 using Nabda.Authorization.Login;
 using Nabda.Authorization.Users;
+using Nabda.Notifications;
 using Nabda.Outbox;
 using Nabda.SqlTests;
 using Shouldly;
@@ -191,6 +192,62 @@ public class PasswordReset_Tests : ApiTestBase
         }
 
         Sms.Sent.ShouldNotContain(m => m.Recipient == "+2" + phone);
+    }
+
+    [Fact]
+    public async Task A_WhatsApp_Code_Should_Be_Sent_By_Sms_Once_With_One_Refusal_For_Everything_Else()
+    {
+        var settings = IocManager.Instance.Resolve<NotificationSettings>();
+        var whatsApp = IocManager.Instance.Resolve<WhatsAppScript>();
+        var phone = NewPhone();
+        settings.WhatsAppProvider = "Scripted";
+        try
+        {
+            var requested = await ResultAsync(await RequestAsync(phone, "portal"));
+            requested.GetProperty("channel").GetString().ShouldBe("whatsapp");
+            requested.GetProperty("canSendBySms").GetBoolean().ShouldBeTrue();
+            var reference = requested.GetProperty("reference").GetGuid();
+            var code = Regex.Match(whatsApp.Sent.Last(m => m.Recipient == "+2" + phone).Body, "\\d{6}").Value;
+
+            var early = await RefusalAsync(await SendBySmsAsync(reference, phone));
+            var unknown = await RefusalAsync(await SendBySmsAsync(Guid.NewGuid(), phone));
+            var otherPhone = await RefusalAsync(await SendBySmsAsync(reference, NewPhone()));
+            unknown.ShouldBe(early);
+            otherPhone.ShouldBe(early);
+            Sms.Sent.ShouldNotContain(m => m.Recipient == "+2" + phone);
+
+            // Past the resend wait
+            await using (var connection = new Microsoft.Data.SqlClient.SqlConnection(Api.ConnectionString))
+            {
+                await connection.OpenAsync();
+                await using var command = new Microsoft.Data.SqlClient.SqlCommand(
+                    "UPDATE OtpCodes SET CreationTime = DATEADD(second, -61, CreationTime) WHERE PublicId = @id", connection);
+                command.Parameters.AddWithValue("@id", reference);
+                (await command.ExecuteNonQueryAsync()).ShouldBe(1);
+            }
+
+            (await SendBySmsAsync(reference, phone)).StatusCode.ShouldBe(HttpStatusCode.OK);
+            (await RefusalAsync(await SendBySmsAsync(reference, phone))).ShouldBe(early);
+            CodeFor(phone).ShouldBe(code);
+            Sms.Sent.Count(m => m.Recipient == "+2" + phone).ShouldBe(1);
+        }
+        finally
+        {
+            settings.WhatsAppProvider = "Disabled";
+        }
+    }
+
+    private Task<HttpResponseMessage> SendBySmsAsync(Guid reference, string phone)
+    {
+        return PostAsync("/api/PasswordReset/SendCodeBySms", new { client = "portal", reference, phone });
+    }
+
+    private static async Task<string> RefusalAsync(HttpResponseMessage response)
+    {
+        response.StatusCode.ShouldNotBe(HttpStatusCode.OK);
+        using var body = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
+
+        return body.RootElement.GetProperty("error").GetProperty("message").GetString();
     }
 
     private Task<User> CreatePatientAsync(string phone)

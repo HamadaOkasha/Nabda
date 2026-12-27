@@ -1,3 +1,4 @@
+using Nabda.Notifications;
 using System;
 
 namespace Nabda.Otp;
@@ -12,9 +13,19 @@ public enum OtpRequestStatus
     InvalidPhone,
 
     /// <summary>Too many codes for the phone, the client address or the platform.</summary>
-    LimitReached
+    LimitReached,
+
+    /// <summary>The code cannot be sent by SMS. The reason is not told.</summary>
+    NotAllowed
 }
 
 /// <param name="Reference">Needed to verify the code. Null if no code was made.</param>
 /// <param name="ResendAfterSeconds">How long to wait before asking again.</param>
-public record OtpRequestResult(OtpRequestStatus Status, Guid? Reference = null, int ResendAfterSeconds = 0);
+/// <param name="Channel">The channel of the last send. Null if nothing was sent.</param>
+/// <param name="CanSendBySms">Whether an SMS backup can be asked for later.</param>
+public record OtpRequestResult(
+    OtpRequestStatus Status,
+    Guid? Reference = null,
+    int ResendAfterSeconds = 0,
+    NotificationChannel? Channel = null,
+    bool CanSendBySms = false);

@@ -171,12 +171,15 @@ The API listens on port 8080 in its container and runs without root rights. Uplo
 
 ## Notifications
 
-`NotificationManager` sends SMS and email, and keeps one `NotificationLogs` row per message with the masked recipient, the provider and the cost. For a message caused by a change, derive a handler from `NotificationOutboxHandler`: it fills the `NotificationTemplates` row of its event type, channel and language (`{Name}` placeholders), and sends once per outbox message. OTP codes are sent with `SendAsync` directly, after the transaction has committed.
+`NotificationManager` sends WhatsApp messages, SMS and email, and keeps one `NotificationLogs` row per message and channel with the masked recipient, the provider, the cost and the clinic. For a message caused by a change, derive a handler from `NotificationOutboxHandler`: it fills the `NotificationTemplates` row of its event type, channel and language (`{Name}` placeholders), and sends once per outbox message. OTP codes are sent directly, after the transaction has committed.
+
+For a message to a phone, use `SendToPhoneAsync`, or give the handler's `Notification` the `WhatsApp` channel. It sends by WhatsApp, and by SMS if WhatsApp refuses, times out or is `Disabled`. WhatsApp takes an approved template, not free text: the message carries `MessageTemplate` (the event type, the language and the values in text order), and the sender maps the name to the approved one. The SMS text comes from the `Sms` template. If SMS is `Disabled`, the outbox retries WhatsApp. Once an SMS has been started for an outbox message, it is not sent by WhatsApp again.
 
 The API checks these settings at startup. Set them with environment variables such as `Notifications__Email__Smtp__Password`, or user secrets in `Development`; never put a password in `appsettings.json`.
 
 | Setting | Meaning |
 | --- | --- |
+| `Notifications:WhatsApp:Provider` | `Disabled` or `Fake`. No real WhatsApp provider has been chosen yet. |
 | `Notifications:Sms:Provider` | `Disabled` or `Fake`. No real SMS provider has been chosen yet. |
 | `Notifications:Email:Provider` | `Smtp`, `Disabled` or `Fake`. |
 | `Notifications:Email:Smtp:Host`, `Port` | The SMTP server. The port is 587 unless set. |
@@ -186,17 +189,21 @@ The API checks these settings at startup. Set them with environment variables su
 
 `Fake` sends nothing, and is used when no provider is set in `Development`. Outside `Development` it is refused, and a missing or unknown value stops startup.
 
-`Disabled` lets the API start without a provider: it logs a warning at startup, and every send of that channel fails. **No SMS can be sent, so nothing that needs an OTP code works**, until a real SMS provider has been added. It is never the default.
+`Disabled` lets the API start without a provider: it logs a warning at startup, and every send of that channel fails. **With WhatsApp and SMS both disabled, no code can be sent, so nothing that needs an OTP code works**, until a real provider has been added. It is never the default.
 
 To add a provider, implement `INotificationSender` in a class in `Nabda.Core`: return its `Channel`, a `Provider` name and, from `SendAsync`, the provider's message ID and cost. Read its settings in `NotificationSettings.Read` and check them in `EnsureConfigured`, then put the name in the configuration. It is registered automatically.
 
 ## One-time codes
 
-`OtpManager` sends six-digit codes by SMS and checks them. It does not look at accounts and has no endpoint of its own.
+`OtpManager` sends six-digit codes by WhatsApp, with SMS as the backup, and checks them. It does not look at accounts and has no endpoint of its own.
 
 1. `RequestAsync(phone, purpose)` gives a reference. Call it outside a transaction: on an app service use `[UnitOfWork(IsDisabled = true)]`.
 2. `VerifyAsync(reference, phone, purpose, code)` gives a proof, or null.
 3. `ConsumeAsync(proof, purpose)`, inside the transaction of the next step, gives the verified phone, or null. A rollback leaves the proof usable.
+
+If WhatsApp refuses or does not answer in 5 seconds, the same code is sent by SMS. When a WhatsApp message was accepted but did not arrive, `SendBySmsAsync(reference, phone, purpose)` sends it by SMS after the resend wait, if it has attempts left and at least 60 seconds to live. There is at most one SMS backup per code, and the expiry is not extended. Only a hash of the code is stored, so the code is derived from a random seed with a key from the encryption pass phrase. The hourly limit of a phone and the address limits count codes. The resend wait, the daily limit of a phone, the platform limits and the half-used alert count messages, so backups too.
+
+`POST /api/PasswordReset/SendCodeBySms` does this for a forgotten password. Every refusal has the same answer. `RequestCode` returns `channel` and `canSendBySms`.
 
 Put `[DisableAuditing]` on every service that takes a code or a proof. The limits are the `App.Otp.*` settings in `AppSettingProvider`. `IOtpAlert` writes to the log when half of the platform's hourly limit is used, or when few codes are verified.
 

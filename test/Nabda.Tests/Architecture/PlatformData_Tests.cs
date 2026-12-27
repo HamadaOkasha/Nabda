@@ -7,6 +7,7 @@ using Microsoft.EntityFrameworkCore.Metadata;
 using Nabda.Authorization.Login;
 using Nabda.Authorization.Users;
 using Nabda.Data;
+using Nabda.Doctors;
 using Nabda.EntityFrameworkCore;
 using Nabda.Files;
 using Nabda.Geography;
@@ -47,6 +48,9 @@ public class PlatformData_Tests : NabdaTestBase
         (typeof(GeoUnitAppService), "Needs Platform.Geography, except for reading the active units"),
         (typeof(SpecialtyManager), "The rules of the specialties"),
         (typeof(SpecialtyAppService), "Needs Platform.Specialties, except for reading the active specialties"),
+        (typeof(DoctorAccess), "Finds the caller's own doctor and checks that both accounts are active"),
+        (typeof(DoctorSpecialtyUsage), "Tells only whether any doctor uses a specialty"),
+        (typeof(DoctorStatusManager), "Writes the status history of an application"),
         (typeof(NotificationManager), "Reads the templates and writes the notification log"),
         (typeof(OtpManager), "The rules of one-time codes"),
         (typeof(Nabda.Outbox.Outbox), "Only adds messages"),

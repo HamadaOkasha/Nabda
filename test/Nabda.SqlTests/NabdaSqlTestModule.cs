@@ -11,6 +11,7 @@ using Castle.Windsor.MsDependencyInjection;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.Extensions.DependencyInjection;
+using Nabda.Data;
 using Nabda.EntityFrameworkCore;
 using Nabda.Identity;
 using Nabda.Tests.Isolation;
@@ -62,6 +63,7 @@ public class NabdaSqlTestModule : AbpModule
         Configuration.ReplaceService<IClientInfoProvider, TestClientInfoProvider>(DependencyLifeStyle.Singleton);
 
         IocManager.IocContainer.Register(
+            Component.For<ICurrentDoctor>().ImplementedBy<TestCurrentDoctor>().IsDefault(),
             Component.For<ILogger>().Instance(new RecordingLogger()),
             Component.For<NotificationSettings>().Instance(new NotificationSettings
             {

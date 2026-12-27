@@ -11,4 +11,9 @@ public class FakeAppLock : IAppLock
     {
         return Task.CompletedTask;
     }
+
+    public Task AcquireSharedAsync(string name, TimeSpan? timeout = null)
+    {
+        return Task.CompletedTask;
+    }
 }

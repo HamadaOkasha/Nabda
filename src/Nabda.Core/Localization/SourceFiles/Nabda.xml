@@ -141,6 +141,25 @@
     <text name="PasswordResetSmsRefused" value="This code cannot be sent by SMS now. Use the code you received, or ask for a new one." />
     <text name="PasswordResetExpired" value="This request has expired. Ask for a new code." />
     <text name="PasswordChangedMessage" value="Your Nabda password was changed. If this was not you, contact support." />
+    <text name="DoctorApplicationStatusChangeNotAllowed" value="This step is not allowed in the current state of the application." />
+    <text name="DoctorDocumentStatusChangeNotAllowed" value="This step is not allowed in the current state of the document." />
+    <text name="RejectReasonRequired" value="A reason for the rejection is required." />
+    <text name="ReasonTooLong" value="The reason cannot be longer than {0} characters." />
+    <text name="ClinicSetupAccessDenied" value="You are not allowed to do this." />
+    <text name="MaxBranches" value="Maximum active branches" />
+    <text name="BranchLimitReached" value="Your plan allows {0} active branches. Pause one first." />
+    <text name="BranchTotalLimitReached" value="You cannot have more than {0} branches." />
+    <text name="BranchAreaInvalid" value="Choose an available markaz, city, village or area." />
+    <text name="BranchCoordinatesIncomplete" value="Give both the latitude and the longitude, or neither." />
+    <text name="BranchPhoneInvalid" value="Enter an Egyptian mobile number, or a landline with its area code." />
+    <text name="BranchHasAppointments" value="This branch has coming appointments. Pause it instead." />
+    <text name="PaymentPolicyNotAvailable" value="Only payment at the clinic is available now." />
+    <text name="ServicePriceInvalid" value="Enter a valid price, with at most two decimals." />
+    <text name="ServiceDurationInvalid" value="The duration must be from {0} to {1} minutes." />
+    <text name="ServiceBufferInvalid" value="The free time after a visit must be at most {0} minutes." />
+    <text name="ServiceHasAppointments" value="This service has coming appointments. Deactivate it instead." />
+    <text name="ProcedureNotAvailable">Procedures are not available yet. Choose another type.</text>
+    <text name="PleaseTryAgain">Someone else is changing the same data. Please try again.</text>
     <text name="PublicProductName" value="Nabda" />
     <text name="PublicLanguageName" value="English" />
     <text name="PublicSkipToContent" value="Skip to content" />

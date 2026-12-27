@@ -1,0 +1,14 @@
+using System.Collections.Generic;
+using System.Threading.Tasks;
+
+namespace Nabda.Bookings;
+
+/// <summary>Which appointments a change of the setup touches. The booking implements it.</summary>
+public interface IAffectedAppointments
+{
+    /// <summary>
+    /// The IDs of the future appointments that are still active, of this doctor's branch, service, or both together.
+    /// Called under the doctor's exclusive lock. At least one of the two is given.
+    /// </summary>
+    Task<IReadOnlyList<long>> GetFutureAsync(int? branchId, int? serviceId);
+}

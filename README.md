@@ -46,7 +46,7 @@ You need the .NET 10 SDK, SQL Server, the EF Core tools (`dotnet tool install --
    npm start
    ```
 
-Seeding creates an `admin` user for the host and another for the `Default` tenant, both with the password from `App:InitialAdminPassword`. Change it after the first sign-in. The admin of a tenant created later gets the `adminPassword` sent with that request.
+Seeding creates an admin user for the host and another for the `Default` tenant (`admin`), both with the password from `App:InitialAdminPassword`. Set `App:InitialAdminUserName` (`App__InitialAdminUserName`) before the first start to name the host admin something that cannot be guessed; without it the name is `admin` and a warning is logged. It does not rename an existing account. Change it after the first sign-in. The admin of a tenant created later gets the `adminPassword` sent with that request.
 
 User secrets and `appsettings.Development.json` are read only in the `Development` environment. In other environments, set these environment variables:
 
@@ -111,6 +111,7 @@ These settings are in `src/Nabda.Web.Host/appsettings.json`. Override them with 
 | `App:KnownProxies` | empty | Comma separated IP addresses of reverse proxies. Their `X-Forwarded-For` and `X-Forwarded-Proto` headers are trusted; all others are ignored. |
 | `RateLimiting:Global` | 300 per 60 s | Requests per signed-in user, or per client IP for anonymous callers. |
 | `RateLimiting:TokenAuth` | 10 per 60 s | Requests to `/api/TokenAuth` per client IP. |
+| `RateLimiting:PasswordReset` | 10 per 60 s | Requests to `/api/PasswordReset` per client IP. |
 | `RateLimiting:ChangePassword` | 10 per 60 s | Requests to `/api/services/app/Profile/ChangePassword` per client IP. |
 
 For the IP limits, an IPv6 client is its /64 prefix. Behind a proxy that terminates TLS, set `App:KnownProxies`. Without it, requests are redirected in a loop, and all callers share the proxy's IP limit.
@@ -217,6 +218,10 @@ The method name prefix sets the HTTP verb:
 | `Create`, `Insert`, `Post`, anything else | POST |
 
 The old sign-in below is on only when `App:LegacyLoginEnabled` is true, as it is in Development. The new logins are under `/api/TokenAuth` too; in other environments list each site that may refresh a session in `App:PortalOrigins` and `App:PatientOrigins`. To sign in the old way, post `userNameOrEmailAddress` and `password` to `/api/TokenAuth/Authenticate`, then send the returned `accessToken` as `Authorization: Bearer <token>`. Tokens last one day. Add an `Abp-TenantId` header to sign in to a tenant (the `Default` tenant is 1); without it, you sign in as a host user. Only this endpoint reads the header: every other request takes its tenant from the token.
+
+A forgotten password is set in three anonymous steps under `/api/PasswordReset`: `RequestCode` (`client` is `portal` or `patient`, and `phone`), `VerifyCode` (`client`, `reference`, `phone`, `code`) and `SetPassword` (`client`, `proof`, `newPassword`). A portal reset sets the password of every active doctor, receptionist and applicant account of the phone, and ends their sessions. There is no CAPTCHA provider yet, so `RequestCode` works only in Development. Platform staff are reset by another administrator.
+
+A successful login also sets a device cookie (`nabda_dev_portal` or `nabda_dev_patient`, 180 days, `HttpOnly`). Wrong passwords from that browser are counted apart from everyone else's, so strangers cannot lock the owner out of it. The cookie gives no access; a password change makes it useless, and so do five wrong passwords sent with it. Platform staff with the users permission can end a lockout with `User/Unlock` (`userId`, and `tenantId` for a clinic account).
 
 Responses are wrapped in an envelope with `success`, `result` and `error`. Use `[DontWrapResult]` to turn that off for a class or method.
 

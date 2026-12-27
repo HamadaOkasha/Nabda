@@ -5,5 +5,9 @@ public enum OtpPurpose
 {
     DoctorRegistration = 1,
     Booking = 2,
-    PasswordReset = 3
+    /// <summary>A new password for a doctor, receptionist or applicant.</summary>
+    PasswordReset = 3,
+
+    /// <summary>A new password for a patient, whose account is apart from the others with the same phone.</summary>
+    PatientPasswordReset = 4
 }

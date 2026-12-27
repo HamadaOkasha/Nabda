@@ -32,6 +32,7 @@ namespace Nabda.Web.Host.Startup
                 // Refresh and Logout need the cookie, and everyone in a clinic shares one IP, so they have their own limit
                 CreatePathLimiter(configuration, "Refresh", path => IsSessionPath(path)),
                 CreatePathLimiter(configuration, "TokenAuth", path => path.StartsWithSegments("/api/TokenAuth") && !IsSessionPath(path)),
+                CreatePathLimiter(configuration, "PasswordReset", path => path.StartsWithSegments("/api/PasswordReset")),
                 CreatePathLimiter(configuration, "ChangePassword", path => path.StartsWithSegments("/api/services/app/Profile/ChangePassword")),
                 CreateGlobalLimiter(configuration)
             };

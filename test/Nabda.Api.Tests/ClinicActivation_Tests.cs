@@ -93,6 +93,12 @@ public class ClinicActivation_Tests : ApiTestBase
         clinic = await ClinicAsync(staff, applicationId, stage: 3);
         clinic.GetProperty("periodEnd").GetString().ShouldNotBeNull();
 
+        // The plan allows one receptionist, also when two are added at once
+        var adds = await Task.WhenAll(Enumerable.Range(0, 5).Select(_ => SendAsync(HttpMethod.Post, Services + "Staff/Create", clinicToken,
+            JsonContent.Create(new { name = "Mona", phoneNumber = NewPhone(), password = Password, permissions = Array.Empty<string>() }))));
+        var added = (await ResultAsync(adds.Single(a => a.IsSuccessStatusCode))).GetProperty("id").GetInt64();
+        (await SendAsync(HttpMethod.Delete, Services + "Staff/Delete?id=" + added, clinicToken)).StatusCode.ShouldBe(HttpStatusCode.OK);
+
         // A receptionist signs in, sees only what was given, and is refused at once when disabled
         var receptionPhone = NewPhone();
         var staffId = (await CallAsync(clinicToken, "Staff/Create", new
@@ -103,7 +109,13 @@ public class ClinicActivation_Tests : ApiTestBase
         await GetAsync(reception, availability);
         (await SendAsync(HttpMethod.Get, Services + "Staff/GetAll", reception)).StatusCode.ShouldBe(HttpStatusCode.Forbidden);
         (await SendAsync(HttpMethod.Get, Services + "Subscription/Get", reception)).StatusCode.ShouldBe(HttpStatusCode.Forbidden);
+        var cookie = Cookie(await PortalLoginAsync(receptionPhone));
+        (await SendAsync(HttpMethod.Post, Services + "Staff/SetPassword", clinicToken,
+            JsonContent.Create(new { id = staffId, newPassword = Password }))).StatusCode.ShouldBe(HttpStatusCode.OK);
+        (await RefreshAsync(cookie)).IsSuccessStatusCode.ShouldBeFalse();
+        cookie = Cookie(await PortalLoginAsync(receptionPhone));
         await CallAsync(clinicToken, "Staff/Deactivate", new { id = staffId });
+        (await RefreshAsync(cookie)).IsSuccessStatusCode.ShouldBeFalse();
         (await SendAsync(HttpMethod.Get, Services + availability, reception)).IsSuccessStatusCode.ShouldBeFalse();
         (await PortalLoginAsync(receptionPhone)).IsSuccessStatusCode.ShouldBeFalse();
 

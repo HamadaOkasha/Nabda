@@ -29,7 +29,7 @@ public class StaffManager : DomainService
     private readonly IRepository<User, long> _users;
     private readonly UserManager _userManager;
     private readonly RefreshTokenManager _refreshTokenManager;
-    private readonly IPermissionManager _permissionManager;
+    private readonly IRepository<UserPermissionSetting, long> _permissions;
     private readonly IFeatureChecker _featureChecker;
     private readonly IAppLock _appLock;
 
@@ -37,14 +37,14 @@ public class StaffManager : DomainService
         IRepository<User, long> users,
         UserManager userManager,
         RefreshTokenManager refreshTokenManager,
-        IPermissionManager permissionManager,
+        IRepository<UserPermissionSetting, long> permissions,
         IFeatureChecker featureChecker,
         IAppLock appLock)
     {
         _users = users;
         _userManager = userManager;
         _refreshTokenManager = refreshTokenManager;
-        _permissionManager = permissionManager;
+        _permissions = permissions;
         _featureChecker = featureChecker;
         _appLock = appLock;
         LocalizationSourceName = NabdaConsts.LocalizationSourceName;
@@ -70,11 +70,43 @@ public class StaffManager : DomainService
                ?? throw new EntityNotFoundException(typeof(User), id);
     }
 
-    public async Task<List<string>> GetPermissionsAsync(User user)
+    /// <summary>
+    /// <see cref="GetAsync"/> for a change: under the lock of the account, so that a login at the same time does not
+    /// change it too.
+    /// </summary>
+    public async Task<User> GetForChangeAsync(long id)
     {
-        var granted = (await _userManager.GetGrantedPermissionsAsync(user)).Select(p => p.Name).ToHashSet();
+        var tenantId = CurrentTenantId;
+        if (await _users.CountAsync(u =>
+                u.Id == id && u.TenantId == tenantId && u.UserType == UserType.Receptionist) == 0)
+        {
+            throw new EntityNotFoundException(typeof(User), id);
+        }
 
-        return StaffPermissions.Grantable.Where(granted.Contains).ToList();
+        try
+        {
+            await _appLock.AcquireAsync(PasswordLoginManager.GetAccountLockName(id));
+        }
+        catch (TimeoutException)
+        {
+            throw new UserFriendlyException(L("PleaseTryAgain"));
+        }
+
+        return await GetAsync(id);
+    }
+
+    /// <summary>
+    /// What was given to each receptionist of the clinic, also to a disabled one, who for ABP has no permissions.
+    /// </summary>
+    public async Task<ILookup<long, string>> GetPermissionsAsync()
+    {
+        var tenantId = CurrentTenantId;
+        var granted = await _permissions.GetAll()
+            .Where(p => p.TenantId == tenantId && p.IsGranted && StaffPermissions.Grantable.Contains(p.Name))
+            .Select(p => new { p.UserId, p.Name })
+            .ToListAsync();
+
+        return granted.OrderBy(p => StaffPermissions.Grantable.ToList().IndexOf(p.Name)).ToLookup(p => p.UserId, p => p.Name);
     }
 
     public async Task<User> CreateAsync(string name, string phoneNumber, string password)
@@ -135,17 +167,19 @@ public class StaffManager : DomainService
             throw new UserFriendlyException(L("StaffPermissionNotAllowed"));
         }
 
-        foreach (var name in StaffPermissions.Grantable)
+        // Not through UserManager, which changes nothing for a disabled user. The role gives nothing by itself.
+        var rows = await _permissions.GetAll().Where(p => p.UserId == user.Id).ToListAsync();
+        foreach (var row in rows.Where(r => !r.IsGranted || !permissions.Contains(r.Name)))
         {
-            var permission = _permissionManager.GetPermission(name);
-            if (permissions.Contains(name))
+            await _permissions.DeleteAsync(row);
+        }
+
+        foreach (var name in permissions.Except(rows.Where(r => r.IsGranted).Select(r => r.Name)))
+        {
+            await _permissions.InsertAsync(new UserPermissionSetting
             {
-                await _userManager.GrantPermissionAsync(user, permission);
-            }
-            else
-            {
-                await _userManager.ProhibitPermissionAsync(user, permission);
-            }
+                TenantId = user.TenantId, UserId = user.Id, Name = name, IsGranted = true
+            });
         }
     }
 
@@ -155,7 +189,9 @@ public class StaffManager : DomainService
         await _refreshTokenManager.RevokeAllForUserAsync(user.Id, RefreshTokenRevokeReason.PasswordChanged);
         await _userManager.InitializeOptionsAsync(user.TenantId);
         (await _userManager.ChangePasswordAsync(user, password)).CheckErrors(LocalizationManager);
-        await EndLockoutAsync(user);
+        // The doctor chose it, so it proves nothing about the owner of the phone: see PasswordLoginManager
+        user.IsPhoneNumberConfirmed = false;
+        EndLockout(user);
     }
 
     public async Task ActivateAsync(User user)
@@ -181,9 +217,8 @@ public class StaffManager : DomainService
     }
 
     /// <summary>After too many wrong passwords.</summary>
-    public async Task EndLockoutAsync(User user)
+    public void EndLockout(User user)
     {
-        await _appLock.AcquireAsync(PasswordLoginManager.GetAccountLockName(user.Id));
         user.AccessFailedCount = 0;
         user.LockoutEndDateUtc = null;
     }

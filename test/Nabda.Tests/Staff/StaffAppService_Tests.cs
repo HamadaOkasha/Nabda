@@ -122,15 +122,41 @@ public class StaffAppService_Tests : ClinicSetupTestBase
     }
 
     [Fact]
+    public async Task Permissions_Of_A_Disabled_Receptionist_Should_Be_Kept_And_Changed()
+    {
+        var staff = await CreateAsync(permissions: new[] { PermissionNames.Clinic_Queue, PermissionNames.Clinic_Patients_View });
+        await Service.DeactivateAsync(new EntityDto<long>(staff.Id));
+
+        var listed = (await Service.GetAllAsync()).Items.Single();
+        listed.IsActive.ShouldBeFalse();
+        listed.Permissions.ShouldBe(new[] { PermissionNames.Clinic_Patients_View, PermissionNames.Clinic_Queue });
+
+        await Service.UpdateAsync(new UpdateStaffInput
+        {
+            Id = staff.Id, Name = "Sara", Permissions = new List<string> { PermissionNames.Clinic_Queue }
+        });
+        await Service.ActivateAsync(new EntityDto<long>(staff.Id));
+        (await IsGrantedAsync(staff.Id, PermissionNames.Clinic_Queue)).ShouldBeTrue();
+        (await IsGrantedAsync(staff.Id, PermissionNames.Clinic_Patients_View)).ShouldBeFalse();
+    }
+
+    [Fact]
+    public async Task The_Doctor_Should_End_A_Lockout()
+    {
+        var staff = await CreateAsync();
+        LockOut(staff.Id);
+        (await Service.GetAllAsync()).Items.Single().IsLocked.ShouldBeTrue();
+
+        await Service.UnlockAsync(new EntityDto<long>(staff.Id));
+
+        (await Service.GetAllAsync()).Items.Single().IsLocked.ShouldBeFalse();
+    }
+
+    [Fact]
     public async Task A_New_Password_Should_End_The_Lockout()
     {
         var staff = await CreateAsync();
-        UsingDbContext(_tenantId, context =>
-        {
-            var user = context.Users.Single(u => u.Id == staff.Id);
-            user.IsLockoutEnabled = true;
-            user.LockoutEndDateUtc = DateTime.UtcNow.AddHours(1);
-        });
+        LockOut(staff.Id);
         (await Service.GetAllAsync()).Items.Single().IsLocked.ShouldBeTrue();
 
         await Service.SetPasswordAsync(new SetStaffPasswordInput { Id = staff.Id, NewPassword = "Another-2026!" });
@@ -176,6 +202,16 @@ public class StaffAppService_Tests : ClinicSetupTestBase
         SetAccountStatus(_doctorId, AccountStatus.Suspended);
         await Should.ThrowAsync<AbpAuthorizationException>(() => CreateAsync("01112345678"));
         (await Service.GetAllAsync()).Items.Count.ShouldBe(1);
+    }
+
+    private void LockOut(long userId)
+    {
+        UsingDbContext(_tenantId, context =>
+        {
+            var user = context.Users.Single(u => u.Id == userId);
+            user.IsLockoutEnabled = true;
+            user.LockoutEndDateUtc = DateTime.UtcNow.AddHours(1);
+        });
     }
 
     private Task<StaffDto> CreateAsync(string phone = Phone, params string[] permissions)

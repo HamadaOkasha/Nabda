@@ -71,11 +71,11 @@ public class PlanAppService : NabdaAppServiceBase, IPlanAppService
         await _editionManager.SetFeatureValueAsync(
             plan.Id, NabdaFeatures.MaxBranches, input.MaxBranches.ToString(CultureInfo.InvariantCulture));
         await _editionManager.SetFeatureValueAsync(
-            plan.Id, NabdaFeatures.MaxReceptionists, input.MaxReceptionists.ToString(CultureInfo.InvariantCulture));
+            plan.Id, NabdaFeatures.MaxReceptionists, input.MaxReceptionists.Value.ToString(CultureInfo.InvariantCulture));
         await CurrentUnitOfWork.SaveChangesAsync();
 
         // The cache has the old limits until this transaction ends
-        return ToDto(plan, input.MaxBranches, input.MaxReceptionists);
+        return ToDto(plan, input.MaxBranches, input.MaxReceptionists.Value);
     }
 
     private async Task<PlanDto> ToDtoAsync(SubscriptionPlan plan)

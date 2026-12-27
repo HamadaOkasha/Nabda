@@ -19,8 +19,10 @@ public class SavePlanInput : EntityDto
     [Range(1, 20)]
     public int MaxBranches { get; set; }
 
+    /// <summary>Zero is a choice, so leaving it out is refused.</summary>
+    [Required]
     [Range(0, 50)]
-    public int MaxReceptionists { get; set; }
+    public int? MaxReceptionists { get; set; }
 
     /// <summary>On sale. Clinics that have the plan keep it either way.</summary>
     public bool IsActive { get; set; } = true;

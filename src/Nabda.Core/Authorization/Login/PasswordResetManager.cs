@@ -96,6 +96,7 @@ public class PasswordResetManager : DomainService
                 (await _userManager.ChangePasswordAsync(user, password)).CheckErrors(LocalizationManager);
                 (await _userManager.UpdateSecurityStampAsync(user)).CheckErrors(LocalizationManager);
 
+                user.IsPhoneNumberConfirmed = true;
                 user.AccessFailedCount = 0;
                 user.LockoutEndDateUtc = null;
                 await CurrentUnitOfWork.SaveChangesAsync();

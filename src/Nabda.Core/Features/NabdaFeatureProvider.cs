@@ -9,6 +9,9 @@ public class NabdaFeatureProvider : FeatureProvider
     /// <summary>For a plan that does not say otherwise.</summary>
     public const int DefaultMaxBranches = 5;
 
+    /// <inheritdoc cref="DefaultMaxBranches"/>
+    public const int DefaultMaxReceptionists = 5;
+
     public override void SetFeatures(IFeatureDefinitionContext context)
     {
         context.Create(
@@ -16,5 +19,11 @@ public class NabdaFeatureProvider : FeatureProvider
             defaultValue: DefaultMaxBranches.ToString(),
             displayName: new LocalizableString("MaxBranches", NabdaConsts.LocalizationSourceName),
             inputType: new SingleLineStringInputType(new Abp.Runtime.Validation.NumericValueValidator(0, 20)));
+
+        context.Create(
+            NabdaFeatures.MaxReceptionists,
+            defaultValue: DefaultMaxReceptionists.ToString(),
+            displayName: new LocalizableString("MaxReceptionists", NabdaConsts.LocalizationSourceName),
+            inputType: new SingleLineStringInputType(new Abp.Runtime.Validation.NumericValueValidator(0, 50)));
     }
 }

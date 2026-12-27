@@ -21,7 +21,6 @@ public class DoctorReviewManager : DomainService
 {
     private readonly DoctorApplicationManager _applicationManager;
     private readonly DoctorStatusManager _statusManager;
-    private readonly IRepository<DoctorApplication> _applications;
     private readonly IRepository<DoctorDocument, long> _documents;
     private readonly IRepository<DoctorProfileChange, long> _changes;
     private readonly IOutbox _outbox;
@@ -29,14 +28,12 @@ public class DoctorReviewManager : DomainService
     public DoctorReviewManager(
         DoctorApplicationManager applicationManager,
         DoctorStatusManager statusManager,
-        IRepository<DoctorApplication> applications,
         IRepository<DoctorDocument, long> documents,
         IRepository<DoctorProfileChange, long> changes,
         IOutbox outbox)
     {
         _applicationManager = applicationManager;
         _statusManager = statusManager;
-        _applications = applications;
         _documents = documents;
         _changes = changes;
         _outbox = outbox;
@@ -50,7 +47,7 @@ public class DoctorReviewManager : DomainService
     /// <param name="version">Of the application the reviewer saw. It may have come back with other documents since.</param>
     public Task AcceptAsync(int applicationId, byte[] version)
     {
-        return ReviewApplicationAsync(applicationId, version, async (doctor, application) =>
+        return _applicationManager.ReviewAsync(applicationId, version, async (doctor, application) =>
         {
             // A document can expire and a branch can close while the application waits
             if ((await _applicationManager.GetMissingAsync(doctor, application)).Count > 0)
@@ -71,7 +68,7 @@ public class DoctorReviewManager : DomainService
     /// <param name="documentIds">The documents to upload again. The others stay as they are.</param>
     public Task RejectAsync(int applicationId, byte[] version, string reason, IReadOnlyCollection<long> documentIds)
     {
-        return ReviewApplicationAsync(applicationId, version, async (doctor, application) =>
+        return _applicationManager.ReviewAsync(applicationId, version, async (doctor, application) =>
         {
             var pending = await GetPendingAsync(doctor.Id);
             foreach (var id in documentIds.Distinct())
@@ -114,11 +111,7 @@ public class DoctorReviewManager : DomainService
             }
 
             await UnitOfWorkManager.Current.SaveChangesAsync();
-            var accepted = (await _applicationManager.GetUsableDocumentsAsync(doctor.Id))
-                .Where(d => d.Status == DocumentStatus.Accepted)
-                .Select(d => d.Type)
-                .ToList();
-            if (Enum.GetValues<DocumentType>().Where(DoctorDocument.NeedsNumberAndExpiry).All(accepted.Contains))
+            if (await _applicationManager.HasValidDocumentsAsync(doctor.Id))
             {
                 _statusManager.EndRequiredUpdate(doctor);
             }
@@ -187,20 +180,6 @@ public class DoctorReviewManager : DomainService
         });
     }
 
-    private async Task ReviewApplicationAsync(
-        int applicationId, byte[] version, Func<Doctor, DoctorApplication, Task> review)
-    {
-        var doctorId = await FindDoctorAsync(() => _applications.GetAll().Where(a => a.Id == applicationId).Select(a => (int?)a.DoctorId))
-            ?? throw new EntityNotFoundException(typeof(DoctorApplication), applicationId);
-
-        await _applicationManager.ChangeForReviewAsync(doctorId, async (doctor, application) =>
-        {
-            CheckVersion(application.RowVersion, version);
-            await review(doctor, application);
-            return true;
-        });
-    }
-
     private async Task ReviewDocumentAsync(long documentId, Func<Doctor, DoctorDocument, Task> review)
     {
         var doctorId = await FindDoctorAsync(() => _documents.GetAll().Where(d => d.Id == documentId).Select(d => (int?)d.DoctorId))
@@ -227,18 +206,10 @@ public class DoctorReviewManager : DomainService
         await _applicationManager.ChangeForReviewAsync(doctorId, async (doctor, _) =>
         {
             var change = await _changes.GetAsync(changeId);
-            CheckVersion(change.RowVersion, version);
+            _applicationManager.CheckVersion(change.RowVersion, version);
             await review(doctor, change);
             return true;
         });
-    }
-
-    private void CheckVersion(byte[] current, byte[] seen)
-    {
-        if (seen == null || !current.AsSpan().SequenceEqual(seen))
-        {
-            throw new UserFriendlyException(L("ReviewHasChanged"));
-        }
     }
 
     /// <summary>Only the ID, which never changes: everything else is read after the lock.</summary>

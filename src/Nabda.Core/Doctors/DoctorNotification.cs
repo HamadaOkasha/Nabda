@@ -24,7 +24,10 @@ public enum DoctorMessage : byte
     ProfileChangeAccepted = 5,
     ProfileChangeRejected = 6,
     DocumentExpiring = 7,
-    DocumentExpired = 8
+    DocumentExpired = 8,
+    ClinicReady = 9,
+    DoctorApproved = 10,
+    SubscriptionRenewed = 11
 }
 
 /// <summary>
@@ -43,7 +46,7 @@ public class DoctorNotification : IOutboxHandler, ITransientDependency
     private readonly IUnitOfWorkManager _unitOfWorkManager;
 
     public record Payload(
-        int DoctorId, DoctorMessage Message, DocumentType? DocumentType = null, DateOnly? ExpiryDate = null);
+        int DoctorId, DoctorMessage Message, DocumentType? DocumentType = null, DateOnly? Date = null);
 
     public DoctorNotification(
         IRepository<Doctor> doctors,
@@ -97,10 +100,10 @@ public class DoctorNotification : IOutboxHandler, ITransientDependency
             values.Add(new TemplateValue("document", GetText($"DocumentType_{payload.DocumentType}", culture)));
         }
 
-        if (payload.ExpiryDate != null)
+        if (payload.Date != null)
         {
             values.Add(new TemplateValue(
-                "date", payload.ExpiryDate.Value.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)));
+                "date", payload.Date.Value.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)));
         }
 
         var text = string.Format(

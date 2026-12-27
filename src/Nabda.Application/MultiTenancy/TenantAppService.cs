@@ -129,6 +129,11 @@ public class TenantAppService : AsyncCrudAppService<Tenant, TenantDto, int, Page
         CheckDeletePermission();
 
         var tenant = await _tenantManager.GetByIdAsync(input.Id);
+        if (tenant.DoctorApplicationId != null)
+        {
+            throw new UserFriendlyException(L("ClinicCannotBeDeleted"));
+        }
+
         await _refreshTokenManager.RevokeAllForTenantAsync(tenant.Id, RefreshTokenRevokeReason.TenantInactive);
         await _tenantManager.DeleteAsync(tenant);
     }

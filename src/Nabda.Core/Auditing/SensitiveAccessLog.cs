@@ -8,11 +8,10 @@ using Nabda.Data;
 namespace Nabda.Auditing;
 
 /// <summary>
-/// Who looked at documents and patient data. Platform data, append only:
-/// NabdaDbContext refuses to update or delete a row.
+/// Who looked at documents and patient data. Platform data, append only.
 /// </summary>
 [PlatformData]
-public class SensitiveAccessLog : Entity<long>, IHasCreationTime
+public class SensitiveAccessLog : Entity<long>, IHasCreationTime, IAppendOnly
 {
     public const string Download = "Download";
 

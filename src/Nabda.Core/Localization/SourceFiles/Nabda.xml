@@ -190,6 +190,27 @@
     <text name="ReviewHasChanged" value="This request has changed since you opened it. Open it again." />
     <text name="ProfileChangeNotNeeded" value="Your page is not published yet, so you can change this directly." />
     <text name="ProfileChangeEmpty" value="Nothing is different from what you have now." />
+    <text name="DoctorMessage_ClinicReady" value="Nabda: we received your payment and your clinic is ready. Sign in again with the same phone number and password. Bookings open after the final review." />
+    <text name="DoctorMessage_DoctorApproved" value="Nabda: your account is approved and bookings are open. Your subscription is valid until {0}." />
+    <text name="DoctorMessage_SubscriptionRenewed" value="Nabda: your subscription was renewed and is valid until {0}." />
+    <text name="PaymentMonthsOutOfRange" value="Choose from 1 to {0} months." />
+    <text name="PaymentAmountInvalid" value="Enter the amount in pounds, with two decimals at most. Only free time has an amount of 0." />
+    <text name="PaymentDateInvalid" value="Enter the day of the payment, within the last year." />
+    <text name="PaymentReferenceRequired" value="Enter the reference number of the transfer." />
+    <text name="PaymentReferenceUsed" value="A payment with this reference number is already recorded." />
+    <text name="PaymentNoteRequired" value="Less than the price was paid. Write why this is accepted." />
+    <text name="PlanNotAvailable" value="This plan is not on sale. Choose another one." />
+    <text name="ClinicCannotBeDeleted" value="This clinic belongs to a doctor and has payments. Suspend the doctor instead." />
+    <text name="PlanNameTaken" value="Another plan has this name." />
+    <text name="MaxReceptionists" value="Active receptionists" />
+    <text name="StaffPhoneTaken" value="Someone in this clinic already uses this phone number." />
+    <text name="StaffNameInvalid" value="Enter a name of up to {0} letters." />
+    <text name="StaffPermissionNotAllowed" value="One of these permissions cannot be given to a receptionist." />
+    <text name="StaffLimitReached" value="Your plan allows {0} active receptionists. Deactivate one first." />
+    <text name="DoctorAccountNotActive" value="This doctor's account is not active." />
+    <text name="DoctorAccountStatusChangeNotAllowed" value="The account already has this status." />
+    <text name="DoctorDocumentsNotValid" value="The licence and the syndicate card must both be accepted and valid." />
+    <text name="SubscriptionNotStarted" value="The subscription starts with the final approval. It can be renewed after that." />
     <text name="ClinicSetupAccessDenied" value="You are not allowed to do this." />
     <text name="BookingSlotTaken">That time has just been booked. Please choose another one.</text>
     <text name="BookingTryAgain">The booking could not be completed just now. Please try again.</text>

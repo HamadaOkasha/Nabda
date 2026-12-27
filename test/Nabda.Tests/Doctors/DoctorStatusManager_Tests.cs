@@ -23,7 +23,7 @@ public class DoctorStatusManager_Tests : NabdaTestBase
     }
 
     [Fact]
-    public async Task Application_Should_Allow_The_Phase_4_Transitions_Only()
+    public async Task Application_Should_Allow_These_Transitions_Only()
     {
         using var _ = CultureInfoHelper.Use("en");
         var legal = new[]
@@ -31,7 +31,9 @@ public class DoctorStatusManager_Tests : NabdaTestBase
             (ApplicationStatus.Draft, ApplicationStatus.LicenseReview),
             (ApplicationStatus.LicenseReview, ApplicationStatus.Published),
             (ApplicationStatus.LicenseReview, ApplicationStatus.LicenseRejected),
-            (ApplicationStatus.LicenseRejected, ApplicationStatus.LicenseReview)
+            (ApplicationStatus.LicenseRejected, ApplicationStatus.LicenseReview),
+            (ApplicationStatus.Published, ApplicationStatus.Provisioning),
+            (ApplicationStatus.Provisioning, ApplicationStatus.Completed)
         };
         var all = Enum.GetValues<ApplicationStatus>();
         var id = 0;

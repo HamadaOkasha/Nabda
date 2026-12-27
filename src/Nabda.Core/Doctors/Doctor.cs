@@ -93,6 +93,10 @@ public class Doctor : FullAuditedEntity
 
     public AccountStatus AccountStatus { get; set; } = AccountStatus.Active;
 
+    /// <summary>Why the account is not active. For platform staff only.</summary>
+    [StringLength(MaxReasonLength)]
+    public string AccountStatusReason { get; set; }
+
     public VerificationStatus VerificationStatus { get; set; } = VerificationStatus.Pending;
 
     /// <summary>When the doctor first passed the final review.</summary>

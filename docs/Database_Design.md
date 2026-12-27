@@ -103,7 +103,7 @@ protected override Expression<Func<TEntity, bool>> CreateFilterExpression<TEntit
 
 - `IClinicData`: the row belongs to the current tenant, and its `TenantId` does not change.
 - `IHasOwnerDoctor`: the same tenant rules, the owner does not change, and a row with no tenant is written only by its own doctor.
-- `SensitiveAccessLog` rows are added only, never changed or deleted.
+- `IAppendOnly` rows are added only, never changed or deleted.
 - The one exception: while tenant provisioning has `AssignOwnerToClinic` enabled on its unit of work, an owned row may move from no tenant to the current tenant.
 - `ExecuteUpdate`, `ExecuteDelete`, ABP's `BatchUpdateAsync` and `BatchDeleteAsync`, and raw SQL are not checked (the batch methods also skip our filters).
 
@@ -159,10 +159,9 @@ erDiagram
     Doctors ||--o| DoctorDirectoryProfiles : "published as"
     Doctors }o--|| Specialties : "practises"
     DoctorApplications ||--o{ PlatformPayments : "paid by"
-    DoctorApplications ||--o| TenantProvisioningJobs : "creates tenant with"
     DoctorApplications |o--o| AbpTenants : "becomes"
     AbpTenants ||--o| Subscriptions : has
-    SubscriptionPlans ||--o{ Subscriptions : "priced by"
+    AbpEditions ||--o{ Subscriptions : "priced by"
     StoredFiles ||--o{ DoctorDocuments : stores
 ```
 
@@ -192,6 +191,7 @@ stateDiagram-v2
     LicenseRejected --> LicenseReview : fixed and resent
     Published --> PaymentUnderReview : receipt uploaded
     PaymentUnderReview --> Published : receipt rejected
+    Published --> Provisioning : payment recorded by staff
     PaymentUnderReview --> Provisioning : payment confirmed
     Provisioning --> Completed : tenant created
 ```
@@ -200,12 +200,15 @@ stateDiagram-v2
 
 | Table | Type | Main columns | Rules |
 |---|---|---|---|
-| `SubscriptionPlans` | Platform | Extends ABP `Edition`: MonthlyPrice, IsActive, SortOrder | Limits are ABP features, not columns |
-| `Subscriptions` | Platform | TenantId, EditionId, Status, PriceSnapshot, PeriodStart, PeriodEnd | Unique `TenantId`. Index (Status, PeriodEnd) |
-| `PlatformPayments` | Platform | DoctorId, TenantId, EditionId, Amount, Method, ReferenceNumber, ReceiptFileId, Status, ReviewedBy, ReviewedAt, RejectReason, RowVersion | Unique (Method, ReferenceNumber) where paid |
-| `PlatformPaymentLogs` | Platform | PlatformPaymentId, FromStatus, ToStatus, Reason | Append only |
+| `AbpEditions` (`SubscriptionPlan`) | Platform | Extends ABP `Edition`: NameAr, MonthlyPrice, IsActive, SortOrder | Limits are ABP features, not columns. A plan is taken off sale, never deleted |
+| `Subscriptions` | Platform | TenantId, PlanId, State, PeriodStart, PeriodEnd, AnchorDay, RowVersion | Unique `TenantId`. Index (State, PeriodEnd). Expired is not a state: `PeriodEnd` is compared with today, so nothing depends on a job |
+| `SubscriptionPeriods` | Platform | SubscriptionId, PaymentId, PlanId, StartDate, EndDate | Append only. Unique `PaymentId`: a payment extends the time once |
+| `PlatformPayments` | Platform | DoctorId, PlanId, Months, Method, ReferenceNumber, Amount, ExpectedAmount, PaidOn, Note | Append only. Unique ReferenceNumber, whatever the method, stored without spaces and separators. Recorded by staff for now. Receipts sent by doctors add ReceiptFileId, Status and the review columns |
 | `PlatformRefunds` | Platform | PlatformPaymentId, Amount, Method, ReferenceNumber, Reason | |
-| `TenantProvisioningJobs` | Platform | DoctorApplicationId, Status, Attempts, LastError | Unique `DoctorApplicationId` |
+
+Recording the first payment and creating the clinic are one transaction, so a clinic exists completely or not at all and there is no job to retry. The doctor's own account moves to the clinic, with the same phone and password, and all its sessions end.
+
+Rows of the clinic setup have a foreign key (`OwnerDoctorId`, `TenantId`) to `Doctors`, written as SQL in the migration, so a paid row can only belong to the doctor of that clinic.
 
 ABP `Tenant` gets a `DoctorApplicationId` column, unique where not null. This guarantees one tenant per application even if payment is confirmed twice.
 
@@ -364,7 +367,7 @@ Each group is one migration, reviewed before the next begins.
 | 3 | Branches, Services, ProcedureRequirements, ServiceBranches | 5 and 6 |
 | 4 | ScheduleSessions, ScheduleBreaks, SessionServices, ScheduleExceptions, DoctorSettings, Patients, TenantPatients, ClinicCounters, AppointmentHolds, Appointments, AppointmentStatusHistories | 7 |
 | 5 | DoctorDirectoryProfiles, DirectoryLocations, ProfileReports | 8 |
-| 6 | SubscriptionPlans, Subscriptions, PlatformPayments, PlatformPaymentLogs, PlatformRefunds, TenantProvisioningJobs, `Tenant.DoctorApplicationId` | 9 |
+| 6 | `AbpEditions` plan columns, Subscriptions, SubscriptionPeriods, PlatformPayments, `Tenant.DoctorApplicationId`. Later: PlatformRefunds | 9 |
 | 7 | ConsentTexts, PatientConsents, PersonalDataRequests, DataBreachIncidents | 11 |
 | 8 | ClinicPaymentAccounts, AppointmentPayments, PaymentReceipts, PaymentVerificationLogs, PaymentRefunds | 12 |
 | 9 | QueueEntries, QueueStatusHistories | 13 |

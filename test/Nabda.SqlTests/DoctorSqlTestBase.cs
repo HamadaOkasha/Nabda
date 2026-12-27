@@ -2,12 +2,15 @@ using Abp.Domain.Repositories;
 using Abp.Domain.Uow;
 using Abp.EntityFrameworkCore;
 using Abp.Localization;
+using Abp.Runtime.Session;
 using Abp.UI;
 using Microsoft.EntityFrameworkCore;
 using Nabda.Authorization.Users;
 using Nabda.Doctors;
 using Nabda.EntityFrameworkCore;
+using Nabda.Outbox;
 using Nabda.Specialties;
+using Nabda.Timing;
 using Shouldly;
 using System;
 using System.Collections.Generic;
@@ -15,6 +18,7 @@ using System.IO;
 using System.Linq;
 using System.Security.Cryptography;
 using System.Text;
+using System.Text.Json;
 using System.Threading.Tasks;
 using Xunit;
 
@@ -23,6 +27,8 @@ namespace Nabda.SqlTests;
 /// <summary>Doctors who register, with their documents.</summary>
 public abstract class DoctorSqlTestBase : NabdaSqlTestBase, IAsyncLifetime
 {
+    private static int _number;
+
     protected static readonly byte[] Pdf = Encoding.ASCII.GetBytes("%PDF-1.7\n%%EOF");
     protected static readonly DateOnly NextYear = DateOnly.FromDateTime(DateTime.UtcNow).AddYears(1);
 
@@ -33,12 +39,20 @@ public abstract class DoctorSqlTestBase : NabdaSqlTestBase, IAsyncLifetime
     {
     }
 
+    /// <summary>A staff account of this test.</summary>
+    protected long ReviewerId { get; private set; }
+
     protected DoctorApplicationManager Applications => Resolve<DoctorApplicationManager>();
+
+    protected DoctorReviewManager Reviews => Resolve<DoctorReviewManager>();
+
+    protected static DateOnly Today => EgyptTime.Today(DateTime.UtcNow);
 
     protected DoctorDocumentManager Documents => Resolve<DoctorDocumentManager>();
 
     public async Task InitializeAsync()
     {
+        ReviewerId = await CreateUserAsync(UserType.PlatformStaff, "r." + Guid.NewGuid().ToString("N"));
         var name = Guid.NewGuid().ToString("N");
         _specialtyId = await InUnitOfWorkAsync(() => Resolve<IRepository<Specialty>>().InsertAndGetIdAsync(
             new Specialty { NameAr = name, NameEn = name, NormalizedName = name }));
@@ -59,12 +73,11 @@ public abstract class DoctorSqlTestBase : NabdaSqlTestBase, IAsyncLifetime
 
     public Task DisposeAsync() => Task.CompletedTask;
 
-    protected async Task<long> CreateDoctorAsync()
+    private Task<long> CreateUserAsync(UserType type, string name)
     {
-        var name = "d." + RandomNumberGenerator.GetInt32(int.MaxValue) + Guid.NewGuid().ToString("N");
-        var userId = await InUnitOfWorkAsync(() => Resolve<IRepository<User, long>>().InsertAndGetIdAsync(new User
+        return InUnitOfWorkAsync(() => Resolve<IRepository<User, long>>().InsertAndGetIdAsync(new User
         {
-            UserType = UserType.Applicant,
+            UserType = type,
             UserName = name,
             NormalizedUserName = name.ToUpperInvariant(),
             Name = "Test",
@@ -73,6 +86,12 @@ public abstract class DoctorSqlTestBase : NabdaSqlTestBase, IAsyncLifetime
             NormalizedEmailAddress = (name + "@test.invalid").ToUpperInvariant(),
             Password = "not-used"
         }));
+    }
+
+    protected async Task<long> CreateDoctorAsync()
+    {
+        var name = "d." + RandomNumberGenerator.GetInt32(int.MaxValue) + Guid.NewGuid().ToString("N");
+        var userId = await CreateUserAsync(UserType.Applicant, name);
 
         await InUnitOfWorkAsync(async () =>
         {
@@ -159,5 +178,70 @@ public abstract class DoctorSqlTestBase : NabdaSqlTestBase, IAsyncLifetime
     protected Task<NabdaDbContext> ContextAsync()
     {
         return Resolve<IDbContextProvider<NabdaDbContext>>().GetDbContextAsync();
+    }
+
+    protected static string NewNumber()
+    {
+        return "55" + System.Threading.Interlocked.Increment(ref _number).ToString("D5");
+    }
+
+    protected async Task<long> SentDoctorAsync()
+    {
+        var userId = await ReadyDoctorAsync(NewNumber());
+        (await Applications.RequestPublishAsync(userId)).ShouldBeEmpty();
+
+        return userId;
+    }
+
+    protected async Task<long> PublishedDoctorAsync()
+    {
+        var userId = await SentDoctorAsync();
+        var application = await ApplicationAsync(userId);
+        await AsReviewerAsync(() => Reviews.AcceptAsync(application.Id, application.RowVersion));
+
+        return userId;
+    }
+
+    protected async Task AsReviewerAsync(Func<Task> work)
+    {
+        using (Resolve<IAbpSession>().Use(null, ReviewerId))
+        {
+            await work();
+        }
+    }
+
+    protected static async Task<string> ErrorAsync(Func<Task> work)
+    {
+        try
+        {
+            await work();
+            return null;
+        }
+        catch (UserFriendlyException exception)
+        {
+            return exception.Message;
+        }
+    }
+
+    protected async Task<DoctorApplication> ApplicationAsync(long userId)
+    {
+        return (await Applications.GetAsync(userId)).Application;
+    }
+
+    protected async Task<List<OutboxMessage>> OutboxAsync(long userId)
+    {
+        var doctorId = (await DoctorAsync(userId)).Id;
+        var messages = await InUnitOfWorkAsync(async () => await (await ContextAsync()).OutboxMessages.AsNoTracking()
+            .Where(m => m.EventType == DoctorNotification.Type).OrderBy(m => m.Id).ToListAsync());
+
+        return messages
+            .Where(m => JsonSerializer.Deserialize<DoctorNotification.Payload>(m.PayloadJson).DoctorId == doctorId)
+            .ToList();
+    }
+
+    protected async Task<List<DoctorMessage>> MessagesAsync(long userId)
+    {
+        return (await OutboxAsync(userId))
+            .ConvertAll(m => JsonSerializer.Deserialize<DoctorNotification.Payload>(m.PayloadJson).Message);
     }
 }

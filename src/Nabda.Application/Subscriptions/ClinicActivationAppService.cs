@@ -1,0 +1,140 @@
+using Abp.Application.Services.Dto;
+using Abp.Authorization;
+using Abp.Domain.Repositories;
+using Abp.Domain.Uow;
+using Abp.Linq.Extensions;
+using Abp.Timing;
+using Microsoft.EntityFrameworkCore;
+using Nabda.Authorization;
+using Nabda.Doctors;
+using Nabda.Subscriptions.Dto;
+using Nabda.Text;
+using Nabda.Timing;
+using System;
+using System.Linq;
+using System.Threading.Tasks;
+
+namespace Nabda.Subscriptions;
+
+/// <summary>For platform staff, after a doctor has paid outside the system.</summary>
+[AbpAuthorize(
+    PermissionNames.Platform_Payments, PermissionNames.Platform_Payments_Confirm,
+    PermissionNames.Platform_Doctors_Approve, PermissionNames.Platform_Tenants)]
+public class ClinicActivationAppService : NabdaAppServiceBase, IClinicActivationAppService
+{
+    private readonly ClinicActivationManager _activationManager;
+    private readonly IRepository<Doctor> _doctors;
+    private readonly IRepository<DoctorApplication> _applications;
+    private readonly IRepository<Subscription> _subscriptions;
+    private readonly IRepository<SubscriptionPlan> _plans;
+
+    public ClinicActivationAppService(
+        ClinicActivationManager activationManager,
+        IRepository<Doctor> doctors,
+        IRepository<DoctorApplication> applications,
+        IRepository<Subscription> subscriptions,
+        IRepository<SubscriptionPlan> plans)
+    {
+        _activationManager = activationManager;
+        _doctors = doctors;
+        _applications = applications;
+        _subscriptions = subscriptions;
+        _plans = plans;
+    }
+
+    public async Task<PagedResultDto<ClinicDto>> GetAllAsync(GetClinicsInput input)
+    {
+        var today = EgyptTime.Today(Clock.Now);
+        var keyword = ArabicText.Normalize(input.Keyword);
+        var published = new[] { ApplicationStatus.Published, ApplicationStatus.Completed };
+
+        var query =
+            from application in _applications.GetAll()
+            join doctor in _doctors.GetAll() on application.DoctorId equals doctor.Id
+            join s in _subscriptions.GetAll() on doctor.TenantId equals (int?)s.TenantId into subscriptions
+            from subscription in subscriptions.DefaultIfEmpty()
+            join p in _plans.GetAll() on subscription.PlanId equals p.Id into plans
+            from plan in plans.DefaultIfEmpty()
+            where published.Contains(application.Status)
+            select new { application, doctor, subscription, plan };
+
+        query = query
+            .WhereIf(!string.IsNullOrEmpty(keyword), r => r.doctor.NormalizedName.Contains(keyword))
+            .WhereIf(input.Stage == ClinicStage.WaitingForPayment, r => r.subscription == null)
+            .WhereIf(input.Stage == ClinicStage.WaitingForApproval, r =>
+                r.subscription != null && r.subscription.PeriodEnd == null)
+            .WhereIf(input.Stage == ClinicStage.Active, r => r.subscription.PeriodEnd >= today)
+            .WhereIf(input.Stage == ClinicStage.Expired, r => r.subscription.PeriodEnd < today);
+
+        var totalCount = await query.CountAsync();
+        // Those that end first are on top, after those that wait
+        var rows = await query.OrderBy(r => r.subscription.PeriodEnd).ThenBy(r => r.doctor.Id).PageBy(input).ToListAsync();
+
+        return new PagedResultDto<ClinicDto>(totalCount, rows.Select(r => new ClinicDto
+        {
+            DoctorId = r.doctor.Id,
+            DoctorName = r.doctor.FullName,
+            Stage = GetStage(r.subscription, today),
+            AccountStatus = r.doctor.AccountStatus,
+            AccountStatusReason = r.doctor.AccountStatusReason,
+            VerificationStatus = r.doctor.VerificationStatus,
+            RequestedTitle = r.doctor.RequestedTitle,
+            ApplicationId = r.application.Id,
+            ApplicationRowVersion = r.application.RowVersion,
+            SubscriptionId = r.subscription?.Id,
+            SubscriptionRowVersion = r.subscription?.RowVersion,
+            PlanNameAr = r.plan?.NameAr,
+            PlanNameEn = r.plan?.Name,
+            PeriodEnd = r.subscription?.PeriodEnd
+        }).ToList());
+    }
+
+    // The manager runs each of these in its own transaction.
+    [AbpAuthorize(PermissionNames.Platform_Payments_Confirm)]
+    [UnitOfWork(IsDisabled = true)]
+    public virtual Task ActivateAsync(ActivateClinicInput input)
+    {
+        return _activationManager.ActivateAsync(
+            input.ApplicationId, input.RowVersion, input.PlanId, input.Payment.ToDetails());
+    }
+
+    [AbpAuthorize(PermissionNames.Platform_Doctors_Approve)]
+    [UnitOfWork(IsDisabled = true)]
+    public virtual Task ApproveAsync(ApproveDoctorInput input)
+    {
+        return _activationManager.ApproveAsync(input.ApplicationId, input.RowVersion, input.Title);
+    }
+
+    [AbpAuthorize(PermissionNames.Platform_Payments_Confirm)]
+    [UnitOfWork(IsDisabled = true)]
+    public virtual Task RenewAsync(RenewSubscriptionInput input)
+    {
+        return _activationManager.RenewAsync(input.SubscriptionId, input.RowVersion, input.Payment.ToDetails());
+    }
+
+    [AbpAuthorize(PermissionNames.Platform_Tenants)]
+    [UnitOfWork(IsDisabled = true)]
+    public virtual Task SuspendAsync(SuspendDoctorInput input)
+    {
+        return _activationManager.SuspendAsync(input.DoctorId, input.Reason);
+    }
+
+    [AbpAuthorize(PermissionNames.Platform_Tenants)]
+    [UnitOfWork(IsDisabled = true)]
+    public virtual Task ReactivateAsync(ReactivateDoctorInput input)
+    {
+        return _activationManager.ReactivateAsync(input.DoctorId);
+    }
+
+    internal static ClinicStage GetStage(Subscription subscription, DateOnly today)
+    {
+        if (subscription == null)
+        {
+            return ClinicStage.WaitingForPayment;
+        }
+
+        return subscription.PeriodEnd == null ? ClinicStage.WaitingForApproval
+            : subscription.AllowsBooking(today) ? ClinicStage.Active
+            : ClinicStage.Expired;
+    }
+}

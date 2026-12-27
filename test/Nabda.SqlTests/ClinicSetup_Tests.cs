@@ -13,6 +13,7 @@ using Nabda.MultiTenancy;
 using Nabda.Scheduling;
 using Nabda.Services;
 using Nabda.Specialties;
+using Nabda.Subscriptions;
 using Shouldly;
 using System;
 using System.Collections.Generic;
@@ -114,17 +115,13 @@ public class ClinicSetup_Tests : NabdaSqlTestBase
         {
             var unitOfWork = Resolve<IUnitOfWorkManager>().Current;
             using (unitOfWork.SetTenantId(tenantId))
-            using (unitOfWork.EnableFilter(NabdaDataFilters.AssignOwnerToClinic))
             {
                 var context = await ContextAsync();
-                var rows = await OwnedRowsAsync(context, owner.DoctorId);
-                foreach (var row in rows.SelectMany(t => t.Value))
-                {
-                    row.TenantId = tenantId;
-                }
-
+                (await context.Doctors.SingleAsync(d => d.Id == owner.DoctorId)).TenantId = tenantId;
                 await unitOfWork.SaveChangesAsync();
-                return rows.ToDictionary(t => t.Key, t => t.Value.Count);
+                await Resolve<IOwnedRowsMover>().MoveToCurrentTenantAsync(owner.DoctorId);
+
+                return (await OwnedRowsAsync(context, owner.DoctorId)).ToDictionary(t => t.Key, t => t.Value.Count);
             }
         });
 

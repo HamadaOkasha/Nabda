@@ -1,9 +1,12 @@
+using Abp.Domain.Uow;
 using Abp.EntityFrameworkCore;
 using Nabda.EntityFrameworkCore;
+using Nabda.Locking;
 using Shouldly;
 using System;
 using System.Collections.Concurrent;
 using System.Threading.Tasks;
+using System.Transactions;
 using Xunit;
 
 namespace Nabda.SqlTests;
@@ -13,11 +16,13 @@ public class AppLock_Tests : NabdaSqlTestBase
     private static readonly TimeSpan Deadline = TimeSpan.FromSeconds(30);
 
     private readonly IDbContextProvider<NabdaDbContext> _dbContextProvider;
+    private readonly IAppLock _appLock;
 
     public AppLock_Tests(SqlTestFixture fixture)
         : base(fixture)
     {
         _dbContextProvider = Resolve<IDbContextProvider<NabdaDbContext>>();
+        _appLock = Resolve<IAppLock>();
     }
 
     [Fact]
@@ -26,11 +31,10 @@ public class AppLock_Tests : NabdaSqlTestBase
         var name = Guid.NewGuid().ToString();
         var events = new ConcurrentQueue<string>();
         var firstHasLock = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-        var secondResult = 0;
 
         var first = Task.Run(() => InUnitOfWorkAsync(async () =>
         {
-            (await SqlAppLock.AcquireAsync(_dbContextProvider, name)).ShouldBe(SqlAppLock.Granted);
+            await _appLock.AcquireAsync(name);
             events.Enqueue("first enters");
             firstHasLock.SetResult();
 
@@ -49,13 +53,12 @@ public class AppLock_Tests : NabdaSqlTestBase
 
         var second = Task.Run(() => InUnitOfWorkAsync(async () =>
         {
-            secondResult = await SqlAppLock.AcquireAsync(_dbContextProvider, name);
+            await _appLock.AcquireAsync(name);
             events.Enqueue("second enters");
         }));
 
         await Task.WhenAll(first, second).WaitAsync(Deadline);
 
-        secondResult.ShouldBe(SqlAppLock.GrantedAfterWaiting);
         events.ShouldBe(new[] { "first enters", "first leaves", "second enters" });
     }
 
@@ -64,30 +67,42 @@ public class AppLock_Tests : NabdaSqlTestBase
     {
         await InUnitOfWorkAsync(async () =>
         {
-            (await SqlAppLock.AcquireAsync(_dbContextProvider, Guid.NewGuid().ToString()))
-                .ShouldBe(SqlAppLock.Granted);
+            await _appLock.AcquireAsync(Guid.NewGuid().ToString());
 
             // The first transaction is still open while the second one takes its lock.
-            var other = await InUnitOfWorkAsync(
-                () => SqlAppLock.AcquireAsync(_dbContextProvider, Guid.NewGuid().ToString()));
-
-            other.ShouldBe(SqlAppLock.Granted);
+            await InUnitOfWorkAsync(() => _appLock.AcquireAsync(Guid.NewGuid().ToString(), TimeSpan.FromSeconds(1)));
         });
     }
 
     [Fact]
-    public async Task Should_Return_Negative_Result_When_Lock_Is_Held()
+    public async Task Should_Throw_When_The_Wait_Times_Out()
     {
-        var name = Guid.NewGuid().ToString();
+        var rest = Guid.NewGuid().ToString();
+        var name = "Kind:" + rest;
 
         await InUnitOfWorkAsync(async () =>
         {
-            (await SqlAppLock.AcquireAsync(_dbContextProvider, name)).ShouldBe(SqlAppLock.Granted);
+            await _appLock.AcquireAsync(name);
 
-            var other = await InUnitOfWorkAsync(
-                () => SqlAppLock.AcquireAsync(_dbContextProvider, name, timeoutMilliseconds: 200));
+            var exception = await Should.ThrowAsync<TimeoutException>(
+                () => InUnitOfWorkAsync(() => _appLock.AcquireAsync(name, TimeSpan.FromMilliseconds(200))));
 
-            other.ShouldBe(SqlAppLock.TimedOut);
+            exception.Message.ShouldContain("'Kind'");
+            exception.Message.ShouldNotContain(rest);
         });
+    }
+
+    [Fact]
+    public async Task Should_Require_A_Transaction()
+    {
+        await Should.ThrowAsync<InvalidOperationException>(() => _appLock.AcquireAsync("no unit of work"));
+
+        using var unitOfWork = Resolve<IUnitOfWorkManager>().Begin(new UnitOfWorkOptions
+        {
+            Scope = TransactionScopeOption.RequiresNew,
+            IsTransactional = false
+        });
+
+        await Should.ThrowAsync<InvalidOperationException>(() => _appLock.AcquireAsync("no transaction"));
     }
 }

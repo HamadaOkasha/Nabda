@@ -25,11 +25,12 @@
     <text name="SavedSuccessfully" value="تم الحفظ بنجاح" />
     <text name="CreateNewTenant" value="إضافة طبيب جديد" />
     <text name="AdminEmailAddress" value="البريد الإلكتروني لمسؤول حساب الطبيب" />
+    <text name="AdminPhoneNumber" value="رقم موبايل المسؤول" />
+    <text name="AdminPhoneNumberHint" value="رقم موبايل مصري، مثل 01012345678" />
     <text name="AdminPassword" value="كلمة مرور المسؤول" />
     <text name="Save" value="حفظ" />
     <text name="Cancel" value="إلغاء" />
     <text name="Logout" value="تسجيل الخروج" />
-    <text name="DatabaseConnectionString" value="نص الاتصال بقاعدة البيانات" />
     <text name="Users" value="المستخدمون" />
     <text name="IsActive" value="مفعّل" />
     <text name="FullName" value="الاسم الكامل" />
@@ -111,5 +112,68 @@
     <text name="InvalidSorting" value="لا يمكن ترتيب القائمة بهذه الطريقة" />
     <text name="Loading" value="جارٍ التحميل..." />
     <text name="LoadFailed" value="تعذّر التحميل. تحقق من اتصالك بالإنترنت وحاول مرة أخرى." />
+    <text name="OtpMessage" value="رمز نبضة: {0}. لا تشاركه مع أحد." />
+    <text name="FileIsEmpty" value="الملف فارغ." />
+    <text name="FileIsTooLarge{0}" value="حجم الملف أكبر من {0} ميجابايت." />
+    <text name="FileTypeNotAllowed" value="نوع الملف غير مقبول. ارفع صورة JPG أو PNG، أو ملف PDF حيث تُقبل المستندات." />
+    <text name="Platform.Dashboard" value="لوحة تحكم المنصة" />
+    <text name="Platform.Doctors" value="إدارة الأطباء" />
+    <text name="Platform.Doctors.ReviewLicense" value="مراجعة تراخيص الأطباء" />
+    <text name="Platform.Doctors.Approve" value="اعتماد الأطباء" />
+    <text name="Platform.Doctors.Hide" value="إخفاء الأطباء" />
+    <text name="Platform.Tenants" value="إدارة العيادات" />
+    <text name="Platform.Plans" value="إدارة الباقات" />
+    <text name="Platform.Payments" value="عرض مدفوعات المنصة" />
+    <text name="Platform.Payments.Confirm" value="تأكيد مدفوعات المنصة" />
+    <text name="Platform.Refunds" value="إدارة مبالغ المنصة المستردة" />
+    <text name="Platform.Specialties" value="إدارة التخصصات" />
+    <text name="Platform.Geography" value="إدارة المناطق الجغرافية" />
+    <text name="Platform.Reports" value="تقارير المنصة" />
+    <text name="Platform.AuditLogs" value="عرض سجلات التدقيق" />
+    <text name="Platform.Settings" value="إعدادات المنصة" />
+    <text name="Platform.NotificationTemplates" value="إدارة قوالب الإشعارات" />
+    <text name="Clinic.Settings" value="إعدادات العيادة" />
+    <text name="Clinic.Branches" value="إدارة الفروع" />
+    <text name="Clinic.Services" value="إدارة الخدمات" />
+    <text name="Clinic.Schedule" value="إدارة مواعيد العمل" />
+    <text name="Clinic.Staff" value="إدارة الموظفين" />
+    <text name="Clinic.Subscription" value="إدارة الاشتراك" />
+    <text name="Clinic.Reports" value="تقارير العيادة" />
+    <text name="Clinic.Payments.Refund" value="رد مدفوعات المرضى" />
+    <text name="Clinic.Appointments.View" value="عرض المواعيد" />
+    <text name="Clinic.Appointments.Create" value="إضافة المواعيد" />
+    <text name="Clinic.Appointments.Edit" value="تعديل المواعيد" />
+    <text name="Clinic.Appointments.Confirm" value="تأكيد المواعيد" />
+    <text name="Clinic.Appointments.Cancel" value="إلغاء المواعيد" />
+    <text name="Clinic.Patients.View" value="عرض المرضى" />
+    <text name="Clinic.Payments.View" value="عرض مدفوعات المرضى" />
+    <text name="Clinic.Payments.Verify" value="التحقق من مدفوعات المرضى" />
+    <text name="Clinic.Queue" value="إدارة قائمة الانتظار" />
+    <text name="LoginFailedOrLocked" value="البيانات غير صحيحة، أو الحساب مقفل مؤقتاً." />
+    <text name="InvalidPhoneNumber" value="أدخل رقم موبايل مصري صحيح." />
+    <text name="NameRequired" value="الاسم مطلوب." />
+    <text name="SpecialtyNameAlreadyExists" value="يوجد تخصص بهذا الاسم." />
+    <text name="SpecialtyInUse" value="هذا التخصص مستخدم. يمكنك إيقافه بدلاً من حذفه." />
+    <text name="GeoUnitParentInvalid" value="مستوى الوحدة الأعلى غير صحيح." />
+    <text name="GeoUnitNameAlreadyExists" value="توجد وحدة بهذا الاسم في نفس المكان." />
+    <text name="GeoUnitHasChildren" value="هذه الوحدة تحتوي على وحدات تابعة. يمكنك إيقافها بدلاً من حذفها." />
+    <text name="GeoUnitInUse" value="هذه الوحدة مستخدمة. يمكنك إيقافها بدلاً من حذفها." />
+    <text name="PasswordResetUnavailable" value="استعادة كلمة المرور غير متاحة حالياً." />
+    <text name="OtpLimitReached" value="تم طلب رموز كثيرة. حاول مرة أخرى لاحقاً." />
+    <text name="PasswordResetCodeRejected" value="الرمز غير صحيح أو انتهت صلاحيته." />
+    <text name="PasswordResetExpired" value="انتهت صلاحية الطلب. اطلب رمزاً جديداً." />
+    <text name="PasswordChangedMessage" value="تم تغيير كلمة مرور حسابك في نبضة. إذا لم تكن أنت، تواصل مع الدعم." />
+    <text name="PublicProductName" value="نبضة" />
+    <text name="PublicLanguageName" value="العربية" />
+    <text name="PublicSkipToContent" value="انتقل إلى المحتوى" />
+    <text name="PublicHomeTitle" value="مواعيد الأطباء" />
+    <text name="PublicHomeSentence" value="نبضة خدمة قيد الإنشاء لمساعدة المرضى على حجز مواعيدهم مع الطبيب ومساعدة الطبيب على تنظيمها." />
+    <text name="PublicHomeLink" value="العودة إلى الصفحة الرئيسية" />
+    <text name="PublicNotFoundTitle" value="الصفحة غير موجودة" />
+    <text name="PublicNotFoundText" value="لا توجد صفحة بهذا العنوان." />
+    <text name="PublicTooManyRequestsTitle" value="طلبات كثيرة" />
+    <text name="PublicTooManyRequestsText" value="يرجى الانتظار قليلاً ثم المحاولة مرة أخرى." />
+    <text name="PublicErrorTitle" value="حدث خطأ" />
+    <text name="PublicErrorText" value="تعذر عرض الصفحة. يرجى المحاولة لاحقاً." />
   </texts>
 </localizationDictionary>

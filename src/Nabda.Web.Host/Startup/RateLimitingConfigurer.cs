@@ -4,11 +4,10 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Nabda.Web;
 using System;
 using System.Globalization;
 using System.Linq;
-using System.Net;
-using System.Net.Sockets;
 using System.Threading;
 using System.Threading.RateLimiting;
 using System.Threading.Tasks;
@@ -30,8 +29,11 @@ namespace Nabda.Web.Host.Startup
             {
                 // Path groups come first, so a request they reject does not use up the global limit.
                 // To limit another part of the API, add a line here and its RateLimiting settings.
-                CreatePathLimiter(configuration, "TokenAuth", "/api/TokenAuth"),
-                CreatePathLimiter(configuration, "ChangePassword", "/api/services/app/Profile/ChangePassword"),
+                // Refresh and Logout need the cookie, and everyone in a clinic shares one IP, so they have their own limit
+                CreatePathLimiter(configuration, "Refresh", path => IsSessionPath(path)),
+                CreatePathLimiter(configuration, "TokenAuth", path => path.StartsWithSegments("/api/TokenAuth") && !IsSessionPath(path)),
+                CreatePathLimiter(configuration, "PasswordReset", path => path.StartsWithSegments("/api/PasswordReset")),
+                CreatePathLimiter(configuration, "ChangePassword", path => path.StartsWithSegments("/api/services/app/Profile/ChangePassword")),
                 CreateGlobalLimiter(configuration)
             };
 
@@ -53,12 +55,23 @@ namespace Nabda.Web.Host.Startup
                     : RateLimitPartition.GetFixedWindowLimiter(GetUserOrIp(context), _ => limit));
         }
 
-        private static PartitionedRateLimiter<HttpContext> CreatePathLimiter(IConfiguration configuration, string group, string path)
+        private static bool IsSessionPath(PathString path)
+        {
+            return path.StartsWithSegments("/api/TokenAuth/Refresh") || path.StartsWithSegments("/api/TokenAuth/Logout");
+        }
+
+        private static PartitionedRateLimiter<HttpContext> CreatePathLimiter(IConfiguration configuration, string group, Func<PathString, bool> applies)
+        {
+            return CreateIpLimiter(configuration, group, context => applies(context.Request.Path));
+        }
+
+        /// <summary>A limit per client IP, read from RateLimiting:{group}.</summary>
+        internal static PartitionedRateLimiter<HttpContext> CreateIpLimiter(IConfiguration configuration, string group, Func<HttpContext, bool> applies)
         {
             var limit = GetLimit(configuration, group);
 
             return PartitionedRateLimiter.Create<HttpContext, string>(context =>
-                context.Request.Path.StartsWithSegments(path)
+                applies(context)
                     ? RateLimitPartition.GetFixedWindowLimiter(GetIp(context), _ => limit)
                     : RateLimitPartition.GetNoLimiter(""));
         }
@@ -100,29 +113,10 @@ namespace Nabda.Web.Host.Startup
 
         private static string GetIp(HttpContext context)
         {
-            var address = context.Connection.RemoteIpAddress;
-            if (address == null)
-            {
-                return "unknown";
-            }
-
-            if (address.IsIPv4MappedToIPv6)
-            {
-                return address.MapToIPv4().ToString();
-            }
-
-            if (address.AddressFamily != AddressFamily.InterNetworkV6)
-            {
-                return address.ToString();
-            }
-
-            // One client usually holds a whole /64, so the last 64 bits are ignored
-            var bytes = address.GetAddressBytes();
-            Array.Clear(bytes, 8, 8);
-            return new IPAddress(bytes) + "/64";
+            return ClientAddresses.GetKey(context.Connection.RemoteIpAddress);
         }
 
-        private static ValueTask OnRejected(OnRejectedContext context, CancellationToken cancellationToken)
+        internal static ValueTask OnRejected(OnRejectedContext context, CancellationToken cancellationToken)
         {
             if (context.Lease.TryGetMetadata(MetadataName.RetryAfter, out var retryAfter))
             {

@@ -172,9 +172,8 @@ export class AppInitializer {
                     moment.updateLocale('ar', { postformat: (text: string) => text });
                     moment.locale(language);
 
-                    if (abp.clock.provider.supportsMultipleTimezone) {
-                        moment.tz.setDefault(abp.timing.timeZoneInfo.iana.timeZoneId);
-                    }
+                    // The server sends UTC. Everyone sees Egypt time, whatever the device is set to
+                    moment.tz.setDefault(AppConsts.timeZone);
 
                     callback();
                 },

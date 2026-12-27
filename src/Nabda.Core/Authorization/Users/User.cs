@@ -7,6 +7,8 @@ namespace Nabda.Authorization.Users;
 
 public class User : AbpUser<User>
 {
+    public UserType UserType { get; set; }
+
     public static string CreateRandomPassword()
     {
         return Guid.NewGuid().ToString("N").Truncate(16);
@@ -17,6 +19,7 @@ public class User : AbpUser<User>
         var user = new User
         {
             TenantId = tenantId,
+            UserType = UserType.Doctor,
             UserName = AdminUserName,
             Name = AdminUserName,
             Surname = AdminUserName,

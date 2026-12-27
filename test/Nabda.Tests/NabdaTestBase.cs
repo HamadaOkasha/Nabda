@@ -1,5 +1,6 @@
 ﻿using Abp;
 using Abp.Authorization.Users;
+using Abp.Domain.Uow;
 using Abp.Events.Bus;
 using Abp.Events.Bus.Entities;
 using Abp.MultiTenancy;
@@ -11,6 +12,7 @@ using Nabda.EntityFrameworkCore.Seed.Host;
 using Nabda.EntityFrameworkCore.Seed.Tenants;
 using Nabda.MultiTenancy;
 using Microsoft.EntityFrameworkCore;
+using Shouldly;
 using System;
 using System.Linq;
 using System.Threading.Tasks;
@@ -136,6 +138,41 @@ public abstract class NabdaTestBase : AbpIntegratedTestBase<NabdaTestModule>
     }
 
     #endregion
+
+    /// <summary>
+    /// Creates a user in the default tenant, with <see cref="TestAdminPassword"/> and the given roles.
+    /// </summary>
+    protected async Task<User> CreateTenantUserAsync(string userName, params string[] roleNames)
+    {
+        var userManager = Resolve<UserManager>();
+        var unitOfWorkManager = Resolve<IUnitOfWorkManager>();
+
+        using var unitOfWork = unitOfWorkManager.Begin();
+        using var tenant = unitOfWorkManager.Current.SetTenantId(1);
+
+        var user = new User
+        {
+            TenantId = 1,
+            UserName = userName,
+            Name = userName,
+            Surname = userName,
+            EmailAddress = userName + "@example.com",
+            IsActive = true
+        };
+        user.SetNormalizedNames();
+
+        await userManager.InitializeOptionsAsync(1);
+        (await userManager.CreateAsync(user, TestAdminPassword)).Succeeded.ShouldBeTrue();
+        await unitOfWorkManager.Current.SaveChangesAsync();
+
+        foreach (var roleName in roleNames)
+        {
+            (await userManager.AddToRoleAsync(user, roleName)).Succeeded.ShouldBeTrue();
+        }
+
+        await unitOfWork.CompleteAsync();
+        return user;
+    }
 
     #region Login
 

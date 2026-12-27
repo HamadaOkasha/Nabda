@@ -1,17 +1,18 @@
 # Nabda: Open Decisions
 
-**Last updated:** 26 December 2026
+**Last updated:** 27 December 2026
 
 Questions the product owner will answer later. Until then, development uses the choice under "For now". When one is decided, move it to the table at the end with the date.
 
-## 1. SMS provider
+## 1. WhatsApp and SMS providers
 
 | | |
 |---|---|
-| **Question** | Which SMS company will send booking and verification messages in Egypt? |
-| **For now** | A fake sender for development. No real SMS is sent |
-| **Needed before** | The first test with real phones. Ask early: registering a sender name with the provider can take time |
-| **To compare** | Price per message, delivery to all four networks, Arabic text, sender name registration, delivery reports |
+| **Question** | Do we connect to WhatsApp directly through Meta or through a provider? Which SMS company in Egypt is the backup? |
+| **Decided** | WhatsApp first, SMS as the backup |
+| **For now** | A fake sender for development. No real message is sent |
+| **Needed before** | The first test with real phones. Ask early: the WhatsApp account, its message templates and the SMS sender name all need approval |
+| **To compare** | Monthly fees as well as the price per message, delivery to all four networks, Arabic text, sender name registration, delivery reports. Long Arabic texts count as several SMS |
 | **Cost of changing later** | Small. One new class and its settings |
 
 ## 2. Login of doctors and receptionists (clinic login)
@@ -61,12 +62,12 @@ Questions the product owner will answer later. Until then, development uses the 
 | **Needed before** | Any real patient data is stored |
 | **Who answers** | The legal adviser |
 
-## 7. GitHub plan
+## 7. GitHub repository
 
 | | |
 |---|---|
-| **Question** | Pay for a GitHub plan that can block merging when a check fails? |
-| **For now** | Free plan. Checks run and show failures on a private repository, but do not block a merge |
+| **Question** | Should the repository stay public? Everyone can read the code and the business plan, and the MIT licence lets them use the code. If it becomes private, do we pay for a GitHub plan that can block merging when a check fails? |
+| **For now** | Public, on the free plan. Changes are merged only when all checks pass. Blocking other merges can be turned on for free while it is public (see the README) |
 | **Needed before** | A second developer joins |
 
 ## 8. Doctor registration
@@ -82,16 +83,64 @@ These come from the plan for phase 4. Each needs an answer before doctors can re
 | How long are documents of unfinished applications kept? | Nothing is deleted |
 | Who writes the data processing agreement? Must doctors accept it again when it changes? | A placeholder text. Doctors accept again only at their next publish request |
 
-## 9. Limits on SMS cost
+## 9. Limits on message cost
 
 | | |
 |---|---|
-| **Question** | What is the most we may spend on SMS in a day? May we show an "I am not a robot" check? |
-| **For now** | At most 300 verification messages an hour on the whole platform, with a warning at half. No robot check |
+| **Question** | What is the most we may spend on messages in a day? May we show an "I am not a robot" check, and from which service? One is recommended before public booking opens |
+| **For now** | At most 300 verification messages an hour and 2,000 a day on the whole platform, and 10 a day for each phone, with a warning at half of the hourly limit. Outside development, no code is sent to an anonymous visitor until a robot check service is set up |
 | **Needed before** | Launch |
+
+## 10. Monthly message allowance
+
+| | |
+|---|---|
+| **Question** | How many messages does each plan include, and what happens when a clinic uses them all? |
+| **For now** | The clinic is warned at 80%. After the limit, reminders stop. Codes and confirmations are still sent, so booking keeps working |
+| **Needed before** | Subscription prices are set |
+| **Cost of changing later** | Small. The number is a feature value of the plan |
+
+## 11. Subscription prices
+
+| | |
+|---|---|
+| **Question** | What does each plan cost per month? Is the trial free, and for how long? |
+| **For now** | Not set. Ask 5 to 10 doctors what they pay today |
+| **Needed before** | The first trial doctor is activated |
+
+## 12. Scheduling
+
+These come from the plan for phases 5 to 7. The code uses the choice under "For now".
+
+| Question | For now |
+|---|---|
+| Which places in a session are kept for the clinic itself? | The last ones. A long gap after an online booking may still reach into the next session's reserved place |
+| Is travel time needed between two branches on the same day? | No |
+| How early must a patient book, and how far ahead? | At least 60 minutes before, up to 30 days ahead |
+| May reception add a patient to a full session? | No |
+| May the same service cost more in one branch than in another? | No |
+| May a patient book a date after the doctor's licence expires? | Yes, if the licence is valid on the day they book |
+| A Thursday session runs until 02:00 and the doctor takes Friday off. Is the part after midnight cancelled? | No. Leave without times cancels the sessions that start on those days |
+| Leave covers part of a session with a fixed number of patients. Does the number go down? | No. The doctor changes it |
+
+## 13. Plans and payments
+
+These come from the plan for phases 8 and 9. None is needed for the trial.
+
+| Question | For now |
+|---|---|
+| Does booking continue while a renewal receipt, sent before expiry, waits for review? | No |
+| What does an upgrade in the middle of a month cost? | The full price difference, with the same end date |
+| May a doctor who was finally rejected apply again? | Only through platform staff |
+| May a doctor leave with a refund before approval? | Platform staff decide |
+| Must different people confirm payments and approve doctors? | No, but both names are recorded |
 
 ## Decided
 
 | Date | Decision |
 |---|---|
-| | |
+| 27 December 2026 | Verification codes and other messages go by WhatsApp first, with SMS as the backup |
+| 27 December 2026 | A trial release for 3 to 5 doctors comes before the rest of Release 1. See section 9 of the development plan |
+| 27 December 2026 | The public site must support SEO. It is built with Razor Pages in `Nabda.Web.Host`, separate from the Angular portal |
+| 27 December 2026 | Arabic and English are the only languages |
+| 27 December 2026 | Users see the word "doctor" instead of "tenant", in both languages |

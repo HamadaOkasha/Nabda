@@ -1,0 +1,6 @@
+@page "/site-error/{code:int}"
+@model Nabda.Web.Host.Pages.ErrorModel
+
+<h1>@Model.Title</h1>
+<p>@Model.Description</p>
+<p><a class="action" href="/@Model.Language">@Model.L("PublicHomeLink")</a></p>

@@ -2,7 +2,7 @@ import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { AbpValidationSummaryComponent } from '../components/validation/abp-validation.summary.component';
 import { EqualValidator } from '../directives/equal-validator.directive';
 import { ValidSubmitDirective } from './valid-submit.directive';
-import { EmailFormatValidator, MaxCharsValidator, NotBlankValidator } from './validators';
+import { EmailFormatValidator, MaxCharsValidator, NotBlankValidator, PhoneFormatValidator } from './validators';
 
 // Exported too, or the compiler cannot import them through the @shared alias
 export {
@@ -10,6 +10,7 @@ export {
     NotBlankValidator,
     MaxCharsValidator,
     EmailFormatValidator,
+    PhoneFormatValidator,
     EqualValidator,
     AbpValidationSummaryComponent,
 };
@@ -22,6 +23,7 @@ export const FORM_IMPORTS = [
     NotBlankValidator,
     MaxCharsValidator,
     EmailFormatValidator,
+    PhoneFormatValidator,
     EqualValidator,
     AbpValidationSummaryComponent,
 ] as const;

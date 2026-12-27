@@ -47,6 +47,10 @@ export class AbpValidationSummaryComponent extends AppComponentBase implements O
             localizationKey: 'InvalidEmailAddress',
         },
         {
+            name: 'phone',
+            localizationKey: 'InvalidPhoneNumber',
+        },
+        {
             name: 'pattern',
             localizationKey: 'InvalidPattern',
             propertyKey: 'requiredPattern',

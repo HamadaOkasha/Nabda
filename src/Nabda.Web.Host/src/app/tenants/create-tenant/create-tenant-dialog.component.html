@@ -43,25 +43,6 @@
                 <abp-validation-summary [control]="nameModel" [controlEl]="nameEl"></abp-validation-summary>
             </div>
         </div>
-        <div class="form-group row">
-            <label class="col-md-3 col-form-label" for="connectionString">
-                {{ 'DatabaseConnectionString' | localize }}
-            </label>
-            <div class="col-md-9">
-                <input
-                    type="text"
-                    class="form-control"
-                    name="connectionString"
-                    id="connectionString"
-                    maxChars="1024"
-                    [(ngModel)]="tenant.connectionString"
-                    #connectionStringModel="ngModel"
-                    #connectionStringEl />
-                <abp-validation-summary
-                    [control]="connectionStringModel"
-                    [controlEl]="connectionStringEl"></abp-validation-summary>
-            </div>
-        </div>
         <div class="form-group row required">
             <label class="col-md-3 col-form-label" for="adminEmailAddress">
                 {{ 'AdminEmailAddress' | localize }}
@@ -81,6 +62,32 @@
                 <abp-validation-summary
                     [control]="adminEmailAddressModel"
                     [controlEl]="adminEmailAddressEl"></abp-validation-summary>
+            </div>
+        </div>
+        <div class="form-group row required">
+            <label class="col-md-3 col-form-label" for="adminPhoneNumber">
+                {{ 'AdminPhoneNumber' | localize }}
+            </label>
+            <div class="col-md-9">
+                <input
+                    type="tel"
+                    class="form-control"
+                    name="adminPhoneNumber"
+                    id="adminPhoneNumber"
+                    autocomplete="off"
+                    phoneFormat
+                    maxChars="32"
+                    required
+                    aria-describedby="adminPhoneNumberHint"
+                    [(ngModel)]="tenant.adminPhoneNumber"
+                    #adminPhoneNumberModel="ngModel"
+                    #adminPhoneNumberEl />
+                <abp-validation-summary
+                    [control]="adminPhoneNumberModel"
+                    [controlEl]="adminPhoneNumberEl"></abp-validation-summary>
+                <small id="adminPhoneNumberHint" class="form-text text-muted">{{
+                    'AdminPhoneNumberHint' | localize
+                }}</small>
             </div>
         </div>
         <div class="form-group row required">

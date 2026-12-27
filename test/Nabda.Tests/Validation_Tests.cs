@@ -17,6 +17,7 @@ public class Validation_Tests : NabdaTestBase
 
     public Validation_Tests()
     {
+        LoginAsHostAdmin();
         _userAppService = Resolve<IUserAppService>();
     }
 

@@ -1,12 +1,22 @@
+﻿using Abp.Auditing;
 using Abp.Configuration.Startup;
 using Abp.Dependency;
+using Abp.EntityFrameworkCore.Configuration;
 using Abp.Modules;
 using Abp.Net.Mail;
 using Abp.Zero.Configuration;
+using Castle.Core.Logging;
+using Castle.MicroKernel.Registration;
 using Castle.Windsor.MsDependencyInjection;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.Extensions.DependencyInjection;
 using Nabda.EntityFrameworkCore;
 using Nabda.Identity;
+using Nabda.Tests.Isolation;
+using Nabda.Notifications;
+using Nabda.Otp;
+using Nabda.Outbox;
 using System.Transactions;
 
 namespace Nabda.SqlTests;
@@ -20,12 +30,26 @@ public class NabdaSqlTestModule : AbpModule
     public NabdaSqlTestModule(NabdaEntityFrameworkModule entityFrameworkModule)
     {
         entityFrameworkModule.SkipDbSeed = true;
+        entityFrameworkModule.SkipDbContextRegistration = true; // Registered below, with the test-only entities
     }
 
     public override void PreInitialize()
     {
         Configuration.DefaultNameOrConnectionString = IocManager.Resolve<SqlTestDatabase>().ConnectionString;
-        Configuration.UnitOfWork.IsolationLevel = IsolationLevel.ReadCommitted;
+
+        Configuration.Modules.AbpEfCore().AddDbContext<NabdaDbContext>(options =>
+        {
+            if (options.ExistingConnection != null)
+            {
+                NabdaDbContextConfigurer.Configure(options.DbContextOptions, options.ExistingConnection);
+            }
+            else
+            {
+                NabdaDbContextConfigurer.Configure(options.DbContextOptions, options.ConnectionString);
+            }
+
+            options.DbContextOptions.ReplaceService<IModelCustomizer, SampleModelCustomizer>();
+        });
 
         Configuration.BackgroundJobs.IsJobExecutionEnabled = false;
 
@@ -33,10 +57,24 @@ public class NabdaSqlTestModule : AbpModule
         Configuration.Modules.Zero().LanguageManagement.EnableDbLocalization();
 
         Configuration.ReplaceService<IEmailSender, NullEmailSender>(DependencyLifeStyle.Transient);
+        Configuration.ReplaceService<IOutboxAlert, RecordingOutboxAlert>(DependencyLifeStyle.Singleton);
+        Configuration.ReplaceService<IOtpAlert, RecordingOtpAlert>(DependencyLifeStyle.Singleton);
+        Configuration.ReplaceService<IClientInfoProvider, TestClientInfoProvider>(DependencyLifeStyle.Singleton);
+
+        IocManager.IocContainer.Register(
+            Component.For<ILogger>().Instance(new RecordingLogger()),
+            Component.For<NotificationSettings>().Instance(new NotificationSettings
+            {
+                IsDevelopment = true,
+                SmsProvider = "Scripted"
+            }));
     }
 
     public override void Initialize()
     {
+        // The outbox handler and its script
+        IocManager.RegisterAssemblyByConvention(typeof(NabdaSqlTestModule).Assembly);
+
         var services = new ServiceCollection();
         IdentityRegistrar.Register(services);
         WindsorRegistrationHelper.CreateServiceProvider(IocManager.IocContainer, services);

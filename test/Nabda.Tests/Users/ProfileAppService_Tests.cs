@@ -24,15 +24,7 @@ public class ProfileAppService_Tests : NabdaTestBase
     [Fact]
     public async Task User_Without_Permissions_Should_Change_Own_Password_And_Language()
     {
-        await Resolve<IUserAppService>().CreateAsync(new CreateUserDto
-        {
-            EmailAddress = "plain@example.com",
-            IsActive = true,
-            Name = "Plain",
-            Surname = "User",
-            Password = TestAdminPassword,
-            UserName = "plain.user"
-        });
+        await CreateTenantUserAsync("plain.user");
         LoginAsTenant("Default", "plain.user");
         var oldHash = (await GetCurrentUserAsync()).Password;
 

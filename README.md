@@ -46,7 +46,7 @@ You need the .NET 10 SDK, SQL Server, the EF Core tools (`dotnet tool install --
    npm start
    ```
 
-Seeding creates an `admin` user for the host and another for the `Default` tenant, both with the password from `App:InitialAdminPassword`. Change it after the first sign-in. The admin of a tenant created later gets the `adminPassword` sent with that request.
+Seeding creates an admin user for the host and another for the `Default` tenant (`admin`), both with the password from `App:InitialAdminPassword`. Set `App:InitialAdminUserName` (`App__InitialAdminUserName`) before the first start to name the host admin something that cannot be guessed; without it the name is `admin` and a warning is logged. It does not rename an existing account. Change it after the first sign-in. The admin of a tenant created later gets the `adminPassword` sent with that request.
 
 User secrets and `appsettings.Development.json` are read only in the `Development` environment. In other environments, set these environment variables:
 
@@ -63,20 +63,28 @@ Run the tests, which use an in-memory database:
 dotnet test test/Nabda.Tests/Nabda.Tests.csproj
 ```
 
+`test/Nabda.Tests/Architecture` guards rules over the whole code. It fails when a service or controller does not declare who may call it, when an entity has no data type (`IClinicData`, `IHasOwnerDoctor` or `[PlatformData]`), or when code bypasses data isolation or reads the system clock outside the allowlist in `SourceCode_Tests`.
+
 Tests that need real locks, indexes or SQL are in `test/Nabda.SqlTests`. They create a temporary `NabdaTests_*` database on LocalDB and drop it afterwards. To use another server, set `NABDA_TEST_SQL` to a connection string without a database.
 
 ```bash
 dotnet test test/Nabda.SqlTests/Nabda.SqlTests.csproj
 ```
 
+Tests that start the whole API are in `test/Nabda.Api.Tests`, with the same database rules. They have their own project, and so their own process, because ABP keeps static state and the API reads its settings from environment variables.
+
+```bash
+dotnet test test/Nabda.Api.Tests/Nabda.Api.Tests.csproj
+```
+
 ## CI
 
-`.github/workflows/ci.yml` runs on every pull request and on pushes to `main`.
+`.github/workflows/ci.yml` runs on every pull request and on pushes to `main` and to `phase-*` branches.
 
 | Check | Fails when |
 | --- | --- |
 | `Backend build and tests` | The solution does not build, or `Nabda.Tests` or `Nabda.Web.Host.Tests` fail |
-| `SQL Server tests` | `Nabda.SqlTests` fail against SQL Server 2022 |
+| `SQL Server tests` | `Nabda.SqlTests` or `Nabda.Api.Tests` fail against SQL Server 2022 |
 | `Client lint and build` | The lock file is out of date, lint reports an error, or the production build fails |
 | `Dependency audit` | A NuGet package (also transitive) or a runtime client package has a high or critical advisory. Accepted NuGet risks are listed in `Directory.Build.props` |
 | `Docker images` | The compose file is invalid, or an image does not build. Nothing is pushed |
@@ -88,7 +96,7 @@ A failing check blocks a merge only after this is set up in GitHub. Do it after 
 3. Turn on **Require status checks to pass**, add the five checks above, and turn on **Require branches to be up to date before merging**.
 4. Turn on **Block force pushes** and **Restrict deletions**.
 
-GitHub does not enforce rulesets on private repositories of free accounts and organizations.
+This works while the repository is public. On a free plan, GitHub does not enforce rulesets on private repositories.
 
 ## Health checks, HTTPS and rate limits
 
@@ -103,11 +111,46 @@ These settings are in `src/Nabda.Web.Host/appsettings.json`. Override them with 
 | `App:KnownProxies` | empty | Comma separated IP addresses of reverse proxies. Their `X-Forwarded-For` and `X-Forwarded-Proto` headers are trusted; all others are ignored. |
 | `RateLimiting:Global` | 300 per 60 s | Requests per signed-in user, or per client IP for anonymous callers. |
 | `RateLimiting:TokenAuth` | 10 per 60 s | Requests to `/api/TokenAuth` per client IP. |
+| `RateLimiting:PasswordReset` | 10 per 60 s | Requests to `/api/PasswordReset` per client IP. |
 | `RateLimiting:ChangePassword` | 10 per 60 s | Requests to `/api/services/app/Profile/ChangePassword` per client IP. |
 
 For the IP limits, an IPv6 client is its /64 prefix. Behind a proxy that terminates TLS, set `App:KnownProxies`. Without it, requests are redirected in a loop, and all callers share the proxy's IP limit.
 
 Each `RateLimiting` group has a `PermitLimit` and a `WindowSeconds`. A request over a limit gets status 429 with a `Retry-After` header. To add a group, add it in `RateLimitingConfigurer` and in the settings. Limits are counted in memory, so each instance of the API counts its own.
+
+## Public site
+
+The pages patients and search engines see are ASP.NET Core Razor Pages in `src/Nabda.Web.Host/Pages`, served by the API's own process, without Node.js. Arabic is under `/ar` and English under `/en`; `/` redirects to `/ar`.
+
+`PublicSiteConfigurer` gives public requests a pipeline of their own, so that its headers, caching, limits and error pages do not reach the portal or the API, and no login is read there. A request is public when its path starts with `/ar`, `/en` or `/public`, is `/robots.txt`, or has no file extension and belongs to nothing else. An unknown public address is therefore a real 404, not the Angular client. **A new top-level path of the portal or the API (a client route, a mapped endpoint) must be added to `OtherPaths` there**; controllers are found by themselves. The client answers at `/app` and `/account`, not at `/`.
+
+**Adding a page.** Put it under `Pages/`, without a language in its `@page` route: it is served under both languages. Derive its model from `PublicPageModel`, which gives the layout its title, description, canonical link and links between the languages. A page gets its data from application services and holds no business rules. Its texts go in both XML files in `Nabda.Core/Localization/SourceFiles`. The language comes from the address only, never from a cookie or the browser.
+
+**Design.** Phones first, with logical CSS properties in `wwwroot/public/site.css`. Touch targets are at least 44px high, form text at least 16px, and nothing depends on hover. The `Content-Security-Policy` allows no script at all, so there are no scripts, inline styles or external fonts.
+
+**Indexing.** Only the `Production` environment may be indexed. In every other one, public responses have `X-Robots-Tag: noindex` and `robots.txt` disallows everything. `ASPNETCORE_ENVIRONMENT` is `Production` when it is not set, so set it on every test server.
+
+| Setting | Default | Meaning |
+| --- | --- | --- |
+| `App:ServerRootAddress` | `https://localhost:44144/` | Where visitors reach the site. Canonical links are built from it, so set it on every server. |
+| `RateLimiting:Pages` | 120 per 60 s | Public page requests per client IP, counted apart from the API's limits. Files are not counted. |
+
+## Outbox
+
+To do something outside the database after a change, such as sending a message, call `IOutbox.EnqueueAsync(eventType, payload)` in the same transaction as the change, and implement `IOutboxHandler` for that event type. The payload holds IDs only. A handler can get the same message twice, so it must use the message ID to avoid repeating its effect.
+
+The API processes the outbox in the background. Set `App:OutboxWorkerEnabled` to `false` to turn that off. Failed messages are retried with doubling delays, controlled by the `App.Outbox.*` settings in `AppSettingProvider`. After the last attempt, `FailedAt` is set and `IOutboxAlert` writes an error log.
+
+## Private files
+
+Uploaded documents, images and receipts are stored on the API server's disk, and their details in the `StoredFiles` table. **Back up the folder together with the database**: each is useless without the other. All instances of the API need the same folder.
+
+| Setting | Default | Meaning |
+| --- | --- | --- |
+| `FileStorage:RootPath` | In `Development`, `Nabda/Files` in the user's local application data. Otherwise none | Full path of the folder. The API does not start without it outside `Development`, or if it is inside the content folder or web root. |
+| `App.Files.MaxSizeBytes` (application setting, in the database) | 5242880 (5 MB) | The largest accepted file. |
+
+Only JPG, PNG and PDF are accepted (profile images: JPG or PNG), recognized by their content. There is no general upload endpoint: services call `StoredFileManager.SaveAsync`. Signed-in users download with `GET /api/files/{id}`, which is allowed only by the `IFileAccessPolicy` of the file's category, and is recorded in `SensitiveAccessLogs`. A category without a policy is closed; none has one yet.
 
 ## Docker
 
@@ -122,7 +165,40 @@ Set these variables, then run `docker compose up -d --build` in `docker/ng`. The
 | `NABDA_ENCRYPTION_PASSPHRASE` | Pass phrase for encrypted settings |
 | `NABDA_INITIAL_ADMIN_PASSWORD` | Password of the admin users that seeding creates |
 
-The API listens on port 8080 in its container and runs without root rights. The client reads the addresses in `docker/ng/appconfig.json`.
+The API listens on port 8080 in its container and runs without root rights. Uploaded files are kept in the `host-files` volume, at `FileStorage__RootPath`. The client reads the addresses in `docker/ng/appconfig.json`.
+
+## Notifications
+
+`NotificationManager` sends SMS and email, and keeps one `NotificationLogs` row per message with the masked recipient, the provider and the cost. For a message caused by a change, derive a handler from `NotificationOutboxHandler`: it fills the `NotificationTemplates` row of its event type, channel and language (`{Name}` placeholders), and sends once per outbox message. OTP codes are sent with `SendAsync` directly, after the transaction has committed.
+
+The API checks these settings at startup. Set them with environment variables such as `Notifications__Email__Smtp__Password`, or user secrets in `Development`; never put a password in `appsettings.json`.
+
+| Setting | Meaning |
+| --- | --- |
+| `Notifications:Sms:Provider` | `Disabled` or `Fake`. No real SMS provider has been chosen yet. |
+| `Notifications:Email:Provider` | `Smtp`, `Disabled` or `Fake`. |
+| `Notifications:Email:Smtp:Host`, `Port` | The SMTP server. The port is 587 unless set. |
+| `Notifications:Email:Smtp:UserName`, `Password` | Leave empty for a server without sign-in. |
+| `Notifications:Email:Smtp:FromAddress`, `FromName` | The sender. |
+| `Notifications:Email:Smtp:EnableSsl` | `true` unless set. STARTTLS; implicit TLS (port 465) is not supported. `false` is allowed only in `Development`. |
+
+`Fake` sends nothing, and is used when no provider is set in `Development`. Outside `Development` it is refused, and a missing or unknown value stops startup.
+
+`Disabled` lets the API start without a provider: it logs a warning at startup, and every send of that channel fails. **No SMS can be sent, so nothing that needs an OTP code works**, until a real SMS provider has been added. It is never the default.
+
+To add a provider, implement `INotificationSender` in a class in `Nabda.Core`: return its `Channel`, a `Provider` name and, from `SendAsync`, the provider's message ID and cost. Read its settings in `NotificationSettings.Read` and check them in `EnsureConfigured`, then put the name in the configuration. It is registered automatically.
+
+## One-time codes
+
+`OtpManager` sends six-digit codes by SMS and checks them. It does not look at accounts and has no endpoint of its own.
+
+1. `RequestAsync(phone, purpose)` gives a reference. Call it outside a transaction: on an app service use `[UnitOfWork(IsDisabled = true)]`.
+2. `VerifyAsync(reference, phone, purpose, code)` gives a proof, or null.
+3. `ConsumeAsync(proof, purpose)`, inside the transaction of the next step, gives the verified phone, or null. A rollback leaves the proof usable.
+
+Put `[DisableAuditing]` on every service that takes a code or a proof. The limits are the `App.Otp.*` settings in `AppSettingProvider`. `IOtpAlert` writes to the log when half of the platform's hourly limit is used, or when few codes are verified.
+
+In `Development`, the `Fake` provider sends nothing, and `GET /dev/inbox` shows its last messages with their codes. The endpoint does not exist in other environments.
 
 ## Solution structure
 
@@ -131,10 +207,13 @@ The API listens on port 8080 in its container and runs without root rights. The 
 | `Nabda.Core` | **Models** | Entities, domain services, permissions, settings, localization texts |
 | `Nabda.Application` | **Services** | Application services and DTOs |
 | `Nabda.Web.Core` | **API** | Shared web code: controllers, token authentication, API generation |
-| `Nabda.Web.Host` | **Front end** | The Angular client in `src/`, plus API startup and configuration |
+| `Nabda.Web.Host` | **Front end** | The Angular client in `src/`, the public site in `Pages/`, plus API startup and configuration |
 | `Nabda.EntityFrameworkCore` | Database | `NabdaDbContext`, migrations, custom repositories, seed data |
-| `Nabda.Migrator` | Tool | Console app that migrates the host database and all tenant databases |
-| `Nabda.Tests` | Tests | Integration tests for application services |
+| `Nabda.Migrator` | Tool | Console app that migrates and seeds the database |
+| `Nabda.Tests` | Tests | Application services, and the guard rules in `Architecture` |
+| `Nabda.Web.Host.Tests` | Tests | HTTPS, proxies and rate limits |
+| `Nabda.SqlTests` | Tests | Locks, indexes and SQL, on a real SQL Server |
+| `Nabda.Api.Tests` | Tests | The whole API, on a real SQL Server |
 
 Where new code goes:
 
@@ -155,7 +234,11 @@ The method name prefix sets the HTTP verb:
 | `Patch` | PATCH |
 | `Create`, `Insert`, `Post`, anything else | POST |
 
-To sign in, post `userNameOrEmailAddress` and `password` to `/api/TokenAuth/Authenticate`, then send the returned `accessToken` as `Authorization: Bearer <token>`. Tokens last one day. Add an `Abp.TenantId` header to sign in to a tenant (the `Default` tenant is 1); without it, you sign in as a host user.
+The old sign-in below is on only when `App:LegacyLoginEnabled` is true, as it is in Development. The new logins are under `/api/TokenAuth` too; in other environments list each site that may refresh a session in `App:PortalOrigins` and `App:PatientOrigins`. To sign in the old way, post `userNameOrEmailAddress` and `password` to `/api/TokenAuth/Authenticate`, then send the returned `accessToken` as `Authorization: Bearer <token>`. Tokens last one day. Add an `Abp-TenantId` header to sign in to a tenant (the `Default` tenant is 1); without it, you sign in as a host user. Only this endpoint reads the header: every other request takes its tenant from the token.
+
+A forgotten password is set in three anonymous steps under `/api/PasswordReset`: `RequestCode` (`client` is `portal` or `patient`, and `phone`), `VerifyCode` (`client`, `reference`, `phone`, `code`) and `SetPassword` (`client`, `proof`, `newPassword`). A portal reset sets the password of every active doctor, receptionist and applicant account of the phone, and ends their sessions. There is no CAPTCHA provider yet, so `RequestCode` works only in Development. Platform staff are reset by another administrator.
+
+A successful login also sets a device cookie (`nabda_dev_portal` or `nabda_dev_patient`, 180 days, `HttpOnly`). Wrong passwords from that browser are counted apart from everyone else's, so strangers cannot lock the owner out of it. The cookie gives no access; a password change makes it useless, and so do five wrong passwords sent with it. Platform staff with the users permission can end a lockout with `User/Unlock` (`userId`, and `tenantId` for a clinic account).
 
 Responses are wrapped in an envelope with `success`, `result` and `error`. Use `[DontWrapResult]` to turn that off for a class or method.
 
@@ -166,13 +249,13 @@ This example adds tenant-specific products with create, read, update and delete 
 **1. Entity**, in `Nabda.Core/Products/Product.cs`:
 
 ```csharp
-using Abp.Domain.Entities;
 using Abp.Domain.Entities.Auditing;
+using Nabda.Data;
 using System.ComponentModel.DataAnnotations;
 
 namespace Nabda.Products;
 
-public class Product : FullAuditedEntity, IMustHaveTenant
+public class Product : FullAuditedEntity, IClinicData
 {
     public const int MaxNameLength = 128;
 
@@ -211,7 +294,10 @@ Add the display text to `Nabda.Core/Localization/SourceFiles/Nabda.xml` and to `
 <text name="Products" value="Products" />
 ```
 
-Seeding grants the new permission to the Admin role of the `Default` tenant. For other existing tenants, grant it on their roles page.
+Add the Arabic text to `Nabda-ar.xml` too: the tests require English and Arabic for every permission.
+
+- A clinic (tenant side) permission goes to the `Doctor` role of every clinic automatically, through `AppRoleConfig`. If receptionists may be given it, also add it to `ClinicPermissions.ForReceptionists`.
+- A platform (host side) permission is granted to the host `Admin` role by seeding.
 
 **4. DTOs**, in `Nabda.Application/Products/Dto/`:
 
@@ -402,12 +488,13 @@ Each heading links to the full documentation.
 ### [Authorization](https://aspnetboilerplate.com/Pages/Documents/Authorization) and [permissions](https://aspnetboilerplate.com/Pages/Documents/Zero/Permission-Management)
 
 - `[AbpAuthorize("Permission")]` requires a permission, and `[AbpAuthorize]` only a signed-in user.
-- **Services without the attribute are open to anonymous callers.**
+- **Services without the attribute are open to anonymous callers.** Mark those with `[AbpAllowAnonymous]`, or a guard test fails.
 - In code, use `PermissionChecker.IsGrantedAsync`. A permission set directly on a user overrides their roles.
 
 ### [Multi-tenancy](https://aspnetboilerplate.com/Pages/Documents/Multi-Tenancy) and [data filters](https://aspnetboilerplate.com/Pages/Documents/Data-Filters)
 
-- Use `IMustHaveTenant` for data that always belongs to a tenant, and `IMayHaveTenant` for data the host can own too. Queries are then limited to the current tenant.
+- Every Nabda entity has one data type ([Database Design](docs/Database_Design.md), section 1): `IClinicData` for one clinic's data, `IHasOwnerDoctor` for data a doctor can create before a tenant exists, or `[PlatformData]`, which no filter protects. Do not use `IMustHaveTenant` directly.
+- Saving an `IClinicData` or `IHasOwnerDoctor` row of another tenant or doctor throws. Changes are saved when the unit of work completes, so call `SaveChangesAsync` inside a `SetTenantId` block. ABP does not fill the `TenantId` of `IHasOwnerDoctor` rows: set it yourself.
 - Switch tenant with `using (CurrentUnitOfWork.SetTenantId(id))`.
 - Turn a filter off with `using (CurrentUnitOfWork.DisableFilter(AbpDataFilters.SoftDelete))`.
 - Filters do not replace permission checks.

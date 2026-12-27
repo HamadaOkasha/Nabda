@@ -85,3 +85,19 @@ export class EmailFormatValidator implements Validator {
         return value && !/^[^@\s]+@[^@\s]+\.[^@\s.]+$/.test(value) ? { email: true } : null;
     }
 }
+
+/** Egyptian mobile numbers. Accepts what PhoneNumbers.TryNormalize on the server accepts: keep them in step. */
+@Directive({
+    selector: '[phoneFormat][ngModel], [phoneFormat][formControlName], [phoneFormat][formControl]',
+    providers: [provideValidator(() => PhoneFormatValidator)],
+    standalone: true,
+})
+export class PhoneFormatValidator implements Validator {
+    validate({ value }: AbstractControl): ValidationErrors | null {
+        // Spaces are allowed anywhere, and Arabic or Persian digits are accepted
+        const text = String(value ?? '')
+            .replace(/\s/g, '')
+            .replace(/[\u0660-\u0669\u06F0-\u06F9]/g, (digit) => String(digit.charCodeAt(0) % 16));
+        return text && !/^(\+20|0020|0)1[0125][0-9]{8}$/.test(text) ? { phone: true } : null;
+    }
+}

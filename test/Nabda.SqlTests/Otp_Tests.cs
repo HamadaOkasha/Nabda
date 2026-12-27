@@ -26,8 +26,6 @@ public class Otp_Tests : NabdaSqlTestBase, IAsyncLifetime
     private const string Phone = "01012345678";
     private const string Normalized = "+201012345678";
 
-    private static int _day;
-
     private readonly SmsScript _script;
     private readonly RecordingLogger _logger;
     private readonly TestClientInfoProvider _client;
@@ -47,8 +45,7 @@ public class Otp_Tests : NabdaSqlTestBase, IAsyncLifetime
     public async Task InitializeAsync()
     {
         _previousClock = Clock.Provider;
-        // A day of its own, so that an alert raised by another test does not hold this one's back.
-        _clock.Now = new DateTime(2030, 1, 1, 12, 0, 0).AddDays(Interlocked.Increment(ref _day));
+        _clock.Now = NextTestDay();
         Clock.Provider = _clock;
         _script.Reset();
         _logger.Lines.Clear();
@@ -536,22 +533,6 @@ public class Otp_Tests : NabdaSqlTestBase, IAsyncLifetime
         return $"0100000{i:D4}";
     }
 
-    /// <summary>Starts all the calls together, each on its own thread.</summary>
-    private static async Task<T[]> ParallelAsync<T>(int count, Func<int, Task<T>> call)
-    {
-        var start = new TaskCompletionSource();
-        var tasks = Enumerable.Range(0, count)
-            .Select(i => Task.Run(async () =>
-            {
-                await start.Task;
-                return await call(i);
-            }))
-            .ToList();
-        start.SetResult();
-
-        return await Task.WhenAll(tasks);
-    }
-
     private async Task<NabdaDbContext> ContextAsync()
     {
         return await Resolve<IDbContextProvider<NabdaDbContext>>().GetDbContextAsync();
@@ -579,37 +560,6 @@ public class Otp_Tests : NabdaSqlTestBase, IAsyncLifetime
                 SendFailedAt = failed ? created : null
             }));
             await context.SaveChangesAsync();
-        });
-    }
-
-    /// <returns>Every text column of the database, as Table.Column, in which some row holds the value.</returns>
-    private Task<List<string>> StringColumnsContainingAsync(string value)
-    {
-        return InUnitOfWorkAsync(async () =>
-        {
-            var context = await ContextAsync();
-            var columns = await context.Database.SqlQueryRaw<string>(
-                    "SELECT TABLE_NAME + '.' + COLUMN_NAME AS Value FROM INFORMATION_SCHEMA.COLUMNS " +
-                    "WHERE DATA_TYPE IN ('char', 'nchar', 'varchar', 'nvarchar', 'text', 'ntext')")
-                .ToListAsync();
-            columns.ShouldContain("AbpAuditLogs.Parameters");
-
-            var found = new List<string>();
-            foreach (var column in columns)
-            {
-                var parts = column.Split('.');
-#pragma warning disable EF1002 // The names come from the database itself.
-                var count = await context.Database.SqlQueryRaw<int>(
-                        $"SELECT COUNT(*) AS Value FROM [{parts[0]}] WHERE CHARINDEX({{0}}, [{parts[1]}]) > 0", value)
-                    .ToListAsync();
-#pragma warning restore EF1002
-                if (count.Single() > 0)
-                {
-                    found.Add(column);
-                }
-            }
-
-            return found;
         });
     }
 }

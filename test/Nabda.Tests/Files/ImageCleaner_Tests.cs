@@ -50,6 +50,19 @@ public class ImageCleaner_Tests
     }
 
     [Fact]
+    public void A_Jpeg_Should_Lose_The_Thumbnail_Of_Its_First_Segment()
+    {
+        // Bytes 2 to 19 are the JFIF segment; the last two of them are the size of the thumbnail
+        var thumbnail = Bytes(Secret + "12").Concat(Bytes("x")).ToArray();
+        var photo = Jpeg[..2]
+            .Concat(Segment(0xE0, Jpeg[6..18].Concat(new byte[] { 1, 4 }).Concat(thumbnail).ToArray()))
+            .Concat(Jpeg[20..])
+            .ToArray();
+
+        ImageCleaner.Clean(photo).ShouldBe(Jpeg);
+    }
+
+    [Fact]
     public void A_Progressive_Jpeg_Should_Keep_All_Scans()
     {
         var scan = Segment(0xDA, new byte[] { 1, 1, 0, 0, 63, 0 }).Concat(new byte[] { 1, 0xFF, 0x00, 2, 0xFF, 0xD0, 3 }).ToArray();

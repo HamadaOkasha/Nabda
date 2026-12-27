@@ -112,8 +112,8 @@ protected override Expression<Func<TEntity, bool>> CreateFilterExpression<TEntit
 Rules for using them:
 
 - Never use `IMustHaveTenant` directly on a Nabda entity. Use `IClinicData`.
-- Only three places may turn off a filter: the licence review service (`OwnerDoctor`), the patient's own bookings service (`ClinicData`, always with a `PatientId` condition) and the branches' geography usage check (`OwnerDoctor` and ABP's `MayHaveTenant`, returning only whether a unit is in use, so that platform staff cannot delete a used one).
-- The public doctor page and public booking do not turn filters off. They find the doctor from the page link, then switch to that clinic with `SetTenantId`.
+- Besides the public pages below, only three places may turn off a filter: the licence review service (`OwnerDoctor`), the patient's own bookings service (`ClinicData`, always with a `PatientId` condition) and the branches' geography usage check (`OwnerDoctor` and ABP's `MayHaveTenant`, returning only whether a unit is in use, so that platform staff cannot delete a used one).
+- The public doctor page and public booking find the doctor from the page link, then switch to that clinic with `SetTenantId`. `PublicDoctorFinder` turns off `OwnerDoctor` and ABP's `MayHaveTenant` to ask which doctors have a published branch, and returns only doctors. `PublicDoctorAppService` turns off `OwnerDoctor`, because a visitor is no doctor and an unpaid doctor has no clinic yet; every query names the doctor.
 - Do not enable ABP's `UseAbpQueryCompiler` option. Its cache key does not include these filters.
 - Raw SQL bypasses all filters, so it must include the tenant condition itself.
 - Every ID a client sends is loaded through a filtered repository before it is saved on a row.

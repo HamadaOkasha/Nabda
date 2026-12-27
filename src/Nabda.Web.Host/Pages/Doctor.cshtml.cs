@@ -100,16 +100,27 @@ namespace Nabda.Web.Host.Pages
             }
         }
 
-        public override string StructuredData => JsonSerializer.Serialize(new Dictionary<string, object>
+        public override string StructuredData
         {
-            ["@context"] = "https://schema.org",
-            ["@type"] = "Physician",
-            ["name"] = Doctor.Name,
-            ["url"] = AddressIn(Language),
-            ["image"] = Address(ShareImagePath),
-            ["medicalSpecialty"] = Doctor.Specialty,
-            ["location"] = Doctor.Branches.Select(ToStructuredData).ToList()
-        }, JsonOptions);
+            get
+            {
+                var data = new Dictionary<string, object>
+                {
+                    ["@context"] = "https://schema.org",
+                    ["@type"] = "Physician",
+                    ["name"] = Doctor.Name,
+                    ["url"] = AddressIn(Language),
+                    ["medicalSpecialty"] = Doctor.Specialty,
+                    ["location"] = Doctor.Branches.Select(ToStructuredData).ToList()
+                };
+                if (PhotoPath != null)
+                {
+                    data["image"] = Address(PhotoPath);
+                }
+
+                return JsonSerializer.Serialize(data, JsonOptions);
+            }
+        }
 
         /// <summary>Never the address that was asked for, which can be spelled in other ways.</summary>
         public override string PathIn(string language)

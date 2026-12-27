@@ -6,6 +6,7 @@ using Nabda.Bookings;
 using Nabda.Branches;
 using Nabda.Data;
 using Nabda.Doctors;
+using Nabda.MultiTenancy;
 using Nabda.Scheduling;
 using System;
 using System.Collections.Generic;
@@ -39,6 +40,7 @@ public class PublicDoctorFinder : DomainService
     private readonly IRepository<DoctorApplication> _applications;
     private readonly IRepository<DoctorSlug> _slugs;
     private readonly IRepository<Branch> _branches;
+    private readonly IRepository<Tenant> _tenants;
     private readonly BookingEligibility _eligibility;
 
     public PublicDoctorFinder(
@@ -46,12 +48,14 @@ public class PublicDoctorFinder : DomainService
         IRepository<DoctorApplication> applications,
         IRepository<DoctorSlug> slugs,
         IRepository<Branch> branches,
+        IRepository<Tenant> tenants,
         BookingEligibility eligibility)
     {
         _doctors = doctors;
         _applications = applications;
         _slugs = slugs;
         _branches = branches;
+        _tenants = tenants;
         _eligibility = eligibility;
     }
 
@@ -74,21 +78,21 @@ public class PublicDoctorFinder : DomainService
     [UnitOfWork]
     public virtual async Task<bool> HasPageAsync(int doctorId)
     {
-        return (await ReadVisibleAsync(q => q.Where(d => d.Id == doctorId))).Count == 1;
+        return (await ReadVisibleAsync(q => q.Where(d => d.Id == doctorId).Select(d => d.Id))).Count == 1;
     }
 
     /// <summary>Whether this is the current photo of a doctor who has a page.</summary>
     [UnitOfWork]
     public virtual async Task<bool> IsPublicPhotoAsync(Guid fileId)
     {
-        return (await ReadVisibleAsync(q => q.Where(d => d.ProfileImageId == fileId))).Count > 0;
+        return (await ReadVisibleAsync(q => q.Where(d => d.ProfileImageId == fileId).Select(d => d.Id))).Count > 0;
     }
 
     /// <summary>The current links of the doctors who have a page, oldest first.</summary>
     [UnitOfWork]
     public virtual async Task<List<string>> GetSlugsAsync(int maxCount)
     {
-        return (await ReadVisibleAsync(q => q.OrderBy(d => d.Id).Take(maxCount))).Select(d => d.Slug).ToList();
+        return await ReadVisibleAsync(q => q.OrderBy(d => d.Id).Take(maxCount).Select(d => d.Slug));
     }
 
     /// <summary>Whether a visitor can book now. Which times are free is another question.</summary>
@@ -111,8 +115,8 @@ public class PublicDoctorFinder : DomainService
         }
     }
 
-    // The branches of every clinic are looked at, and only doctors leave this method
-    private async Task<List<Doctor>> ReadVisibleAsync(Func<IQueryable<Doctor>, IQueryable<Doctor>> narrow)
+    // The branches of every clinic are looked at, and only what is read of the doctors leaves this method
+    private async Task<List<T>> ReadVisibleAsync<T>(Func<IQueryable<Doctor>, IQueryable<T>> read)
     {
         using (UnitOfWorkManager.Current.DisableFilter(NabdaDataFilters.OwnerDoctor, AbpDataFilters.MayHaveTenant))
         {
@@ -120,12 +124,14 @@ public class PublicDoctorFinder : DomainService
                 a.Status != ApplicationStatus.Draft &&
                 a.Status != ApplicationStatus.LicenseReview &&
                 a.Status != ApplicationStatus.LicenseRejected); // DoctorApplication.IsPublished
+            var closedClinics = _tenants.GetAll().Where(t => !t.IsActive);
             var branches = _branches.GetAll().Where(b => b.IsPublished && b.IsActive);
 
-            return await narrow(_doctors.GetAll().AsNoTracking()
+            return await read(_doctors.GetAll().AsNoTracking()
                     .Where(d => d.AccountStatus == AccountStatus.Active)
                     .Where(d => d.VerificationStatus != VerificationStatus.Rejected)
                     .Where(d => d.HiddenAt == null)
+                    .Where(d => !closedClinics.Any(t => t.Id == d.TenantId))
                     .Where(d => applications.Any(a => a.DoctorId == d.Id))
                     .Where(d => branches.Any(b => b.OwnerDoctorId == d.Id)))
                 .ToListAsync();

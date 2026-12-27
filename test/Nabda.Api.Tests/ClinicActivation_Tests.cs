@@ -4,6 +4,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Nabda.Authorization.Users;
 using Nabda.Doctors;
 using Nabda.Geography;
+using Nabda.MultiTenancy;
 using Nabda.PublicPages;
 using Shouldly;
 using System;
@@ -157,6 +158,12 @@ public class ClinicActivation_Tests : ApiTestBase
         page = await ShouldHavePageAsync(userId, "للحجز، اتصل بالعيادة", "<p class=\"lead\">أخصائي ");
         page.ShouldNotContain("الاعتماد النهائي لم يكتمل بعد");
 
+        // A closed clinic has no page
+        await SetClinicOpenAsync(userId, false);
+        await ShouldHaveNoPageAsync(userId);
+        await SetClinicOpenAsync(userId, true);
+        await ShouldHavePageAsync(userId);
+
         // The plan allows one receptionist, also when two are added at once
         var adds = await Task.WhenAll(Enumerable.Range(0, 5).Select(_ => SendAsync(HttpMethod.Post, Services + "Staff/Create", clinicToken,
             JsonContent.Create(new { name = "Mona", phoneNumber = NewPhone(), password = Password, permissions = Array.Empty<string>() }))));
@@ -247,6 +254,13 @@ public class ClinicActivation_Tests : ApiTestBase
                 .Where(s => s.DoctorId == doctor.Id).Select(s => s.Slug).ToListAsync();
             return (doctor.Slug, slugs, doctor.ProfileImageId.Value);
         });
+    }
+
+    private async Task SetClinicOpenAsync(long userId, bool isOpen)
+    {
+        var tenantId = (await UserInClinicAsync(userId)).TenantId;
+        (await InUnitOfWorkAsync(services => services.GetRequiredService<IRepository<Tenant>>().GetAll()
+            .Where(t => t.Id == tenantId).ExecuteUpdateAsync(s => s.SetProperty(t => t.IsActive, isOpen)))).ShouldBe(1);
     }
 
     private async Task UploadPhotoAsync(string token)

@@ -63,6 +63,18 @@ public class PublicDoctorAppService : NabdaAppServiceBase, IPublicDoctorAppServi
 
     public async Task<PublicDoctorDto> FindAsync(string slug)
     {
+        var page = await ReadAsync(slug);
+        if (page?.Branches.Count == 0)
+        {
+            // The last branch was closed, or the doctor became a clinic, while the page was being read
+            page = await ReadAsync(slug);
+        }
+
+        return page?.Branches.Count > 0 ? page : null;
+    }
+
+    private async Task<PublicDoctorDto> ReadAsync(string slug)
+    {
         var doctor = await _finder.FindAsync(slug);
         if (doctor == null)
         {

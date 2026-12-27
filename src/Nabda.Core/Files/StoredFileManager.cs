@@ -133,12 +133,24 @@ public class StoredFileManager : DomainService
     /// Opens a doctor's photo for anyone. The caller has checked that it is public. It is not a sensitive file, so
     /// nothing is recorded.
     /// </summary>
+    /// <returns>Null for a file that is not a whole picture.</returns>
     [UnitOfWork]
     public virtual async Task<StoredFileDownload> OpenPublicPhotoAsync(Guid id)
     {
         var file = await _fileRepository.SingleAsync(f => f.Id == id && f.Category == FileCategory.ProfileImage);
 
-        return new StoredFileDownload { Content = _fileStore.OpenRead(file.StoragePath), ContentType = file.ContentType };
+        using var saved = new MemoryStream();
+        await using (var content = _fileStore.OpenRead(file.StoragePath))
+        {
+            await content.CopyToAsync(saved);
+        }
+
+        // Again, because a photo can have been stored before photos were cleaned
+        var clean = ImageCleaner.Clean(saved.ToArray());
+
+        return clean == null
+            ? null
+            : new StoredFileDownload { Content = new MemoryStream(clean), ContentType = file.ContentType };
     }
 
     private async Task<bool> CanReadAsync(StoredFile file, long userId, int? tenantId)

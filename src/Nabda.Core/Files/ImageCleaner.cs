@@ -11,6 +11,9 @@ namespace Nabda.Files;
 /// </summary>
 public static class ImageCleaner
 {
+    /// <summary>Of a JFIF segment without a thumbnail, with its marker.</summary>
+    private const int JfifLength = 18;
+
     private const ushort OrientationTag = 0x0112;
 
     private static readonly byte[] ExifHeader = "Exif\0\0"u8.ToArray();
@@ -73,7 +76,11 @@ public static class ImageCleaner
                 orientation = ReadOrientation(segment[4..]);
             }
 
-            if (IsPictureSegment(marker, segment[4..]))
+            if (marker == 0xE0 && segment.Length >= JfifLength && segment[4..].StartsWith("JFIF\0"u8))
+            {
+                WriteJfif(body, segment);
+            }
+            else if (IsPictureSegment(marker, segment[4..]))
             {
                 body.Write(segment);
             }
@@ -103,12 +110,19 @@ public static class ImageCleaner
         return result.ToArray();
     }
 
-    /// <summary>Tables, frames and scans, with the application data that colours depend on: JFIF, ICC and Adobe.</summary>
+    /// <summary>Without the thumbnail, which can show what was cut off the picture.</summary>
+    private static void WriteJfif(Stream result, ReadOnlySpan<byte> segment)
+    {
+        result.Write([0xFF, 0xE0, 0, JfifLength - 2]);
+        result.Write(segment[4..(JfifLength - 2)]);
+        result.Write([0, 0]); // Its width and height
+    }
+
+    /// <summary>Tables, frames and scans, with the application data that colours depend on: ICC and Adobe.</summary>
     private static bool IsPictureSegment(byte marker, ReadOnlySpan<byte> data)
     {
         return marker switch
         {
-            0xE0 => data.StartsWith("JFIF\0"u8),
             0xE2 => data.StartsWith("ICC_PROFILE\0"u8),
             0xEE => data.StartsWith("Adobe"u8),
             _ => marker is >= 0xC0 and <= 0xDF

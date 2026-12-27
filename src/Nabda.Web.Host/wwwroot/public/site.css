@@ -1,0 +1,111 @@
+/* Phones first. Logical properties only, so that one sheet serves both directions. Nothing depends on hover. */
+:root {
+    --brand: #19655b;
+    --text: #1c2b29;
+    --background: #fff;
+    --line: #dde7e5;
+}
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+body {
+    display: flex;
+    flex-direction: column;
+    min-block-size: 100vh;
+    margin: 0;
+    color: var(--text);
+    background: var(--background);
+    font-family: system-ui, "Segoe UI", Tahoma, Arial, sans-serif;
+    font-size: 1.0625rem;
+    line-height: 1.6;
+    overflow-wrap: break-word;
+}
+
+img {
+    max-inline-size: 100%;
+}
+
+a {
+    color: var(--brand);
+}
+
+h1 {
+    color: var(--brand);
+    font-size: clamp(1.75rem, 6vw, 2.75rem);
+    line-height: 1.25;
+}
+
+/* Touch targets */
+.home-link,
+.language-link,
+.action,
+.skip-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-block-size: 2.75rem;
+    min-inline-size: 2.75rem;
+}
+
+.language-link {
+    padding-inline: 0.75rem;
+}
+
+/* Form controls: text of at least 16px, or phones zoom in on focus */
+button,
+input,
+select,
+textarea {
+    min-block-size: 2.75rem;
+    font: inherit;
+}
+
+.site-header,
+.site-footer,
+main {
+    inline-size: 100%;
+    max-inline-size: 60rem;
+    margin-inline: auto;
+    padding-inline: 1rem;
+}
+
+.site-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-block: 0.75rem;
+    border-block-end: 1px solid var(--line);
+}
+
+main {
+    flex: 1;
+    padding-block: 1.5rem;
+}
+
+.site-footer {
+    border-block-start: 1px solid var(--line);
+}
+
+.skip-link {
+    position: absolute;
+    inset-block-start: -10rem;
+    inset-inline-start: 1rem;
+    padding-inline: 0.75rem;
+    background: var(--background);
+}
+
+.skip-link:focus {
+    inset-block-start: 0.5rem;
+}
+
+@media (min-width: 48rem) {
+    main {
+        padding-block: 3rem;
+    }
+}

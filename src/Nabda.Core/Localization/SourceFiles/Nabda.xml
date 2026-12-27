@@ -141,5 +141,17 @@
     <text name="PasswordResetSmsRefused" value="This code cannot be sent by SMS now. Use the code you received, or ask for a new one." />
     <text name="PasswordResetExpired" value="This request has expired. Ask for a new code." />
     <text name="PasswordChangedMessage" value="Your Nabda password was changed. If this was not you, contact support." />
+    <text name="PublicProductName" value="Nabda" />
+    <text name="PublicLanguageName" value="English" />
+    <text name="PublicSkipToContent" value="Skip to content" />
+    <text name="PublicHomeTitle" value="Doctor appointments" />
+    <text name="PublicHomeSentence" value="Nabda is being built to help patients book appointments with doctors and help doctors manage them." />
+    <text name="PublicHomeLink" value="Go to the home page" />
+    <text name="PublicNotFoundTitle" value="Page not found" />
+    <text name="PublicNotFoundText" value="There is no page at this address." />
+    <text name="PublicTooManyRequestsTitle" value="Too many requests" />
+    <text name="PublicTooManyRequestsText" value="Please wait a little and try again." />
+    <text name="PublicErrorTitle" value="Something went wrong" />
+    <text name="PublicErrorText" value="The page could not be shown. Please try again later." />
   </texts>
 </localizationDictionary>

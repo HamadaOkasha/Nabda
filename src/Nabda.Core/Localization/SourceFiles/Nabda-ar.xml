@@ -141,5 +141,17 @@
     <text name="PasswordResetSmsRefused" value="لا يمكن إرسال هذا الرمز برسالة نصية الآن. استخدم الرمز الذي وصلك أو اطلب رمزًا جديدًا." />
     <text name="PasswordResetExpired" value="انتهت صلاحية الطلب. اطلب رمزاً جديداً." />
     <text name="PasswordChangedMessage" value="تم تغيير كلمة مرور حسابك في نبضة. إذا لم تكن أنت، تواصل مع الدعم." />
+    <text name="PublicProductName" value="نبضة" />
+    <text name="PublicLanguageName" value="العربية" />
+    <text name="PublicSkipToContent" value="انتقل إلى المحتوى" />
+    <text name="PublicHomeTitle" value="مواعيد الأطباء" />
+    <text name="PublicHomeSentence" value="نبضة خدمة قيد الإنشاء لمساعدة المرضى على حجز مواعيدهم مع الطبيب ومساعدة الطبيب على تنظيمها." />
+    <text name="PublicHomeLink" value="العودة إلى الصفحة الرئيسية" />
+    <text name="PublicNotFoundTitle" value="الصفحة غير موجودة" />
+    <text name="PublicNotFoundText" value="لا توجد صفحة بهذا العنوان." />
+    <text name="PublicTooManyRequestsTitle" value="طلبات كثيرة" />
+    <text name="PublicTooManyRequestsText" value="يرجى الانتظار قليلاً ثم المحاولة مرة أخرى." />
+    <text name="PublicErrorTitle" value="حدث خطأ" />
+    <text name="PublicErrorText" value="تعذر عرض الصفحة. يرجى المحاولة لاحقاً." />
   </texts>
 </localizationDictionary>

@@ -43,8 +43,8 @@ public class Files_Tests
     public async Task Should_Send_An_Allowed_File_As_A_Private_Attachment()
     {
         using var host = await FilesTestHost.StartAsync();
-        var file = await SaveAsync(host, FileCategory.DoctorDocument);
-        host.AllowAll(FileCategory.DoctorDocument);
+        var file = await SaveAsync(host, FileCategory.PlatformReceipt);
+        host.AllowAll(FileCategory.PlatformReceipt);
         host.SignIn(userId: 5);
 
         var response = await host.Client.GetAsync($"/api/files/{file.Id}");
@@ -66,8 +66,8 @@ public class Files_Tests
     {
         using var host = await FilesTestHost.StartAsync();
         var denied = await SaveAsync(host, FileCategory.ClinicReceipt);
-        var otherClinic = await SaveAsync(host, FileCategory.DoctorDocument, tenantId: 999);
-        host.AllowAll(FileCategory.DoctorDocument);
+        var otherClinic = await SaveAsync(host, FileCategory.PlatformReceipt, tenantId: 999);
+        host.AllowAll(FileCategory.PlatformReceipt);
         var tenantId = await host.InUnitOfWorkAsync(ioc => ioc.Resolve<IRepository<Tenant>>()
             .InsertAndGetIdAsync(new Tenant("clinic", "Clinic")));
         host.SignIn(userId: 5, tenantId);
@@ -86,8 +86,8 @@ public class Files_Tests
     public async Task Should_Require_Sign_In()
     {
         using var host = await FilesTestHost.StartAsync();
-        var file = await SaveAsync(host, FileCategory.DoctorDocument);
-        host.AllowAll(FileCategory.DoctorDocument);
+        var file = await SaveAsync(host, FileCategory.PlatformReceipt);
+        host.AllowAll(FileCategory.PlatformReceipt);
 
         var response = await host.Client.GetAsync($"/api/files/{file.Id}");
 

@@ -34,11 +34,14 @@ public class DoctorStatusManager : DomainService
     };
 
     private readonly IRepository<DoctorApplicationStatusHistory, long> _history;
+    private readonly IRepository<Doctor> _doctors;
     private readonly IAbpSession _session;
 
-    public DoctorStatusManager(IRepository<DoctorApplicationStatusHistory, long> history, IAbpSession session)
+    public DoctorStatusManager(
+        IRepository<DoctorApplicationStatusHistory, long> history, IRepository<Doctor> doctors, IAbpSession session)
     {
         _history = history;
+        _doctors = doctors;
         _session = session;
         LocalizationSourceName = NabdaConsts.LocalizationSourceName;
     }
@@ -61,6 +64,16 @@ public class DoctorStatusManager : DomainService
             ToStatus = status,
             Reason = reason
         });
+
+        // A rejected licence gives up its number, so that it cannot keep the real holder out.
+        if (rejected)
+        {
+            var doctor = await _doctors.FirstOrDefaultAsync(d => d.Id == application.DoctorId);
+            if (doctor != null)
+            {
+                doctor.LicenseNumber = null;
+            }
+        }
 
         application.Status = status;
         application.RejectReason = rejected ? reason : null;

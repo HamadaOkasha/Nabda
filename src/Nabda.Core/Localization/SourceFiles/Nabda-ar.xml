@@ -145,5 +145,21 @@
     <text name="DoctorAlreadyRegistered" value="رقم الهاتف هذا مسجّل بالفعل كطبيب. يرجى تسجيل الدخول." />
     <text name="SpecialtyNotAvailable" value="هذا التخصص غير متاح." />
     <text name="NameTooLong" value="يجب ألا يزيد الاسم على {0} حرفًا." />
+    <text name="ApplicationUnderReview" value="طلبك قيد المراجعة ولا يمكن تعديله الآن." />
+    <text name="ProfileChangeNeedsReview" value="بعد النشر، يحتاج تغيير الاسم أو التخصص أو اللقب إلى مراجعة." />
+    <text name="AgreementHasChanged" value="تغيّرت الاتفاقية. يرجى قراءتها مرة أخرى." />
+    <text name="DocumentTypeRequired" value="اختر نوع المستند." />
+    <text name="DocumentNumberRequired" value="أدخل الرقم المكتوب على المستند." />
+    <text name="DocumentNumberTooLong" value="يجب ألا يزيد الرقم على {0} حرفًا." />
+    <text name="DocumentExpiryDateRequired" value="أدخل تاريخ انتهاء المستند." />
+    <text name="DocumentAlreadyExpired" value="هذا المستند منتهي الصلاحية." />
+    <text name="TooManyUploads" value="رفعت عددًا كبيرًا من الملفات. يرجى التواصل مع الدعم." />
+    <text name="LicenseNumberTaken" value="رقم الترخيص هذا مستخدم لدى طبيب آخر. إذا كان رقمك، يرجى التواصل مع الدعم." />
+    <text name="PublishRequirement_FullName" value="اسمك" />
+    <text name="PublishRequirement_Specialty" value="تخصص متاح" />
+    <text name="PublishRequirement_PracticeLicense" value="ترخيص مزاولة المهنة ساري، برقمه وتاريخ انتهائه" />
+    <text name="PublishRequirement_SyndicateCard" value="كارنيه النقابة ساري، برقمه وتاريخ انتهائه" />
+    <text name="PublishRequirement_GraduationCertificate" value="شهادة التخرج" />
+    <text name="PublishRequirement_DataProcessingAgreement" value="الموافقة على اتفاقية معالجة البيانات" />
   </texts>
 </localizationDictionary>

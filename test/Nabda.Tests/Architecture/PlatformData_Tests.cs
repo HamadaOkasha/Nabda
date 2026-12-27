@@ -35,7 +35,11 @@ public class PlatformData_Tests : NabdaTestBase
     private static readonly (Type Class, string Reason)[] AllowedRepositoryUsers =
     {
         (typeof(DoctorRegistrationManager), "Creates a doctor and looks for the account of the phone"),
+        (typeof(DoctorApplicationManager), "The rules of an application, found from the signed-in account"),
+        (typeof(DoctorDocumentManager), "A doctor's uploads, for the doctor of the signed-in account"),
         (typeof(DoctorStatusManager), "The only way to change a status"),
+        (typeof(DoctorDocumentFileAccessPolicy), "Checks who may read a doctor's document"),
+        (typeof(DoctorProfileImageFileAccessPolicy), "Checks who may read a doctor's photo"),
         (typeof(DoctorIdLookup), "Finds the doctor of the account that is signing in"),
         (typeof(DoctorSpecialtyUsage), "Only asks whether a specialty is in use"),
         (typeof(UserStore), "ABP Identity's store, used through UserManager"),

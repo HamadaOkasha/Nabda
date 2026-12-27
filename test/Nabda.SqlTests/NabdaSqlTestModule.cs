@@ -12,6 +12,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.Extensions.DependencyInjection;
 using Nabda.EntityFrameworkCore;
+using Nabda.Files;
 using Nabda.Identity;
 using Nabda.Tests.Isolation;
 using Nabda.Notifications;
@@ -62,6 +63,7 @@ public class NabdaSqlTestModule : AbpModule
         Configuration.ReplaceService<IClientInfoProvider, TestClientInfoProvider>(DependencyLifeStyle.Singleton);
 
         IocManager.IocContainer.Register(
+            Component.For<FileStorageOptions>().Instance(new FileStorageOptions(StoredFile_Tests.Root)),
             Component.For<ILogger>().Instance(new RecordingLogger()),
             Component.For<NotificationSettings>().Instance(new NotificationSettings
             {

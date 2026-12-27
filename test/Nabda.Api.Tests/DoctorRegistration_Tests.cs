@@ -1,3 +1,4 @@
+using System.Net.Http.Headers;
 using Abp.Auditing;
 using Abp.Dependency;
 using Castle.MicroKernel.Registration;
@@ -77,12 +78,8 @@ public class DoctorRegistration_Tests
         (await PostAsync("Register", register)).GetProperty("success").GetBoolean().ShouldBeFalse();
         (await ScalarAsync("SELECT COUNT(*) " + DoctorOfPhone)).ShouldBe(1);
 
-        // A control: an audited anonymous call does reach the audit log.
-        using (await _api.Client.PostAsJsonAsync(
-            "/api/services/app/Account/IsTenantAvailable", new { tenancyName = "audit-control" }))
-        {
-        }
-
+        // A control: an audited call does reach the audit log.
+        await CallAnAuditedServiceAsAdminAsync();
         var audit = await AuditLogAsync();
         audit.ShouldContain("audit-control");
         foreach (var secret in new[] { Phone.Substring(1), code, proof, Password })
@@ -151,6 +148,19 @@ public class DoctorRegistration_Tests
     private static string ErrorOf(JsonElement response)
     {
         return response.GetProperty("error").GetProperty("message").GetString();
+    }
+
+    private async Task CallAnAuditedServiceAsAdminAsync()
+    {
+        using var login = await _api.Client.PostAsJsonAsync(
+            "/api/TokenAuth/PortalLogin", new { login = "admin", password = ApiFixture.Password });
+        var token = (await login.Content.ReadFromJsonAsync<JsonElement>())
+            .GetProperty("result").GetProperty("accessToken").GetString();
+
+        using var request = new HttpRequestMessage(HttpMethod.Get, "/api/services/app/User/GetAll?Keyword=audit-control");
+        request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+        using var response = await _api.Client.SendAsync(request);
+        response.EnsureSuccessStatusCode();
     }
 
     private async Task<string> AuditLogAsync()

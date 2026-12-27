@@ -21,18 +21,17 @@ public class StoredFile_Tests : NabdaSqlTestBase, IDisposable
 {
     private static readonly byte[] Pdf = Encoding.ASCII.GetBytes("%PDF-1.7\n%%EOF");
 
-    private static readonly string Root = Path.Combine(Path.GetTempPath(), "nabda-sql-files-" + Guid.NewGuid().ToString("N"));
+    internal static readonly string Root = Path.Combine(Path.GetTempPath(), "nabda-sql-files-" + Guid.NewGuid().ToString("N"));
 
     public StoredFile_Tests(SqlTestFixture fixture)
         : base(fixture)
     {
         var iocManager = Resolve<IIocManager>();
-        if (!iocManager.IsRegistered<FileStorageOptions>())
+        if (!iocManager.IocContainer.Kernel.HasComponent("StoredFileTestsPolicy"))
         {
+            // Named, because the test module's convention registration already has the class by its own name
             iocManager.IocContainer.Register(
-                Component.For<FileStorageOptions>().Instance(new FileStorageOptions(Root)),
-                // Named, because the test module's convention registration already has the class by its own name
-                Component.For<IFileAccessPolicy>().Instance(new AllowDoctorDocuments()).Named("StoredFileTestsPolicy"));
+                Component.For<IFileAccessPolicy>().Instance(new AllowClinicReceipts()).Named("StoredFileTestsPolicy"));
         }
     }
 
@@ -47,7 +46,7 @@ public class StoredFile_Tests : NabdaSqlTestBase, IDisposable
     private Task<StoredFile> SaveAsync()
     {
         return Resolve<StoredFileManager>()
-            .SaveAsync(new MemoryStream(Pdf), FileCategory.DoctorDocument, new StoredFileOwner());
+            .SaveAsync(new MemoryStream(Pdf), FileCategory.ClinicReceipt, new StoredFileOwner());
     }
 
     [Fact]
@@ -95,9 +94,9 @@ public class StoredFile_Tests : NabdaSqlTestBase, IDisposable
             .CountAsync(l => l.EntityId == id))).ShouldBe(1);
     }
 
-    private sealed class AllowDoctorDocuments : IFileAccessPolicy
+    private sealed class AllowClinicReceipts : IFileAccessPolicy
     {
-        public FileCategory Category => FileCategory.DoctorDocument;
+        public FileCategory Category => FileCategory.ClinicReceipt;
 
         public Task<bool> CanReadAsync(StoredFile file, long userId, int? tenantId) => Task.FromResult(true);
     }

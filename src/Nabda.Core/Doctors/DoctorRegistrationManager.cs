@@ -9,7 +9,6 @@ using Nabda.Authorization.Users;
 using Nabda.Locking;
 using Nabda.Otp;
 using Nabda.Specialties;
-using Nabda.Text;
 using System.Collections.Generic;
 using System.Security.Cryptography;
 using System.Threading.Tasks;
@@ -27,6 +26,7 @@ public class DoctorRegistrationManager : DomainService
     private readonly UserManager _userManager;
     private readonly OtpManager _otpManager;
     private readonly IAppLock _appLock;
+    private readonly DoctorApplicationManager _applicationManager;
     private readonly IRepository<User, long> _users;
     private readonly IRepository<Specialty> _specialties;
     private readonly IRepository<Doctor> _doctors;
@@ -36,6 +36,7 @@ public class DoctorRegistrationManager : DomainService
         UserManager userManager,
         OtpManager otpManager,
         IAppLock appLock,
+        DoctorApplicationManager applicationManager,
         IRepository<User, long> users,
         IRepository<Specialty> specialties,
         IRepository<Doctor> doctors,
@@ -44,6 +45,7 @@ public class DoctorRegistrationManager : DomainService
         _userManager = userManager;
         _otpManager = otpManager;
         _appLock = appLock;
+        _applicationManager = applicationManager;
         _users = users;
         _specialties = specialties;
         _doctors = doctors;
@@ -64,18 +66,7 @@ public class DoctorRegistrationManager : DomainService
     public async Task<User> RegisterAsync(
         string proof, string fullName, string password, int specialtyId, string contactEmail)
     {
-        fullName = (fullName ?? "").Trim();
-        var normalizedName = ArabicText.Normalize(fullName);
-        if (normalizedName.Length == 0)
-        {
-            throw new UserFriendlyException(L("NameRequired"));
-        }
-
-        // Normalizing expands some characters, so a name that fits can give a normalized one that does not.
-        if (fullName.Length > Doctor.MaxNameLength || normalizedName.Length > Doctor.MaxNameLength)
-        {
-            throw new UserFriendlyException(L("NameTooLong", Doctor.MaxNameLength));
-        }
+        (fullName, var normalizedName) = _applicationManager.CheckName(fullName);
 
         await CheckPasswordAsync(password);
 

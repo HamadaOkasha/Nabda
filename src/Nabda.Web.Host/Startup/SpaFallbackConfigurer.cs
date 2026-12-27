@@ -1,5 +1,4 @@
 using Microsoft.AspNetCore.Builder;
-using System;
 using System.IO;
 
 namespace Nabda.Web.Host.Startup
@@ -18,8 +17,7 @@ namespace Nabda.Web.Host.Startup
                 var path = context.Request.Path.Value;
                 if (context.Response.StatusCode == 404
                     && !Path.HasExtension(path)
-                    && !path.StartsWith("/api/services", StringComparison.InvariantCultureIgnoreCase)
-                    && !context.Request.Path.StartsWithSegments("/api/files"))
+                    && !context.Request.Path.StartsWithSegments("/api")) // The API answers for itself
                 {
                     context.Request.Path = "/index.html";
                     await next();

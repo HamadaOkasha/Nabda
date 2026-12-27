@@ -1,5 +1,5 @@
 {
-    "remoteServiceBaseUrl": "https://localhost:44144",
+    "remoteServiceBaseUrl": "http://localhost:4144",
     "appBaseUrl": "http://localhost:4144",
     "localeMappings": [
         {

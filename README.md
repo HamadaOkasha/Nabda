@@ -46,6 +46,8 @@ You need the .NET 10 SDK, SQL Server, the EF Core tools (`dotnet tool install --
    npm start
    ```
 
+   There is nothing else to set up. `ng serve` passes `/api`, `/AbpUserConfiguration` and `/signalr` on to <https://localhost:44144> (`proxy.conf.json`), so the client calls its own address. The refresh token cookie is `Secure` and `SameSite=Strict`: called directly at another scheme, the API would never get it back. Browsers accept a `Secure` cookie on `http://localhost`, but not on another host name over plain HTTP, so open the client as `localhost`.
+
 Seeding creates an `admin` user for the host and another for the `Default` tenant, both with the password from `App:InitialAdminPassword`. Change it after the first sign-in. The admin of a tenant created later gets the `adminPassword` sent with that request.
 
 User secrets and `appsettings.Development.json` are read only in the `Development` environment. In other environments, set these environment variables:

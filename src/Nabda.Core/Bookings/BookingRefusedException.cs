@@ -10,7 +10,12 @@ public enum BookingRefusal
     TryAgain,
 
     /// <summary>The idempotency key was already used for another request.</summary>
-    KeyReused
+    KeyReused,
+
+    /// <summary>Not offered, or not any more: the clinic's setup, the date or the doctor's page says no.</summary>
+    NotAvailable,
+
+    HoldExpired
 }
 
 public class BookingRefusedException : UserFriendlyException

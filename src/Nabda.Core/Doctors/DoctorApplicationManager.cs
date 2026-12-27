@@ -8,7 +8,7 @@ using Microsoft.EntityFrameworkCore;
 using Nabda.Locking;
 using Nabda.Specialties;
 using Nabda.Text;
-using Nabda.Time;
+using Nabda.Timing;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -271,7 +271,7 @@ public class DoctorApplicationManager : DomainService
     /// <summary>Waiting for review or accepted, not expired, and with the number a licence or card needs.</summary>
     private async Task<List<DoctorDocument>> GetUsableDocumentsAsync(int doctorId)
     {
-        var today = EgyptTime.Today;
+        var today = EgyptTime.Today(Clock.Now);
         var documents = await _documents.GetAll()
             .Where(d => d.DoctorId == doctorId &&
                         (d.Status == DocumentStatus.Pending || d.Status == DocumentStatus.Accepted))

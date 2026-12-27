@@ -177,6 +177,9 @@
     <text name="BookingSlotTaken">هذا الموعد حُجز للتو. من فضلك اختر موعداً آخر.</text>
     <text name="BookingTryAgain">تعذّر إتمام الحجز الآن. من فضلك حاول مرة أخرى.</text>
     <text name="BookingKeyReused">سبق إرسال هذا الطلب ببيانات مختلفة. من فضلك ابدأ من جديد.</text>
+    <text name="BookingNotAvailable" value="هذا الموعد غير متاح. من فضلك اختر موعدًا آخر." />
+    <text name="BookingHoldExpired" value="انتهت دقائق حجز الموعد لك. من فضلك اختر الموعد مرة أخرى." />
+    <text name="AvailabilityDatesInvalid" value="اختر تواريخ صحيحة، بحد أقصى {0} يومًا." />
     <text name="AppointmentStatusChangeNotAllowed">لا يمكن تغيير حالة الموعد إلى هذه الحالة.</text>
     <text name="MaxBranches" value="الحد الأقصى للفروع المفعّلة" />
     <text name="BranchLimitReached" value="تسمح باقتك بـ {0} فروع مفعّلة. أوقف فرعًا أولًا." />

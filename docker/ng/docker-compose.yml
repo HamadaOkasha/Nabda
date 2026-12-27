@@ -19,7 +19,6 @@ services:
       App__CorsOrigins: "http://localhost:4144"
       App__PortalOrigins: "http://localhost:4144"
       App__PatientOrigins: "http://localhost:4144"
-      App__LegacyLoginEnabled: "true" # until the client uses the new logins
       FileStorage__RootPath: "/nabda-files"
       App__HttpsRedirection: "false"
       # No SMS or email is sent until a real provider is set here. See "Notifications" in README.md.

@@ -12,7 +12,5 @@ namespace Nabda.Authentication.JwtBearer
         public string Audience { get; set; }
 
         public SigningCredentials SigningCredentials { get; set; }
-
-        public TimeSpan Expiration { get; set; }
     }
 }

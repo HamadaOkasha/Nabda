@@ -3,7 +3,12 @@ import { finalize } from 'rxjs/operators';
 import { BsModalService, BsModalRef } from 'ngx-bootstrap/modal';
 import { appModuleAnimation } from '@shared/animations/routerTransition';
 import { PagedListingComponentBase } from 'shared/paged-listing-component-base';
-import { UserServiceProxy, UserDto, UserDtoPagedResultDto } from '@shared/service-proxies/service-proxies';
+import {
+    UserServiceProxy,
+    UserDto,
+    UserDtoPagedResultDto,
+    UnlockUserDto,
+} from '@shared/service-proxies/service-proxies';
 import { CreateUserDialogComponent } from './create-user/create-user-dialog.component';
 import { EditUserDialogComponent } from './edit-user/edit-user-dialog.component';
 import { ResetPasswordDialogComponent } from './reset-password/reset-password.component';
@@ -98,6 +103,11 @@ export class UsersComponent extends PagedListingComponentBase<UserDto> {
                 });
             }
         });
+    }
+
+    unlock(user: UserDto): void {
+        const input = new UnlockUserDto({ userId: user.id, tenantId: this.appSession.tenantId ?? undefined });
+        this._userService.unlock(input).subscribe(() => abp.notify.success(this.l('UserUnlocked', user.fullName)));
     }
 
     private showResetPasswordUserDialog(id?: number): void {

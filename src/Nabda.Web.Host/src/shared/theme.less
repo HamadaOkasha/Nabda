@@ -1,10 +1,12 @@
 // Brand colour. Keep in step with palette() in src/main.ts
+@nabda-50: #f4f7f7;
 @nabda-primary: #19655b;
 @nabda-hover: #15564d;
 @nabda-active: #124740;
 @nabda-light: #45827a;
 @nabda-accent: #70a099;
 @nabda-100: #c8dad8;
+@nabda-200: #9cbdb8;
 
 :root {
     --primary: @nabda-primary;
@@ -108,9 +110,16 @@ a.badge-primary:focus {
 
 .form-control:focus,
 .custom-select:focus,
-.login-card-body .input-group .form-control:focus,
-.login-card-body .input-group .form-control:focus ~ .input-group-prepend .input-group-text,
-.login-card-body .input-group .form-control:focus ~ .input-group-append .input-group-text {
+.login-card-body
+    .input-group
+    .form-control:focus:not(.is-invalid):not(.is-valid)
+    ~ .input-group-prepend
+    .input-group-text,
+.login-card-body
+    .input-group
+    .form-control:focus:not(.is-invalid):not(.is-valid)
+    ~ .input-group-append
+    .input-group-text {
     border-color: @nabda-light;
 }
 
@@ -164,15 +173,6 @@ a.badge-primary:focus {
 .page-item.active .page-link {
     background-color: @nabda-primary;
     border-color: @nabda-primary;
-}
-
-.sidebar-dark-primary .nav-sidebar > .nav-item > .nav-link.active {
-    background-color: @nabda-primary;
-    box-shadow: inset 3px 0 0 @nabda-accent;
-}
-// The marker stays at the start of the item, which is the right side in Arabic
-[dir='rtl'] .sidebar-dark-primary .nav-sidebar > .nav-item > .nav-link.active {
-    box-shadow: inset -3px 0 0 @nabda-accent;
 }
 
 .swal2-container .swal2-styled.swal2-confirm {

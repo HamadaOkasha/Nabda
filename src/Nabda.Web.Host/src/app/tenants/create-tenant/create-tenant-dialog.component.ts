@@ -24,6 +24,8 @@ export class CreateTenantDialogComponent extends AppComponentBase implements OnI
 
     saving = false;
     tenant: CreateTenantDto = new CreateTenantDto();
+    // The server has the exact rule and answers with the same message
+    phoneNumberErrors = [{ name: 'pattern', localizationKey: 'InvalidPhoneNumber', propertyKey: '' }];
 
     constructor(
         injector: Injector,

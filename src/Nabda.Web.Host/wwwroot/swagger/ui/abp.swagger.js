@@ -33,10 +33,29 @@ var abp = abp || {};
         }
     }
 
-    function loginUserInternal(tenantId, callback) {
-        var usernameOrEmailAddress = document.getElementById('userName').value;
-        if (!usernameOrEmailAddress) {
-            alert('Username or Email Address is required, please try with a valid value !');
+    function post(url, body, callback) {
+        var xhr = new XMLHttpRequest();
+
+        xhr.onreadystatechange = function () {
+            if (xhr.readyState === XMLHttpRequest.DONE) {
+                if (xhr.status === 200) {
+                    callback(JSON.parse(xhr.responseText).result);
+                } else {
+                    alert('Login failed !');
+                }
+            }
+        };
+
+        xhr.open('POST', url, true);
+        xhr.setRequestHeader('Content-type', 'application/json');
+        addAntiForgeryTokenToXhr(xhr);
+        xhr.send(JSON.stringify(body));
+    }
+
+    abp.swagger.login = function (callback) {
+        var login = document.getElementById('userName').value;
+        if (!login) {
+            alert('A phone number or user name is required, please try with a valid value !');
             return false;
         }
 
@@ -46,60 +65,26 @@ var abp = abp || {};
             return false;
         }
 
-        var xhr = new XMLHttpRequest();
-
-        xhr.onreadystatechange = function () {
-            if (xhr.readyState === XMLHttpRequest.DONE) {
-                if (xhr.status === 200) {
-                    var responseJSON = JSON.parse(xhr.responseText);
-                    var result = responseJSON.result;
-                    var expireDate = new Date(Date.now() + (result.expireInSeconds * 1000));
-                    abp.auth.setToken(result.accessToken, expireDate);
-                    callback();   
-                } else {
-                    alert('Login failed !');
-                }
-            }
-        };
-
-        xhr.open('POST', '/api/TokenAuth/Authenticate', true);
-        xhr.setRequestHeader('Abp-TenantId', tenantId);
-        xhr.setRequestHeader('Content-type', 'application/json');
-        addAntiForgeryTokenToXhr(xhr);
-        xhr.send(
-            JSON.stringify(
-                { usernameOrEmailAddress: usernameOrEmailAddress, password: password }
-            )
-        );
-    };
-
-    abp.swagger.login = function (callback) {
-        //Get TenantId first
-        var tenancyName = document.getElementById('tenancyName').value;
-
-        if (tenancyName) {
-            var xhrTenancyName = new XMLHttpRequest();
-            xhrTenancyName.onreadystatechange = function () {
-                if (xhrTenancyName.readyState === XMLHttpRequest.DONE && xhrTenancyName.status === 200) {
-                    var responseJSON = JSON.parse(xhrTenancyName.responseText);
-                    var result = responseJSON.result;
-                    if (result.state === 1) { // Tenant exists and active.
-                        loginUserInternal(result.tenantId, callback); // Login for tenant    
-                    } else {
-                        alert('There is no such tenant or tenant is not active !');
-                    }
-                }
-            };
-
-            xhrTenancyName.open('POST', '/api/services/app/Account/IsTenantAvailable', true);
-            xhrTenancyName.setRequestHeader('Content-type', 'application/json');
-            addAntiForgeryTokenToXhr(xhrTenancyName);
-            xhrTenancyName.send(
-                JSON.stringify({ tenancyName: tenancyName })
-            );
-        } else {
-            loginUserInternal(null, callback); // Login for host
+        function useToken(result) {
+            var expireDate = new Date(Date.now() + (result.expireInSeconds * 1000));
+            abp.auth.setToken(result.accessToken, expireDate);
+            callback();
         }
+
+        post('/api/TokenAuth/PortalLogin', { login: login, password: password }, function (result) {
+            if (!result.requiresClinicChoice) {
+                useToken(result);
+                return;
+            }
+
+            var list = result.clinics
+                .map(function (clinic, i) { return (i + 1) + ': ' + (clinic.clinicName || 'My application'); })
+                .join('\n');
+            var clinic = result.clinics[prompt('Type the number of the clinic:\n' + list) - 1];
+            if (clinic) {
+                post('/api/TokenAuth/SelectClinic', { ticket: result.ticket, accountId: clinic.accountId }, useToken);
+            }
+        });
     };
 
     abp.swagger.logout = function () {
@@ -163,8 +148,7 @@ var abp = abp || {};
         };
 
         //Inputs
-        createInput(modalUxContent, 'tenancyName', 'Tenancy Name (Leave empty for Host)');
-        createInput(modalUxContent, 'userName', 'Username or email address');
+        createInput(modalUxContent, 'userName', 'Phone number, or user name of platform staff');
         createInput(modalUxContent, 'password', 'Password', 'password');
 
         //Buttons

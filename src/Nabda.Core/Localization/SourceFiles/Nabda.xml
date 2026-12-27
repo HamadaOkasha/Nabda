@@ -1,20 +1,12 @@
 ﻿<?xml version="1.0" encoding="utf-8" ?>
 <localizationDictionary culture="en">
   <texts>
-    <text name="InvalidUserNameOrPassword" value="Invalid user name or password" />
-    <text name="ThereIsNoTenantDefinedWithName{0}" value="There is no tenant defined with name {0}" />
-    <text name="TenantIsNotActive" value="Tenant {0} is not active." />
-    <text name="UserIsNotActiveAndCanNotLogin" value="User {0} is not active and can not log in." />
-    <text name="UserEmailIsNotConfirmedAndCanNotLogin">Your email address is not confirmed. You can not login.</text>
-    <text name="UserLockedOutMessage">The user account has been locked out. Please try again later.</text>
     <text name="TenancyName" value="Tenancy name" />
-    <text name="UserNameOrEmail" value="User name or email" />
     <text name="Password" value="Password" />
     <text name="ResetPassword" value="Reset Password" />
     <text name="UpdatePassword" value="Update Password" />
     <text name="RememberMe" value="Remember me" />
     <text name="LogIn" value="Log in" />
-    <text name="LoginFailed" value="Login failed!" />
     <text name="UserName" value="User name" />
     <text name="Name" value="Name" />
     <text name="Surname" value="Surname" />
@@ -33,11 +25,6 @@
     <text name="CreateNewUser" value="Create new user" />
     <text name="Yes" value="Yes" />
     <text name="No" value="No" />
-    <text name="LeaveEmptyToSwitchToHost">Leave empty to switch to the host</text>
-    <text name="CurrentTenant">Current tenant</text>
-    <text name="NotSelected">Not selected</text>
-    <text name="Change">Change</text>
-    <text name="ChangeTenant">Change tenant</text>
     <text name="Roles">Roles</text>
     <text name="DisplayName">Display Name</text>
     <text name="Edit">Edit</text>
@@ -135,6 +122,25 @@
     <text name="GeoUnitNameAlreadyExists" value="A unit with this name already exists here." />
     <text name="GeoUnitHasChildren" value="This unit has sub-units. Deactivate it instead." />
     <text name="GeoUnitInUse" value="This unit is in use. Deactivate it instead." />
+    <text name="PhoneOrUserName" value="Phone number or user name" />
+    <text name="ChooseClinic" value="Choose where to sign in" />
+    <text name="MyApplication" value="My application" />
+    <text name="ServerNotAnswering" value="The server did not answer. Please try again." />
+    <text name="LogoutFailed" value="Could not log out. Please try again." />
+    <text name="Back" value="Back" />
+    <text name="AdminPhoneNumber" value="Admin mobile number" />
+    <text name="ForgotPassword" value="Forgot password?" />
+    <text name="SendCode" value="Send code" />
+    <text name="PhoneNumber" value="Mobile number" />
+    <text name="EnterCodeSentTo" value="Enter the code we sent to" />
+    <text name="VerificationCode" value="Code" />
+    <text name="EnterSixDigitCode" value="Enter the 6-digit code." />
+    <text name="Verify" value="Verify" />
+    <text name="ResendCode" value="Send the code again" />
+    <text name="ResendCodeIn" value="Send again in {0} seconds" />
+    <text name="BackToLogin" value="Back to sign in" />
+    <text name="Unlock" value="Unlock" />
+    <text name="UserUnlocked" value="{0} can sign in again." />
     <text name="PasswordResetUnavailable" value="Password reset is not available yet." />
     <text name="OtpLimitReached" value="Too many codes were requested. Try again later." />
     <text name="PasswordResetCodeRejected" value="The code is wrong or has expired." />

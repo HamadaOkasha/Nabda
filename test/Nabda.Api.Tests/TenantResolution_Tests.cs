@@ -33,24 +33,9 @@ public class TenantResolution_Tests : ApiTestBase
     }
 
     [Fact]
-    public async Task Login_Should_Still_Find_The_Tenant_By_Its_Header()
-    {
-        using var legacy = EnableLegacyLogin();
-
-        var tenantSession = await SessionAsync("Authorization", "Bearer " + await LogInAsync(DefaultTenantId));
-        tenantSession.GetProperty("tenant").GetProperty("tenancyName").GetString().ShouldBe("Default");
-
-        var hostSession = await SessionAsync("Authorization", "Bearer " + await LogInAsync(null));
-        hostSession.GetProperty("tenant").ValueKind.ShouldBe(JsonValueKind.Null);
-        hostSession.GetProperty("user").ValueKind.ShouldBe(JsonValueKind.Object);
-    }
-
-    [Fact]
     public async Task Dates_Should_Be_Returned_In_Utc()
     {
-        using var legacy = EnableLegacyLogin();
-
-        var token = "Bearer " + await LogInAsync(null);
+        var token = "Bearer " + await LogInAsStaffAsync();
 
         var session = await SessionAsync("Authorization", token);
         session.GetProperty("application").GetProperty("releaseDate").GetString().ShouldEndWith("Z");
@@ -64,17 +49,12 @@ public class TenantResolution_Tests : ApiTestBase
         DateTimeOffset.Parse(created).ShouldBe(DateTimeOffset.UtcNow, TimeSpan.FromMinutes(5));
     }
 
-    private async Task<string> LogInAsync(string tenantId)
+    private async Task<string> LogInAsStaffAsync()
     {
-        using var request = new HttpRequestMessage(HttpMethod.Post, "/api/TokenAuth/Authenticate")
+        using var request = new HttpRequestMessage(HttpMethod.Post, "/api/TokenAuth/PortalLogin")
         {
-            Content = JsonContent.Create(new { userNameOrEmailAddress = "admin", password = ApiFixture.Password })
+            Content = JsonContent.Create(new { login = "admin", password = ApiFixture.Password })
         };
-
-        if (tenantId != null)
-        {
-            request.Headers.Add(TenantHeader, tenantId);
-        }
 
         return (await ResultAsync(request)).GetProperty("accessToken").GetString();
     }

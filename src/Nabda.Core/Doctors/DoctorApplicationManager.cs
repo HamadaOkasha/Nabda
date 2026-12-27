@@ -133,6 +133,10 @@ public class DoctorApplicationManager : DomainService
             // The unique index is the backstop for a writer that did not take the lock.
             throw new UserFriendlyException(L("LicenseNumberTaken"));
         }
+        catch (TimeoutException)
+        {
+            throw new UserFriendlyException(L("PleaseTryAgain"));
+        }
     }
 
     private async Task<T> RunInTransactionAsync<T>(

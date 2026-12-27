@@ -56,7 +56,9 @@ public class DoctorProfileChangeManager : DomainService
 
             change.NewName = name == doctor.FullName ? null : name;
             change.NewSpecialtyId = request.SpecialtyId == doctor.SpecialtyId ? null : request.SpecialtyId;
-            change.NewTitle = request.Title == doctor.RequestedTitle ? null : request.Title;
+            // The reviewer may have approved another title than the one asked for
+            var title = doctor.FinalApprovedAt != null ? doctor.ApprovedTitle : doctor.RequestedTitle;
+            change.NewTitle = request.Title == title ? null : request.Title;
             change.NewLicenseNumber = license == doctor.LicenseNumber ? null : license;
 
             if (change.NewName == null && change.NewSpecialtyId == null && change.NewTitle == null &&

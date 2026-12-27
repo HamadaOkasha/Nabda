@@ -178,11 +178,16 @@ public class DoctorApplication_Tests : ApiTestBase
             foreach (var (method, url) in new[]
                      {
                          (HttpMethod.Get, "GetWaiting"), (HttpMethod.Get, "Get?id=" + applicationId),
-                         (HttpMethod.Post, "AcceptApplication")
+                         (HttpMethod.Post, "AcceptApplication"), (HttpMethod.Post, "RejectApplication"),
+                         (HttpMethod.Post, "AcceptDocument"), (HttpMethod.Post, "RejectDocument"),
+                         (HttpMethod.Post, "AcceptProfileChange"), (HttpMethod.Post, "RejectProfileChange")
                      })
             {
                 using var refused = await SendAsync(method, review + url, token,
-                    method == HttpMethod.Post ? JsonContent.Create(new { id = applicationId, rowVersion = "AAAA" }) : null);
+                    method == HttpMethod.Post ? JsonContent.Create(new
+                    {
+                        id = applicationId, rowVersion = "AAAA", reason = "r", documentIds = Array.Empty<long>()
+                    }) : null);
                 refused.StatusCode.ShouldBe(HttpStatusCode.Forbidden);
             }
         }
@@ -212,6 +217,10 @@ public class DoctorApplication_Tests : ApiTestBase
             rowVersion = change.GetProperty("rowVersion").GetString(),
             reason = "Not on the licence"
         })));
+        // Who decided is audited, but not the reason, which may quote the document
+        var audit = await AuditLogAsync();
+        audit.ShouldContain("RejectProfileChange");
+        audit.ShouldNotContain("Not on the licence");
         (await WaitingAsync(reviewer, applicationId)).ShouldBe(new[] { 2 });
     }
 

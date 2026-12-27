@@ -16,7 +16,8 @@ using System.Threading.Tasks;
 namespace Nabda.Doctors;
 
 /// <summary>
-/// For platform staff who check licences. A doctor's draft is not theirs to read: only what was sent can be opened.
+/// For platform staff who check licences. A doctor's draft is not theirs to read, nor is a
+/// rejected application until the doctor has corrected it and sent it again.
 /// </summary>
 [AbpAuthorize(PermissionNames.Platform_Doctors_ReviewLicense)]
 public class DoctorReviewAppService : NabdaAppServiceBase, IDoctorReviewAppService
@@ -89,7 +90,8 @@ public class DoctorReviewAppService : NabdaAppServiceBase, IDoctorReviewAppServi
     public async Task<DoctorReviewDto> GetAsync(EntityDto input)
     {
         var application = await _applications.FirstOrDefaultAsync(
-                a => a.Id == input.Id && a.Status != ApplicationStatus.Draft)
+                a => a.Id == input.Id && a.Status != ApplicationStatus.Draft &&
+                     a.Status != ApplicationStatus.LicenseRejected)
             ?? throw new EntityNotFoundException(typeof(DoctorApplication), input.Id);
         var doctor = await _doctors.GetAsync(application.DoctorId);
         var documents = await _applicationManager.GetDocumentsAsync(doctor.Id);
@@ -146,15 +148,15 @@ public class DoctorReviewAppService : NabdaAppServiceBase, IDoctorReviewAppServi
 
     // The manager runs each decision in its own transaction.
     [UnitOfWork(IsDisabled = true)]
-    public virtual Task AcceptApplicationAsync(AcceptReviewInput input)
+    public virtual Task AcceptApplicationAsync(AcceptApplicationInput input)
     {
-        return _reviewManager.AcceptAsync((int)input.Id, input.RowVersion);
+        return _reviewManager.AcceptAsync(input.Id, input.RowVersion);
     }
 
     [UnitOfWork(IsDisabled = true)]
     public virtual Task RejectApplicationAsync(RejectApplicationInput input)
     {
-        return _reviewManager.RejectAsync((int)input.Id, input.RowVersion, input.Reason, input.DocumentIds);
+        return _reviewManager.RejectAsync(input.Id, input.RowVersion, input.Reason, input.DocumentIds);
     }
 
     [UnitOfWork(IsDisabled = true)]

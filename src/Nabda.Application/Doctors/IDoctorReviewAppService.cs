@@ -14,7 +14,7 @@ public interface IDoctorReviewAppService : IApplicationService
     /// <param name="input">The application's ID.</param>
     Task<DoctorReviewDto> GetAsync(EntityDto input);
 
-    Task AcceptApplicationAsync(AcceptReviewInput input);
+    Task AcceptApplicationAsync(AcceptApplicationInput input);
 
     Task RejectApplicationAsync(RejectApplicationInput input);
 

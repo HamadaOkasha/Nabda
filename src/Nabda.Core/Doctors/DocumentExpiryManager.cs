@@ -114,21 +114,23 @@ public class DocumentExpiryManager : DomainService
         var hasExpired = threshold == ExpiryThreshold.Expired;
         var isRenewed = await _documents.GetAll().AnyAsync(d =>
             d.DoctorId == doctor.Id && d.Type == document.Type && d.Status == DocumentStatus.Pending);
-        await _reminders.InsertAsync(new DocumentExpiryReminder { DocumentId = documentId, Threshold = threshold.Value });
+        // A renewal that waits for us needs nothing from the doctor, until bookings stop. Nothing is recorded, so that the
+        // reminder is sent if the renewal is rejected.
+        if (isRenewed && !hasExpired)
+        {
+            return;
+        }
 
+        await _reminders.InsertAsync(new DocumentExpiryReminder { DocumentId = documentId, Threshold = threshold.Value });
         if (hasExpired)
         {
             _statusManager.RequireUpdate(doctor);
         }
 
-        // A renewal that waits for us needs nothing from the doctor, until bookings stop
-        if (hasExpired || !isRenewed)
-        {
-            await _outbox.EnqueueAsync(DoctorNotification.Type, new DoctorNotification.Payload(
-                doctor.Id,
-                hasExpired ? DoctorMessage.DocumentExpired : DoctorMessage.DocumentExpiring,
-                document.Type,
-                document.ExpiryDate));
-        }
+        await _outbox.EnqueueAsync(DoctorNotification.Type, new DoctorNotification.Payload(
+            doctor.Id,
+            hasExpired ? DoctorMessage.DocumentExpired : DoctorMessage.DocumentExpiring,
+            document.Type,
+            document.ExpiryDate));
     }
 }

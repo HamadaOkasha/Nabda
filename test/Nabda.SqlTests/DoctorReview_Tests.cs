@@ -302,11 +302,84 @@ public class DoctorReview_Tests : DoctorSqlTestBase
     {
         var userId = await PublishedDoctorAsync();
         await ChangeLicenseExpiryAsync(userId, Today.AddDays(5));
-        await UploadAsync(userId, DocumentType.PracticeLicense, NewNumber());
+        var renewal = await UploadAsync(userId, DocumentType.PracticeLicense, NewNumber());
 
         await RunExpiryAsync();
-
         (await MessagesAsync(userId)).ShouldBe(new[] { DoctorMessage.LicenseAccepted });
+
+        // Rejected, so the doctor must act again
+        await AsReviewerAsync(() => Reviews.RejectDocumentAsync(renewal.Id, "Unclear"));
+        await RunExpiryAsync();
+        await RunExpiryAsync();
+        (await MessagesAsync(userId)).ShouldBe(new[]
+        {
+            DoctorMessage.LicenseAccepted, DoctorMessage.DocumentRejected, DoctorMessage.DocumentExpiring
+        });
+    }
+
+    [Fact]
+    public async Task A_Renewal_With_The_Number_Of_Another_Doctor_Should_Leave_The_Old_One_In_Force()
+    {
+        var number = NewNumber();
+        var other = await ReadyDoctorAsync(number);
+        (await Applications.RequestPublishAsync(other)).ShouldBeEmpty();
+        var userId = await PublishedDoctorAsync();
+        var old = (await AllDocumentsAsync(userId)).Single(d => d.Type == DocumentType.PracticeLicense);
+        var renewal = await UploadAsync(userId, DocumentType.PracticeLicense, number);
+
+        await ShouldBeRefusedAsync(
+            () => AsReviewerAsync(() => Reviews.AcceptDocumentAsync(renewal.Id)), "LicenseNumberTaken");
+
+        var documents = await AllDocumentsAsync(userId);
+        documents.Single(d => d.Id == old.Id).Status.ShouldBe(DocumentStatus.Accepted);
+        documents.Single(d => d.Id == renewal.Id).Status.ShouldBe(DocumentStatus.Pending);
+    }
+
+    [Fact]
+    public async Task A_Renewal_That_Expired_While_It_Waited_Should_Be_Refused()
+    {
+        var userId = await PublishedDoctorAsync();
+        var renewal = await UploadAsync(userId, DocumentType.SyndicateCard, "C-3");
+        await InUnitOfWorkAsync(async () => (await Resolve<IRepository<DoctorDocument, long>>().GetAsync(renewal.Id))
+            .ExpiryDate = Today.AddDays(-1));
+
+        await ShouldBeRefusedAsync(
+            () => AsReviewerAsync(() => Reviews.AcceptDocumentAsync(renewal.Id)), "DocumentAlreadyExpired");
+    }
+
+    [Fact]
+    public async Task Accepting_And_Rejecting_Together_Should_Keep_One_Decision()
+    {
+        for (var round = 0; round < 3; round++)
+        {
+            var userId = await SentDoctorAsync();
+            var application = await ApplicationAsync(userId);
+
+            var errors = await ParallelAsync(2, i => ErrorAsync(() => AsReviewerAsync(() => i == 0
+                ? Reviews.AcceptAsync(application.Id, application.RowVersion)
+                : Reviews.RejectAsync(application.Id, application.RowVersion, "Unclear", Array.Empty<long>()))));
+
+            errors.Single(e => e != null).ShouldBe(Text("ReviewHasChanged"));
+            (await MessagesAsync(userId)).Count.ShouldBe(1);
+            (await StatusAsync(userId)).ShouldBe(
+                errors[0] == null ? ApplicationStatus.Published : ApplicationStatus.LicenseRejected);
+        }
+    }
+
+    [Fact]
+    public async Task A_Title_Should_Be_Compared_With_The_One_That_Is_Shown()
+    {
+        var userId = await PublishedDoctorAsync();
+        await ChangeDoctorAsync(userId, d =>
+        {
+            d.RequestedTitle = DoctorTitle.Consultant;
+            d.ApprovedTitle = DoctorTitle.Specialist;
+            d.FinalApprovedAt = DateTime.UtcNow;
+        });
+
+        await Changes.RequestAsync(userId, new ProfileChangeRequest(null, null, DoctorTitle.Consultant, null));
+
+        (await ChangeAsync(userId)).NewTitle.ShouldBe(DoctorTitle.Consultant);
     }
 
     [Fact]

@@ -1,4 +1,5 @@
 using Abp.Application.Services.Dto;
+using Abp.Auditing;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
@@ -106,6 +107,12 @@ public class ReviewHistoryDto
     public DateTime CreationTime { get; set; }
 }
 
+public class AcceptApplicationInput : EntityDto
+{
+    [Required]
+    public byte[] RowVersion { get; set; }
+}
+
 public class AcceptReviewInput : EntityDto<long>
 {
     [Required]
@@ -117,11 +124,18 @@ public class RejectReviewInput : AcceptReviewInput
     /// <summary>The doctor reads it.</summary>
     [Required]
     [StringLength(Doctor.MaxReasonLength)]
+    [DisableAuditing] // It may quote the document
     public string Reason { get; set; }
 }
 
-public class RejectApplicationInput : RejectReviewInput
+public class RejectApplicationInput : AcceptApplicationInput
 {
+    /// <summary>The doctor reads it.</summary>
+    [Required]
+    [StringLength(Doctor.MaxReasonLength)]
+    [DisableAuditing] // It may quote the document
+    public string Reason { get; set; }
+
     /// <summary>The documents to upload again. Empty if only something else is wrong.</summary>
     [Required]
     [MaxLength(DoctorDocumentManager.MaxFilesPerDoctor)]
@@ -133,5 +147,6 @@ public class RejectDocumentInput : EntityDto<long>
     /// <summary>The doctor reads it.</summary>
     [Required]
     [StringLength(Doctor.MaxReasonLength)]
+    [DisableAuditing] // It may quote the document
     public string Reason { get; set; }
 }

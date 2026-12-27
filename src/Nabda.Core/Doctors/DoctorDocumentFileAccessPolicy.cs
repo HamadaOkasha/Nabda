@@ -54,7 +54,8 @@ public class DoctorDocumentFileAccessPolicy : IFileAccessPolicy
 
             doctor = await _doctors.FirstOrDefaultAsync(d => d.Id == document.DoctorId);
             sent = await _applications.FirstOrDefaultAsync(a =>
-                a.DoctorId == document.DoctorId && a.Status != ApplicationStatus.Draft) != null;
+                a.DoctorId == document.DoctorId && a.Status != ApplicationStatus.Draft &&
+                a.Status != ApplicationStatus.LicenseRejected) != null;
         }
 
         if (doctor == null)

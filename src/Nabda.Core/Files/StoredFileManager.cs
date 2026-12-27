@@ -133,7 +133,8 @@ public class StoredFileManager : DomainService
     /// Opens a doctor's photo for anyone. The caller has checked that it is public. It is not a sensitive file, so
     /// nothing is recorded.
     /// </summary>
-    public async Task<StoredFileDownload> OpenPublicPhotoAsync(Guid id)
+    [UnitOfWork]
+    public virtual async Task<StoredFileDownload> OpenPublicPhotoAsync(Guid id)
     {
         var file = await _fileRepository.SingleAsync(f => f.Id == id && f.Category == FileCategory.ProfileImage);
 

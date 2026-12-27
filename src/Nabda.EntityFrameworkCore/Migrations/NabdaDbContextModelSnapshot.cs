@@ -3166,6 +3166,38 @@ namespace Nabda.Migrations
                     b.ToTable("ClinicPaymentAccounts");
                 });
 
+            modelBuilder.Entity("Nabda.PublicPages.DoctorSlug", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreationTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<long?>("CreatorUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<int>("DoctorId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Slug")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DoctorId");
+
+                    b.HasIndex("Slug")
+                        .IsUnique();
+
+                    b.ToTable("DoctorSlugs");
+                });
+
             modelBuilder.Entity("Nabda.Scheduling.DoctorSettings", b =>
                 {
                     b.Property<int>("Id")
@@ -4501,6 +4533,15 @@ namespace Nabda.Migrations
                     b.HasOne("Nabda.MultiTenancy.Tenant", null)
                         .WithMany()
                         .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Nabda.PublicPages.DoctorSlug", b =>
+                {
+                    b.HasOne("Nabda.Doctors.Doctor", null)
+                        .WithMany()
+                        .HasForeignKey("DoctorId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });

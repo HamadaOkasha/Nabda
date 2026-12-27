@@ -170,10 +170,11 @@ erDiagram
 | `Specialties` | Platform | NameAr, NameEn, IsActive, SortOrder | |
 | `GeoUnits` | Platform | ParentId, Level, NameAr, NameEn, IsActive | One table for all six levels in spec 8 (country to area), so new governorates need no schema change |
 | `Doctors` | Platform | UserId, TenantId, Slug, FullName, NormalizedName, SpecialtyId, RequestedTitle, ApprovedTitle, YearsOfExperience, Qualifications, Bio, ContactEmail, ProfileImageId, LicenseNumber, SyndicateNumber, AccountStatus, VerificationStatus, HiddenAt, HiddenReason | Unique `Slug`. Unique `LicenseNumber` where not null and not deleted. Unique `UserId`. Unique `TenantId` where not null |
+| `DoctorSlugs` | Platform, append only | DoctorId, Slug | Unique `Slug`. Every page link a doctor has had. An old one redirects and is never given to another doctor |
 | `DoctorApplications` | Platform | DoctorId, Status, EditionId, AgreementVersion, AgreementAcceptedAt, RejectReason, TenantId | Unique `DoctorId`. Unique `TenantId` where not null |
 | `DoctorDocuments` | Platform | DoctorId, Type, FileId, Number, ExpiryDate, Status, ReviewedBy, ReviewedAt, RejectReason | Index `ExpiryDate` for the 60, 30 and 7 day reminders |
 | `DoctorProfileChanges` | Platform | DoctorId, NewName, NewSpecialtyId, NewLicenseNumber, NewTitle, Status, ReviewedBy | The old values stay public until approval (spec 5.5). One pending request per doctor |
-| `DoctorDirectoryProfiles` | Platform | DoctorId (key), Slug, DisplayName, NormalizedName, SpecialtyId, Title, ImageId, IsVisible, CanBook, BlockReason | Public search reads this and `DirectoryLocations` only |
+| `DoctorDirectoryProfiles` (not built: comes with search, and until then the page reads the tables above) | Platform | DoctorId (key), Slug, DisplayName, NormalizedName, SpecialtyId, Title, ImageId, IsVisible, CanBook, BlockReason | Public search reads this and `DirectoryLocations` only |
 | `DirectoryLocations` | Platform | DoctorId, BranchId, GeoUnitId, GovernorateId, MarkazId | Index (MarkazId, DoctorId) |
 | `ProfileReports` | Platform | DoctorId, Reason, Details, Status | Visitors can report a page (spec 6.4) |
 | `StoredFiles` | Platform | Id (Guid), Category, TenantId, OwnerDoctorId, UploadedBy, ContentType, Size, Sha256, StoragePath | Downloads are checked by category. The path is never sent to the client |

@@ -73,7 +73,8 @@ public class StoredFileSave_Tests : FileStorage_TestBase
         await Should.ThrowAsync<UserFriendlyException>(() => SaveAsync(Pdf, FileCategory.ProfileImage));
         await ShouldHaveStoredNothingAsync();
 
-        await SaveAsync(Png, FileCategory.ProfileImage);
+        await SaveAsync(ImageCleaner_Tests.Png, FileCategory.ProfileImage);
+        await Should.ThrowAsync<UserFriendlyException>(() => SaveAsync(Png, FileCategory.ProfileImage)); // Damaged
     }
 
     [Fact]

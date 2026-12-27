@@ -7,6 +7,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Nabda.Authorization.Users;
 using Nabda.MultiTenancy;
 using Nabda.Doctors;
+using Nabda.PublicPages;
 using Nabda.Specialties;
 using Shouldly;
 using System;
@@ -30,6 +31,10 @@ public abstract class ApiTestBase
     public const string PortalOrigin = "https://portal.example.test";
     public const string PatientOrigin = "https://www.example.test";
     public const int FailureDelayMilliseconds = 300;
+
+    /// <summary>A real picture of 24 by 16 pixels.</summary>
+    protected static readonly byte[] Png = Convert.FromBase64String(
+        "iVBORw0KGgoAAAANSUhEUgAAABgAAAAQCAYAAAAMJL+VAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAADsMAAA7DAcdvqGQAAABPSURBVDhPrcyhDQAwEMPAH73LdM6Wx8B6KeCIgefdeRtzzk4ODAYmBwYDkwODgcmBwcDkwGBgcmAwMDkwGBiENoQ2hDaENoQ2hDaENoSyD+lxPC73eFfcAAAAAElFTkSuQmCC");
 
     protected ApiFixture Api { get; }
 
@@ -189,6 +194,8 @@ public abstract class ApiTestBase
                 NormalizedName = "test doctor",
                 SpecialtyId = specialty.Id
             });
+            var slug = (await services.GetRequiredService<IRepository<Doctor>>().GetAsync(doctorId)).Slug;
+            await services.GetRequiredService<IRepository<DoctorSlug>>().InsertAsync(new DoctorSlug { DoctorId = doctorId, Slug = slug });
             await services.GetRequiredService<IRepository<DoctorApplication>>()
                 .InsertAsync(new DoctorApplication { DoctorId = doctorId });
             return true;

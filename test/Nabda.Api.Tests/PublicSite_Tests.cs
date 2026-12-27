@@ -217,7 +217,7 @@ public class PublicSite_Tests : ApiTestBase
     public async Task Only_Production_May_Be_Indexed(string path)
     {
         Header(await Api.Client.GetAsync(path), "X-Robots-Tag").ShouldBeNull();
-        (await Api.Client.GetStringAsync("/robots.txt")).ShouldBe("User-agent: *\nAllow: /\n");
+        (await Api.Client.GetStringAsync("/robots.txt")).ShouldBe($"User-agent: *\nAllow: /\n\nSitemap: {Root}/sitemap.xml\n");
 
         var environment = Api.Services.GetRequiredService<IWebHostEnvironment>();
         environment.EnvironmentName = Environments.Staging;

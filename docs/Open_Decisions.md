@@ -143,6 +143,18 @@ These come from the plan for phases 8 and 9. None is needed for the trial.
 | Who sets a receptionist's first password? | The doctor. The receptionist can change it after signing in |
 | What happens to a receptionist's phone number when it changes? | The doctor removes the account and creates a new one |
 
+## 14. Public doctor page
+
+| Question | For now |
+|---|---|
+| How often may a doctor change the page link? | Up to 10 different links. Old ones keep working and are never given to another doctor |
+| Which page does the QR code open? | The Arabic one, which links to the English one |
+| Which phone number is on the page? | The number of each branch. The doctor's own number is never shown |
+| What does a visitor see when documents expired or booking is paused? | "Online booking is not available now", without the reason |
+| Does the page say that a doctor is not subscribed? | Yes, with the sentence of the specification. It may put doctors off, so ask the trial doctors |
+| How large may a photo be? | 1 MB after the portal has made it smaller. Location and other hidden data are removed |
+| Can visitors report a page, and can staff hide one? | Not yet. Until then, staff can suspend the doctor |
+
 ## Decided
 
 | Date | Decision |

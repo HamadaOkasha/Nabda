@@ -14,4 +14,7 @@
   <ItemGroup>
     <ProjectReference Include="..\Nabda.Core\Nabda.Core.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="QRCoder" Version="1.8.0" />
+  </ItemGroup>
 </Project>

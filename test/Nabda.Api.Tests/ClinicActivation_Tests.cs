@@ -4,8 +4,10 @@ using Microsoft.Extensions.DependencyInjection;
 using Nabda.Authorization.Users;
 using Nabda.Doctors;
 using Nabda.Geography;
+using Nabda.PublicPages;
 using Shouldly;
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Net;
 using System.Net.Http;
@@ -36,9 +38,13 @@ public class ClinicActivation_Tests : ApiTestBase
         var staff = await TokenAsync(await PortalLoginAsync("admin"));
 
         // Setup and documents
+        await UploadPhotoAsync(token);
         var geoUnitId = await InUnitOfWorkAsync(services => services.GetRequiredService<IRepository<GeoUnit>>().GetAll()
             .Where(u => u.Level == GeoLevel.Markaz && u.IsActive).Select(u => u.Id).FirstAsync());
-        var branchId = Id(await CallAsync(token, "Branch/Create", new { name = "b", address = "a", geoUnitId }));
+        var branchId = Id(await CallAsync(token, "Branch/Create", new
+        {
+            name = "عيادة قنا", address = "شارع الجميل", geoUnitId, phone = "01055555555", latitude = 26.1551m, longitude = 32.716m
+        }));
         await CallAsync(token, "Branch/Publish", new { id = branchId });
         var serviceId = Id(await CallAsync(token, "Service/Create", new { nameAr = "كشف", type = 1, price = 200, durationMinutes = 15 }));
         await CallAsync(token, "Service/SetBranches", new { id = serviceId, branchIds = new[] { branchId } });
@@ -48,10 +54,62 @@ public class ClinicActivation_Tests : ApiTestBase
         await CallAsync(token, "DoctorApplication/AcceptAgreement", new { version = DataProcessingAgreement.CurrentVersion });
         (await CallAsync(token, "DoctorApplication/RequestPublish", new { })).GetProperty("submitted").GetBoolean().ShouldBeTrue();
 
+        await CallAsync(token, "ScheduleSession/Create", new
+        {
+            branchId, dayOfWeek = 6, startTime = "17:00", endTime = "21:30", mode = 0, slotMinutes = 15, onlineBookingEnabled = true,
+            validFrom = "2026-01-01", breaks = Array.Empty<object>(), serviceIds = Array.Empty<int>()
+        });
+        var link = await CallAsync(token, "DoctorPage/ChangeSlug", new { slug = " Dr-Test-" + userId });
+        var slug = Text(link, "slug");
+        slug.ShouldBe("dr-test-" + userId);
+        Text(link, "url").ShouldBe("https://localhost:44144/ar/doctor/" + slug);
+        Convert.FromBase64String(Text(link, "qrCode")).Take(4).ShouldBe(Png.Take(4));
+        link.GetProperty("isPublic").GetBoolean().ShouldBeFalse();
+        var oldSlug = (await DoctorAsync(userId)).Slugs.First(s => s != slug);
+        await ShouldHaveNoPageAsync(userId);
+
         // Licence review
         var applicationId = await ApplicationIdAsync(userId);
         var review = await GetAsync(staff, "DoctorReview/Get?id=" + applicationId);
         await CallAsync(staff, "DoctorReview/AcceptApplication", new { id = applicationId, rowVersion = Text(review, "rowVersion") });
+
+        // The page is there before payment, and says that the doctor cannot be booked
+        var page = await ShouldHavePageAsync(userId, "غير مشترك في منصة نبضة", "الاعتماد النهائي لم يكتمل بعد");
+        page.ShouldContain("<h1>Test Doctor</h1>");
+        page.ShouldContain("كشف");
+        page.ShouldContain("200 جنيه");
+        page.ShouldContain("السبت");
+        page.ShouldContain("من 5:00 م إلى 9:30 م");
+        WebUtility.HtmlDecode(page).ShouldContain("href=\"tel:+201055555555\"");
+        page.ShouldContain("query=26.155100,32.716000\"");
+
+        // Search engines read the same facts
+        var json = page.Split("<script type=\"application/ld+json\">")[1].Split("</script>")[0];
+        var data = JsonDocument.Parse(json).RootElement;
+        Text(data, "@type").ShouldBe("Physician");
+        Text(data, "name").ShouldBe("Test Doctor");
+        Text(data, "url").ShouldBe("https://localhost:44144/ar/doctor/" + slug);
+        var location = data.GetProperty("location")[0];
+        Text(location, "telephone").ShouldBe("+201055555555");
+        Text(location.GetProperty("openingHoursSpecification")[0], "dayOfWeek").ShouldBe("https://schema.org/Saturday");
+        Text(location.GetProperty("openingHoursSpecification")[0], "closes").ShouldBe("21:30");
+        page.ShouldContain($"src=\"/public/photos/{(await DoctorAsync(userId)).PhotoId}\"");
+        page.ShouldContain($"<link rel=\"canonical\" href=\"https://localhost:44144/ar/doctor/{slug}\" />");
+        page.ShouldNotContain((await UserAsync(userId)).PhoneNumber.Substring(3));
+        page.ShouldNotContain("LIC-" + userId);
+        (await GetAsync(token, "DoctorPage/Get")).GetProperty("isPublic").GetBoolean().ShouldBeTrue();
+
+        // Old links, other spellings and the short address lead to the one page
+        foreach (var (address, target) in new[]
+                 {
+                     ("/ar/doctor/" + oldSlug, "/ar/doctor/" + slug), ("/en/doctor/" + oldSlug, "/en/doctor/" + slug),
+                     ("/ar/doctor/" + slug.ToUpperInvariant(), "/ar/doctor/" + slug), ("/doctors/" + slug, "/ar/doctor/" + slug)
+                 })
+        {
+            var redirect = await Api.Client.GetAsync(address);
+            redirect.StatusCode.ShouldBe(HttpStatusCode.MovedPermanently, address);
+            redirect.Headers.Location.ToString().ShouldBe(target);
+        }
 
         // Payment
         var name = Guid.NewGuid().ToString("N");
@@ -83,6 +141,9 @@ public class ClinicActivation_Tests : ApiTestBase
         subscription.GetProperty("stage").GetInt32().ShouldBe(2);
         subscription.GetProperty("maxBranches").GetInt32().ShouldBe(2);
 
+        await ShouldHavePageAsync(userId, "وبيانات الطبيب قيد المراجعة", "الاعتماد النهائي لم يكتمل بعد");
+        (await GetAsync(clinicToken, "DoctorPage/Get")).GetProperty("slug").GetString().ShouldBe(slug);
+
         // Final approval opens the bookings
         var availability = $"Availability/Get?branchId={branchId}&serviceId={serviceId}" +
             $"&from={DateTime.UtcNow.AddDays(2):yyyy-MM-dd}&to={DateTime.UtcNow.AddDays(3):yyyy-MM-dd}&channel=1";
@@ -92,6 +153,9 @@ public class ClinicActivation_Tests : ApiTestBase
         (await GetAsync(clinicToken, availability)).GetProperty("notBookableReason").ValueKind.ShouldBe(JsonValueKind.Null);
         clinic = await ClinicAsync(staff, applicationId, stage: 3);
         clinic.GetProperty("periodEnd").GetString().ShouldNotBeNull();
+
+        page = await ShouldHavePageAsync(userId, "للحجز، اتصل بالعيادة", "<p class=\"lead\">أخصائي ");
+        page.ShouldNotContain("الاعتماد النهائي لم يكتمل بعد");
 
         // The plan allows one receptionist, also when two are added at once
         var adds = await Task.WhenAll(Enumerable.Range(0, 5).Select(_ => SendAsync(HttpMethod.Post, Services + "Staff/Create", clinicToken,
@@ -131,11 +195,64 @@ public class ClinicActivation_Tests : ApiTestBase
             JsonContent.Create(new { name = "c", address = "a", geoUnitId }))).IsSuccessStatusCode.ShouldBeFalse();
         (await GetAsync(clinicToken, availability)).GetProperty("notBookableReason").ValueKind.ShouldBe(JsonValueKind.Number);
         await ClinicAsync(staff, applicationId, stage: 3);
+        await ShouldHaveNoPageAsync(userId);
 
         // A clinic with payments is never deleted
         var tenantId = (await UserInClinicAsync(userId)).TenantId;
         (await SendAsync(HttpMethod.Delete, Services + "Tenant/Delete?id=" + tenantId, staff)).IsSuccessStatusCode.ShouldBeFalse();
         (await GetAsync(clinicToken, "Subscription/Get")).GetProperty("stage").GetInt32().ShouldBe(3);
+    }
+
+    /// <summary>The page, its photo and the sitemap must always agree.</summary>
+    private async Task<string> ShouldHavePageAsync(long userId, params string[] texts)
+    {
+        var (slug, _, photoId) = await DoctorAsync(userId);
+
+        var response = await Api.Client.GetAsync("/ar/doctor/" + slug);
+        response.StatusCode.ShouldBe(HttpStatusCode.OK);
+        var html = await response.Content.ReadAsStringAsync();
+        texts.ShouldAllBe(text => html.Contains(text));
+
+        var photo = await Api.Client.GetAsync("/public/photos/" + photoId);
+        photo.StatusCode.ShouldBe(HttpStatusCode.OK);
+        photo.Content.Headers.ContentType.ToString().ShouldBe("image/png");
+        (await photo.Content.ReadAsByteArrayAsync()).ShouldBe(Png);
+
+        var sitemap = await Api.Client.GetStringAsync("/sitemap.xml");
+        sitemap.ShouldContain($"<loc>https://localhost:44144/ar/doctor/{slug}</loc>");
+        sitemap.ShouldContain($"<loc>https://localhost:44144/en/doctor/{slug}</loc>");
+
+        return html;
+    }
+
+    private async Task ShouldHaveNoPageAsync(long userId)
+    {
+        var (slug, slugs, photoId) = await DoctorAsync(userId);
+
+        // An old link must not tell that there is a hidden page either
+        foreach (var path in slugs.Select(s => "/ar/doctor/" + s).Append("/public/photos/" + photoId))
+        {
+            (await Api.Client.GetAsync(path)).StatusCode.ShouldBe(HttpStatusCode.NotFound, path);
+        }
+
+        (await Api.Client.GetStringAsync("/sitemap.xml")).ShouldNotContain(slug);
+    }
+
+    private Task<(string Slug, List<string> Slugs, Guid PhotoId)> DoctorAsync(long userId)
+    {
+        return InUnitOfWorkAsync(async services =>
+        {
+            var doctor = await services.GetRequiredService<IRepository<Doctor>>().SingleAsync(d => d.UserId == userId);
+            var slugs = await services.GetRequiredService<IRepository<DoctorSlug>>().GetAll()
+                .Where(s => s.DoctorId == doctor.Id).Select(s => s.Slug).ToListAsync();
+            return (doctor.Slug, slugs, doctor.ProfileImageId.Value);
+        });
+    }
+
+    private async Task UploadPhotoAsync(string token)
+    {
+        await ResultAsync(await SendAsync(HttpMethod.Post, "/api/DoctorUpload/Photo", token,
+            new MultipartFormDataContent { { new ByteArrayContent(Png), "file", "a.png" } }));
     }
 
     private Task<User> UserInClinicAsync(long userId)

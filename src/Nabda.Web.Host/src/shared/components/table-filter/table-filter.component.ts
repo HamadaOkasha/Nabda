@@ -12,9 +12,9 @@ import {
 } from '@angular/core';
 import { LocalizePipe } from '@shared/pipes/localize.pipe';
 
-/** The filters above a table. A table's own filters go inside the element */
 let instances = 0;
 
+/** The filters above a table. A table's own filters go inside the element */
 @Component({
     selector: 'app-table-filter',
     templateUrl: './table-filter.component.html',

@@ -1,5 +1,4 @@
 import { Component, Injector, ChangeDetectorRef, ViewChild } from '@angular/core';
-import { finalize } from 'rxjs/operators';
 import { BsModalRef, BsModalService } from 'ngx-bootstrap/modal';
 import { appModuleAnimation } from '@shared/animations/routerTransition';
 import { PagedListingComponentBase } from '@shared/paged-listing-component-base';
@@ -50,15 +49,10 @@ export class RolesComponent extends PagedListingComponentBase<RoleDto> {
     delete(role: RoleDto): void {
         abp.message.confirm(this.l('RoleDeleteWarningMessage', role.displayName), undefined, (result: boolean) => {
             if (result) {
-                this._rolesService
-                    .delete(role.id)
-                    .pipe(
-                        finalize(() => {
-                            abp.notify.success(this.l('SuccessfullyDeleted'));
-                            this.refresh();
-                        })
-                    )
-                    .subscribe(() => {});
+                this._rolesService.delete(role.id).subscribe(() => {
+                    abp.notify.success(this.l('SuccessfullyDeleted'));
+                    this.refresh();
+                });
             }
         });
     }

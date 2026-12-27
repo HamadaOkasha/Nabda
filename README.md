@@ -317,6 +317,38 @@ public class ProductAppService_Tests : NabdaTestBase
 
 **7. Angular client**: with the API running, run `refresh.bat` from `src/Nabda.Web.Host/nswag` to regenerate the TypeScript service proxies.
 
+## Adding a screen
+
+Every form and table follows the same rules, so that users get the same behaviour everywhere. Copy an existing one: the `roles` folder in `src/Nabda.Web.Host/src/app` is the smallest example.
+
+**Forms**
+
+```html
+<form (validSubmit)="save()">
+    <div class="form-group required">
+        <label for="name">{{ 'Name' | localize }}</label>
+        <input id="name" name="name" class="form-control" required maxChars="64"
+            [(ngModel)]="item.name" #nameModel="ngModel" #nameEl />
+        <abp-validation-summary [control]="nameModel" [controlEl]="nameEl"></abp-validation-summary>
+    </div>
+</form>
+```
+
+- Add `FORM_IMPORTS` from `@shared/forms/form-imports` to the component's `imports`. Reactive forms work the same way with `[formGroup]` and `formControlName`.
+- `(validSubmit)` runs only when the form is valid. Otherwise it shows every error and moves to the first one, opening its tab. Do not disable the save button for an invalid form, only while saving: `<abp-modal-footer [saving]="saving">`.
+- The `required` class adds the red star. `maxChars` shows a message; `maxlength` cuts the text silently, so it is not allowed.
+- Put the same limits on the input DTO. The server's field errors appear under the matching field.
+- For data a dialog must load first, use `injectDialogLoad()`, as `edit-role` does.
+- Keep each form in its own `.html` file and run `yarn check:forms`. CI runs it too.
+
+**Tables**
+
+- Extend `PagedListingComponentBase` and write `fetch()`. It handles paging, sorting, filters, the loader and failed requests.
+- Put `app-table-filter` above the table. Filters of one table only go inside that element, and their keys in `filterKeys`; the `users` table does this for roles.
+- Filters are kept in the page address, so patient data must never be one of them.
+- Give each `td` a `role="cell"` and a `data-label`, and the actions `td` the class `row-actions`. Phones show rows as cards with these labels.
+- On the paged input DTO, limit `Keyword`, list the `[AllowedSorting]` fields and cap `MaxResultCount` at `NabdaConsts.MaxPageSize`. Tests fail otherwise.
+
 ## ABP conventions
 
 Each heading links to the full documentation.

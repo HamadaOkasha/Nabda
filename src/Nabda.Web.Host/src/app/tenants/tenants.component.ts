@@ -1,5 +1,4 @@
 import { ChangeDetectorRef, Component, Injector, ViewChild } from '@angular/core';
-import { finalize } from 'rxjs/operators';
 import { BsModalService, BsModalRef } from 'ngx-bootstrap/modal';
 import { appModuleAnimation } from '@shared/animations/routerTransition';
 import { PagedListingComponentBase } from '@shared/paged-listing-component-base';
@@ -48,15 +47,10 @@ export class TenantsComponent extends PagedListingComponentBase<TenantDto> {
     delete(tenant: TenantDto): void {
         abp.message.confirm(this.l('TenantDeleteWarningMessage', tenant.name), undefined, (result: boolean) => {
             if (result) {
-                this._tenantService
-                    .delete(tenant.id)
-                    .pipe(
-                        finalize(() => {
-                            abp.notify.success(this.l('SuccessfullyDeleted'));
-                            this.refresh();
-                        })
-                    )
-                    .subscribe(() => {});
+                this._tenantService.delete(tenant.id).subscribe(() => {
+                    abp.notify.success(this.l('SuccessfullyDeleted'));
+                    this.refresh();
+                });
             }
         });
     }

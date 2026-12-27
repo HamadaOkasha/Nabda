@@ -62,10 +62,16 @@ namespace Nabda.Web.Host.Startup
 
         private static PartitionedRateLimiter<HttpContext> CreatePathLimiter(IConfiguration configuration, string group, Func<PathString, bool> applies)
         {
+            return CreateIpLimiter(configuration, group, context => applies(context.Request.Path));
+        }
+
+        /// <summary>A limit per client IP, read from RateLimiting:{group}.</summary>
+        internal static PartitionedRateLimiter<HttpContext> CreateIpLimiter(IConfiguration configuration, string group, Func<HttpContext, bool> applies)
+        {
             var limit = GetLimit(configuration, group);
 
             return PartitionedRateLimiter.Create<HttpContext, string>(context =>
-                applies(context.Request.Path)
+                applies(context)
                     ? RateLimitPartition.GetFixedWindowLimiter(GetIp(context), _ => limit)
                     : RateLimitPartition.GetNoLimiter(""));
         }
@@ -110,7 +116,7 @@ namespace Nabda.Web.Host.Startup
             return ClientAddresses.GetKey(context.Connection.RemoteIpAddress);
         }
 
-        private static ValueTask OnRejected(OnRejectedContext context, CancellationToken cancellationToken)
+        internal static ValueTask OnRejected(OnRejectedContext context, CancellationToken cancellationToken)
         {
             if (context.Lease.TryGetMetadata(MetadataName.RetryAfter, out var retryAfter))
             {

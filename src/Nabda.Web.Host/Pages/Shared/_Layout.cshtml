@@ -1,0 +1,47 @@
+@{
+    var view = (Nabda.Web.Host.Pages.PublicPageModel)Model;
+    var language = view.Language;
+    var other = SiteLanguages.Other(language);
+    var isError = !view.IsIndexable;
+}
+<!DOCTYPE html>
+<html lang="@language" dir="@SiteLanguages.Direction(language)">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@view.Title | @view.L("PublicProductName")</title>
+    <meta name="description" content="@view.Description" />
+    @if (isError)
+    {
+        <meta name="robots" content="noindex" />
+    }
+    else
+    {
+        <link rel="canonical" href="@view.AddressIn(language)" />
+        foreach (var alternate in SiteLanguages.All)
+        {
+            <link rel="alternate" hreflang="@alternate" href="@view.AddressIn(alternate)" />
+        }
+        <link rel="alternate" hreflang="x-default" href="@view.AddressIn(SiteLanguages.Default)" />
+    }
+    <link rel="stylesheet" href="~/public/site.css" asp-append-version="true" />
+    <link rel="icon" href="~/public/favicon.ico" sizes="32x32" />
+    <link rel="icon" href="~/public/img/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="~/public/img/apple-touch-icon.png" />
+</head>
+<body>
+    <a class="skip-link" href="#content">@view.L("PublicSkipToContent")</a>
+    <header class="site-header">
+        <a class="home-link" href="/@language">
+            <img src="~/public/img/logo.svg" alt="@view.L("PublicProductName")" width="139" height="36" />
+        </a>
+        <a class="language-link" href="@(isError ? "/" + other : view.PathIn(other))" hreflang="@other" lang="@other">@view.L("PublicLanguageName", other)</a>
+    </header>
+    <main id="content">
+        @RenderBody()
+    </main>
+    <footer class="site-footer">
+        <p>@view.L("PublicProductName")</p>
+    </footer>
+</body>
+</html>

@@ -80,6 +80,8 @@ namespace Nabda.Web.Host.Startup
             services.AddHealthChecks()
                 .AddCheck("database", new DatabaseHealthCheck(_appConfiguration), tags: new[] { "ready" });
 
+            PublicSiteConfigurer.Configure(services, _appConfiguration);
+
             // Served only when Swagger:Enabled is true (see Configure)
             ConfigureSwagger(services);
 
@@ -100,6 +102,9 @@ namespace Nabda.Web.Host.Startup
             HttpsConfigurer.Use(app, env, _appConfiguration);
 
             app.UseAbp(options => { options.UseAbpRequestLocalization = false; }); // Initializes ABP framework.
+
+            // Public requests leave here: what follows concerns the portal and the API only
+            PublicSiteConfigurer.Use(app, env, _appConfiguration);
 
             app.UseCors(_defaultCorsPolicyName); // Enable CORS!
 

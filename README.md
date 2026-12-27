@@ -118,6 +118,23 @@ For the IP limits, an IPv6 client is its /64 prefix. Behind a proxy that termina
 
 Each `RateLimiting` group has a `PermitLimit` and a `WindowSeconds`. A request over a limit gets status 429 with a `Retry-After` header. To add a group, add it in `RateLimitingConfigurer` and in the settings. Limits are counted in memory, so each instance of the API counts its own.
 
+## Public site
+
+The pages patients and search engines see are ASP.NET Core Razor Pages in `src/Nabda.Web.Host/Pages`, served by the API's own process, without Node.js. Arabic is under `/ar` and English under `/en`; `/` redirects to `/ar`.
+
+`PublicSiteConfigurer` gives public requests a pipeline of their own, so that its headers, caching, limits and error pages do not reach the portal or the API, and no login is read there. A request is public when its path starts with `/ar`, `/en` or `/public`, is `/robots.txt`, or has no file extension and belongs to nothing else. An unknown public address is therefore a real 404, not the Angular client. **A new top-level path of the portal or the API (a client route, a mapped endpoint) must be added to `OtherPaths` there**; controllers are found by themselves. The client answers at `/app` and `/account`, not at `/`.
+
+**Adding a page.** Put it under `Pages/`, without a language in its `@page` route: it is served under both languages. Derive its model from `PublicPageModel`, which gives the layout its title, description, canonical link and links between the languages. A page gets its data from application services and holds no business rules. Its texts go in both XML files in `Nabda.Core/Localization/SourceFiles`. The language comes from the address only, never from a cookie or the browser.
+
+**Design.** Phones first, with logical CSS properties in `wwwroot/public/site.css`. Touch targets are at least 44px high, form text at least 16px, and nothing depends on hover. The `Content-Security-Policy` allows no script at all, so there are no scripts, inline styles or external fonts.
+
+**Indexing.** Only the `Production` environment may be indexed. In every other one, public responses have `X-Robots-Tag: noindex` and `robots.txt` disallows everything. `ASPNETCORE_ENVIRONMENT` is `Production` when it is not set, so set it on every test server.
+
+| Setting | Default | Meaning |
+| --- | --- | --- |
+| `App:ServerRootAddress` | `https://localhost:44144/` | Where visitors reach the site. Canonical links are built from it, so set it on every server. |
+| `RateLimiting:Pages` | 120 per 60 s | Public page requests per client IP, counted apart from the API's limits. Files are not counted. |
+
 ## Outbox
 
 To do something outside the database after a change, such as sending a message, call `IOutbox.EnqueueAsync(eventType, payload)` in the same transaction as the change, and implement `IOutboxHandler` for that event type. The payload holds IDs only. A handler can get the same message twice, so it must use the message ID to avoid repeating its effect.
@@ -190,7 +207,7 @@ In `Development`, the `Fake` provider sends nothing, and `GET /dev/inbox` shows 
 | `Nabda.Core` | **Models** | Entities, domain services, permissions, settings, localization texts |
 | `Nabda.Application` | **Services** | Application services and DTOs |
 | `Nabda.Web.Core` | **API** | Shared web code: controllers, token authentication, API generation |
-| `Nabda.Web.Host` | **Front end** | The Angular client in `src/`, the public site, plus API startup and configuration |
+| `Nabda.Web.Host` | **Front end** | The Angular client in `src/`, the public site in `Pages/`, plus API startup and configuration |
 | `Nabda.EntityFrameworkCore` | Database | `NabdaDbContext`, migrations, custom repositories, seed data |
 | `Nabda.Migrator` | Tool | Console app that migrates and seeds the database |
 | `Nabda.Tests` | Tests | Application services, and the guard rules in `Architecture` |

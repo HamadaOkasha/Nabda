@@ -25,6 +25,7 @@ public class Service : FullAuditedEntity, IHasOwnerDoctor
     public const int MinDurationMinutes = 5;
     public const int MaxDurationMinutes = 480;
     public const int MaxBufferMinutes = 120;
+    public const int MaxPrice = 1_000_000;
 
     public int? TenantId { get; set; }
 

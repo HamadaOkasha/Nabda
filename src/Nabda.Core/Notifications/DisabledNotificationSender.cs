@@ -35,6 +35,11 @@ public class DisabledSmsSender : DisabledNotificationSender
     public override NotificationChannel Channel => NotificationChannel.Sms;
 }
 
+public class DisabledWhatsAppSender : DisabledNotificationSender
+{
+    public override NotificationChannel Channel => NotificationChannel.WhatsApp;
+}
+
 public class DisabledEmailSender : DisabledNotificationSender
 {
     public override NotificationChannel Channel => NotificationChannel.Email;

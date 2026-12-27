@@ -24,6 +24,13 @@ public class NotificationSenderSelector : ITransientDependency
     {
         Get(NotificationChannel.Sms).EnsureConfigured();
         Get(NotificationChannel.Email).EnsureConfigured();
+        Get(NotificationChannel.WhatsApp).EnsureConfigured();
+    }
+
+    /// <returns>False if the configuration turns the channel off.</returns>
+    public bool IsEnabled(NotificationChannel channel)
+    {
+        return Get(channel).Provider != DisabledNotificationSender.Name;
     }
 
     public INotificationSender Get(NotificationChannel channel)
@@ -32,7 +39,8 @@ public class NotificationSenderSelector : ITransientDependency
         {
             NotificationChannel.Sms => _settings.SmsProvider,
             NotificationChannel.Email => _settings.EmailProvider,
-            _ => throw new NotSupportedException($"The {channel} channel is not supported yet.")
+            NotificationChannel.WhatsApp => _settings.WhatsAppProvider,
+            _ => throw new NotSupportedException($"The {channel} channel is not supported.")
         };
         var key = $"Notifications:{channel}:Provider";
 

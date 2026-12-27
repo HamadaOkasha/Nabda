@@ -142,7 +142,8 @@ public sealed class ApiFixture : IAsyncLifetime
             ["FileStorage__RootPath"] = _files,
             ["RateLimiting__PasswordReset__PermitLimit"] = "100000",
             ["Notifications__Sms__Provider"] = "Scripted",
-            ["Notifications__Email__Provider"] = "Disabled"
+            ["Notifications__Email__Provider"] = "Disabled",
+            ["Notifications__WhatsApp__Provider"] = "Disabled"
         };
 
         // The host reads its configuration from the environment, over appsettings.json

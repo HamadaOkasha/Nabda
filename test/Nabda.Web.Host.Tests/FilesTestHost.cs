@@ -96,7 +96,8 @@ public sealed class FilesTestHost : IDisposable
             ["Authentication:JwtBearer:Audience"] = "Nabda",
             ["FileStorage:RootPath"] = storageRoot == null ? StorageRoot : Path.Combine(ContentRoot, storageRoot),
             ["Notifications:Sms:Provider"] = "Disabled",
-            ["Notifications:Email:Provider"] = "Disabled"
+            ["Notifications:Email:Provider"] = "Disabled",
+            ["Notifications:WhatsApp:Provider"] = "Disabled"
         }));
 
         var configuration = new ConfigurationBuilder()

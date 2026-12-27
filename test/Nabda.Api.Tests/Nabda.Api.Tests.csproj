@@ -8,6 +8,7 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="..\Nabda.SqlTests\SqlTestDatabase.cs" Link="SqlTestDatabase.cs" />
+    <Compile Include="..\Nabda.SqlTests\NotificationTestDoubles.cs" Link="NotificationTestDoubles.cs" />
     <None Include="..\..\src\Nabda.Web.Host\log4net.Production.config" Link="log4net.Production.config" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
   <ItemGroup>

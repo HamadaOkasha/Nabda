@@ -22,7 +22,7 @@ internal static class ClinicSetupConfigurationExtensions
 }
 
 /*
- * Links between owned tables are foreign keys on (parent ID, OwnerDoctorId), so that a row cannot refer to another
- * doctor's row, and so not to another clinic's: a clinic is one doctor. TenantId is left out because it is null before
+ * Links between owned tables are foreign keys on (parent ID, OwnerDoctorId), so that a row can refer only to a parent
+ * of its own owner. They do not tie OwnerDoctorId to TenantId, which is left out of them because it is null before
  * payment and is filled in later, one table after the other.
  */

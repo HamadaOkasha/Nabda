@@ -316,7 +316,16 @@ public class BookingTransaction : DomainService
 
     private BookingRefusedException Refuse(BookingRefusal refusal)
     {
-        return new BookingRefusedException(refusal, L("Booking" + refusal));
+        // Written out, so that the test of the texts sees each key
+        var message = refusal switch
+        {
+            BookingRefusal.SlotTaken => L("BookingSlotTaken"),
+            BookingRefusal.TryAgain => L("BookingTryAgain"),
+            BookingRefusal.KeyReused => L("BookingKeyReused"),
+            _ => throw new ArgumentOutOfRangeException(nameof(refusal), refusal, null)
+        };
+
+        return new BookingRefusedException(refusal, message);
     }
 
     private record RecordKey(string Scope, Guid Key, byte[] Hash);

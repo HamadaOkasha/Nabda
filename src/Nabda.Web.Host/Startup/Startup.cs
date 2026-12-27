@@ -4,6 +4,7 @@ using Abp.AspNetCore.Mvc.Antiforgery;
 using Abp.AspNetCore.SignalR.Hubs;
 using Abp.Castle.Logging.Log4Net;
 using Abp.Extensions;
+using Nabda.Authentication;
 using Nabda.Configuration;
 using Nabda.Identity;
 using Castle.Facilities.Logging;
@@ -49,8 +50,10 @@ namespace Nabda.Web.Host.Startup
             AuthConfigurer.Configure(services, _appConfiguration);
 
             services.AddSignalR();
+            services.AddSingleton<IPasswordResetGuard, DevelopmentOnlyPasswordResetGuard>();
 
             // Configure CORS for angular2 UI
+            var loginOptions = LoginOptions.Create(_appConfiguration, _hostingEnvironment.IsDevelopment());
             services.AddCors(
                 options => options.AddPolicy(
                     _defaultCorsPolicyName,
@@ -60,6 +63,8 @@ namespace Nabda.Web.Host.Startup
                             _appConfiguration["App:CorsOrigins"]
                                 .Split(",", StringSplitOptions.RemoveEmptyEntries)
                                 .Select(o => o.RemovePostFix("/"))
+                                .Concat(loginOptions.PortalOrigins)
+                                .Concat(loginOptions.PatientOrigins)
                                 .ToArray()
                         )
                         .AllowAnyHeader()
@@ -74,6 +79,8 @@ namespace Nabda.Web.Host.Startup
 
             services.AddHealthChecks()
                 .AddCheck("database", new DatabaseHealthCheck(_appConfiguration), tags: new[] { "ready" });
+
+            PublicSiteConfigurer.Configure(services, _appConfiguration);
 
             // Served only when Swagger:Enabled is true (see Configure)
             ConfigureSwagger(services);
@@ -96,25 +103,30 @@ namespace Nabda.Web.Host.Startup
 
             app.UseAbp(options => { options.UseAbpRequestLocalization = false; }); // Initializes ABP framework.
 
+            // Public requests leave here: what follows concerns the portal and the API only
+            PublicSiteConfigurer.Use(app, env, _appConfiguration);
+
             app.UseCors(_defaultCorsPolicyName); // Enable CORS!
 
             SpaFallbackConfigurer.Use(app);
             app.UseStaticFiles();
 
             app.UseRouting();
+            LegacyLoginConfigurer.Use(app, _appConfiguration);
 
             app.UseAuthentication();
             app.UseRateLimiter(); // After authentication, so limits can be per user
             app.UseAuthorization();
 
-            app.UseAbpRequestLocalization();
+            app.UseAbpRequestLocalization(LocalizationConfigurer.IgnoreBrowserLanguage);
 
             app.UseEndpoints(endpoints =>
             {
                 // Live: the process answers. Ready: the database does too.
                 endpoints.MapHealthChecks("/health/live", new HealthCheckOptions { Predicate = _ => false });
                 endpoints.MapHealthChecks("/health/ready", new HealthCheckOptions { Predicate = check => check.Tags.Contains("ready") });
-                endpoints.MapHub<AbpCommonHub>("/signalr");
+                // A hub connection must not outlive the access token it was opened with
+                endpoints.MapHub<AbpCommonHub>("/signalr", options => options.CloseOnAuthenticationExpiration = true);
                 DevelopmentInboxEndpoint.Map(endpoints, env);
                 endpoints.MapControllerRoute("default", "{controller=Home}/{action=Index}/{id?}");
                 endpoints.MapControllerRoute("defaultWithArea", "{area}/{controller=Home}/{action=Index}/{id?}");

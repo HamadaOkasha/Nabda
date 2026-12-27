@@ -10,6 +10,7 @@ using Abp.Runtime.Security;
 using Abp.Zero.Configuration;
 using Castle.MicroKernel.Registration;
 using Nabda.Auditing;
+using Nabda.Authentication;
 using Nabda.Authentication.JwtBearer;
 using Nabda.Configuration;
 using Nabda.EntityFrameworkCore;
@@ -53,6 +54,7 @@ namespace Nabda
 
             // Read by seeding, only when an admin user has to be created
             Configuration.Set(NabdaConsts.InitialAdminPasswordKey, _appConfiguration[NabdaConsts.InitialAdminPasswordKey]);
+            Configuration.Set(NabdaConsts.InitialAdminUserNameKey, _appConfiguration[NabdaConsts.InitialAdminUserNameKey]);
 
             // The client IP in audit logs and login attempts must not come from request headers
             Configuration.ReplaceService<IClientInfoProvider, ConnectionClientInfoProvider>(DependencyLifeStyle.Transient);
@@ -71,6 +73,8 @@ namespace Nabda
             ConfigureTokenAuth();
             ConfigureFileStorage();
 
+            IocManager.IocContainer.Register(
+                Component.For<LoginOptions>().Instance(LoginOptions.Create(_appConfiguration, _env.IsDevelopment())));
             IocManager.IocContainer.Register(Component.For<NotificationSettings>()
                 .Instance(NotificationSettings.Read(_appConfiguration, _env.IsDevelopment())));
         }

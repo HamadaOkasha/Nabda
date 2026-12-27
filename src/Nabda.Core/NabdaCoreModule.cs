@@ -1,5 +1,4 @@
 ﻿using Abp.Configuration;
-using Abp.Localization;
 using Abp.Modules;
 using Abp.Reflection.Extensions;
 using Abp.Timing;
@@ -9,6 +8,7 @@ using Nabda.Authorization.Roles;
 using Nabda.Authorization.Users;
 using Nabda.Configuration;
 using Nabda.Data;
+using Nabda.Features;
 using Nabda.Localization;
 using Nabda.MultiTenancy;
 using Nabda.Timing;
@@ -49,8 +49,7 @@ public class NabdaCoreModule : AbpModule
         AppRoleConfig.Configure(Configuration.Modules.Zero().RoleManagement);
 
         Configuration.Settings.Providers.Add<AppSettingProvider>();
-
-        Configuration.Localization.Languages.Add(new LanguageInfo("fa", "فارسی", "famfamfam-flags ir"));
+        Configuration.Features.Providers.Add<NabdaFeatureProvider>();
     }
 
     public override void Initialize()

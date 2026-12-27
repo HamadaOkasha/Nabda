@@ -22,7 +22,7 @@ public record AppointmentScope(
 /// The future appointments of the current clinic that a change of its setup touches. Before acting on the answer, take
 /// <see cref="Locking.AppLockNames.Doctor"/> exclusively, which keeps bookings out until the change is saved.
 /// </summary>
-public class AffectedAppointments : DomainService
+public class AffectedAppointments : DomainService, IAffectedAppointments
 {
     private readonly IRepository<Appointment, long> _appointments;
     private readonly IRepository<ScheduleSession> _sessions;
@@ -31,6 +31,13 @@ public class AffectedAppointments : DomainService
     {
         _appointments = appointments;
         _sessions = sessions;
+    }
+
+    public async Task<IReadOnlyList<long>> GetFutureAsync(int? branchId, int? serviceId)
+    {
+        var appointments = await GetAsync(new AppointmentScope(BranchId: branchId, ServiceId: serviceId));
+
+        return appointments.Select(a => a.Id).ToList();
     }
 
     /// <summary>Not tracked, earliest first. Empty before payment, when there are no appointments.</summary>

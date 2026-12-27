@@ -17,7 +17,7 @@ namespace Nabda.Tests.Architecture;
 
 /// <summary>
 /// Application services are anonymous unless marked, so every one says who may call it: with an attribute on the class,
-/// or on each public action.
+/// or on each public action. "Any signed-in user", without a permission, is said on purpose and listed here.
 /// </summary>
 public class Authorization_Tests
 {
@@ -27,6 +27,37 @@ public class Authorization_Tests
         typeof(object), typeof(AbpServiceBase), typeof(ApplicationService),
         typeof(ControllerBase), typeof(Controller), typeof(AbpController)
     };
+
+    // Any signed-in user may call these
+    private static readonly (string Member, string Reason)[] AllowedWithoutPermission =
+    {
+        ("ConfigurationAppService", "Changes the caller's own theme"),
+        ("ProfileAppService", "Changes the caller's own language and password"),
+        ("FilesController", "The file's category policy decides who may read it"),
+        ("BranchAppService", "DoctorAccess checks the permission, because a doctor who has not paid yet has none"),
+        ("ServiceAppService", "DoctorAccess checks the permission, because a doctor who has not paid yet has none")
+    };
+
+    [Fact]
+    public void Authorization_Without_A_Permission_Should_Be_Used_Only_Where_Allowed()
+    {
+        Problems(NabdaCode.Classes, AllowedWithoutPermission).ShouldBeEmpty();
+    }
+
+    [Fact]
+    public void Should_Report_Authorization_Without_A_Permission()
+    {
+        var samples = new[] { typeof(MarkedAppService), typeof(PlainAuthorizeController), typeof(ActionLevelAppService) };
+
+        Problems(samples, ("Gone", "reason")).ShouldBe(new[]
+        {
+            "MarkedAppService requires no permission",
+            "PlainAuthorizeController requires no permission",
+            "ActionLevelAppService.Mvc requires no permission",
+            "ActionLevelAppService.Abp requires no permission",
+            "Gone is allowed but not used"
+        });
+    }
 
     [Fact]
     public void Every_Service_And_Controller_Should_Declare_Who_May_Call_It()
@@ -68,6 +99,30 @@ public class Authorization_Tests
             a is AbpAuthorizeAttribute or AbpMvcAuthorizeAttribute or AbpAllowAnonymousAttribute or AllowAnonymousAttribute);
     }
 
+    private static List<string> Problems(IEnumerable<Type> types, params (string Member, string Reason)[] allowed)
+    {
+        var used = types.SelectMany(type => type.GetMethods(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance)
+                .Where(m => !FrameworkTypes.Contains(m.GetBaseDefinition().DeclaringType))
+                .Where(m => LacksPermission(m))
+                .Select(m => $"{type.Name}.{m.Name}")
+                .Prepend(LacksPermission(type) ? type.Name : null))
+            .Where(member => member != null)
+            .ToList();
+
+        return used
+            .Where(member => allowed.All(a => a.Member != member))
+            .Select(member => $"{member} requires no permission")
+            .Concat(allowed.Where(a => !used.Contains(a.Member)).Select(a => $"{a.Member} is allowed but not used"))
+            .ToList();
+    }
+
+    private static bool LacksPermission(MemberInfo member)
+    {
+        return member.GetCustomAttributes(inherit: true).Any(a =>
+            a is IAbpAuthorizeAttribute or IAuthorizeData
+            && !(a is IAbpAuthorizeAttribute { Permissions.Length: > 0 }));
+    }
+
     private class UnmarkedAppService : ApplicationService
     {
         public Task Get() => Task.CompletedTask;
@@ -89,5 +144,29 @@ public class Authorization_Tests
     private class MarkedAppService : ApplicationService
     {
         public Task Get() => Task.CompletedTask;
+    }
+
+    [Authorize]
+    private class PlainAuthorizeController : ControllerBase
+    {
+    }
+
+    [AbpAuthorize("A.Permission")]
+    private class ActionLevelAppService : ApplicationService
+    {
+        [AbpMvcAuthorize]
+        public void Mvc()
+        {
+        }
+
+        [AbpAuthorize]
+        public void Abp()
+        {
+        }
+
+        [AbpAuthorize("Another.Permission")]
+        public void Fine()
+        {
+        }
     }
 }

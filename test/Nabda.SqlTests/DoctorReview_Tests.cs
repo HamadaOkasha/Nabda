@@ -19,20 +19,12 @@ namespace Nabda.SqlTests;
 
 public class DoctorReview_Tests : DoctorSqlTestBase
 {
-    private const long ReviewerId = 987654;
-
-    private static int _number;
-
     public DoctorReview_Tests(SqlTestFixture fixture)
         : base(fixture)
     {
     }
 
-    private DoctorReviewManager Reviews => Resolve<DoctorReviewManager>();
-
     private DoctorProfileChangeManager Changes => Resolve<DoctorProfileChangeManager>();
-
-    private static DateOnly Today => EgyptTime.Today(DateTime.UtcNow);
 
     [Fact]
     public async Task Accepting_Should_Accept_The_Documents_Publish_And_Tell_The_Doctor_Once()
@@ -424,77 +416,12 @@ public class DoctorReview_Tests : DoctorSqlTestBase
         }
     }
 
-    private static string NewNumber()
-    {
-        return "55" + System.Threading.Interlocked.Increment(ref _number).ToString("D5");
-    }
-
-    private async Task<long> SentDoctorAsync()
-    {
-        var userId = await ReadyDoctorAsync(NewNumber());
-        (await Applications.RequestPublishAsync(userId)).ShouldBeEmpty();
-
-        return userId;
-    }
-
-    private async Task<long> PublishedDoctorAsync()
-    {
-        var userId = await SentDoctorAsync();
-        var application = await ApplicationAsync(userId);
-        await AsReviewerAsync(() => Reviews.AcceptAsync(application.Id, application.RowVersion));
-
-        return userId;
-    }
-
-    private async Task AsReviewerAsync(Func<Task> work)
-    {
-        using (Resolve<IAbpSession>().Use(null, ReviewerId))
-        {
-            await work();
-        }
-    }
-
-    private static async Task<string> ErrorAsync(Func<Task> work)
-    {
-        try
-        {
-            await work();
-            return null;
-        }
-        catch (UserFriendlyException exception)
-        {
-            return exception.Message;
-        }
-    }
-
     private Task RunExpiryAsync() => Resolve<DocumentExpiryManager>().RunAsync();
-
-    private async Task<DoctorApplication> ApplicationAsync(long userId)
-    {
-        return (await Applications.GetAsync(userId)).Application;
-    }
 
     private async Task<DoctorProfileChange> ChangeAsync(long userId)
     {
         var doctorId = (await DoctorAsync(userId)).Id;
 
         return await InUnitOfWorkAsync(() => Changes.FindLastAsync(doctorId));
-    }
-
-    private async Task<List<OutboxMessage>> OutboxAsync(long userId)
-    {
-        var doctorId = (await DoctorAsync(userId)).Id;
-        var messages = await InUnitOfWorkAsync(async () => await (await ContextAsync()).OutboxMessages.AsNoTracking()
-            .Where(m => m.EventType == DoctorNotification.Type).OrderBy(m => m.Id).ToListAsync());
-
-        return messages
-            .Where(m => JsonSerializer.Deserialize<DoctorNotification.Payload>(m.PayloadJson).DoctorId == doctorId)
-            .ToList();
-    }
-
-    private async Task<List<DoctorMessage>> MessagesAsync(long userId)
-    {
-        return (await OutboxAsync(userId))
-            .ConvertAll(m => JsonSerializer.Deserialize<DoctorNotification.Payload>(m.PayloadJson).Message);
     }
 }

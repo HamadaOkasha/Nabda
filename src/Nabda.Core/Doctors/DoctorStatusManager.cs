@@ -14,13 +14,14 @@ namespace Nabda.Doctors;
 /// </summary>
 public class DoctorStatusManager : DomainService
 {
-    // The later application states are reached from phase 9 on.
     private static readonly HashSet<(ApplicationStatus, ApplicationStatus)> ApplicationTransitions = new()
     {
         (ApplicationStatus.Draft, ApplicationStatus.LicenseReview),
         (ApplicationStatus.LicenseReview, ApplicationStatus.Published),
         (ApplicationStatus.LicenseReview, ApplicationStatus.LicenseRejected),
-        (ApplicationStatus.LicenseRejected, ApplicationStatus.LicenseReview)
+        (ApplicationStatus.LicenseRejected, ApplicationStatus.LicenseReview),
+        (ApplicationStatus.Published, ApplicationStatus.Provisioning),
+        (ApplicationStatus.Provisioning, ApplicationStatus.Completed)
     };
 
     private static readonly HashSet<(DocumentStatus, DocumentStatus)> DocumentTransitions = new()
@@ -138,6 +139,27 @@ public class DoctorStatusManager : DomainService
             doctor.VerificationStatus =
                 doctor.FinalApprovedAt != null ? VerificationStatus.Approved : VerificationStatus.Pending;
         }
+    }
+
+    /// <summary>The final approval, after payment.</summary>
+    public void Approve(Doctor doctor, DoctorTitle? title)
+    {
+        doctor.VerificationStatus = VerificationStatus.Approved;
+        doctor.ApprovedTitle = title;
+        doctor.FinalApprovedAt = Clock.Now;
+    }
+
+    /// <summary>A reason is required to suspend.</summary>
+    public void ChangeAccount(Doctor doctor, AccountStatus status, string reason = null)
+    {
+        if (doctor.AccountStatus == status)
+        {
+            throw new UserFriendlyException(L("DoctorAccountStatusChangeNotAllowed"));
+        }
+
+        var stopped = status != AccountStatus.Active;
+        doctor.AccountStatusReason = CheckReason(reason, stopped);
+        doctor.AccountStatus = status;
     }
 
     private string CheckReason(string reason, bool required)

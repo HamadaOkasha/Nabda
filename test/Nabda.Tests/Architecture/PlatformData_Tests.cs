@@ -16,6 +16,7 @@ using Nabda.Notifications;
 using Nabda.Otp;
 using Nabda.Outbox;
 using Nabda.Specialties;
+using Nabda.Subscriptions;
 using Nabda.Users;
 using Shouldly;
 using System;
@@ -39,6 +40,12 @@ public class PlatformData_Tests : NabdaTestBase
         (typeof(DoctorApplicationManager), "The rules of an application, found from the signed-in account"),
         (typeof(DoctorDocumentManager), "A doctor's uploads, for the doctor of the signed-in account"),
         (typeof(DoctorReviewManager), "What a reviewer decides, for callers that need Platform.Doctors.ReviewLicense"),
+        (typeof(ClinicActivationManager), "Creates and extends clinics, for callers that need Platform permissions"),
+        (typeof(ClinicActivationAppService), "Needs Platform permissions"),
+        (typeof(PlatformPaymentManager), "Records a payment, for ClinicActivationManager"),
+        (typeof(PlanAppService), "Needs Platform.Plans or Platform.Payments.Confirm"),
+        (typeof(SubscriptionAppService), "The subscription of the caller's own clinic"),
+        (typeof(SubscriptionStatus), "Whether the clinic that is asked about may take bookings"),
         (typeof(DoctorReviewAppService), "Needs Platform.Doctors.ReviewLicense"),
         (typeof(DoctorProfileChangeManager), "A doctor's own request, found from the signed-in account"),
         (typeof(DocumentExpiryManager), "Reminds of expiring documents, for the worker only"),
@@ -66,6 +73,12 @@ public class PlatformData_Tests : NabdaTestBase
         (typeof(DoctorAccess), "Finds the caller's own doctor and checks that both accounts are active"),
         (typeof(DoctorSpecialtyUsage), "Tells only whether any doctor uses a specialty"),
         (typeof(DoctorReviewManager), "What a reviewer decides, for callers that need Platform.Doctors.ReviewLicense"),
+        (typeof(ClinicActivationManager), "Creates and extends clinics, for callers that need Platform permissions"),
+        (typeof(ClinicActivationAppService), "Needs Platform permissions"),
+        (typeof(PlatformPaymentManager), "Records a payment, for ClinicActivationManager"),
+        (typeof(PlanAppService), "Needs Platform.Plans or Platform.Payments.Confirm"),
+        (typeof(SubscriptionAppService), "The subscription of the caller's own clinic"),
+        (typeof(SubscriptionStatus), "Whether the clinic that is asked about may take bookings"),
         (typeof(DoctorReviewAppService), "Needs Platform.Doctors.ReviewLicense"),
         (typeof(DoctorProfileChangeManager), "A doctor's own request, found from the signed-in account"),
         (typeof(DocumentExpiryManager), "Reminds of expiring documents, for the worker only"),

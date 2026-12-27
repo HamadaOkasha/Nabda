@@ -190,6 +190,21 @@
     <text name="ReviewHasChanged" value="تغيّر هذا الطلب بعد أن فتحته. افتحه مرة أخرى." />
     <text name="ProfileChangeNotNeeded" value="صفحتك غير منشورة بعد، لذلك يمكنك التعديل مباشرة." />
     <text name="ProfileChangeEmpty" value="لا يوجد اختلاف عن بياناتك الحالية." />
+    <text name="DoctorMessage_ClinicReady" value="نبضة: استلمنا الدفع وعيادتك جاهزة. سجّل الدخول مرة أخرى بنفس رقم الهاتف وكلمة المرور. يبدأ الحجز بعد المراجعة النهائية." />
+    <text name="DoctorMessage_DoctorApproved" value="نبضة: تم اعتماد حسابك وبدأ استقبال الحجوزات. اشتراكك سارٍ حتى {0}." />
+    <text name="DoctorMessage_SubscriptionRenewed" value="نبضة: تم تجديد اشتراكك وهو سارٍ حتى {0}." />
+    <text name="PaymentMonthsOutOfRange" value="اختر من شهر إلى {0} شهرًا." />
+    <text name="PaymentAmountInvalid" value="أدخل المبلغ بالجنيه، بحد أقصى رقمين عشريين. المبلغ صفر للفترة المجانية فقط." />
+    <text name="PaymentDateInFuture" value="لا يمكن أن يكون تاريخ الدفع في المستقبل." />
+    <text name="PaymentReferenceRequired" value="أدخل الرقم المرجعي للتحويل." />
+    <text name="PaymentReferenceUsed" value="تم تسجيل دفعة بهذا الرقم المرجعي من قبل." />
+    <text name="PaymentNoteRequired" value="المبلغ أقل من السعر. اكتب سبب قبوله." />
+    <text name="PlanNotAvailable" value="هذه الباقة غير متاحة. اختر باقة أخرى." />
+    <text name="PlanNameTaken" value="هناك باقة أخرى بهذا الاسم." />
+    <text name="DoctorAccountNotActive" value="حساب هذا الطبيب غير نشط." />
+    <text name="DoctorAccountStatusChangeNotAllowed" value="الحساب على هذه الحالة بالفعل." />
+    <text name="DoctorDocumentsNotValid" value="يجب أن يكون الترخيص وكارنيه النقابة مقبولين وساريين." />
+    <text name="SubscriptionNotStarted" value="يبدأ الاشتراك مع الاعتماد النهائي، ويمكن تجديده بعد ذلك." />
     <text name="ClinicSetupAccessDenied" value="غير مسموح لك بتنفيذ هذا الإجراء." />
     <text name="BookingSlotTaken">هذا الموعد حُجز للتو. من فضلك اختر موعداً آخر.</text>
     <text name="BookingTryAgain">تعذّر إتمام الحجز الآن. من فضلك حاول مرة أخرى.</text>

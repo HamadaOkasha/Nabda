@@ -1,0 +1,367 @@
+using Abp.Configuration;
+using Abp.Domain.Repositories;
+using Abp.Domain.Uow;
+using Abp.Localization;
+using Microsoft.EntityFrameworkCore;
+using Nabda.Authorization;
+using Nabda.Authorization.Users;
+using Nabda.Branches;
+using Nabda.Doctors;
+using Nabda.Editions;
+using Nabda.Features;
+using Nabda.Geography;
+using Nabda.MultiTenancy;
+using Nabda.Subscriptions;
+using Shouldly;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
+using Xunit;
+
+namespace Nabda.SqlTests;
+
+public class ClinicActivation_Tests : DoctorSqlTestBase
+{
+    private const decimal Price = 299.50m;
+
+    public ClinicActivation_Tests(SqlTestFixture fixture)
+        : base(fixture)
+    {
+    }
+
+    private ClinicActivationManager Activation => Resolve<ClinicActivationManager>();
+
+    [Fact]
+    public async Task Activating_Should_Move_The_Doctor_With_Everything_To_A_New_Clinic()
+    {
+        var userId = await PublishedDoctorAsync();
+        var before = await UserAsync(userId);
+        await InUnitOfWorkAsync(() => Resolve<IRepository<Setting, long>>().InsertAsync(
+            new Setting(null, userId, LocalizationSettingNames.DefaultLanguage, "en")));
+        var branches = await AddBranchesAsync(userId, true, true);
+        await DeleteBranchAsync(userId, branches[1]);
+
+        await ActivateAsync(userId, await PlanAsync());
+
+        var doctor = await DoctorAsync(userId);
+        var tenantId = doctor.TenantId.ShouldNotBeNull();
+        var user = await UserAsync(userId);
+        user.TenantId.ShouldBe(tenantId);
+        user.UserType.ShouldBe(UserType.Doctor);
+        user.Password.ShouldBe(before.Password);
+        user.SecurityStamp.ShouldNotBe(before.SecurityStamp);
+
+        await InClinicAsync(tenantId, async () =>
+        {
+            (await Resolve<UserManager>().IsGrantedAsync(userId, PermissionNames.Clinic_Branches)).ShouldBeTrue();
+            (await Resolve<ISettingManager>().GetSettingValueForUserAsync(
+                LocalizationSettingNames.DefaultLanguage, tenantId, userId)).ShouldBe("en");
+            var context = await ContextAsync();
+            // The deleted one has moved too
+            (await context.Branches.IgnoreQueryFilters().Where(b => b.OwnerDoctorId == doctor.Id).ToListAsync())
+                .ShouldAllBe(b => b.TenantId == tenantId);
+            (await context.Branches.SingleAsync()).Id.ShouldBe(branches[0]);
+            (await context.DoctorSettings.CountAsync()).ShouldBe(1);
+            var subscription = await context.Subscriptions.SingleAsync(s => s.TenantId == tenantId);
+            subscription.State.ShouldBe(SubscriptionState.PendingApproval);
+            subscription.PeriodEnd.ShouldBeNull();
+            var payment = await context.PlatformPayments.SingleAsync(p => p.DoctorId == doctor.Id);
+            payment.ExpectedAmount.ShouldBe(Price);
+            payment.CreatorUserId.ShouldBe(ReviewerId);
+        });
+
+        (await StatusAsync(userId)).ShouldBe(ApplicationStatus.Completed);
+        (await MessagesAsync(userId)).Last().ShouldBe(DoctorMessage.ClinicReady);
+        (await AllowsBookingAsync(tenantId)).ShouldBeFalse();
+    }
+
+    [Fact]
+    public async Task Parallel_Activations_Should_Create_One_Clinic_And_Record_One_Payment()
+    {
+        var userId = await PublishedDoctorAsync();
+        var planId = await PlanAsync();
+        var application = await ApplicationAsync(userId);
+
+        var errors = await ParallelAsync(5, _ => ErrorAsync(() => AsReviewerAsync(
+            () => Activation.ActivateAsync(application.Id, application.RowVersion, planId, Cash()))));
+
+        errors.Count(e => e == null).ShouldBe(1);
+        errors.Where(e => e != null).ShouldAllBe(e => e == Text("ReviewHasChanged"));
+        await InUnitOfWorkAsync(async () =>
+        {
+            var context = await ContextAsync();
+            (await context.Tenants.CountAsync(t => t.DoctorApplicationId == application.Id)).ShouldBe(1);
+            (await context.PlatformPayments.CountAsync(p => p.DoctorId == application.DoctorId)).ShouldBe(1);
+        });
+    }
+
+    [Fact]
+    public async Task One_Transfer_Should_Not_Pay_For_Two_Doctors()
+    {
+        var planId = await PlanAsync();
+        var doctors = new[] { await PublishedDoctorAsync(), await PublishedDoctorAsync() };
+        var reference = "ref-" + Guid.NewGuid().ToString("N");
+
+        var errors = await ParallelAsync(2, i => ErrorAsync(() => ActivateAsync(
+            doctors[i], planId, Cash() with { Method = PlatformPaymentMethod.InstaPay, ReferenceNumber = reference })));
+
+        errors.Single(e => e != null).ShouldBe(Text("PaymentReferenceUsed"));
+        var refused = doctors[errors[0] == null ? 1 : 0];
+        (await DoctorAsync(refused)).TenantId.ShouldBeNull();
+        (await StatusAsync(refused)).ShouldBe(ApplicationStatus.Published);
+    }
+
+    [Fact]
+    public async Task A_Failure_Half_Way_Should_Leave_Nothing_Behind()
+    {
+        var userId = await PublishedDoctorAsync();
+        var doctorId = (await DoctorAsync(userId)).Id;
+        var planId = await PlanAsync();
+        // The name that the new clinic would get
+        var inTheWay = await InUnitOfWorkAsync(() =>
+            Resolve<IRepository<Tenant>>().InsertAndGetIdAsync(new Tenant("d" + doctorId, "x")));
+
+        await Should.ThrowAsync<Exception>(() => ActivateAsync(userId, planId));
+
+        (await StatusAsync(userId)).ShouldBe(ApplicationStatus.Published);
+        (await UserAsync(userId)).UserType.ShouldBe(UserType.Applicant);
+        (await InUnitOfWorkAsync(async () =>
+            await (await ContextAsync()).PlatformPayments.CountAsync(p => p.DoctorId == doctorId))).ShouldBe(0);
+
+        await InUnitOfWorkAsync(async () =>
+            (await Resolve<IRepository<Tenant>>().GetAsync(inTheWay)).TenancyName = "x" + Guid.NewGuid().ToString("N"));
+        await ActivateAsync(userId, planId);
+    }
+
+    [Fact]
+    public async Task Bad_Payments_Should_Be_Refused()
+    {
+        var userId = await PublishedDoctorAsync();
+        var planId = await PlanAsync();
+        var onHold = await PlanAsync(isActive: false);
+        Task Refused(PaymentDetails payment, string text) =>
+            ShouldBeRefusedAsync(() => ActivateAsync(userId, planId, payment), text);
+
+        await ShouldBeRefusedAsync(() => ActivateAsync(userId, onHold), "PlanNotAvailable");
+        await Refused(Cash() with { Amount = 0 }, "PaymentAmountInvalid");
+        await Refused(Cash() with { Amount = 1.001m }, "PaymentAmountInvalid");
+        await Refused(Cash() with { Method = PlatformPaymentMethod.Free }, "PaymentAmountInvalid");
+        await Refused(Cash() with { Amount = Price - 1 }, "PaymentNoteRequired");
+        await Refused(Cash() with { Months = 2 }, "PaymentNoteRequired");
+        await Refused(Cash() with { PaidOn = Today.AddDays(1) }, "PaymentDateInFuture");
+        await Refused(Cash() with { Method = PlatformPaymentMethod.Wallet, ReferenceNumber = " " }, "PaymentReferenceRequired");
+
+        await ActivateAsync(userId, planId, Cash() with { Method = PlatformPaymentMethod.Free, Amount = 0, Note = "Trial" });
+    }
+
+    [Fact]
+    public async Task Branches_Over_The_Limit_Should_Be_Paused_With_The_Oldest_Published_Kept()
+    {
+        var userId = await PublishedDoctorAsync();
+        var branches = await AddBranchesAsync(userId, false, true, true, true);
+
+        await ActivateAsync(userId, await PlanAsync(maxBranches: 2));
+
+        await InClinicAsync((await DoctorAsync(userId)).TenantId.Value, async () =>
+        {
+            var all = await (await ContextAsync()).Branches.ToListAsync();
+            all.Where(b => b.IsActive).Select(b => b.Id).ShouldBe(new[] { branches[1], branches[2] }, ignoreOrder: true);
+            all.Where(b => !b.IsActive).ShouldAllBe(b => b.InactiveReason == BranchInactiveReason.PlanLimit);
+        });
+    }
+
+    [Fact]
+    public async Task The_Time_Should_Start_With_The_Final_Approval()
+    {
+        var userId = await PublishedDoctorAsync();
+        var early = await ApplicationAsync(userId);
+        await ShouldBeRefusedAsync(() => AsReviewerAsync(
+            () => Activation.ApproveAsync(early.Id, early.RowVersion, null)), "DoctorApplicationStatusChangeNotAllowed");
+        await ActivateAsync(userId, await PlanAsync(), Cash() with { Months = 3, Amount = 3 * Price });
+        var tenantId = (await DoctorAsync(userId)).TenantId.Value;
+
+        await ChangeLicenseExpiryAsync(userId, Today.AddDays(-1));
+        await ShouldBeRefusedAsync(() => ApproveAsync(userId), "DoctorDocumentsNotValid");
+        await ChangeLicenseExpiryAsync(userId, Today.AddDays(90));
+
+        var application = await ApplicationAsync(userId);
+        var errors = await ParallelAsync(3, _ => ErrorAsync(() => AsReviewerAsync(
+            () => Activation.ApproveAsync(application.Id, application.RowVersion, DoctorTitle.Specialist))));
+
+        errors.Count(e => e == null).ShouldBe(1);
+        var doctor = await DoctorAsync(userId);
+        doctor.VerificationStatus.ShouldBe(VerificationStatus.Approved);
+        doctor.ApprovedTitle.ShouldBe(DoctorTitle.Specialist);
+        doctor.FinalApprovedAt.ShouldNotBeNull();
+        var subscription = await SubscriptionAsync(tenantId);
+        subscription.PeriodEnd.ShouldBe(SubscriptionDates.GetEnd(Today, 3, Today.Day));
+        (await PeriodsAsync(subscription.Id)).ShouldBe(new[] { (Today, subscription.PeriodEnd.Value) });
+        (await AllowsBookingAsync(tenantId)).ShouldBeTrue();
+    }
+
+    [Fact]
+    public async Task A_Renewal_Should_Add_Time_Once_And_Start_Again_After_Expiry()
+    {
+        var userId = await PublishedDoctorAsync();
+        await ActivateAsync(userId, await PlanAsync());
+        var tenantId = (await DoctorAsync(userId)).TenantId.Value;
+        var pending = await SubscriptionAsync(tenantId);
+        await ShouldBeRefusedAsync(() => RenewAsync(pending), "SubscriptionNotStarted");
+        await ApproveAsync(userId);
+        var first = await SubscriptionAsync(tenantId);
+
+        var errors = await ParallelAsync(3, _ => ErrorAsync(() => RenewAsync(first)));
+
+        errors.Count(e => e == null).ShouldBe(1);
+        errors.Where(e => e != null).ShouldAllBe(e => e == Text("ReviewHasChanged"));
+        var renewed = await SubscriptionAsync(tenantId);
+        renewed.PeriodEnd.ShouldBe(SubscriptionDates.GetEnd(first.PeriodEnd.Value.AddDays(1), 1, Today.Day));
+        (await PeriodsAsync(first.Id)).Last().ShouldBe((first.PeriodEnd.Value.AddDays(1), renewed.PeriodEnd.Value));
+
+        // The last day still counts, the day after does not
+        await SetPeriodEndAsync(renewed.Id, Today);
+        (await AllowsBookingAsync(tenantId)).ShouldBeTrue();
+        await SetPeriodEndAsync(renewed.Id, Today.AddDays(-1));
+        (await AllowsBookingAsync(tenantId)).ShouldBeFalse();
+
+        await RenewAsync(await SubscriptionAsync(tenantId));
+        var again = await SubscriptionAsync(tenantId);
+        again.PeriodStart.ShouldBe(Today);
+        again.PeriodEnd.ShouldBe(SubscriptionDates.GetEnd(Today, 1, Today.Day));
+        (await AllowsBookingAsync(tenantId)).ShouldBeTrue();
+    }
+
+    [Fact]
+    public async Task Suspending_Should_Need_A_Reason_And_Stop_Activation()
+    {
+        var userId = await PublishedDoctorAsync();
+        var doctorId = (await DoctorAsync(userId)).Id;
+        var planId = await PlanAsync();
+
+        await ShouldBeRefusedAsync(() => Activation.SuspendAsync(doctorId, " "), "RejectReasonRequired");
+        await Activation.SuspendAsync(doctorId, "Complaint");
+        await ShouldBeRefusedAsync(() => Activation.SuspendAsync(doctorId, "Again"), "DoctorAccountStatusChangeNotAllowed");
+        (await DoctorAsync(userId)).AccountStatusReason.ShouldBe("Complaint");
+        await ShouldBeRefusedAsync(() => ActivateAsync(userId, planId), "DoctorAccountNotActive");
+
+        await Activation.ReactivateAsync(doctorId);
+        (await DoctorAsync(userId)).AccountStatusReason.ShouldBeNull();
+        await ActivateAsync(userId, planId);
+    }
+
+    [Fact]
+    public async Task Payments_Should_Not_Be_Changed_Or_Deleted()
+    {
+        var userId = await PublishedDoctorAsync();
+        await ActivateAsync(userId, await PlanAsync());
+        var doctorId = (await DoctorAsync(userId)).Id;
+
+        await Should.ThrowAsync<InvalidOperationException>(() => InUnitOfWorkAsync(async () =>
+            (await Resolve<IRepository<PlatformPayment, long>>().SingleAsync(p => p.DoctorId == doctorId)).Amount = 1));
+        await Should.ThrowAsync<InvalidOperationException>(() => InUnitOfWorkAsync(() =>
+            Resolve<IRepository<PlatformPayment, long>>().DeleteAsync(p => p.DoctorId == doctorId)));
+    }
+
+    private static PaymentDetails Cash() => new(1, PlatformPaymentMethod.Cash, null, Price, Today, null);
+
+    private async Task ActivateAsync(long userId, int planId, PaymentDetails payment = null)
+    {
+        var application = await ApplicationAsync(userId);
+        await AsReviewerAsync(() => Activation.ActivateAsync(
+            application.Id, application.RowVersion, planId, payment ?? Cash()));
+    }
+
+    private async Task ApproveAsync(long userId)
+    {
+        var application = await ApplicationAsync(userId);
+        await AsReviewerAsync(() => Activation.ApproveAsync(application.Id, application.RowVersion, null));
+    }
+
+    private Task RenewAsync(Subscription seen)
+    {
+        return AsReviewerAsync(() => Activation.RenewAsync(seen.Id, seen.RowVersion, Cash()));
+    }
+
+    private Task<int> PlanAsync(int maxBranches = 5, bool isActive = true)
+    {
+        var name = Guid.NewGuid().ToString("N");
+
+        return InUnitOfWorkAsync(async () =>
+        {
+            var id = await Resolve<IRepository<SubscriptionPlan>>().InsertAndGetIdAsync(new SubscriptionPlan
+            {
+                Name = name, DisplayName = name, NameAr = name, MonthlyPrice = Price, IsActive = isActive
+            });
+            await Resolve<EditionManager>().SetFeatureValueAsync(id, NabdaFeatures.MaxBranches, maxBranches.ToString());
+            return id;
+        });
+    }
+
+    private async Task<List<int>> AddBranchesAsync(long userId, params bool[] published)
+    {
+        var doctorId = (await DoctorAsync(userId)).Id;
+        TestCurrentDoctor.Id.Value = doctorId;
+        var name = Guid.NewGuid().ToString("N");
+        var geoUnitId = await InUnitOfWorkAsync(() => Resolve<IRepository<GeoUnit>>().InsertAndGetIdAsync(
+            new GeoUnit { Level = GeoLevel.Markaz, NameAr = name, NameEn = name, NormalizedName = name }));
+        var result = new List<int>();
+        foreach (var isPublished in published)
+        {
+            result.Add(await InUnitOfWorkAsync(() => Resolve<IRepository<Branch>>().InsertAndGetIdAsync(new Branch
+            {
+                OwnerDoctorId = doctorId, Name = "b", Address = "a", GeoUnitId = geoUnitId, IsPublished = isPublished
+            })));
+        }
+
+        return result;
+    }
+
+    private async Task DeleteBranchAsync(long userId, int branchId)
+    {
+        TestCurrentDoctor.Id.Value = (await DoctorAsync(userId)).Id;
+        await InUnitOfWorkAsync(() => Resolve<IRepository<Branch>>().DeleteAsync(branchId));
+    }
+
+    private Task InClinicAsync(int tenantId, Func<Task> work)
+    {
+        return InUnitOfWorkAsync(async () =>
+        {
+            using (Resolve<IUnitOfWorkManager>().Current.SetTenantId(tenantId))
+            {
+                await work();
+            }
+        });
+    }
+
+    private Task<User> UserAsync(long userId)
+    {
+        return InUnitOfWorkAsync(async () =>
+            await (await ContextAsync()).Users.IgnoreQueryFilters().AsNoTracking().SingleAsync(u => u.Id == userId));
+    }
+
+    private Task<bool> AllowsBookingAsync(int tenantId)
+    {
+        return InUnitOfWorkAsync(() => Resolve<SubscriptionStatus>().AllowsBookingAsync(tenantId));
+    }
+
+    private Task<Subscription> SubscriptionAsync(int tenantId)
+    {
+        return InUnitOfWorkAsync(async () =>
+            await (await ContextAsync()).Subscriptions.AsNoTracking().SingleAsync(s => s.TenantId == tenantId));
+    }
+
+    private Task SetPeriodEndAsync(int subscriptionId, DateOnly date)
+    {
+        return InUnitOfWorkAsync(async () =>
+            (await Resolve<IRepository<Subscription>>().GetAsync(subscriptionId)).PeriodEnd = date);
+    }
+
+    private async Task<List<(DateOnly, DateOnly)>> PeriodsAsync(int subscriptionId)
+    {
+        var periods = await InUnitOfWorkAsync(async () => await (await ContextAsync()).SubscriptionPeriods.AsNoTracking()
+            .Where(p => p.SubscriptionId == subscriptionId).OrderBy(p => p.Id).ToListAsync());
+
+        return periods.ConvertAll(p => (p.StartDate, p.EndDate));
+    }
+}

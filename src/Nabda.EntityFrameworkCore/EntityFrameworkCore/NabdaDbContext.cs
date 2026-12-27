@@ -16,6 +16,7 @@ using Nabda.Scheduling;
 using Nabda.Payments;
 using Nabda.Branches;
 using Nabda.Bookings;
+using Nabda.Subscriptions;
 using Microsoft.EntityFrameworkCore;
 
 namespace Nabda.EntityFrameworkCore;
@@ -68,6 +69,11 @@ public partial class NabdaDbContext : AbpZeroDbContext<Tenant, Role, User, Nabda
     public DbSet<Appointment> Appointments { get; set; }
     public DbSet<AppointmentStatusHistory> AppointmentStatusHistory { get; set; }
     public DbSet<IdempotencyRecord> IdempotencyRecords { get; set; }
+
+    public DbSet<SubscriptionPlan> SubscriptionPlans { get; set; }
+    public DbSet<Subscription> Subscriptions { get; set; }
+    public DbSet<SubscriptionPeriod> SubscriptionPeriods { get; set; }
+    public DbSet<PlatformPayment> PlatformPayments { get; set; }
 
     public NabdaDbContext(DbContextOptions<NabdaDbContext> options)
         : base(options)

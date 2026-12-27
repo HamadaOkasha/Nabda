@@ -136,6 +136,10 @@ These come from the plan for phases 8 and 9. None is needed for the trial.
 | May a doctor who was finally rejected apply again? | Only through platform staff |
 | May a doctor leave with a refund before approval? | Platform staff decide |
 | Must different people confirm payments and approve doctors? | No, but both names are recorded |
+| May staff accept less than the price, or give free time for the trial? | Yes, with a written reason that is kept with the payment |
+| What happens to branches above the limit of the chosen plan? | The oldest published ones stay active. The others are paused, not deleted |
+| Can a clinic change its plan when it renews? | Not yet. During the trial a renewal keeps the plan |
+| What may a suspended clinic do? | Sign in and read. No changes and no new bookings |
 
 ## Decided
 

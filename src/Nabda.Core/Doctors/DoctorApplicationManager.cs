@@ -121,6 +121,45 @@ public class DoctorApplicationManager : DomainService
         return RunLockedAsync(d => d.Id == doctorId, change);
     }
 
+    /// <summary><see cref="ChangeForReviewAsync{T}"/> for a decision about the application itself.</summary>
+    /// <param name="version">Of the application that the caller saw. It is refused if it has changed since.</param>
+    internal async Task ReviewAsync(int applicationId, byte[] version, Func<Doctor, DoctorApplication, Task> review)
+    {
+        int? doctorId;
+        using (var unitOfWork = UnitOfWorkManager.Begin(TransactionScopeOption.RequiresNew))
+        {
+            doctorId = await _applications.GetAll()
+                .Where(a => a.Id == applicationId).Select(a => (int?)a.DoctorId).FirstOrDefaultAsync();
+            await unitOfWork.CompleteAsync();
+        }
+
+        await ChangeForReviewAsync(
+            doctorId ?? throw new EntityNotFoundException(typeof(DoctorApplication), applicationId),
+            async (doctor, application) =>
+            {
+                CheckVersion(application.RowVersion, version);
+                await review(doctor, application);
+                return true;
+            });
+    }
+
+    internal void CheckVersion(byte[] current, byte[] seen)
+    {
+        if (seen == null || !current.AsSpan().SequenceEqual(seen))
+        {
+            throw new UserFriendlyException(L("ReviewHasChanged"));
+        }
+    }
+
+    /// <summary>Whether everything that needs a document has an accepted one that has not expired.</summary>
+    internal async Task<bool> HasValidDocumentsAsync(int doctorId)
+    {
+        var accepted = (await GetUsableDocumentsAsync(doctorId))
+            .Where(d => d.Status == DocumentStatus.Accepted).Select(d => d.Type).ToList();
+
+        return Enum.GetValues<DocumentType>().Where(DoctorDocument.NeedsNumberAndExpiry).All(accepted.Contains);
+    }
+
     private async Task<T> RunLockedAsync<T>(
         Expression<Func<Doctor, bool>> which, Func<Doctor, DoctorApplication, Task<T>> change)
     {

@@ -2,7 +2,6 @@
 using Abp.Domain.Entities;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.ChangeTracking;
-using Nabda.Auditing;
 using Nabda.Data;
 using System;
 using System.Linq;
@@ -99,9 +98,9 @@ public partial class NabdaDbContext
                 continue;
             }
 
-            if (entry.Entity is SensitiveAccessLog && entry.State != EntityState.Added)
+            if (entry.Entity is IAppendOnly && entry.State != EntityState.Added)
             {
-                throw new InvalidOperationException("Sensitive access logs cannot be updated or deleted.");
+                throw new InvalidOperationException($"{entry.Metadata.ClrType.Name} rows cannot be updated or deleted.");
             }
 
             if (entry.Entity is IClinicData)

@@ -43,6 +43,8 @@ public class TenantAppService : AsyncCrudAppService<Tenant, TenantDto, int, Page
         _userManager = userManager;
         _roleManager = roleManager;
         _refreshTokenManager = refreshTokenManager;
+
+        LocalizationSourceName = NabdaConsts.LocalizationSourceName;
     }
 
     public override async Task<TenantDto> CreateAsync(CreateTenantDto input)

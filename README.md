@@ -46,6 +46,8 @@ You need the .NET 10 SDK, SQL Server, the EF Core tools (`dotnet tool install --
    npm start
    ```
 
+   There is nothing else to set up. `ng serve` passes `/api`, `/AbpUserConfiguration` and `/signalr` on to <https://localhost:44144> (`proxy.conf.json`), so the client calls its own address. The refresh token cookie is `Secure` and `SameSite=Strict`: called directly at another scheme, the API would never get it back. Browsers accept a `Secure` cookie on `http://localhost`, but not on another host name over plain HTTP, so open the client as `localhost`.
+
 Seeding creates an admin user for the host and another for the `Default` tenant (`admin`), both with the password from `App:InitialAdminPassword`. Set `App:InitialAdminUserName` (`App__InitialAdminUserName`) before the first start to name the host admin something that cannot be guessed; without it the name is `admin` and a warning is logged. It does not rename an existing account. Change it after the first sign-in. The admin of a tenant created later gets the `adminPassword` sent with that request.
 
 User secrets and `appsettings.Development.json` are read only in the `Development` environment. In other environments, set these environment variables:
@@ -243,7 +245,9 @@ The method name prefix sets the HTTP verb:
 | `Patch` | PATCH |
 | `Create`, `Insert`, `Post`, anything else | POST |
 
-The old sign-in below is on only when `App:LegacyLoginEnabled` is true, as it is in Development. The new logins are under `/api/TokenAuth` too; in other environments list each site that may refresh a session in `App:PortalOrigins` and `App:PatientOrigins`. To sign in the old way, post `userNameOrEmailAddress` and `password` to `/api/TokenAuth/Authenticate`, then send the returned `accessToken` as `Authorization: Bearer <token>`. Tokens last one day. Add an `Abp-TenantId` header to sign in to a tenant (the `Default` tenant is 1); without it, you sign in as a host user. Only this endpoint reads the header: every other request takes its tenant from the token.
+Sign in with `POST /api/TokenAuth/PortalLogin`: `login` is a phone number, or the user name or email of platform staff, and `password`. When the password fits several accounts, the answer lists them with a `ticket`; send it to `SelectClinic` with the chosen `accountId`. Patients use `PatientLogin`. Send the returned `accessToken` as `Authorization: Bearer <token>`. It lasts 15 minutes. The tenant comes from the token, never from the request.
+
+The login also sets the refresh token as a cookie that scripts cannot read. `Refresh` trades it for a new one and an access token, and `Logout` ends the session. Both take `{"client":"portal"}` or `"patient"` and the `X-Nabda-Refresh` header, and are accepted only from the sites listed in `App:PortalOrigins` and `App:PatientOrigins`. In `Development` a missing list is `App:CorsOrigins`.
 
 A forgotten password is set in three anonymous steps under `/api/PasswordReset`: `RequestCode` (`client` is `portal` or `patient`, and `phone`), `VerifyCode` (`client`, `reference`, `phone`, `code`) and `SetPassword` (`client`, `proof`, `newPassword`). A portal reset sets the password of every active doctor, receptionist and applicant account of the phone, and ends their sessions. There is no CAPTCHA provider yet, so `RequestCode` works only in Development. Platform staff are reset by another administrator.
 

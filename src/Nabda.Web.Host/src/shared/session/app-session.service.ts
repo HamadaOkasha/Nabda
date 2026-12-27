@@ -67,24 +67,4 @@ export class AppSessionService {
                 );
         });
     }
-
-    changeTenantIfNeeded(tenantId?: number): boolean {
-        if (this.isCurrentTenant(tenantId)) {
-            return false;
-        }
-
-        abp.multiTenancy.setTenantIdCookie(tenantId);
-        location.reload();
-        return true;
-    }
-
-    private isCurrentTenant(tenantId?: number) {
-        if (!tenantId && this.tenant) {
-            return false;
-        } else if (tenantId && (!this.tenant || this.tenant.id !== tenantId)) {
-            return false;
-        }
-
-        return true;
-    }
 }

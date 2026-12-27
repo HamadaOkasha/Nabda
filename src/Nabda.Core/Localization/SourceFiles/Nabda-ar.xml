@@ -1,20 +1,12 @@
 ﻿<?xml version="1.0" encoding="utf-8" ?>
 <localizationDictionary culture="ar">
   <texts>
-    <text name="InvalidUserNameOrPassword" value="اسم المستخدم أو كلمة المرور غير صحيحة" />
-    <text name="ThereIsNoTenantDefinedWithName{0}" value="لا توجد عيادة بالاسم {0}" />
-    <text name="TenantIsNotActive" value="العيادة {0} غير مفعّلة." />
-    <text name="UserIsNotActiveAndCanNotLogin" value="المستخدم {0} غير مفعّل ولا يمكنه تسجيل الدخول." />
-    <text name="UserEmailIsNotConfirmedAndCanNotLogin" value="لم يتم تأكيد بريدك الإلكتروني، ولا يمكنك تسجيل الدخول." />
-    <text name="UserLockedOutMessage" value="تم قفل حساب المستخدم. يرجى المحاولة لاحقًا." />
     <text name="TenancyName" value="المعرّف المختصر للعيادة" />
-    <text name="UserNameOrEmail" value="اسم المستخدم أو البريد الإلكتروني" />
     <text name="Password" value="كلمة المرور" />
     <text name="ResetPassword" value="إعادة تعيين كلمة المرور" />
     <text name="UpdatePassword" value="تغيير كلمة المرور" />
     <text name="RememberMe" value="تذكرني" />
     <text name="LogIn" value="تسجيل الدخول" />
-    <text name="LoginFailed" value="تعذّر تسجيل الدخول!" />
     <text name="UserName" value="اسم المستخدم" />
     <text name="Name" value="الاسم" />
     <text name="Surname" value="اسم العائلة" />
@@ -33,11 +25,6 @@
     <text name="CreateNewUser" value="إضافة مستخدم جديد" />
     <text name="Yes" value="نعم" />
     <text name="No" value="لا" />
-    <text name="LeaveEmptyToSwitchToHost" value="اتركه فارغًا للتبديل إلى إدارة المنصة" />
-    <text name="CurrentTenant" value="العيادة الحالية" />
-    <text name="NotSelected" value="غير محددة" />
-    <text name="Change" value="تغيير" />
-    <text name="ChangeTenant" value="تغيير العيادة" />
     <text name="Roles" value="الأدوار" />
     <text name="DisplayName" value="الاسم المعروض" />
     <text name="Edit" value="تعديل" />
@@ -135,6 +122,25 @@
     <text name="GeoUnitNameAlreadyExists" value="توجد وحدة بهذا الاسم في نفس المكان." />
     <text name="GeoUnitHasChildren" value="هذه الوحدة تحتوي على وحدات تابعة. يمكنك إيقافها بدلاً من حذفها." />
     <text name="GeoUnitInUse" value="هذه الوحدة مستخدمة. يمكنك إيقافها بدلاً من حذفها." />
+    <text name="PhoneOrUserName" value="رقم الموبايل أو اسم المستخدم" />
+    <text name="ChooseClinic" value="اختر أين تريد الدخول" />
+    <text name="MyApplication" value="طلبي" />
+    <text name="ServerNotAnswering" value="لم يستجب الخادم. حاول مرة أخرى." />
+    <text name="LogoutFailed" value="تعذّر تسجيل الخروج. حاول مرة أخرى." />
+    <text name="Back" value="رجوع" />
+    <text name="AdminPhoneNumber" value="رقم موبايل مدير العيادة" />
+    <text name="ForgotPassword" value="نسيت كلمة المرور؟" />
+    <text name="SendCode" value="أرسل الرمز" />
+    <text name="PhoneNumber" value="رقم الموبايل" />
+    <text name="EnterCodeSentTo" value="أدخل الرمز الذي أرسلناه إلى" />
+    <text name="VerificationCode" value="الرمز" />
+    <text name="EnterSixDigitCode" value="أدخل الرمز المكوّن من 6 أرقام." />
+    <text name="Verify" value="تحقّق" />
+    <text name="ResendCode" value="أعد إرسال الرمز" />
+    <text name="ResendCodeIn" value="يمكنك إعادة الإرسال بعد {0} ثانية" />
+    <text name="BackToLogin" value="العودة إلى تسجيل الدخول" />
+    <text name="Unlock" value="إلغاء القفل" />
+    <text name="UserUnlocked" value="يمكن لـ {0} تسجيل الدخول من جديد." />
     <text name="PasswordResetUnavailable" value="استعادة كلمة المرور غير متاحة حالياً." />
     <text name="OtpLimitReached" value="تم طلب رموز كثيرة. حاول مرة أخرى لاحقاً." />
     <text name="PasswordResetCodeRejected" value="الرمز غير صحيح أو انتهت صلاحيته." />

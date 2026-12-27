@@ -7,14 +7,7 @@ import { AppConsts } from '@shared/AppConsts';
 import { applyLanguageDirection, rememberLanguage } from '@shared/helpers/LanguageDirection';
 import { AppSessionService } from '@shared/session/app-session.service';
 import { environment } from './environments/environment';
-import {
-    AccountServiceProxy,
-    IsTenantAvailableInput,
-    IsTenantAvailableOutput,
-    TenantAvailabilityState,
-} from '@shared/service-proxies/service-proxies';
-import { SubdomainTenantResolver } from '@shared/multi-tenancy/tenant-resolvers/subdomain-tenant-resolver';
-import { QueryStringTenantResolver } from '@shared/multi-tenancy/tenant-resolvers/query-string-tenant-resolver';
+import { AuthSessionService } from '@shared/auth/auth-session.service';
 
 @Injectable({
     providedIn: 'root',
@@ -39,7 +32,7 @@ export class AppInitializer {
                     reject(error);
                 };
 
-                this.getApplicationConfig(appBaseUrl, fail, () => {
+                const loadUser = () =>
                     this.getUserConfiguration(fail, () => {
                         abp.event.trigger('abp.dynamicScriptsInitialized');
                         // do not use constructor injection for AppSessionService
@@ -59,7 +52,8 @@ export class AppInitializer {
                             }
                         }, fail);
                     });
-                });
+
+                this.getApplicationConfig(appBaseUrl, fail, () => this.restoreSession(fail, loadUser));
             });
         };
     }
@@ -132,12 +126,23 @@ export class AppInitializer {
         return abp.timing.localClockProvider;
     }
 
+    /** A valid refresh cookie means the user is still signed in. */
+    private restoreSession(fail: (error: unknown) => void, callback: () => void): void {
+        // The token is in memory only. Cookies of the old login are removed, and ABP reads the token from here
+        abp.utils.deleteCookie(abp.auth.tokenCookieName, abp.appPath);
+        abp.utils.deleteCookie(AppConsts.authorization.encryptedAuthTokenName, abp.appPath);
+        abp.multiTenancy.setTenantIdCookie();
+
+        const session = this._injector.get(AuthSessionService);
+        abp.auth.getToken = () => session.accessToken;
+        session.refresh().then(callback, fail);
+    }
+
     private getUserConfiguration(fail: (error: unknown) => void, callback: () => void): void {
         const cookieLangValue = abp.utils.getCookieValue('Abp.Localization.CultureName');
         const token = abp.auth.getToken();
 
         const requestHeaders = {
-            'Abp-TenantId': `${abp.multiTenancy.getTenantIdCookie()}`,
             '.AspNetCore.Culture': `c=${cookieLangValue}|uic=${cookieLangValue}`,
         };
 
@@ -176,64 +181,15 @@ export class AppInitializer {
     }
 
     private getApplicationConfig(appRootUrl: string, fail: (error: unknown) => void, callback: () => void) {
-        this._httpClient
-            .get<any>(`${appRootUrl}assets/${environment.appConfig}`, {
-                headers: {
-                    'Abp-TenantId': `${abp.multiTenancy.getTenantIdCookie()}`,
-                },
-            })
-            .subscribe({
-                error: fail,
-                next: (response) => {
-                    AppConsts.appBaseUrl = response.appBaseUrl;
-                    AppConsts.remoteServiceBaseUrl = response.remoteServiceBaseUrl;
-                    AppConsts.localeMappings = response.localeMappings;
-
-                    // Find tenant from subdomain
-                    let tenancyName = this.resolveTenancyName(response.appBaseUrl);
-
-                    if (tenancyName == null) {
-                        callback();
-                    } else {
-                        this.ConfigureTenantIdCookie(tenancyName, fail, callback);
-                    }
-                },
-            });
-    }
-
-    private ConfigureTenantIdCookie(tenancyName: string, fail: (error: unknown) => void, callback: () => void) {
-        let accountServiceProxy: AccountServiceProxy = this._injector.get(AccountServiceProxy);
-        let input = new IsTenantAvailableInput();
-        input.tenancyName = tenancyName;
-
-        accountServiceProxy.isTenantAvailable(input).subscribe({
+        this._httpClient.get<any>(`${appRootUrl}assets/${environment.appConfig}`).subscribe({
             error: fail,
-            next: (result: IsTenantAvailableOutput) => {
-                if (result.state === TenantAvailabilityState._1) {
-                    // Available
-                    abp.multiTenancy.setTenantIdCookie(result.tenantId);
-                }
+            next: (response) => {
+                AppConsts.appBaseUrl = response.appBaseUrl;
+                AppConsts.remoteServiceBaseUrl = response.remoteServiceBaseUrl;
+                AppConsts.localeMappings = response.localeMappings;
 
                 callback();
             },
         });
-    }
-
-    private resolveTenancyName(appBaseUrl): string | null {
-        let subdomainTenantResolver = new SubdomainTenantResolver();
-        let tenancyName = subdomainTenantResolver.resolve(appBaseUrl);
-        if (tenancyName) {
-            return tenancyName;
-        }
-
-        let queryStirngTenantResolver = new QueryStringTenantResolver();
-        tenancyName = queryStirngTenantResolver.resolve(appBaseUrl);
-        if (tenancyName) {
-            return tenancyName;
-        }
-
-        // add other tenancy resolvers here, ex: CookieTenantResolver, QueryStringTenantResolver etc...
-
-        return null;
     }
 }

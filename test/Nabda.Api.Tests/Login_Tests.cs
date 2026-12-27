@@ -9,6 +9,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Nabda.Authorization.Login;
 using Nabda.Authorization.Users;
 using Shouldly;
+using System.Net.Http.Json;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -413,29 +414,18 @@ public class Login_Tests : ApiTestBase
     }
 
     [Fact]
-    public async Task Old_Login_Should_Be_Off_Unless_Configured()
+    public async Task Old_Login_Should_Be_Gone()
     {
-        var authenticate = new { userNameOrEmailAddress = "admin", password = Password };
-        var available = new { tenancyName = "Default" };
         var paths = new (string, object)[]
         {
-            ("/api/TokenAuth/Authenticate", authenticate),
-            ("/api/tokenauth/authenticate/", authenticate),
-            ("/api/services/app/Account/IsTenantAvailable", available),
-            ("/api/services/app/account/istenantavailable/", available)
+            ("/api/TokenAuth/Authenticate", new { userNameOrEmailAddress = "admin", password = Password }),
+            ("/api/services/app/Account/IsTenantAvailable", new { tenancyName = "Default" })
         };
 
         foreach (var (path, body) in paths)
         {
-            using var off = await PostAsync(path, body);
-            off.StatusCode.ShouldBe(HttpStatusCode.NotFound, path);
-        }
-
-        using var legacy = EnableLegacyLogin();
-        foreach (var (path, body) in paths)
-        {
-            using var on = await PostAsync(path, body);
-            await ResultAsync(on);
+            using var response = await PostAsync(path, body);
+            response.StatusCode.ShouldBe(HttpStatusCode.NotFound, path);
         }
     }
 
@@ -495,6 +485,14 @@ public class Login_Tests : ApiTestBase
         {
             using var refused = await CreateAsync(badPhone);
             refused.IsSuccessStatusCode.ShouldBeFalse();
+        }
+
+        // The person is told what is wrong, not that something failed inside
+        using (var refused = await CreateAsync("12345"))
+        {
+            var body = await refused.Content.ReadFromJsonAsync<JsonElement>();
+            // Arabic is the default language
+            body.GetProperty("error").GetProperty("message").GetString().ShouldBe("أدخل رقم موبايل مصري صحيح.");
         }
 
         using var created = await CreateAsync(phone);

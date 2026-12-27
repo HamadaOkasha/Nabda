@@ -1,17 +1,23 @@
-﻿<div class="login-box">
-    <account-header></account-header>
-    <div class="card">
-        @if (showTenantChange()) {
-            <div class="card-header">
-                <tenant-change></tenant-change>
+﻿<div class="auth">
+    <aside class="auth-brand">
+        <img src="assets/img/logo-white.svg" [alt]="'AppName' | localize" width="185" height="48" />
+        <svg viewBox="0 0 800 240" aria-hidden="true">
+            <path pathLength="1" d="M0 140H250L290 40L400 220L430 80H800" />
+        </svg>
+        <div></div>
+    </aside>
+    <main class="auth-main">
+        <div class="login-box">
+            <account-header></account-header>
+            <div class="card">
+                <div class="card-body login-card-body">
+                    <router-outlet></router-outlet>
+                </div>
+                <div class="card-footer">
+                    <account-languages></account-languages>
+                </div>
             </div>
-        }
-        <div class="card-body login-card-body">
-            <router-outlet></router-outlet>
+            <account-footer></account-footer>
         </div>
-        <div class="card-footer">
-            <account-languages></account-languages>
-        </div>
-    </div>
-    <account-footer></account-footer>
+    </main>
 </div>

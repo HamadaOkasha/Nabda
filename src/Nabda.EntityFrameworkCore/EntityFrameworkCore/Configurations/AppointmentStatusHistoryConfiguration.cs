@@ -14,7 +14,5 @@ public class AppointmentStatusHistoryConfiguration : IEntityTypeConfiguration<Ap
             .HasForeignKey(h => new { h.AppointmentId, h.TenantId })
             .HasPrincipalKey(a => new { a.Id, a.TenantId })
             .OnDelete(DeleteBehavior.Restrict);
-
-        builder.HasIndex(h => new { h.TenantId, h.AppointmentId });
     }
 }

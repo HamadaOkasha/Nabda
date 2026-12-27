@@ -33,12 +33,15 @@ public class BranchLimit : IBranchLimit, ITransientDependency
             return int.Parse(await _featureChecker.GetValueAsync(tenantId.Value, NabdaFeatures.MaxBranches));
         }
 
-        var editionIds = _editions.GetAll().Select(e => e.Id); // Without the deleted plans
+        var editionIds = await _editions.GetAll().Select(e => e.Id).ToListAsync(); // Without the deleted plans
         var values = await _editionFeatures.GetAll()
             .Where(f => f.Name == NabdaFeatures.MaxBranches && editionIds.Contains(f.EditionId))
-            .Select(f => f.Value)
-            .ToListAsync();
+            .ToDictionaryAsync(f => f.EditionId, f => int.Parse(f.Value));
 
-        return values.Count == 0 ? NabdaFeatureProvider.DefaultMaxBranches : values.Max(int.Parse);
+        // A plan that says nothing has the default
+        return editionIds
+            .Select(id => values.TryGetValue(id, out var value) ? value : NabdaFeatureProvider.DefaultMaxBranches)
+            .DefaultIfEmpty(NabdaFeatureProvider.DefaultMaxBranches)
+            .Max();
     }
 }

@@ -157,5 +157,7 @@
     <text name="ServiceDurationInvalid" value="يجب أن تكون المدة من {0} إلى {1} دقيقة." />
     <text name="ServiceBufferInvalid" value="يجب ألا يزيد الوقت الفاصل بعد الزيارة على {0} دقيقة." />
     <text name="ServiceHasAppointments" value="لهذه الخدمة مواعيد قادمة. أوقفها بدلًا من حذفها." />
+    <text name="ProcedureNotAvailable">الإجراءات غير متاحة حاليًا. اختر نوعًا آخر.</text>
+    <text name="BookingTryAgain">تعذّر إتمام الحجز الآن. من فضلك حاول مرة أخرى.</text>
   </texts>
 </localizationDictionary>

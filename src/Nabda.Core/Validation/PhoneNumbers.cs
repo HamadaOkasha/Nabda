@@ -10,7 +10,7 @@ public static class PhoneNumbers
 {
     private static readonly Regex Mobile = new(@"^(?:\+20|0020|0)(1[0125][0-9]{8})$");
 
-    private static readonly Regex Landline = new(@"^(?:\+20|0020|0)([2-9][0-9]{7,8})$");
+    private static readonly Regex Landline = new(@"^(?:\+20|0020|0)([2-9][0-9]{7,8}|13[0-9]{7})$"); // 013 is Qalyubia
 
     public static bool TryNormalize(string input, out string normalized)
     {

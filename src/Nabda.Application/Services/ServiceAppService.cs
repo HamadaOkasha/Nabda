@@ -56,13 +56,13 @@ public class ServiceAppService : NabdaAppServiceBase, IServiceAppService
     {
         var doctorId = await CheckChangeAsync();
 
-        return await ToDtoAsync(await _serviceManager.CreateAsync(doctorId, ToDetails(input)));
+        return await ToDtoAsync(await _serviceManager.CreateAsync(doctorId, ToDetails(input, input.BookingEnabled)));
     }
 
     public async Task<ServiceDto> UpdateAsync(UpdateServiceDto input)
     {
         var service = await GetForChangeAsync(input.Id);
-        _serviceManager.Set(service, ToDetails(input));
+        _serviceManager.Set(service, ToDetails(input, input.BookingEnabled.Value));
 
         return await ToDtoAsync(service);
     }
@@ -111,11 +111,11 @@ public class ServiceAppService : NabdaAppServiceBase, IServiceAppService
             ?? throw new EntityNotFoundException(typeof(Service), id);
     }
 
-    private static ServiceDetails ToDetails(CreateServiceDto input)
+    private static ServiceDetails ToDetails(ServiceInputDto input, bool bookingEnabled)
     {
         return new ServiceDetails(
             input.NameAr, input.NameEn, input.Description, input.Type, input.Price, input.DurationMinutes,
-            input.BufferMinutes, input.PaymentPolicy, input.DepositAmount, input.NeedsApproval, input.BookingEnabled);
+            input.BufferMinutes, input.PaymentPolicy, input.DepositAmount, input.NeedsApproval, bookingEnabled);
     }
 
     private async Task<ServiceDto> ToDtoAsync(Service service)

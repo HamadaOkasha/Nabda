@@ -157,5 +157,7 @@
     <text name="ServiceDurationInvalid" value="The duration must be from {0} to {1} minutes." />
     <text name="ServiceBufferInvalid" value="The free time after a visit must be at most {0} minutes." />
     <text name="ServiceHasAppointments" value="This service has coming appointments. Deactivate it instead." />
+    <text name="ProcedureNotAvailable">Procedures are not available yet. Choose another type.</text>
+    <text name="BookingTryAgain">The booking could not be completed just now. Please try again.</text>
   </texts>
 </localizationDictionary>

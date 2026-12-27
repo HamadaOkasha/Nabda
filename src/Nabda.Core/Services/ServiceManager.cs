@@ -70,6 +70,12 @@ public class ServiceManager : DomainService
             throw new UserFriendlyException(L("PaymentPolicyNotAvailable"));
         }
 
+        // What a procedure asks of the patient cannot be entered yet
+        if (details.Type == ServiceType.Procedure)
+        {
+            throw new UserFriendlyException(L("ProcedureNotAvailable"));
+        }
+
         if (details.Price < 0 || details.Price > Service.MaxPrice || decimal.Round(details.Price, 2) != details.Price)
         {
             throw new UserFriendlyException(L("ServicePriceInvalid"));

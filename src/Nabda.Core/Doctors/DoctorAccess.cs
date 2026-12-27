@@ -2,10 +2,12 @@ using Abp.Authorization;
 using Abp.Domain.Repositories;
 using Abp.Domain.Services;
 using Abp.Runtime.Session;
+using Abp.UI;
 using Nabda.Authorization;
 using Nabda.Authorization.Users;
 using Nabda.Data;
 using Nabda.Locking;
+using System;
 using System.Linq;
 using System.Threading.Tasks;
 
@@ -17,6 +19,7 @@ namespace Nabda.Doctors;
 /// every one that only reads. Take <see cref="IHasOwnerDoctor.OwnerDoctorId"/> of new rows from the result, never from
 /// the request. Set their TenantId too, from the current tenant, and that of a link from its parent: ABP fills it by
 /// itself only for <c>IMustHaveTenant</c>.
+/// A user who has been disabled is refused at once, although their token and permissions still stand.
 /// </summary>
 public class DoctorAccess : DomainService
 {
@@ -65,7 +68,8 @@ public class DoctorAccess : DomainService
         int? doctorId = null;
         if (userId != null && tenantId != null)
         {
-            if (await IsGrantedAnyAsync(anyOfPermissions))
+            // The permission check of ABP does not look at this
+            if (await IsActiveUserAsync(userId.Value) && await IsGrantedAnyAsync(anyOfPermissions))
             {
                 doctorId = (await _doctors.FirstOrDefaultAsync(d => d.TenantId == tenantId))?.Id;
             }
@@ -81,27 +85,38 @@ public class DoctorAccess : DomainService
     /// <summary>
     /// <see cref="CheckAsync"/> for a method that changes the setup (branches, services or the schedule). It also takes
     /// the doctor's lock exclusively until the transaction ends, so call it before reading anything that the change
-    /// depends on. Under the lock it checks that the caller still works on the same side of the payment, that the doctor's
-    /// account is active and, before payment, that the user's is too. A rejected licence does not matter here.
+    /// depends on. Under the lock it checks that the caller still works on the same side of the payment, and that both the
+    /// doctor's account and the user are active. A rejected licence does not matter here.
     /// </summary>
     public async Task<int> CheckForChangeAsync(string permission)
     {
         var doctorId = await CheckAsync(permission);
-        await _appLock.AcquireAsync(AppLockNames.Doctor(doctorId));
+        try
+        {
+            await _appLock.AcquireAsync(AppLockNames.Doctor(doctorId));
+        }
+        catch (TimeoutException)
+        {
+            throw new UserFriendlyException(L("BookingTryAgain"));
+        }
 
         // The doctor may have paid while this request waited: its rows would belong to nobody.
         var tenantId = AbpSession.TenantId;
-        var userId = AbpSession.UserId;
         var mayChange = await _doctors.CountAsync(d =>
                 d.Id == doctorId && d.TenantId == tenantId && d.AccountStatus == AccountStatus.Active) > 0
-            // A clinic user who is disabled loses the permissions; an applicant has none to lose
-            && (tenantId != null || await _users.CountAsync(u => u.Id == userId && u.IsActive) > 0);
+            && await IsActiveUserAsync(AbpSession.UserId.Value);
         if (!mayChange)
         {
             throw new AbpAuthorizationException(L("ClinicSetupAccessDenied"));
         }
 
         return doctorId;
+    }
+
+    // A count asks the database, whatever has been read before
+    private async Task<bool> IsActiveUserAsync(long userId)
+    {
+        return await _users.CountAsync(u => u.Id == userId && u.IsActive) > 0;
     }
 
     private async Task<bool> IsGrantedAnyAsync(string[] permissions)
@@ -120,7 +135,8 @@ public class DoctorAccess : DomainService
     private async Task<int?> GetApplicantDoctorIdAsync(long userId)
     {
         var doctorId = _currentDoctor.DoctorId;
-        if (doctorId == null || (await _users.FirstOrDefaultAsync(userId))?.UserType != UserType.Applicant)
+        var user = doctorId == null ? null : await _users.FirstOrDefaultAsync(userId);
+        if (user?.UserType != UserType.Applicant || !await IsActiveUserAsync(userId))
         {
             return null;
         }

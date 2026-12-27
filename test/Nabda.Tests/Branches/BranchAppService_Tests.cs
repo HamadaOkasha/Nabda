@@ -14,7 +14,10 @@ using Nabda.Doctors;
 using Nabda.Dto;
 using Nabda.Features;
 using Nabda.Geography;
+using Nabda.Locking;
+using Castle.MicroKernel.Registration;
 using Shouldly;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
@@ -50,6 +53,9 @@ public class BranchAppService_Tests : ClinicSetupTestBase
 
         await Service.PublishAsync(new EntityDto(branch.Id));
         (await HasPublishedBranchAsync(doctorId)).ShouldBeTrue();
+        await Service.PauseAsync(new ConfirmChangeDto { Id = branch.Id });
+        (await HasPublishedBranchAsync(doctorId)).ShouldBeFalse();
+        await Service.ResumeAsync(new EntityDto(branch.Id));
         (await Service.GetAsync(new EntityDto(branch.Id))).IsPublished.ShouldBeTrue();
         (await Service.UnpublishAsync(new ConfirmChangeDto { Id = branch.Id })).Saved.ShouldBeTrue();
         (await HasPublishedBranchAsync(doctorId)).ShouldBeFalse();
@@ -82,6 +88,16 @@ public class BranchAppService_Tests : ClinicSetupTestBase
         await ShouldBeInvalidAsync(() => CreateAsync("b", geoUnitId: inactive));
         await ShouldBeInvalidAsync(() => Service.UpdateAsync(Update(branch, inactive)));
 
+        // Nor in an area under a deactivated one
+        var parent = UsingDbContext(null, c => c.GeoUnits.Single(u => u.Id == branch.GeoUnitId).ParentId);
+        var other = MarkazId(2);
+        foreach (var ancestor in new[] { parent, UsingDbContext(null, c => c.GeoUnits.Single(u => u.Id == parent).ParentId) })
+        {
+            UsingDbContext(null, c => c.GeoUnits.Single(u => u.Id == ancestor).IsActive = false);
+            await ShouldBeInvalidAsync(() => CreateAsync("b", geoUnitId: other));
+            UsingDbContext(null, c => c.GeoUnits.Single(u => u.Id == ancestor).IsActive = true);
+        }
+
         // A branch that is already there can still be edited
         UsingDbContext(null, c => c.GeoUnits.Single(u => u.Id == branch.GeoUnitId).IsActive = false);
         await Service.UpdateAsync(Update(branch, branch.GeoUnitId));
@@ -92,6 +108,8 @@ public class BranchAppService_Tests : ClinicSetupTestBase
     {
         ActAsNewApplicant();
 
+        (await CreateAsync("qalyubia", phone: "013 3221234")).Phone.ShouldBe("+20133221234");
+        await ShouldBeInvalidAsync(() => CreateAsync("b", phone: "013322123"));
         await ShouldBeInvalidAsync(() => CreateAsync("b", phone: "12345"));
         await ShouldBeInvalidAsync(() => Service.CreateAsync(new CreateBranchDto
         {
@@ -102,6 +120,9 @@ public class BranchAppService_Tests : ClinicSetupTestBase
     [Fact]
     public async Task Before_Payment_The_Limit_Should_Be_That_Of_The_Highest_Plan()
     {
+        var standard = UsingDbContext(null, c => c.Editions.Single().Id);
+        UsingDbContext(null, c => c.EditionFeatureSettings.Add(
+            new EditionFeatureSetting(standard, NabdaFeatures.MaxBranches, "1")));
         AddPlan(2);
         AddPlan(3);
         var deleted = AddPlan(10);
@@ -117,6 +138,54 @@ public class BranchAppService_Tests : ClinicSetupTestBase
         await Service.PauseAsync(new ConfirmChangeDto { Id = first.Id });
         await CreateAsync("4");
         await ShouldBeInvalidAsync(() => Service.ResumeAsync(new EntityDto(first.Id)));
+    }
+
+    [Fact]
+    public async Task A_Plan_That_Says_Nothing_Should_Count_With_The_Default()
+    {
+        AddPlan(2); // Standard has no value of its own
+        ActAsNewApplicant();
+
+        for (var i = 0; i < 5; i++)
+        {
+            await CreateAsync("b" + i);
+        }
+
+        await ShouldBeInvalidAsync(() => CreateAsync("over"));
+    }
+
+    [Fact]
+    public async Task A_Lock_That_Is_Not_Free_In_Time_Should_Ask_To_Try_Again()
+    {
+        ActAsNewApplicant();
+        LocalIocManager.IocContainer.Register(
+            Component.For<IAppLock>().ImplementedBy<BusyAppLock>().Named("busy").IsDefault());
+
+        await ShouldBeInvalidAsync(() => CreateAsync("b"));
+        using var unitOfWork = Resolve<IUnitOfWorkManager>().Begin();
+        await Should.ThrowAsync<UserFriendlyException>(() => Resolve<GeoUnitManager>().LockForUseAsync(MarkazId()));
+    }
+
+    private class BusyAppLock : IAppLock
+    {
+        public Task AcquireAsync(string name, TimeSpan? timeout = null) => Task.FromException(new TimeoutException());
+
+        public Task AcquireSharedAsync(string name, TimeSpan? timeout = null) => Task.FromException(new TimeoutException());
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task A_Disabled_User_Should_Lose_Access_At_Once(bool paid)
+    {
+        ActAsOwner(paid);
+        var branch = await CreateAsync("b");
+        var userId = AbpSession.UserId;
+        UsingDbContext(c => c.Users.IgnoreQueryFilters().Single(u => u.Id == userId).IsActive = false);
+
+        await RefusedAsync(() => Service.GetAsync(new EntityDto(branch.Id)));
+        await RefusedAsync(() => Service.GetAllAsync(new PagedRequestDto()));
+        await RefusedAsync(() => CreateAsync("c"));
     }
 
     [Fact]
@@ -257,16 +326,6 @@ public class BranchAppService_Tests : ClinicSetupTestBase
         (await Service.GetAsync(new EntityDto(branch.Id))).Name.ShouldBe("b");
         await RefusedAsync(() => CreateAsync("c"));
         await RefusedAsync(() => Service.PublishAsync(new EntityDto(branch.Id)));
-    }
-
-    [Fact]
-    public async Task An_Inactive_Applicant_User_Should_Not_Change_Anything()
-    {
-        ActAsNewApplicant();
-        var userId = AbpSession.UserId;
-        UsingDbContext(null, c => c.Users.Single(u => u.Id == userId).IsActive = false);
-
-        await RefusedAsync(() => CreateAsync("b"));
     }
 
     [Theory]

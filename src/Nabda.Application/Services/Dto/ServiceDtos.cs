@@ -34,7 +34,7 @@ public class ServiceDto : EntityDto
     public List<int> BranchIds { get; set; }
 }
 
-public class CreateServiceDto
+public abstract class ServiceInputDto
 {
     [Required]
     [StringLength(Service.MaxNameLength)]
@@ -62,13 +62,20 @@ public class CreateServiceDto
     public decimal? DepositAmount { get; set; }
 
     public bool NeedsApproval { get; set; }
+}
 
+public class CreateServiceDto : ServiceInputDto
+{
     public bool BookingEnabled { get; set; } = true;
 }
 
-public class UpdateServiceDto : CreateServiceDto, IEntityDto
+public class UpdateServiceDto : ServiceInputDto, IEntityDto
 {
     public int Id { get; set; }
+
+    /// <summary>Must be given: leaving it out would otherwise turn booking on or off.</summary>
+    [Required]
+    public bool? BookingEnabled { get; set; }
 }
 
 /// <summary>All the branches that offer the service from now on.</summary>

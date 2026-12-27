@@ -5,6 +5,7 @@ using Abp.UI;
 using Microsoft.EntityFrameworkCore;
 using Nabda.Locking;
 using Nabda.Text;
+using System;
 using System.Threading.Tasks;
 
 namespace Nabda.Geography;
@@ -33,7 +34,7 @@ public class GeoUnitManager : DomainService
 
     public async Task SetAsync(GeoUnit geoUnit, int? parentId, string nameAr, string nameEn)
     {
-        var parent = parentId == null ? null : await _geoUnits.FirstOrDefaultAsync(parentId.Value);
+        var parent = parentId == null ? null : await LockForUseAsync(parentId.Value);
         if ((parentId != null && parent == null) || !GeoUnit.IsValidParent(geoUnit.Level, parent?.Level))
         {
             throw new UserFriendlyException(L("GeoUnitParentInvalid"));
@@ -68,15 +69,32 @@ public class GeoUnitManager : DomainService
     /// <returns>Null if there is no such unit.</returns>
     public async Task<GeoUnit> LockForUseAsync(int geoUnitId)
     {
-        await _appLock.AcquireSharedAsync(AppLockNames.GeoUnit(geoUnitId));
+        await LockAsync(_appLock.AcquireSharedAsync(AppLockNames.GeoUnit(geoUnitId)));
 
         return await _geoUnits.GetAll().AsNoTracking().FirstOrDefaultAsync(u => u.Id == geoUnitId);
+    }
+
+    /// <summary>Whether no unit above this one has been deactivated.</summary>
+    public async Task<bool> HasActiveAncestorsAsync(GeoUnit geoUnit)
+    {
+        for (var parentId = geoUnit.ParentId; parentId != null;)
+        {
+            var parent = await _geoUnits.GetAll().AsNoTracking().FirstOrDefaultAsync(u => u.Id == parentId);
+            if (parent?.IsActive != true)
+            {
+                return false;
+            }
+
+            parentId = parent.ParentId;
+        }
+
+        return true;
     }
 
     public async Task DeleteAsync(GeoUnit geoUnit)
     {
         // A unit must not come into use between the checks and the deletion
-        await _appLock.AcquireAsync(AppLockNames.GeoUnit(geoUnit.Id));
+        await LockAsync(_appLock.AcquireAsync(AppLockNames.GeoUnit(geoUnit.Id)));
 
         if (await _geoUnits.GetAll().AnyAsync(u => u.ParentId == geoUnit.Id))
         {
@@ -92,5 +110,17 @@ public class GeoUnitManager : DomainService
         }
 
         await _geoUnits.DeleteAsync(geoUnit);
+    }
+
+    private async Task LockAsync(Task acquisition)
+    {
+        try
+        {
+            await acquisition;
+        }
+        catch (TimeoutException)
+        {
+            throw new UserFriendlyException(L("BookingTryAgain"));
+        }
     }
 }

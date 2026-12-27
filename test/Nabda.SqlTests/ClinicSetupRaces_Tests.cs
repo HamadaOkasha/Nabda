@@ -118,6 +118,52 @@ public class ClinicSetupRaces_Tests : NabdaSqlTestBase
         await Should.ThrowAsync<UserFriendlyException>(delete);
     }
 
+    [Fact]
+    public async Task Deleting_A_Branch_Should_Delete_Its_Sessions_And_Keep_Their_Services()
+    {
+        var doctor = await CreateApplicantAsync();
+        var branchId = (await ActAsync(doctor, () => CreateBranchAsync(doctor))).Id;
+        var serviceId = (await ActAsync(doctor, () => Resolve<IServiceAppService>().CreateAsync(NewService()))).Id;
+        await ActAsync(doctor, () => InUnitOfWorkAsync(async () =>
+        {
+            var session = new ScheduleSession
+            {
+                OwnerDoctorId = doctor.DoctorId, BranchId = branchId, StartTime = new TimeOnly(9, 0),
+                EndTime = new TimeOnly(13, 0), SlotMinutes = 20, ValidFrom = new DateOnly(2030, 1, 1)
+            };
+            session.Services.Add(new SessionService { OwnerDoctorId = doctor.DoctorId, ServiceId = serviceId });
+            (await ContextAsync()).Add(session);
+        }));
+
+        await ActAsync(doctor, () => Resolve<IBranchAppService>().DeleteAsync(new EntityDto(branchId)));
+
+        await InUnitOfWorkAsync(async () =>
+        {
+            var context = await ContextAsync();
+            (await context.ScheduleSessions.IgnoreQueryFilters().SingleAsync(s => s.OwnerDoctorId == doctor.DoctorId))
+                .IsDeleted.ShouldBeTrue();
+            (await context.SessionServices.IgnoreQueryFilters().SingleAsync(l => l.OwnerDoctorId == doctor.DoctorId))
+                .IsDeleted.ShouldBeFalse();
+        });
+    }
+
+    [Fact]
+    public async Task A_Unit_Should_Not_Be_Placed_Under_One_That_Is_Being_Deleted()
+    {
+        var doctor = await CreateApplicantAsync(); // For a markaz of its own
+        var name = "v" + Guid.NewGuid().ToString("N");
+
+        var create = await RunAgainstAsync(
+            async () => await Resolve<GeoUnitManager>().DeleteAsync(
+                await Resolve<IRepository<GeoUnit>>().GetAsync(doctor.GeoUnitId)),
+            () => InUnitOfWorkAsync(
+                async () => await Resolve<GeoUnitManager>().CreateAsync(GeoLevel.Village, doctor.GeoUnitId, name, name)));
+
+        await Should.ThrowAsync<UserFriendlyException>(create);
+        (await InUnitOfWorkAsync(() => Resolve<IRepository<GeoUnit>>().CountAsync(u => u.ParentId == doctor.GeoUnitId)))
+            .ShouldBe(0);
+    }
+
     [Theory]
     [InlineData(false)]
     [InlineData(true)]

@@ -98,6 +98,15 @@ public class ServiceAppService_Tests : ClinicSetupTestBase
 
         await Should.ThrowAsync<AbpValidationException>(() => Service.CreateAsync(Input(s => s.NameAr = " ")));
         await Should.ThrowAsync<AbpValidationException>(() => Service.CreateAsync(Input(s => s.Type = 0)));
+        await Should.ThrowAsync<UserFriendlyException>(
+            () => Service.CreateAsync(Input(s => s.Type = ServiceType.Procedure)));
+        var id = (await Service.CreateAsync(Input(s => s.BookingEnabled = false))).Id;
+        await Should.ThrowAsync<UserFriendlyException>(
+            () => Service.UpdateAsync(Update(id, s => s.Type = ServiceType.Procedure)));
+        await Should.ThrowAsync<AbpValidationException>(
+            () => Service.UpdateAsync(Update(id, s => s.BookingEnabled = null)));
+        (await GetAsync(id)).BookingEnabled.ShouldBeFalse();
+
         await Service.CreateAsync(Input(s =>
         {
             s.Price = 0;
@@ -258,11 +267,12 @@ public class ServiceAppService_Tests : ClinicSetupTestBase
         return input;
     }
 
-    private static UpdateServiceDto Update(int id, Action<CreateServiceDto> change = null)
+    private static UpdateServiceDto Update(int id, Action<UpdateServiceDto> change = null)
     {
         var input = new UpdateServiceDto
         {
-            Id = id, NameAr = "كشف", Type = ServiceType.Consultation, Price = 200, DurationMinutes = 15
+            Id = id, NameAr = "كشف", Type = ServiceType.Consultation, Price = 200, DurationMinutes = 15,
+            BookingEnabled = true
         };
         change?.Invoke(input);
         return input;

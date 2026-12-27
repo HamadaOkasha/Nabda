@@ -5,6 +5,7 @@ using Abp.UI;
 using Microsoft.EntityFrameworkCore;
 using Nabda.Bookings;
 using Nabda.Geography;
+using Nabda.Scheduling;
 using Nabda.Services;
 using Nabda.Validation;
 using System.Linq;
@@ -27,6 +28,7 @@ public class BranchManager : DomainService
 
     private readonly IRepository<Branch> _branches;
     private readonly IRepository<ServiceBranch> _serviceBranches;
+    private readonly IRepository<ScheduleSession> _sessions;
     private readonly GeoUnitManager _geoUnitManager;
     private readonly IBranchLimit _branchLimit;
     private readonly IAffectedAppointments _affectedAppointments;
@@ -36,22 +38,24 @@ public class BranchManager : DomainService
     public BranchManager(
         IRepository<Branch> branches,
         IRepository<ServiceBranch> serviceBranches,
+        IRepository<ScheduleSession> sessions,
         GeoUnitManager geoUnitManager,
         IBranchLimit branchLimit,
         IAffectedAppointments affectedAppointments)
     {
         _branches = branches;
         _serviceBranches = serviceBranches;
+        _sessions = sessions;
         _geoUnitManager = geoUnitManager;
         _branchLimit = branchLimit;
         _affectedAppointments = affectedAppointments;
         LocalizationSourceName = NabdaConsts.LocalizationSourceName;
     }
 
-    /// <summary>A doctor's page is published only with a published branch.</summary>
+    /// <summary>A doctor's page is published only with a branch that is published and active.</summary>
     public async Task<bool> HasPublishedBranchAsync(int doctorId)
     {
-        return await _branches.CountAsync(b => b.OwnerDoctorId == doctorId && b.IsPublished) > 0;
+        return await _branches.CountAsync(b => b.OwnerDoctorId == doctorId && b.IsPublished && b.IsActive) > 0;
     }
 
     public async Task<Branch> CreateAsync(int doctorId, BranchDetails details)
@@ -76,7 +80,8 @@ public class BranchManager : DomainService
         if (details.GeoUnitId != branch.GeoUnitId)
         {
             var geoUnit = await _geoUnitManager.LockForUseAsync(details.GeoUnitId);
-            if (geoUnit == null || !Branch.CanBeIn(geoUnit))
+            if (geoUnit == null || !Branch.CanBeIn(geoUnit)
+                || !await _geoUnitManager.HasActiveAncestorsAsync(geoUnit))
             {
                 throw new UserFriendlyException(L("BranchAreaInvalid"));
             }
@@ -146,6 +151,8 @@ public class BranchManager : DomainService
         }
 
         await _serviceBranches.DeleteAsync(l => l.BranchId == branch.Id);
+        // Their rows of services stay, as for a deleted service
+        await _sessions.DeleteAsync(s => s.BranchId == branch.Id);
         await _branches.DeleteAsync(branch);
     }
 

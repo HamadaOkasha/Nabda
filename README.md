@@ -96,7 +96,7 @@ A failing check blocks a merge only after this is set up in GitHub. Do it after 
 3. Turn on **Require status checks to pass**, add the five checks above, and turn on **Require branches to be up to date before merging**.
 4. Turn on **Block force pushes** and **Restrict deletions**.
 
-GitHub does not enforce rulesets on private repositories of free accounts and organizations.
+This works while the repository is public. On a free plan, GitHub does not enforce rulesets on private repositories.
 
 ## Health checks, HTTPS and rate limits
 
@@ -114,15 +114,15 @@ These settings are in `src/Nabda.Web.Host/appsettings.json`. Override them with 
 | `RateLimiting:PasswordReset` | 10 per 60 s | Requests to `/api/PasswordReset` per client IP. |
 | `RateLimiting:ChangePassword` | 10 per 60 s | Requests to `/api/services/app/Profile/ChangePassword` per client IP. |
 
+For the IP limits, an IPv6 client is its /64 prefix. Behind a proxy that terminates TLS, set `App:KnownProxies`. Without it, requests are redirected in a loop, and all callers share the proxy's IP limit.
+
+Each `RateLimiting` group has a `PermitLimit` and a `WindowSeconds`. A request over a limit gets status 429 with a `Retry-After` header. To add a group, add it in `RateLimitingConfigurer` and in the settings. Limits are counted in memory, so each instance of the API counts its own.
+
 ## Outbox
 
 To do something outside the database after a change, such as sending a message, call `IOutbox.EnqueueAsync(eventType, payload)` in the same transaction as the change, and implement `IOutboxHandler` for that event type. The payload holds IDs only. A handler can get the same message twice, so it must use the message ID to avoid repeating its effect.
 
 The API processes the outbox in the background. Set `App:OutboxWorkerEnabled` to `false` to turn that off. Failed messages are retried with doubling delays, controlled by the `App.Outbox.*` settings in `AppSettingProvider`. After the last attempt, `FailedAt` is set and `IOutboxAlert` writes an error log.
-
-For the IP limits, an IPv6 client is its /64 prefix. Behind a proxy that terminates TLS, set `App:KnownProxies`. Without it, requests are redirected in a loop, and all callers share the proxy's IP limit.
-
-Each `RateLimiting` group has a `PermitLimit` and a `WindowSeconds`. A request over a limit gets status 429 with a `Retry-After` header. To add a group, add it in `RateLimitingConfigurer` and in the settings. Limits are counted in memory, so each instance of the API counts its own.
 
 ## Private files
 
@@ -190,10 +190,13 @@ In `Development`, the `Fake` provider sends nothing, and `GET /dev/inbox` shows 
 | `Nabda.Core` | **Models** | Entities, domain services, permissions, settings, localization texts |
 | `Nabda.Application` | **Services** | Application services and DTOs |
 | `Nabda.Web.Core` | **API** | Shared web code: controllers, token authentication, API generation |
-| `Nabda.Web.Host` | **Front end** | The Angular client in `src/`, plus API startup and configuration |
+| `Nabda.Web.Host` | **Front end** | The Angular client in `src/`, the public site, plus API startup and configuration |
 | `Nabda.EntityFrameworkCore` | Database | `NabdaDbContext`, migrations, custom repositories, seed data |
 | `Nabda.Migrator` | Tool | Console app that migrates and seeds the database |
-| `Nabda.Tests` | Tests | Integration tests for application services |
+| `Nabda.Tests` | Tests | Application services, and the guard rules in `Architecture` |
+| `Nabda.Web.Host.Tests` | Tests | HTTPS, proxies and rate limits |
+| `Nabda.SqlTests` | Tests | Locks, indexes and SQL, on a real SQL Server |
+| `Nabda.Api.Tests` | Tests | The whole API, on a real SQL Server |
 
 Where new code goes:
 
@@ -268,7 +271,7 @@ public const string Pages_Products = "Pages.Products";
 context.CreatePermission(PermissionNames.Pages_Products, L("Products"), multiTenancySides: MultiTenancySides.Tenant);
 ```
 
-Add the display text to `Nabda.Core/Localization/SourceFiles/Nabda.xml`, and to the other language files as needed:
+Add the display text to `Nabda.Core/Localization/SourceFiles/Nabda.xml` and to `Nabda-ar.xml` beside it:
 
 ```xml
 <text name="Products" value="Products" />
@@ -436,7 +439,7 @@ Each heading links to the full documentation.
 ### [Authorization](https://aspnetboilerplate.com/Pages/Documents/Authorization) and [permissions](https://aspnetboilerplate.com/Pages/Documents/Zero/Permission-Management)
 
 - `[AbpAuthorize("Permission")]` requires a permission, and `[AbpAuthorize]` only a signed-in user.
-- **Services without the attribute are open to anonymous callers.**
+- **Services without the attribute are open to anonymous callers.** Mark those with `[AbpAllowAnonymous]`, or a guard test fails.
 - In code, use `PermissionChecker.IsGrantedAsync`. A permission set directly on a user overrides their roles.
 
 ### [Multi-tenancy](https://aspnetboilerplate.com/Pages/Documents/Multi-Tenancy) and [data filters](https://aspnetboilerplate.com/Pages/Documents/Data-Filters)
@@ -463,7 +466,8 @@ Each heading links to the full documentation.
 
 ### [Localization](https://aspnetboilerplate.com/Pages/Documents/Localization)
 
-- Texts are in `Nabda.Core/Localization/SourceFiles`, with English in `Nabda.xml`. Read them with `L("Key")`.
+- Texts are in `Nabda.Core/Localization/SourceFiles`: Arabic (the default) in `Nabda-ar.xml`, English in `Nabda.xml`. Read them with `L("Key")`. A test fails when a key is missing in either file, or when the code uses a key that does not exist.
+- The client is right-to-left in Arabic. Use logical CSS properties. After updating AdminLTE, run `yarn rtl:css` in `Nabda.Web.Host` and commit the result.
 - [Database texts](https://aspnetboilerplate.com/Pages/Documents/Zero/Language-Management) are enabled and can override the files.
 
 ### [Events](https://aspnetboilerplate.com/Pages/Documents/EventBus-Domain-Events)

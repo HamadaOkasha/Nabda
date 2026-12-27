@@ -82,7 +82,7 @@ public class PasswordReset_Tests : ApiTestBase
         (await ResultAsync(again)).GetProperty("clinics").GetArrayLength().ShouldBe(3);
 
         var notice = await NoticeAsync(phone);
-        notice.ShouldContain("password");
+        notice.ShouldContain("كلمة مرور"); // Arabic is the default language
         notice.ShouldNotContain(NewPassword);
         notice.ShouldNotContain("Clinic");
         Sms.Sent.Count(m => m.Recipient == "+2" + phone && !Regex.IsMatch(m.Body, "\\d{6}")).ShouldBe(1);

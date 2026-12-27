@@ -169,12 +169,29 @@ public class WriteGuard_Tests : IsolationTestBase
             using (unitOfWork.DisableFilter(NabdaDataFilters.OwnerDoctor))
             using (unitOfWork.EnableFilter(optOut))
             {
-                (await BranchAsync(context, "unpaid-10")).TenantId = 3;
-                await context.SaveChangesAsync();
+                var branch = await BranchAsync(context, "unpaid-10");
+
+                using (unitOfWork.SetTenantId(3))
+                {
+                    branch.TenantId = 3;
+                    await context.SaveChangesAsync();
+                }
             }
         });
 
         (await StoredRowsAsync()).ShouldBe(Seeded.Replace("/10/unpaid-10", "3/10/unpaid-10"));
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData(1)]
+    public async Task Opt_Out_Should_Not_Move_A_Row_Into_Another_Tenant_Than_The_Current_One(int? currentTenantId)
+    {
+        await ShouldBeRefusedAsync(currentTenantId, 10, async context =>
+        {
+            var branch = await BranchAsync(context, "unpaid-10", ignoreFilters: true);
+            branch.TenantId = 2;
+        }, NabdaDataFilters.AssignOwnerToClinic);
     }
 
     [Fact]

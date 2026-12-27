@@ -1,18 +1,22 @@
-﻿using Abp.Authorization;
+﻿using Abp.Auditing;
+using Abp.Authorization;
 using Abp.Authorization.Users;
 using Abp.Configuration.Startup;
+using Abp.Domain.Uow;
 using Abp.MultiTenancy;
-using Abp.Runtime.Security;
-using Abp.Timing;
+using Abp.UI;
+using Nabda.Authentication;
 using Nabda.Authentication.JwtBearer;
 using Nabda.Authorization;
+using Nabda.Authorization.Login;
 using Nabda.Authorization.Users;
 using Nabda.Models.TokenAuth;
 using Nabda.MultiTenancy;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using System;
 using System.Collections.Generic;
-using System.IdentityModel.Tokens.Jwt;
+using System.Diagnostics;
 using System.Linq;
 using System.Security.Claims;
 using System.Threading.Tasks;
@@ -20,30 +24,183 @@ using Microsoft.AspNetCore.Authorization;
 
 namespace Nabda.Controllers
 {
+    /// <summary>
+    /// Signs people in. The tenant comes from the account, never from the request. Refresh tokens travel only
+    /// in cookies that scripts cannot read. Nothing here is audited, so passwords, phone numbers and tickets
+    /// stay out of the audit log.
+    /// </summary>
     [Route("api/[controller]/[action]")]
+    [DisableAuditing]
+    [AllowAnonymous] // Signing in, and acting on the refresh cookie, happen without an access token
+    [IgnoreAntiforgeryToken] // JSON bodies, and RefreshHeader where a cookie acts, already stop cross-site requests
     public class TokenAuthController : NabdaControllerBase
     {
+        /// <summary>Must be sent with Refresh and Logout. Another site cannot add it without our CORS policy.</summary>
+        public const string RefreshHeader = "X-Nabda-Refresh";
+
         private readonly LogInManager _logInManager;
         private readonly ITenantCache _tenantCache;
         private readonly AbpLoginResultTypeHelper _abpLoginResultTypeHelper;
         private readonly TokenAuthConfiguration _configuration;
         private readonly IMultiTenancyConfig _multiTenancyConfig;
+        private readonly PasswordLoginManager _passwordLoginManager;
+        private readonly LoginTicketManager _ticketManager;
+        private readonly RefreshTokenManager _refreshTokenManager;
+        private readonly PortalSessionIssuer _sessions;
+        private readonly LoginOptions _loginOptions;
 
         public TokenAuthController(
             LogInManager logInManager,
             ITenantCache tenantCache,
             AbpLoginResultTypeHelper abpLoginResultTypeHelper,
             TokenAuthConfiguration configuration,
-            IMultiTenancyConfig multiTenancyConfig)
+            IMultiTenancyConfig multiTenancyConfig,
+            PasswordLoginManager passwordLoginManager,
+            LoginTicketManager ticketManager,
+            RefreshTokenManager refreshTokenManager,
+            PortalSessionIssuer sessions,
+            LoginOptions loginOptions)
         {
             _logInManager = logInManager;
             _tenantCache = tenantCache;
             _abpLoginResultTypeHelper = abpLoginResultTypeHelper;
             _configuration = configuration;
             _multiTenancyConfig = multiTenancyConfig;
+            _passwordLoginManager = passwordLoginManager;
+            _ticketManager = ticketManager;
+            _refreshTokenManager = refreshTokenManager;
+            _sessions = sessions;
+            _loginOptions = loginOptions;
         }
 
-        [AllowAnonymous]
+        // Each step below commits on its own. One transaction around the action would undo the failure
+        // counts and revocations when the request then fails.
+
+        [HttpPost]
+        [UnitOfWork(IsDisabled = true)]
+        public async Task<LoginResultModel> PortalLogin([FromBody] PortalLoginModel model)
+        {
+            var started = Stopwatch.StartNew();
+            var accounts = await VerifyAsync(() => _passwordLoginManager.VerifyPortalAsync(model.Login, model.Password));
+            if (accounts.Count == 0)
+            {
+                throw await LoginFailedAsync(started);
+            }
+
+            if (accounts.Count == 1)
+            {
+                return await _sessions.StartAsync(accounts[0].User, LoginClient.Portal, model.RememberMe, model.DeviceName);
+            }
+
+            var users = accounts.Select(a => a.User).ToList();
+
+            return new LoginResultModel
+            {
+                RequiresClinicChoice = true,
+                Ticket = await _ticketManager.CreateAsync(users, model.RememberMe, model.DeviceName),
+                Clinics = accounts
+                    .Select(a => new ClinicChoiceModel { AccountId = a.User.Id, ClinicName = a.ClinicName })
+                    .ToList()
+            };
+        }
+
+        [HttpPost]
+        [UnitOfWork(IsDisabled = true)]
+        public async Task<LoginResultModel> SelectClinic([FromBody] SelectClinicModel model)
+        {
+            var started = Stopwatch.StartNew();
+            var choice = await _ticketManager.ConsumeAsync(model.Ticket, model.AccountId);
+            if (!choice.Succeeded)
+            {
+                throw await LoginFailedAsync(started);
+            }
+
+            return await _sessions.StartAsync(choice.User, LoginClient.Portal, choice.RememberMe, choice.DeviceName);
+        }
+
+        [HttpPost]
+        [UnitOfWork(IsDisabled = true)]
+        public async Task<LoginResultModel> PatientLogin([FromBody] PatientLoginModel model)
+        {
+            var started = Stopwatch.StartNew();
+            var accounts = await VerifyAsync(() => _passwordLoginManager.VerifyPatientAsync(model.Phone, model.Password));
+            if (accounts.Count != 1)
+            {
+                throw await LoginFailedAsync(started);
+            }
+
+            return await _sessions.StartAsync(accounts[0].User, LoginClient.Patient, model.RememberMe, model.DeviceName);
+        }
+
+        /// <summary>
+        /// Trades the refresh cookie for a new one and an access token. 409 means another request of the same
+        /// browser has just done it: send the request again, and it carries the new cookie.
+        /// </summary>
+        [HttpPost]
+        [UnitOfWork(IsDisabled = true)]
+        public async Task<ActionResult<LoginResultModel>> Refresh([FromBody] SessionModel model)
+        {
+            if (!Request.Headers.ContainsKey(RefreshHeader))
+            {
+                return StatusCode(StatusCodes.Status403Forbidden);
+            }
+
+            if (!TryGetClient(model.Client, out var client))
+            {
+                return Unauthorized();
+            }
+
+            if (!IsFromAllowedOrigin(client))
+            {
+                return StatusCode(StatusCodes.Status403Forbidden);
+            }
+
+            if (!Request.Cookies.TryGetValue(PortalSessionIssuer.CookieName(client), out var token))
+            {
+                return Unauthorized();
+            }
+
+            var result = await _refreshTokenManager.RotateAsync(token, client);
+
+            // The cookie is left alone on failure: a late answer must not remove the newer one of another tab.
+            switch (result.Status)
+            {
+                case RefreshStatus.Success:
+                    return await _sessions.CreateAsync(result.Token, client);
+                case RefreshStatus.Retry:
+                    return StatusCode(StatusCodes.Status409Conflict);
+                default:
+                    return Unauthorized();
+            }
+        }
+
+        [HttpPost]
+        [UnitOfWork(IsDisabled = true)]
+        public async Task<IActionResult> Logout([FromBody] SessionModel model)
+        {
+            if (!Request.Headers.ContainsKey(RefreshHeader))
+            {
+                return StatusCode(StatusCodes.Status403Forbidden);
+            }
+
+            if (TryGetClient(model.Client, out var client))
+            {
+                if (!IsFromAllowedOrigin(client))
+                {
+                    return StatusCode(StatusCodes.Status403Forbidden);
+                }
+
+                if (Request.Cookies.TryGetValue(PortalSessionIssuer.CookieName(client), out var token))
+                {
+                    await _refreshTokenManager.RevokeFamilyAsync(token, client);
+                }
+
+                _sessions.DeleteCookie(client);
+            }
+
+            return NoContent();
+        }
+
         [HttpPost]
         public async Task<AuthenticateResultModel> Authenticate([FromBody] AuthenticateModel model)
         {
@@ -53,7 +210,7 @@ namespace Nabda.Controllers
                 GetTenancyNameOrNull()
             );
 
-            var accessToken = CreateAccessToken(CreateJwtClaims(loginResult.Identity));
+            var accessToken = CreateAccessToken(CreateJwtClaims(loginResult.Identity.Claims));
 
             return new AuthenticateResultModel
             {
@@ -64,7 +221,7 @@ namespace Nabda.Controllers
             };
         }
 
-        // TEMPORARY until T-04 replaces this login. Tenant resolvers are off (NabdaWebCoreModule), so the tenant the
+        // TEMPORARY until the client uses the logins above; then remove it together with this method. Tenant resolvers are off (NabdaWebCoreModule), so the tenant the
         // client picked is read from its header here, for Authenticate only.
         private string GetTenancyNameOrNull()
         {
@@ -89,41 +246,58 @@ namespace Nabda.Controllers
             }
         }
 
-        private string CreateAccessToken(IEnumerable<Claim> claims, TimeSpan? expiration = null)
+        private static bool TryGetClient(string value, out LoginClient client)
         {
-            var now = Clock.Now;
+            client = string.Equals(value, "patient", StringComparison.OrdinalIgnoreCase)
+                ? LoginClient.Patient
+                : LoginClient.Portal;
 
-            var jwtSecurityToken = new JwtSecurityToken(
-                issuer: _configuration.Issuer,
-                audience: _configuration.Audience,
-                claims: claims,
-                notBefore: now,
-                expires: now.Add(expiration ?? _configuration.Expiration),
-                signingCredentials: _configuration.SigningCredentials
-            );
-
-            return new JwtSecurityTokenHandler().WriteToken(jwtSecurityToken);
+            return client == LoginClient.Patient || string.Equals(value, "portal", StringComparison.OrdinalIgnoreCase);
         }
 
-        private static List<Claim> CreateJwtClaims(ClaimsIdentity identity)
+        /// <summary>
+        /// The old login counts failures without the new one's lock. When it changes an account in between,
+        /// the check starts again, and after a few times counts as failed like any other.
+        /// </summary>
+        private static async Task<List<LoginAccount>> VerifyAsync(Func<Task<List<LoginAccount>>> verify)
         {
-            var claims = identity.Claims.ToList();
-            var nameIdClaim = claims.First(c => c.Type == ClaimTypes.NameIdentifier);
-
-            // Specifically add the jti (random nonce), iat (issued timestamp), and sub (subject/user) claims.
-            claims.AddRange(new[]
+            for (var attempt = 1; attempt <= 3; attempt++)
             {
-                new Claim(JwtRegisteredClaimNames.Sub, nameIdClaim.Value),
-                new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString()),
-                new Claim(JwtRegisteredClaimNames.Iat, new DateTimeOffset(Clock.Now).ToUnixTimeSeconds().ToString(), ClaimValueTypes.Integer64)
-            });
+                try
+                {
+                    return await verify();
+                }
+                catch (AbpDbConcurrencyException)
+                {
+                    // Rolled back
+                }
+            }
 
-            return claims;
+            return new List<LoginAccount>();
         }
 
-        private string GetEncryptedAccessToken(string accessToken)
+        private bool IsFromAllowedOrigin(LoginClient client)
         {
-            return SimpleStringCipher.Instance.Encrypt(accessToken);
+            return _loginOptions.Allows(client, Request.Headers["Origin"].ToString());
         }
+
+        /// <summary>
+        /// The one answer to every failed login, sent on a fixed boundary so that its timing says nothing either:
+        /// not even how many accounts a phone number has.
+        /// </summary>
+        private async Task<UserFriendlyException> LoginFailedAsync(Stopwatch started)
+        {
+            var step = (long)_loginOptions.FailureDelay.TotalMilliseconds;
+            await Task.Delay((int)(step - started.ElapsedMilliseconds % step));
+
+            return new UserFriendlyException(L("LoginFailedOrLocked"));
+        }
+
+        // For Authenticate only
+        private string CreateAccessToken(IEnumerable<Claim> claims) => _sessions.CreateAccessToken(claims);
+
+        private static List<Claim> CreateJwtClaims(IEnumerable<Claim> identityClaims) => PortalSessionIssuer.CreateJwtClaims(identityClaims);
+
+        private static string GetEncryptedAccessToken(string accessToken) => PortalSessionIssuer.GetEncryptedAccessToken(accessToken);
     }
 }

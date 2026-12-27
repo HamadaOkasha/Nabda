@@ -6,6 +6,11 @@ using Abp.UI;
 using Microsoft.EntityFrameworkCore;
 using Abp.EntityFrameworkCore;
 using Nabda.Authorization.Users;
+using Nabda.Captcha;
+using Nabda.Data;
+using Nabda.Doctors.Dto;
+using Nabda.Sessions;
+using Nabda.Sessions.Dto;
 using Nabda.Doctors;
 using Nabda.EntityFrameworkCore;
 using Nabda.Otp;
@@ -226,6 +231,27 @@ public class DoctorRegistration_Tests : NabdaSqlTestBase, IAsyncLifetime
         await InUnitOfWorkAsync(() => users.InsertAndGetIdAsync(second));
     }
 
+    [Fact]
+    public async Task A_Failed_Session_Should_Leave_The_Doctor_Registered()
+    {
+        var service = new DoctorRegistrationAppService(
+            Resolve<OtpManager>(), Resolve<DoctorRegistrationManager>(), Resolve<ICaptchaVerifier>(), new FailingIssuer());
+
+        var output = await service.RegisterAsync(new RegisterDoctorInput
+        {
+            Proof = await ProofAsync(), FullName = "Mona Adel", Password = Password, SpecialtyId = _specialtyId
+        });
+
+        output.Session.ShouldBeNull();
+        (await CountAccountsAsync()).ShouldBe(1);
+    }
+
+    [Fact]
+    public void The_Login_Should_Find_The_Doctor_Profile()
+    {
+        Resolve<IDoctorIdLookup>().ShouldBeAssignableTo<DoctorIdLookup>();
+    }
+
     private Task<User> RegisterAsync(
         string proof, string fullName = "Mona Adel", string password = Password, int? specialtyId = null)
     {
@@ -283,6 +309,14 @@ public class DoctorRegistration_Tests : NabdaSqlTestBase, IAsyncLifetime
 
             return await context.Doctors.CountAsync(d => ids.Contains(d.UserId));
         });
+    }
+
+    private class FailingIssuer : IPortalSessionIssuer
+    {
+        public Task<PortalSessionDto> IssueAsync(User user)
+        {
+            throw new InvalidOperationException("Test");
+        }
     }
 
     private static User NewHostUser(string userName, UserType type)

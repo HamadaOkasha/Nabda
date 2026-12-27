@@ -25,6 +25,21 @@ public class RateLimiting_Tests
         (await host.StatusAsync(path, "203.0.113.2")).ShouldBe(200);
     }
 
+    [Theory]
+    [InlineData("/api/TokenAuth/Refresh")]
+    [InlineData("/api/TokenAuth/Logout")]
+    public async Task Session_Cookie_Paths_Should_Not_Share_The_Login_Limit(string path)
+    {
+        using var host = await PipelineTestHost.StartAsync();
+        (await host.StatusAsync(Login)).ShouldBe(200);
+        (await host.StatusAsync(Login)).ShouldBe(200);
+        (await host.StatusAsync(Login)).ShouldBe(429);
+
+        (await host.StatusAsync(path)).ShouldBe(200);
+        (await host.StatusAsync(path)).ShouldBe(200);
+        (await host.StatusAsync(path)).ShouldBe(429);
+    }
+
     [Fact]
     public async Task Health_Paths_Should_Be_Exempt()
     {

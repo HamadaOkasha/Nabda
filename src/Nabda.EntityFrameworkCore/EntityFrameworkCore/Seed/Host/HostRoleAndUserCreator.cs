@@ -33,7 +33,13 @@ public class HostRoleAndUserCreator
         var adminRoleForHost = _context.Roles.IgnoreQueryFilters().FirstOrDefault(r => r.TenantId == null && r.Name == StaticRoleNames.Host.Admin);
         if (adminRoleForHost == null)
         {
-            adminRoleForHost = _context.Roles.Add(new Role(null, StaticRoleNames.Host.Admin, StaticRoleNames.Host.Admin) { IsStatic = true, IsDefault = true }).Entity;
+            adminRoleForHost = _context.Roles.Add(new Role(null, StaticRoleNames.Host.Admin, StaticRoleNames.Host.Admin) { IsStatic = true }).Entity;
+            _context.SaveChanges();
+        }
+        else if (adminRoleForHost.IsDefault)
+        {
+            // Seeded as a default role before, which gave it to every new user without a tenant
+            adminRoleForHost.IsDefault = false;
             _context.SaveChanges();
         }
 
@@ -77,7 +83,7 @@ public class HostRoleAndUserCreator
                 UserName = AbpUserBase.AdminUserName,
                 Name = "admin",
                 Surname = "admin",
-                EmailAddress = "admin@aspnetboilerplate.com",
+                EmailAddress = "admin@nabda.local",
                 IsEmailConfirmed = true,
                 IsActive = true
             };

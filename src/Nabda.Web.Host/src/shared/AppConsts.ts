@@ -3,6 +3,8 @@ export class AppConsts {
 
     static remoteServiceBaseUrl: string;
     static appBaseUrl: string;
+    static readonly timeZone = 'Africa/Cairo';
+
     static appBaseHref: string; // returns angular's base-href parameter value if used during the publish
 
     static localeMappings: any = [];

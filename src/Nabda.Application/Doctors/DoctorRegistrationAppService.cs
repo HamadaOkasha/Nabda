@@ -2,9 +2,13 @@ using Abp.Auditing;
 using Abp.Authorization;
 using Abp.Domain.Uow;
 using Abp.UI;
+using Nabda.Authorization.Users;
 using Nabda.Captcha;
 using Nabda.Doctors.Dto;
 using Nabda.Otp;
+using Nabda.Sessions;
+using Nabda.Sessions.Dto;
+using System;
 using System.Threading.Tasks;
 
 namespace Nabda.Doctors;
@@ -21,15 +25,18 @@ public class DoctorRegistrationAppService : NabdaAppServiceBase, IDoctorRegistra
     private readonly OtpManager _otpManager;
     private readonly DoctorRegistrationManager _registrationManager;
     private readonly ICaptchaVerifier _captcha;
+    private readonly IPortalSessionIssuer _sessions;
 
     public DoctorRegistrationAppService(
         OtpManager otpManager,
         DoctorRegistrationManager registrationManager,
-        ICaptchaVerifier captcha)
+        ICaptchaVerifier captcha,
+        IPortalSessionIssuer sessions)
     {
         _otpManager = otpManager;
         _registrationManager = registrationManager;
         _captcha = captcha;
+        _sessions = sessions;
     }
 
     // No unit of work: the code is committed before it is sent.
@@ -67,11 +74,27 @@ public class DoctorRegistrationAppService : NabdaAppServiceBase, IDoctorRegistra
             : new VerifyOtpOutput { Proof = proof };
     }
 
-    // No unit of work: the manager commits, so that a session can be issued afterwards.
+    // No unit of work: the manager commits before the session is issued.
     [UnitOfWork(IsDisabled = true)]
-    public virtual async Task RegisterAsync(RegisterDoctorInput input)
+    public virtual async Task<RegisterDoctorOutput> RegisterAsync(RegisterDoctorInput input)
     {
-        await _registrationManager.RegisterAsync(
+        var user = await _registrationManager.RegisterAsync(
             input.Proof, input.FullName, input.Password, input.SpecialtyId, input.ContactEmail);
+
+        return new RegisterDoctorOutput { Session = await TrySignInAsync(user) };
+    }
+
+    private async Task<PortalSessionDto> TrySignInAsync(User user)
+    {
+        try
+        {
+            return await _sessions.IssueAsync(user);
+        }
+        catch (Exception exception)
+        {
+            // The account exists, so this is not a failed registration: the doctor signs in as usual.
+            Logger.Warn($"No session was issued after registering user {user.Id}.", exception);
+            return null;
+        }
     }
 }

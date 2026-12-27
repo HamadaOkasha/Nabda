@@ -1,5 +1,6 @@
 import { Component, OnInit, Injector, ChangeDetectionStrategy } from '@angular/core';
 import { AppComponentBase } from '@shared/app-component-base';
+import { rememberLanguage } from '@shared/helpers/LanguageDirection';
 import { filter as _filter } from 'lodash-es';
 
 @Component({
@@ -22,12 +23,7 @@ export class AccountLanguagesComponent extends AppComponentBase implements OnIni
     }
 
     changeLanguage(languageName: string): void {
-        abp.utils.setCookieValue(
-            'Abp.Localization.CultureName',
-            languageName,
-            new Date(new Date().getTime() + 5 * 365 * 86400000), // 5 year
-            abp.appPath
-        );
+        rememberLanguage(languageName);
 
         location.reload();
     }

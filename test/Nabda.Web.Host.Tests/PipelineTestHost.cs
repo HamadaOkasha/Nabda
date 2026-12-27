@@ -32,7 +32,7 @@ public sealed class PipelineTestHost : System.IDisposable
             ["App:HttpsRedirection"] = httpsRedirection.ToString()
         };
 
-        foreach (var group in new[] { "Global", "TokenAuth", "ChangePassword", "DoctorRegistration" })
+        foreach (var group in new[] { "Global", "TokenAuth", "Refresh", "ChangePassword", "DoctorRegistration" })
         {
             // The global limit is out of the way, so that the path limits are what is tested
             settings[$"RateLimiting:{group}:PermitLimit"] = (group == "Global" ? 1000 : permitLimit).ToString();

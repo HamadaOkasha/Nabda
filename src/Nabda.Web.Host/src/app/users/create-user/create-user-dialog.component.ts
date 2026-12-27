@@ -34,12 +34,6 @@ export class CreateUserDialogComponent extends AppComponentBase implements OnIni
     roles: RoleDto[] = [];
     checkedRolesMap: { [key: string]: boolean } = {};
     defaultRoleCheckedStatus = false;
-    passwordValidationErrors: Partial<AbpValidationError>[] = [
-        {
-            name: 'pattern',
-            localizationKey: 'PasswordsMustBeAtLeast8CharactersContainLowercaseUppercaseNumber',
-        },
-    ];
     confirmPasswordValidationErrors: Partial<AbpValidationError>[] = [
         {
             name: 'validateEqual',
@@ -105,6 +99,7 @@ export class CreateUserDialogComponent extends AppComponentBase implements OnIni
             },
             () => {
                 this.saving = false;
+                this.cd.markForCheck();
             }
         );
     }

@@ -27,6 +27,7 @@ public class TenantAppService_Tests : NabdaTestBase
             TenancyName = "acme",
             Name = "Acme",
             AdminEmailAddress = "admin@acme.test",
+            AdminPhoneNumber = "01012345678",
             AdminPassword = "Acme-Passw0rd",
             IsActive = true
         });

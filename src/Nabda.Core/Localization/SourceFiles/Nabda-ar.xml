@@ -1,6 +1,98 @@
 ﻿<?xml version="1.0" encoding="utf-8" ?>
 <localizationDictionary culture="ar">
   <texts>
+    <text name="InvalidUserNameOrPassword" value="اسم المستخدم أو كلمة المرور غير صحيحة" />
+    <text name="ThereIsNoTenantDefinedWithName{0}" value="لا توجد عيادة بالاسم {0}" />
+    <text name="TenantIsNotActive" value="العيادة {0} غير مفعّلة." />
+    <text name="UserIsNotActiveAndCanNotLogin" value="المستخدم {0} غير مفعّل ولا يمكنه تسجيل الدخول." />
+    <text name="UserEmailIsNotConfirmedAndCanNotLogin" value="لم يتم تأكيد بريدك الإلكتروني، ولا يمكنك تسجيل الدخول." />
+    <text name="UserLockedOutMessage" value="تم قفل حساب المستخدم. يرجى المحاولة لاحقًا." />
+    <text name="TenancyName" value="المعرّف المختصر للعيادة" />
+    <text name="UserNameOrEmail" value="اسم المستخدم أو البريد الإلكتروني" />
+    <text name="Password" value="كلمة المرور" />
+    <text name="ResetPassword" value="إعادة تعيين كلمة المرور" />
+    <text name="UpdatePassword" value="تغيير كلمة المرور" />
+    <text name="RememberMe" value="تذكرني" />
+    <text name="LogIn" value="تسجيل الدخول" />
+    <text name="LoginFailed" value="تعذّر تسجيل الدخول!" />
+    <text name="UserName" value="اسم المستخدم" />
+    <text name="Name" value="الاسم" />
+    <text name="Surname" value="اسم العائلة" />
+    <text name="EmailAddress" value="البريد الإلكتروني" />
+    <text name="Tenants" value="العيادات" />
+    <text name="SavedSuccessfully" value="تم الحفظ بنجاح" />
+    <text name="CreateNewTenant" value="إضافة عيادة جديدة" />
+    <text name="AdminEmailAddress" value="البريد الإلكتروني لمسؤول العيادة" />
+    <text name="AdminPassword" value="كلمة مرور المسؤول" />
+    <text name="Save" value="حفظ" />
+    <text name="Cancel" value="إلغاء" />
+    <text name="Logout" value="تسجيل الخروج" />
+    <text name="Users" value="المستخدمون" />
+    <text name="IsActive" value="مفعّل" />
+    <text name="FullName" value="الاسم الكامل" />
+    <text name="CreateNewUser" value="إضافة مستخدم جديد" />
+    <text name="Yes" value="نعم" />
+    <text name="No" value="لا" />
+    <text name="LeaveEmptyToSwitchToHost" value="اتركه فارغًا للتبديل إلى إدارة المنصة" />
+    <text name="CurrentTenant" value="العيادة الحالية" />
+    <text name="NotSelected" value="غير محددة" />
+    <text name="Change" value="تغيير" />
+    <text name="ChangeTenant" value="تغيير العيادة" />
+    <text name="Roles" value="الأدوار" />
+    <text name="DisplayName" value="الاسم المعروض" />
+    <text name="Edit" value="تعديل" />
+    <text name="Delete" value="حذف" />
+    <text name="CreateNewRole" value="إضافة دور جديد" />
+    <text name="RoleName" value="اسم الدور" />
+    <text name="Actions" value="الإجراءات" />
+    <text name="EditRole" value="تعديل الدور" />
+    <text name="EditTenant" value="تعديل العيادة" />
+    <text name="EditUser" value="تعديل المستخدم" />
+    <text name="ThisFieldIsRequired" value="هذا الحقل مطلوب" />
+    <text name="Permissions" value="الصلاحيات" />
+    <text name="RoleDescription" value="وصف الدور" />
+    <text name="Create" value="إضافة" />
+    <text name="UserDetails" value="بيانات المستخدم" />
+    <text name="UserRoles" value="أدوار المستخدم" />
+    <text name="ConfirmPassword" value="تأكيد كلمة المرور" />
+    <text name="Version" value="الإصدار" />
+    <text name="SuccessfullyDeleted" value="تم الحذف بنجاح" />
+    <text name="CurrentPassword" value="كلمة المرور الحالية" />
+    <text name="NewPassword" value="كلمة المرور الجديدة" />
+    <text name="ConfirmNewPassword" value="تأكيد كلمة المرور الجديدة" />
+    <text name="PasswordsDoNotMatch" value="كلمتا المرور غير متطابقتين" />
+    <text name="TooManyRequests" value="طلبات كثيرة جدًا. يرجى المحاولة لاحقًا." />
+    <text name="TooManyRequestsRetryAfter" value="طلبات كثيرة جدًا. يرجى المحاولة بعد {0} ثانية." />
+    <text name="UserDeleteWarningMessage" value="سيتم حذف المستخدم {0}." />
+    <text name="RoleDeleteWarningMessage" value="سيتم حذف الدور {0} وإزالته من جميع المستخدمين المرتبطين به." />
+    <text name="TenantDeleteWarningMessage" value="سيتم حذف العيادة {0}." />
+    <text name="SearchWithThreeDot" value="بحث..." />
+    <text name="PleaseEnterAtLeastNCharacter" value="يرجى إدخال {0} أحرف على الأقل" />
+    <text name="PleaseEnterNoMoreThanNCharacter" value="يرجى عدم تجاوز {0} حرفًا" />
+    <text name="InvalidEmailAddress" value="البريد الإلكتروني غير صحيح" />
+    <text name="InvalidPattern" value="قيمة غير صحيحة" />
+    <text name="PairsDoNotMatch" value="القيمتان غير متطابقتين" />
+    <text name="All" value="الكل" />
+    <text name="TotalRecordsCount" value="الإجمالي: {0}" />
+    <text name="Search" value="بحث" />
+    <text name="Clear" value="مسح" />
+    <text name="ResetPasswordStepOneInfo" value="1. أدخل كلمة مرور المسؤول الخاصة بك" />
+    <text name="ResetPasswordStepTwoInfo" value="2. انسخ كلمة المرور العشوائية هذه لإرسالها إلى المستخدم" />
+    <text name="UsersActivation" value="تفعيل المستخدمين" />
+    <text name="AppName" value="نبضة" />
+    <text name="Ok" value="موافق" />
+    <text name="Dashboard" value="لوحة التحكم" />
+    <text name="Details" value="التفاصيل" />
+    <text name="NoData" value="لا توجد بيانات" />
+    <text name="PasswordChangedSuccessfully" value="تم تغيير كلمة المرور بنجاح" />
+    <text name="PasswordReset" value="تمت إعادة تعيين كلمة المرور" />
+    <text name="LogInToResetPassword" value="يرجى تسجيل الدخول قبل محاولة إعادة تعيين كلمة المرور." />
+    <text name="IncorrectAdminPassword" value="كلمة مرور المسؤول غير مطابقة. يرجى المحاولة مرة أخرى." />
+    <text name="OnlyAdminsCanResetPasswords" value="يمكن للمسؤولين فقط إعادة تعيين كلمات المرور." />
+    <text name="OtpMessage" value="رمز نبضة: {0}. لا تشاركه مع أحد." />
+    <text name="FileIsEmpty" value="الملف فارغ." />
+    <text name="FileIsTooLarge{0}" value="حجم الملف أكبر من {0} ميجابايت." />
+    <text name="FileTypeNotAllowed" value="نوع الملف غير مقبول. ارفع صورة JPG أو PNG، أو ملف PDF حيث تُقبل المستندات." />
     <text name="Platform.Dashboard" value="لوحة تحكم المنصة" />
     <text name="Platform.Doctors" value="إدارة الأطباء" />
     <text name="Platform.Doctors.ReviewLicense" value="مراجعة تراخيص الأطباء" />
@@ -34,13 +126,8 @@
     <text name="Clinic.Payments.View" value="عرض مدفوعات المرضى" />
     <text name="Clinic.Payments.Verify" value="التحقق من مدفوعات المرضى" />
     <text name="Clinic.Queue" value="إدارة قائمة الانتظار" />
-    <text name="Users" value="المستخدمون" />
-    <text name="UsersActivation" value="تفعيل المستخدمين" />
-    <text name="Roles" value="الأدوار" />
-    <text name="Tenants" value="المستأجرون" />
-    <text name="FileIsEmpty" value="الملف فارغ." />
-    <text name="FileIsTooLarge{0}" value="حجم الملف أكبر من {0} ميجابايت." />
-    <text name="FileTypeNotAllowed" value="نوع الملف غير مقبول. ارفع صورة JPG أو PNG، أو ملف PDF حيث تُقبل المستندات." />
+    <text name="LoginFailedOrLocked" value="البيانات غير صحيحة، أو الحساب مقفل مؤقتاً." />
+    <text name="InvalidPhoneNumber" value="أدخل رقم موبايل مصري صحيح." />
     <text name="NameRequired" value="الاسم مطلوب." />
     <text name="SpecialtyNameAlreadyExists" value="يوجد تخصص بهذا الاسم." />
     <text name="SpecialtyInUse" value="هذا التخصص مستخدم. يمكنك إيقافه بدلاً من حذفه." />
@@ -48,12 +135,10 @@
     <text name="GeoUnitNameAlreadyExists" value="توجد وحدة بهذا الاسم في نفس المكان." />
     <text name="GeoUnitHasChildren" value="هذه الوحدة تحتوي على وحدات تابعة. يمكنك إيقافها بدلاً من حذفها." />
     <text name="GeoUnitInUse" value="هذه الوحدة مستخدمة. يمكنك إيقافها بدلاً من حذفها." />
-    <text name="OtpMessage" value="رمز نبضة: {0}. لا تشاركه مع أحد." />
     <text name="DoctorApplicationStatusChangeNotAllowed" value="هذه الخطوة غير مسموح بها في حالة الطلب الحالية." />
     <text name="DoctorDocumentStatusChangeNotAllowed" value="هذه الخطوة غير مسموح بها في حالة المستند الحالية." />
     <text name="RejectReasonRequired" value="سبب الرفض مطلوب." />
     <text name="ReasonTooLong" value="يجب ألا يزيد السبب على {0} حرفًا." />
-    <text name="InvalidPhoneNumber" value="أدخل رقم موبايل مصري، مثل 01012345678." />
     <text name="CaptchaNotAccepted" value="تعذّر التأكد من أنك لست برنامجًا آليًا. حاول مرة أخرى لاحقًا." />
     <text name="CodeNotAccepted" value="الرمز غير صحيح أو لم يعد صالحًا." />
     <text name="RegistrationProofNotAccepted" value="انتهت صلاحية التحقق من الهاتف أو تم استخدامه. إذا كنت قد سجّلت بالفعل فسجّل الدخول، وإلا فاطلب رمزًا جديدًا." />

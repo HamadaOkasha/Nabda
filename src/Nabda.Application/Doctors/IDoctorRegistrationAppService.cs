@@ -10,5 +10,5 @@ public interface IDoctorRegistrationAppService : IApplicationService
 
     Task<VerifyOtpOutput> VerifyOtpAsync(VerifyOtpInput input);
 
-    Task RegisterAsync(RegisterDoctorInput input);
+    Task<RegisterDoctorOutput> RegisterAsync(RegisterDoctorInput input);
 }

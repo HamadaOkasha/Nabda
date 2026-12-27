@@ -114,15 +114,15 @@ These settings are in `src/Nabda.Web.Host/appsettings.json`. Override them with 
 | `RateLimiting:ChangePassword` | 10 per 60 s | Requests to `/api/services/app/Profile/ChangePassword` per client IP. |
 | `RateLimiting:DoctorRegistration` | 20 per 60 s | Requests to `/api/services/app/DoctorRegistration` (anonymous) per client IP. Sending a code also has the OTP limits, and needs a CAPTCHA verifier: outside Development it is refused until a provider is added. |
 
+For the IP limits, an IPv6 client is its /64 prefix. Behind a proxy that terminates TLS, set `App:KnownProxies`. Without it, requests are redirected in a loop, and all callers share the proxy's IP limit.
+
+Each `RateLimiting` group has a `PermitLimit` and a `WindowSeconds`. A request over a limit gets status 429 with a `Retry-After` header. To add a group, add it in `RateLimitingConfigurer` and in the settings. Limits are counted in memory, so each instance of the API counts its own.
+
 ## Outbox
 
 To do something outside the database after a change, such as sending a message, call `IOutbox.EnqueueAsync(eventType, payload)` in the same transaction as the change, and implement `IOutboxHandler` for that event type. The payload holds IDs only. A handler can get the same message twice, so it must use the message ID to avoid repeating its effect.
 
 The API processes the outbox in the background. Set `App:OutboxWorkerEnabled` to `false` to turn that off. Failed messages are retried with doubling delays, controlled by the `App.Outbox.*` settings in `AppSettingProvider`. After the last attempt, `FailedAt` is set and `IOutboxAlert` writes an error log.
-
-For the IP limits, an IPv6 client is its /64 prefix. Behind a proxy that terminates TLS, set `App:KnownProxies`. Without it, requests are redirected in a loop, and all callers share the proxy's IP limit.
-
-Each `RateLimiting` group has a `PermitLimit` and a `WindowSeconds`. A request over a limit gets status 429 with a `Retry-After` header. To add a group, add it in `RateLimitingConfigurer` and in the settings. Limits are counted in memory, so each instance of the API counts its own.
 
 ## Private files
 
@@ -214,7 +214,7 @@ The method name prefix sets the HTTP verb:
 | `Patch` | PATCH |
 | `Create`, `Insert`, `Post`, anything else | POST |
 
-To sign in, post `userNameOrEmailAddress` and `password` to `/api/TokenAuth/Authenticate`, then send the returned `accessToken` as `Authorization: Bearer <token>`. Tokens last one day. Add an `Abp-TenantId` header to sign in to a tenant (the `Default` tenant is 1); without it, you sign in as a host user. Only this endpoint reads the header: every other request takes its tenant from the token.
+The old sign-in below is on only when `App:LegacyLoginEnabled` is true, as it is in Development. The new logins are under `/api/TokenAuth` too; in other environments list each site that may refresh a session in `App:PortalOrigins` and `App:PatientOrigins`. To sign in the old way, post `userNameOrEmailAddress` and `password` to `/api/TokenAuth/Authenticate`, then send the returned `accessToken` as `Authorization: Bearer <token>`. Tokens last one day. Add an `Abp-TenantId` header to sign in to a tenant (the `Default` tenant is 1); without it, you sign in as a host user. Only this endpoint reads the header: every other request takes its tenant from the token.
 
 Responses are wrapped in an envelope with `success`, `result` and `error`. Use `[DontWrapResult]` to turn that off for a class or method.
 
@@ -264,7 +264,7 @@ public const string Pages_Products = "Pages.Products";
 context.CreatePermission(PermissionNames.Pages_Products, L("Products"), multiTenancySides: MultiTenancySides.Tenant);
 ```
 
-Add the display text to `Nabda.Core/Localization/SourceFiles/Nabda.xml`, and to the other language files as needed:
+Add the display text to `Nabda.Core/Localization/SourceFiles/Nabda.xml` and to `Nabda-ar.xml` beside it:
 
 ```xml
 <text name="Products" value="Products" />
@@ -459,7 +459,8 @@ Each heading links to the full documentation.
 
 ### [Localization](https://aspnetboilerplate.com/Pages/Documents/Localization)
 
-- Texts are in `Nabda.Core/Localization/SourceFiles`, with English in `Nabda.xml`. Read them with `L("Key")`.
+- Texts are in `Nabda.Core/Localization/SourceFiles`: Arabic (the default) in `Nabda-ar.xml`, English in `Nabda.xml`. Read them with `L("Key")`. A test fails when a key is missing in either file, or when the code uses a key that does not exist.
+- The client is right-to-left in Arabic. Use logical CSS properties. After updating AdminLTE, run `yarn rtl:css` in `Nabda.Web.Host` and commit the result.
 - [Database texts](https://aspnetboilerplate.com/Pages/Documents/Zero/Language-Management) are enabled and can override the files.
 
 ### [Events](https://aspnetboilerplate.com/Pages/Documents/EventBus-Domain-Events)

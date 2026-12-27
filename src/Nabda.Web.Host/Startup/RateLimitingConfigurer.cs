@@ -29,9 +29,11 @@ namespace Nabda.Web.Host.Startup
             {
                 // Path groups come first, so a request they reject does not use up the global limit.
                 // To limit another part of the API, add a line here and its RateLimiting settings.
-                CreatePathLimiter(configuration, "TokenAuth", "/api/TokenAuth"),
-                CreatePathLimiter(configuration, "ChangePassword", "/api/services/app/Profile/ChangePassword"),
-                CreatePathLimiter(configuration, "DoctorRegistration", "/api/services/app/DoctorRegistration"),
+                // Refresh and Logout need the cookie, and everyone in a clinic shares one IP, so they have their own limit
+                CreatePathLimiter(configuration, "Refresh", path => IsSessionPath(path)),
+                CreatePathLimiter(configuration, "TokenAuth", path => path.StartsWithSegments("/api/TokenAuth") && !IsSessionPath(path)),
+                CreatePathLimiter(configuration, "ChangePassword", path => path.StartsWithSegments("/api/services/app/Profile/ChangePassword")),
+                CreatePathLimiter(configuration, "DoctorRegistration", path => path.StartsWithSegments("/api/services/app/DoctorRegistration")),
                 CreateGlobalLimiter(configuration)
             };
 
@@ -53,12 +55,17 @@ namespace Nabda.Web.Host.Startup
                     : RateLimitPartition.GetFixedWindowLimiter(GetUserOrIp(context), _ => limit));
         }
 
-        private static PartitionedRateLimiter<HttpContext> CreatePathLimiter(IConfiguration configuration, string group, string path)
+        private static bool IsSessionPath(PathString path)
+        {
+            return path.StartsWithSegments("/api/TokenAuth/Refresh") || path.StartsWithSegments("/api/TokenAuth/Logout");
+        }
+
+        private static PartitionedRateLimiter<HttpContext> CreatePathLimiter(IConfiguration configuration, string group, Func<PathString, bool> applies)
         {
             var limit = GetLimit(configuration, group);
 
             return PartitionedRateLimiter.Create<HttpContext, string>(context =>
-                context.Request.Path.StartsWithSegments(path)
+                applies(context.Request.Path)
                     ? RateLimitPartition.GetFixedWindowLimiter(GetIp(context), _ => limit)
                     : RateLimitPartition.GetNoLimiter(""));
         }

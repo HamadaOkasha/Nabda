@@ -3,13 +3,14 @@ using Abp.Domain.Repositories;
 using Abp.Domain.Uow;
 using Microsoft.EntityFrameworkCore;
 using Nabda.Authorization.Users;
+using Nabda.Data;
 using System.Linq;
 using System.Threading.Tasks;
 
 namespace Nabda.Doctors;
 
 /// <summary>Finds the doctor profile of an account, for the doctor ID in the login token.</summary>
-public class DoctorIdLookup : ITransientDependency
+public class DoctorIdLookup : IDoctorIdLookup, ITransientDependency
 {
     private readonly IRepository<Doctor> _doctors;
     private readonly IUnitOfWorkManager _unitOfWorkManager;

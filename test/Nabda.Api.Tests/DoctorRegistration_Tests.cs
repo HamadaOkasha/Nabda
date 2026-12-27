@@ -5,6 +5,7 @@ using Microsoft.Data.SqlClient;
 using Nabda.Captcha;
 using Shouldly;
 using System.Collections.Generic;
+using System.IdentityModel.Tokens.Jwt;
 using System.Linq;
 using System.Net.Http;
 using System.Net.Http.Json;
@@ -22,6 +23,8 @@ public class DoctorRegistration_Tests
     private const string Phone = "01012345678";
     private const string UnknownPhone = "01112345678";
     private const string Password = "Doctor-only-Passw0rd";
+    private const string DoctorOfPhone =
+        "FROM Doctors d JOIN AbpUsers u ON u.Id = d.UserId WHERE u.PhoneNumber = '+2" + Phone + "'";
     private const string CaptchaToken = "passed-the-check";
 
     private readonly ApiFixture _api;
@@ -38,7 +41,7 @@ public class DoctorRegistration_Tests
         // As on a real server, where no CAPTCHA provider is chosen yet.
         var refused = await PostAsync("SendOtp", new { phoneNumber = Phone, captchaToken = CaptchaToken });
         refused.GetProperty("success").GetBoolean().ShouldBeFalse();
-        ErrorOf(refused).ShouldContain("robot");
+        ErrorOf(refused).ShouldContain("برنامجًا آليًا"); // Arabic is the default language
         _api.Messages.ShouldBeEmpty();
         (await ScalarAsync("SELECT COUNT(*) FROM OtpCodes")).ShouldBe(0);
 
@@ -51,7 +54,7 @@ public class DoctorRegistration_Tests
         // The token of the request is what gets checked.
         foreach (var token in new[] { null, "wrong" })
         {
-            ErrorOf(await PostAsync("SendOtp", new { phoneNumber = Phone, captchaToken = token })).ShouldContain("robot");
+            ErrorOf(await PostAsync("SendOtp", new { phoneNumber = Phone, captchaToken = token })).ShouldContain("برنامجًا آليًا");
         }
 
         _api.Messages.ShouldBeEmpty();
@@ -70,14 +73,18 @@ public class DoctorRegistration_Tests
         var register = new { proof, fullName = "Mona Adel", password = Password, specialtyId };
         (await PostAsync("Register", new { proof, fullName = "Mona Adel", password = "short", specialtyId }))
             .GetProperty("success").GetBoolean().ShouldBeFalse();
-        (await PostAsync("Register", register)).GetProperty("success").GetBoolean().ShouldBeTrue();
+        await ShouldSignTheDoctorInAsync(register);
         (await PostAsync("Register", register)).GetProperty("success").GetBoolean().ShouldBeFalse();
-        (await ScalarAsync("SELECT COUNT(*) FROM Doctors")).ShouldBe(1);
+        (await ScalarAsync("SELECT COUNT(*) " + DoctorOfPhone)).ShouldBe(1);
 
         // A control: an audited anonymous call does reach the audit log.
-        await LogInAsAdminAsync();
+        using (await _api.Client.PostAsJsonAsync(
+            "/api/services/app/Account/IsTenantAvailable", new { tenancyName = "audit-control" }))
+        {
+        }
+
         var audit = await AuditLogAsync();
-        audit.ShouldContain("TokenAuth");
+        audit.ShouldContain("audit-control");
         foreach (var secret in new[] { Phone.Substring(1), code, proof, Password })
         {
             audit.ShouldNotContain(secret);
@@ -88,6 +95,37 @@ public class DoctorRegistration_Tests
         var registered = await AnswersAsync(Phone);
         var unknown = await AnswersAsync(UnknownPhone);
         registered.ShouldBe(unknown);
+    }
+
+    /// <summary>Registering answers like the portal login: an access token and the refresh cookie.</summary>
+    private async Task ShouldSignTheDoctorInAsync(object register)
+    {
+        using var response = await _api.Client.PostAsJsonAsync(Service + "Register", register);
+        var session = (await response.Content.ReadFromJsonAsync<JsonElement>())
+            .GetProperty("result").GetProperty("session");
+
+        var cookie = response.Headers.GetValues("Set-Cookie").Single(v => v.StartsWith("nabda_rt_portal="));
+        cookie.ShouldContain("httponly");
+        cookie.ShouldContain("secure");
+        cookie.ShouldContain("samesite=strict");
+        cookie.ShouldContain("path=/api/TokenAuth");
+        cookie.ShouldNotContain("expires=");
+
+        session.GetProperty("userType").GetString().ShouldBe("Applicant");
+        var claims = new JwtSecurityTokenHandler().ReadJwtToken(session.GetProperty("accessToken").GetString()).Claims;
+        claims.Single(c => c.Type == "nabda_doctor_id").Value
+            .ShouldBe((await ScalarAsync("SELECT d.Id " + DoctorOfPhone)).ToString());
+
+        // The cookie continues the session.
+        using var refresh = new HttpRequestMessage(HttpMethod.Post, "/api/TokenAuth/Refresh")
+        {
+            Content = JsonContent.Create(new { client = "portal" })
+        };
+        refresh.Headers.Add("X-Nabda-Refresh", "1");
+        refresh.Headers.Add("Origin", ApiTestBase.PortalOrigin);
+        refresh.Headers.Add("Cookie", cookie.Split(';')[0]);
+        using var refreshed = await _api.Client.SendAsync(refresh);
+        refreshed.EnsureSuccessStatusCode();
     }
 
     /// <summary>What someone without the code can see about a phone.</summary>
@@ -113,13 +151,6 @@ public class DoctorRegistration_Tests
     private static string ErrorOf(JsonElement response)
     {
         return response.GetProperty("error").GetProperty("message").GetString();
-    }
-
-    private async Task LogInAsAdminAsync()
-    {
-        using var response = await _api.Client.PostAsJsonAsync(
-            "/api/TokenAuth/Authenticate", new { userNameOrEmailAddress = "admin", password = ApiFixture.Password });
-        response.EnsureSuccessStatusCode();
     }
 
     private async Task<string> AuditLogAsync()

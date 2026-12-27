@@ -8,7 +8,7 @@ public static class NabdaDataFilters
 
     /// <summary>
     /// Off by default: while enabled on a unit of work (for tenant provisioning), a change saved inside that scope may
-    /// move an <see cref="IHasOwnerDoctor"/> row from no tenant to a tenant, and nothing else is relaxed.
+    /// move an <see cref="IHasOwnerDoctor"/> row from no tenant to the current tenant, and nothing else is relaxed.
     /// </summary>
     public const string AssignOwnerToClinic = "AssignOwnerToClinic";
 }

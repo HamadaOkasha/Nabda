@@ -147,7 +147,7 @@ ABP requires a unique username and a unique email within the platform. Patients 
 | Table | Type | Main columns | Rules |
 |---|---|---|---|
 | `RefreshTokens` | Platform | UserId, TokenHash, ExpiresAt, RevokedAt, DeviceName | Unique `TokenHash`. Store the hash only |
-| `OtpCodes` | Platform | Phone, Purpose, ReferenceId, CodeHash, ExpiresAt, Attempts, ConsumedAt | Index (Phone, Purpose, CreationTime). Store the hash only |
+| `OtpCodes` | Platform | Phone, Purpose, ReferenceId, CodeHash, CodeSeed, ExpiresAt, Attempts, SmsBackupAt, ConsumedAt | Index (Phone, Purpose, CreationTime). Store the hash of the code, and the seed that gives it only with the pass phrase. `SmsBackupAt` allows one SMS backup |
 
 ## 4. Doctors and onboarding
 
@@ -338,11 +338,11 @@ Creating a hold, confirming, rescheduling and walk-in booking all use this lock.
 |---|---|---|---|
 | `OutboxMessages` | Platform | TenantId, EventType, PayloadJson, NextAttemptAt, Attempts, LockedUntil, ProcessedAt, LastError | Index `NextAttemptAt` where not processed. The payload holds IDs only |
 | `NotificationTemplates` | Platform | EventType, Channel, Language, Body, IsActive | No medical information or specialty in SMS or WhatsApp |
-| `NotificationLogs` | Platform | OutboxMessageId, Channel, Provider, MaskedPhone, Status, ProviderMessageId, Cost | Unique (OutboxMessageId, Channel) stops repeat sending |
+| `NotificationLogs` | Platform | OutboxMessageId, TenantId, Channel, Provider, MaskedPhone, Status, ProviderMessageId, Cost | Unique (OutboxMessageId, Channel) stops repeat sending. `TenantId` records the clinic |
 | `IdempotencyRecords` | Platform | Scope, Key, RequestHash, ResultReference, ExpiresAt | Unique (Scope, Key) |
 | `SensitiveAccessLogs` | Platform | UserId, TenantId, EntityType, EntityId, Action | Append only. Used for documents and patient data, and later for medical records |
 
-OTP messages are the exception to the outbox. The code is sent directly after the transaction commits, because only its hash is stored.
+OTP messages are the exception to the outbox. The code is sent directly after the transaction commits, because the code is not stored.
 
 ## 9. Prepared for Release 2
 

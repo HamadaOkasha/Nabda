@@ -138,6 +138,7 @@
     <text name="PasswordResetUnavailable" value="Password reset is not available yet." />
     <text name="OtpLimitReached" value="Too many codes were requested. Try again later." />
     <text name="PasswordResetCodeRejected" value="The code is wrong or has expired." />
+    <text name="PasswordResetSmsRefused" value="This code cannot be sent by SMS now. Use the code you received, or ask for a new one." />
     <text name="PasswordResetExpired" value="This request has expired. Ask for a new code." />
     <text name="PasswordChangedMessage" value="Your Nabda password was changed. If this was not you, contact support." />
   </texts>

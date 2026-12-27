@@ -22,6 +22,18 @@ namespace Nabda.Models.TokenAuth
         public string CaptchaToken { get; set; }
     }
 
+    public class SendResetCodeBySmsModel : PasswordResetModel
+    {
+        public Guid Reference { get; set; }
+
+        [Required]
+        [StringLength(32)]
+        public string Phone { get; set; }
+
+        [StringLength(4096)]
+        public string CaptchaToken { get; set; }
+    }
+
     public class VerifyResetCodeModel : PasswordResetModel
     {
         public Guid Reference { get; set; }
@@ -51,6 +63,12 @@ namespace Nabda.Models.TokenAuth
         public Guid Reference { get; set; }
 
         public int ResendAfterSeconds { get; set; }
+
+        /// <summary>"whatsapp" or "sms".</summary>
+        public string Channel { get; set; }
+
+        /// <summary>Whether "send by SMS" can be offered after the wait.</summary>
+        public bool CanSendBySms { get; set; }
     }
 
     public class ResetProofResultModel

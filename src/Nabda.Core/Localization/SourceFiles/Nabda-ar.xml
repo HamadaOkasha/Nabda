@@ -138,6 +138,7 @@
     <text name="PasswordResetUnavailable" value="استعادة كلمة المرور غير متاحة حالياً." />
     <text name="OtpLimitReached" value="تم طلب رموز كثيرة. حاول مرة أخرى لاحقاً." />
     <text name="PasswordResetCodeRejected" value="الرمز غير صحيح أو انتهت صلاحيته." />
+    <text name="PasswordResetSmsRefused" value="لا يمكن إرسال هذا الرمز برسالة نصية الآن. استخدم الرمز الذي وصلك أو اطلب رمزًا جديدًا." />
     <text name="PasswordResetExpired" value="انتهت صلاحية الطلب. اطلب رمزاً جديداً." />
     <text name="PasswordChangedMessage" value="تم تغيير كلمة مرور حسابك في نبضة. إذا لم تكن أنت، تواصل مع الدعم." />
   </texts>

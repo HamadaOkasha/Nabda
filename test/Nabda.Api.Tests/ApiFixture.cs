@@ -155,7 +155,10 @@ public sealed class ApiFixture : IAsyncLifetime
         // Registered before the start, which checks that the configured SMS provider exists
         IocManager.Instance.IocContainer.Register(
             Component.For<SmsScript>().LifestyleSingleton(),
-            Component.For<INotificationSender, ScriptedSmsSender>().ImplementedBy<ScriptedSmsSender>());
+            Component.For<INotificationSender, ScriptedSmsSender>().ImplementedBy<ScriptedSmsSender>(),
+            // Disabled above: the WhatsApp tests turn it on
+            Component.For<WhatsAppScript>().LifestyleSingleton(),
+            Component.For<INotificationSender, ScriptedWhatsAppSender>().ImplementedBy<ScriptedWhatsAppSender>());
 
         _host = await new HostBuilder()
             .ConfigureWebHost(web => web

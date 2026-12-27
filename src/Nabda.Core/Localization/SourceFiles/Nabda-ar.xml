@@ -99,5 +99,7 @@
     <text name="ValidationRange" value="يرجى إدخال رقم من {1} إلى {2}" />
     <text name="InvalidTenancyName" value="استخدم حرفين على الأقل من الحروف الإنجليزية أو الأرقام أو - أو _، ويجب أن يبدأ الاسم بحرف" />
     <text name="InvalidSorting" value="لا يمكن ترتيب القائمة بهذه الطريقة" />
+    <text name="Loading" value="جارٍ التحميل..." />
+    <text name="LoadFailed" value="تعذّر التحميل. تحقق من اتصالك بالإنترنت وحاول مرة أخرى." />
   </texts>
 </localizationDictionary>

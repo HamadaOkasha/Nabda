@@ -116,6 +116,7 @@
     </div>
     <abp-modal-footer
         [cancelDisabled]="saving"
+        [saving]="saving"
         [saveDisabled]="!createTenantForm.form.valid || saving"
         (onCancelClick)="bsModalRef.hide()"></abp-modal-footer>
 </form>

@@ -17,6 +17,11 @@ export class PrimengTableHelper {
     readonly isLoading = computed(() => this.pendingRequests() > 0);
     private readonly pendingRequests = signal(0);
 
+    /** Placeholder rows for a load with nothing to show yet */
+    skeletonRows(pageSize = this.defaultRecordsCountPerPage): number[] {
+        return this.records?.length ? [] : Array.from({ length: Math.min(pageSize, 10) }, (_, i) => i);
+    }
+
     showLoadingIndicator(): void {
         this.pendingRequests.update((count) => count + 1);
     }

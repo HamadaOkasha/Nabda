@@ -12,12 +12,24 @@ import { ActivatedRoute } from '@angular/router';
 import { Paginator, PaginatorModule } from 'primeng/paginator';
 import { FormsModule } from '@angular/forms';
 import { LocalizePipe } from '@shared/pipes/localize.pipe';
+import { PulseLoaderComponent } from '@shared/components/loader/pulse-loader.component';
+import { SkeletonRowComponent } from '@shared/components/loader/skeleton-row.component';
+import { TableStatusComponent } from '@shared/components/loader/table-status.component';
 
 @Component({
     templateUrl: './roles.component.html',
     animations: [appModuleAnimation()],
     standalone: true,
-    imports: [FormsModule, TableModule, PrimeTemplate, PaginatorModule, LocalizePipe],
+    imports: [
+        FormsModule,
+        TableModule,
+        PrimeTemplate,
+        PaginatorModule,
+        LocalizePipe,
+        PulseLoaderComponent,
+        SkeletonRowComponent,
+        TableStatusComponent,
+    ],
 })
 export class RolesComponent extends PagedListingComponentBase<RoleDto> {
     @ViewChild('dataTable', { static: true }) dataTable: Table;

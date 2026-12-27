@@ -99,5 +99,7 @@
     <text name="ValidationRange" value="Please enter a number from {1} to {2}" />
     <text name="InvalidTenancyName" value="Use at least 2 English letters, digits, - or _, starting with a letter" />
     <text name="InvalidSorting" value="The list cannot be sorted this way" />
+    <text name="Loading" value="Loading..." />
+    <text name="LoadFailed" value="Could not load. Check your connection and try again." />
   </texts>
 </localizationDictionary>

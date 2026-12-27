@@ -11,6 +11,8 @@ import { AbpValidationSummaryComponent } from '../../../shared/components/valida
 import { EqualValidator } from '../../../shared/directives/equal-validator.directive';
 import { AbpModalFooterComponent } from '../../../shared/components/modal/abp-modal-footer.component';
 import { LocalizePipe } from '@shared/pipes/localize.pipe';
+import { PulseLoaderComponent } from '@shared/components/loader/pulse-loader.component';
+import { injectDialogLoad } from '@shared/components/loader/dialog-load';
 
 @Component({
     templateUrl: './create-user-dialog.component.html',
@@ -24,12 +26,14 @@ import { LocalizePipe } from '@shared/pipes/localize.pipe';
         EqualValidator,
         AbpModalFooterComponent,
         LocalizePipe,
+        PulseLoaderComponent,
     ],
 })
 export class CreateUserDialogComponent extends AppComponentBase implements OnInit {
     @Output() onSave = new EventEmitter<any>();
 
     saving = false;
+    loading = true;
     user = new CreateUserDto();
     roles: RoleDto[] = [];
     checkedRolesMap: { [key: string]: boolean } = {};
@@ -40,6 +44,7 @@ export class CreateUserDialogComponent extends AppComponentBase implements OnIni
             localizationKey: 'PasswordsDoNotMatch',
         },
     ];
+    private load = injectDialogLoad();
 
     constructor(
         injector: Injector,
@@ -53,9 +58,10 @@ export class CreateUserDialogComponent extends AppComponentBase implements OnIni
     ngOnInit(): void {
         this.user.isActive = true;
 
-        this._userService.getRoles().subscribe((result) => {
+        this.load(this._userService.getRoles(), (result) => {
             this.roles = result.items;
             this.setInitialRolesStatus();
+            this.loading = false;
             this.cd.detectChanges();
         });
     }

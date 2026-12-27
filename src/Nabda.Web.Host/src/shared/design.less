@@ -598,9 +598,6 @@ label:not(.form-check-label):not(.custom-file-label) {
     }
 }
 @media (max-width: 767.98px) {
-    .table-wrapper .table-responsive {
-        overflow: visible;
-    }
     .table-wrapper .p-datatable-table,
     .table-wrapper .p-datatable-thead,
     .table-wrapper .p-datatable-tbody,
@@ -665,14 +662,178 @@ label:not(.form-check-label):not(.custom-file-label) {
             margin: 0;
         }
     }
-    // Keeps the spinner on screen over a long list
-    .table-wrapper .p-datatable-mask {
-        align-items: flex-start;
-        > * {
-            margin-block: 2rem;
-            position: sticky;
-            top: 45vh;
-        }
+}
+
+// Loading. Nothing shows for answers faster than @loader-delay
+@loader-delay: 150ms;
+@keyframes loader-in {
+    from {
+        opacity: 0;
+    }
+}
+@keyframes pulse-run {
+    from {
+        stroke-dashoffset: 126;
+    }
+    to {
+        stroke-dashoffset: 0;
+    }
+}
+@keyframes skeleton-shimmer {
+    from {
+        background-position: 100% 0;
+    }
+    to {
+        background-position: 0 0;
+    }
+}
+@keyframes route-run {
+    from {
+        inset-inline-start: -40%;
+    }
+    to {
+        inset-inline-start: 100%;
+    }
+}
+
+.pulse-loader {
+    display: inline-grid;
+    justify-items: center;
+    gap: 6px;
+    padding: 14px 26px 12px;
+    background: #fff;
+    border-radius: 16px;
+    box-shadow: 0 8px 30px fade(@ink, 14%);
+    color: @nabda-primary;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.5;
+    animation: loader-in 0.1s linear @loader-delay both;
+    svg {
+        width: 72px;
+        height: 56px;
+        direction: ltr;
+    }
+    path {
+        fill: none;
+        stroke-width: 5;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+    }
+    .pulse-track {
+        stroke: @line;
+    }
+    .pulse-line {
+        stroke: @nabda-primary;
+    }
+}
+.loader-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    display: grid;
+    place-items: center;
+}
+.modal-body [inert] {
+    opacity: 0.4;
+    transition: opacity 0.1s linear @loader-delay;
+}
+
+// PrimeNG's mask only blocks clicks: the card inside and the faded rows are what show
+.table-wrapper .p-datatable-mask {
+    // Also drops PrimeNG's own darkening animations
+    animation: none !important;
+    background: transparent !important;
+    flex-direction: column;
+    > * {
+        width: auto;
+        height: auto;
+        font-size: inherit;
+        // Stays on screen over a long list
+        position: sticky;
+        top: 5rem;
+        bottom: 2rem;
+    }
+}
+.table-wrapper .p-datatable:has(> .p-datatable-mask) .p-datatable-tbody {
+    opacity: 0.4;
+    transition: opacity 0.1s linear @loader-delay;
+}
+// A scroll container here would stop the sticky card; PrimeNG's own wrapper already scrolls sideways
+.table-wrapper .table-responsive {
+    overflow: visible;
+}
+
+.skeleton-row {
+    pointer-events: none;
+    animation: loader-in 0.1s linear @loader-delay both;
+    .skeleton {
+        background-color: transparent;
+        background-image: linear-gradient(90deg, @line 25%, @canvas 45%, @line 65%);
+        background-size: 300% 100%;
+        border-color: transparent;
+        color: transparent !important;
+        user-select: none;
+    }
+    span.skeleton:not(.btn) {
+        display: inline-block;
+        width: 70%;
+        border-radius: 6px;
+        // Thinner than the line of text it stands for, without changing the row height
+        transform: scaleY(0.6);
+    }
+    td:nth-child(2) > span.skeleton {
+        width: 85%;
+    }
+    td > span.skeleton.skeleton-narrow {
+        width: 3rem;
+    }
+    .btn-text,
+    i {
+        color: transparent !important;
+    }
+}
+
+.route-progress {
+    position: fixed;
+    inset-block-start: 0;
+    inset-inline: 0;
+    height: 3px;
+    z-index: 2000;
+    overflow: hidden;
+    pointer-events: none;
+    animation: loader-in 0.1s linear @loader-delay both;
+    &::after {
+        content: '';
+        position: absolute;
+        inset-block: 0;
+        inset-inline: 0;
+        background: @mint;
+    }
+}
+
+.btn .spinner-border {
+    margin-inline-end: 0.4rem;
+    vertical-align: -0.125em;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .pulse-loader .pulse-line {
+        stroke-dasharray: 26 100;
+        animation: pulse-run 1.3s linear infinite;
+    }
+    .skeleton-row .skeleton {
+        animation: skeleton-shimmer 1.4s ease-in-out infinite;
+    }
+    .route-progress::after {
+        inset-inline-end: auto;
+        width: 40%;
+        animation: route-run 1.1s ease-in-out infinite;
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .spinner-border {
+        animation: none;
     }
 }
 

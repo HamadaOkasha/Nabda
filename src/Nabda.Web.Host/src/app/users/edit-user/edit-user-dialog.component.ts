@@ -9,6 +9,9 @@ import { TabsetComponent, TabDirective } from 'ngx-bootstrap/tabs';
 import { AbpValidationSummaryComponent } from '../../../shared/components/validation/abp-validation.summary.component';
 import { AbpModalFooterComponent } from '../../../shared/components/modal/abp-modal-footer.component';
 import { LocalizePipe } from '@shared/pipes/localize.pipe';
+import { PulseLoaderComponent } from '@shared/components/loader/pulse-loader.component';
+import { injectDialogLoad } from '@shared/components/loader/dialog-load';
+import { forkJoin } from 'rxjs';
 
 @Component({
     templateUrl: './edit-user-dialog.component.html',
@@ -21,16 +24,19 @@ import { LocalizePipe } from '@shared/pipes/localize.pipe';
         AbpValidationSummaryComponent,
         AbpModalFooterComponent,
         LocalizePipe,
+        PulseLoaderComponent,
     ],
 })
 export class EditUserDialogComponent extends AppComponentBase implements OnInit {
     @Output() onSave = new EventEmitter<any>();
 
     saving = false;
+    loading = true;
     user = new UserDto();
     roles: RoleDto[] = [];
     checkedRolesMap: { [key: string]: boolean } = {};
     id: number;
+    private load = injectDialogLoad();
 
     constructor(
         injector: Injector,
@@ -42,15 +48,14 @@ export class EditUserDialogComponent extends AppComponentBase implements OnInit 
     }
 
     ngOnInit(): void {
-        this._userService.get(this.id).subscribe((result) => {
-            this.user = result;
-            this.cd.markForCheck();
+        const load = forkJoin({ user: this._userService.get(this.id), roles: this._userService.getRoles() });
 
-            this._userService.getRoles().subscribe((result2) => {
-                this.roles = result2.items;
-                this.setInitialRolesStatus();
-                this.cd.detectChanges();
-            });
+        this.load(load, ({ user, roles }) => {
+            this.user = user;
+            this.roles = roles.items;
+            this.setInitialRolesStatus();
+            this.loading = false;
+            this.cd.detectChanges();
         });
     }
 

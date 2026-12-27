@@ -7,6 +7,8 @@ import { AbpModalHeaderComponent } from '../../../shared/components/modal/abp-mo
 import { AbpValidationSummaryComponent } from '../../../shared/components/validation/abp-validation.summary.component';
 import { AbpModalFooterComponent } from '../../../shared/components/modal/abp-modal-footer.component';
 import { LocalizePipe } from '@shared/pipes/localize.pipe';
+import { PulseLoaderComponent } from '@shared/components/loader/pulse-loader.component';
+import { injectDialogLoad } from '@shared/components/loader/dialog-load';
 
 @Component({
     templateUrl: 'edit-tenant-dialog.component.html',
@@ -17,14 +19,17 @@ import { LocalizePipe } from '@shared/pipes/localize.pipe';
         AbpValidationSummaryComponent,
         AbpModalFooterComponent,
         LocalizePipe,
+        PulseLoaderComponent,
     ],
 })
 export class EditTenantDialogComponent extends AppComponentBase implements OnInit {
     @Output() onSave = new EventEmitter<any>();
 
     saving = false;
+    loading = true;
     tenant: TenantDto = new TenantDto();
     id: number;
+    private load = injectDialogLoad();
 
     constructor(
         injector: Injector,
@@ -36,8 +41,9 @@ export class EditTenantDialogComponent extends AppComponentBase implements OnIni
     }
 
     ngOnInit(): void {
-        this._tenantService.get(this.id).subscribe((result: TenantDto) => {
+        this.load(this._tenantService.get(this.id), (result: TenantDto) => {
             this.tenant = result;
+            this.loading = false;
             this.cd.detectChanges();
         });
     }

@@ -120,6 +120,7 @@
                 <div class="card-body table-responsive table-striped">
                     <!--<Primeng-TurboTable-Start>-->
                     <div class="primeng-datatable-container">
+                        <app-table-status [loading]="primengTableHelper.isLoading()"></app-table-status>
                         <p-table
                             #dataTable
                             sortMode="multiple"
@@ -128,7 +129,20 @@
                             rows="{{ primengTableHelper.defaultRecordsCountPerPage }}"
                             [paginator]="false"
                             [lazy]="true"
-                            [loading]="primengTableHelper.isLoading()">
+                            [loading]="primengTableHelper.isLoading()"
+                            [showLoader]="!!primengTableHelper.records?.length">
+                            <ng-template pTemplate="loadingicon">
+                                <app-pulse-loader></app-pulse-loader>
+                            </ng-template>
+                            <ng-template pTemplate="loadingbody">
+                                @for (row of primengTableHelper.skeletonRows(paginator.rows); track row) {
+                                    <tr
+                                        appSkeletonRow
+                                        [narrow]="[2]"
+                                        [columns]="['TenancyName' | localize, 'Name' | localize, 'IsActive' | localize]"
+                                        [actions]="['Edit' | localize, 'Delete' | localize]"></tr>
+                                }
+                            </ng-template>
                             <ng-template pTemplate="header">
                                 <tr role="row">
                                     <th pSortableColumn="tenancyName">

@@ -45,6 +45,7 @@
                     <div class="table-responsive">
                         <!--<Primeng-TurboTable-Start>-->
                         <div class="primeng-datatable-container table-striped">
+                            <app-table-status [loading]="primengTableHelper.isLoading()"></app-table-status>
                             <p-table
                                 #dataTable
                                 sortMode="multiple"
@@ -53,7 +54,19 @@
                                 rows="{{ primengTableHelper.defaultRecordsCountPerPage }}"
                                 [paginator]="false"
                                 [lazy]="true"
-                                [loading]="primengTableHelper.isLoading()">
+                                [loading]="primengTableHelper.isLoading()"
+                                [showLoader]="!!primengTableHelper.records?.length">
+                                <ng-template pTemplate="loadingicon">
+                                    <app-pulse-loader></app-pulse-loader>
+                                </ng-template>
+                                <ng-template pTemplate="loadingbody">
+                                    @for (row of primengTableHelper.skeletonRows(paginator.rows); track row) {
+                                        <tr
+                                            appSkeletonRow
+                                            [columns]="['RoleName' | localize, 'DisplayName' | localize]"
+                                            [actions]="['Edit' | localize, 'Delete' | localize]"></tr>
+                                    }
+                                </ng-template>
                                 <ng-template pTemplate="header">
                                     <tr role="row">
                                         <th pSortableColumn="name">

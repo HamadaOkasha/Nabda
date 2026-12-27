@@ -141,5 +141,6 @@ These come from the plan for phases 8 and 9. None is needed for the trial.
 |---|---|
 | 27 December 2026 | Verification codes and other messages go by WhatsApp first, with SMS as the backup |
 | 27 December 2026 | A trial release for 3 to 5 doctors comes before the rest of Release 1. See section 9 of the development plan |
-| 27 December 2026 | The public site must support SEO. It is built with Razor Pages, separate from the Angular portal |
+| 27 December 2026 | The public site must support SEO. It is built with Razor Pages in `Nabda.Web.Host`, separate from the Angular portal |
 | 27 December 2026 | Arabic and English are the only languages |
+| 27 December 2026 | Users see the word "doctor" instead of "tenant", in both languages |

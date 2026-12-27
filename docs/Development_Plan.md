@@ -17,7 +17,7 @@ Phases 1 to 4 are broken into tasks that can start now. Phases 5 to 13 list scop
 | Launch order | A trial release for 3 to 5 doctors first, then the rest of Release 1. See section 9 |
 | Languages | Arabic and English only |
 | Messages | WhatsApp first, with SMS as the backup |
-| Public site | ASP.NET Core Razor Pages in its own project, on the same server as the API. Angular is for the portal only |
+| Public site | ASP.NET Core Razor Pages in `Nabda.Web.Host`, with the rest of the front end. Angular is for the portal only |
 | Plans | Visit records and follow-ups are not sold until Release 2 |
 | Payments | Cash, wallets and InstaPay with manual receipt review. No payment gateway |
 | Booking hold | 10 minutes to finish OTP. 30 minutes to upload a receipt when a transfer is required |
@@ -33,12 +33,15 @@ Questions still open, and what to use meanwhile, are in [Open_Decisions.md](Open
 
 - The acceptance criteria are met, with automated tests for the rules.
 - CI passes: build, tests, client build and lint.
-- New texts exist in Arabic and English, and screens work right-to-left and on a phone.
+- New texts exist in Arabic and English, and screens work right-to-left.
+- Texts that users see say "doctor", never "tenant". Code keeps the name `Tenant`, because the framework uses it. A doctor's place of work can still be called a clinic.
+- Screens work on phones, tablets and computers. See "All devices" below.
 - New entities have a data type (Platform, Owned or Clinic) and an isolation test.
 - Someone else has reviewed the change.
 
 **Backend**
 
+- Put code where it belongs: models in `Nabda.Core`, services in `Nabda.Application`, API code in `Nabda.Web.Core`, and the front end in `Nabda.Web.Host`. See the README.
 - Every application service has `[AbpAuthorize]` or an explicit `[AbpAllowAnonymous]`.
 - Rules live in `...Manager` domain services, not in application services.
 - Every list is paged, with a maximum page size of 100.
@@ -51,6 +54,17 @@ Questions still open, and what to use meanwhile, are in [Open_Decisions.md](Open
 
 - Use reactive forms, generated service proxies, and logical CSS properties (`margin-inline-start`, not `margin-left`).
 - Hiding a button is for convenience only. The server always checks the permission.
+
+**All devices**
+
+These rules apply to the portal and the public site.
+
+- Check each screen at 320, 375, 768, 1024 and 1440 pixels wide, in Arabic and English, and with a phone on its side.
+- The page never scrolls sideways, and every action can be reached without scrolling sideways.
+- Lists are shown as cards on phones, not as wide tables.
+- On touch screens, buttons and links are at least 44 pixels high, and text in form fields is at least 16 pixels, so that iPhones do not zoom in.
+- Nothing depends on hovering with a mouse.
+- Design the public site and booking for phones first. Design the reception screen and daily queue for tablets and computers first, but keep them usable on a phone.
 
 **Tests**
 
@@ -205,7 +219,7 @@ Activation by hand still creates the clinic through the same code that phase 9 w
 
 | ID | Task | Acceptance criteria | Needs |
 |---|---|---|---|
-| S-01 | Public site project with Razor Pages | Runs on the same server as the API, without Node.js. Arabic pages are under `/ar` and English under `/en`, each with the right direction. Only production can be indexed | P-01 |
+| S-01 | Public site with Razor Pages in `Nabda.Web.Host` | Runs in the same application as the API, without Node.js. The pages get their data from application services and contain no business rules. An unknown public address returns a real 404, not the Angular page. Arabic pages are under `/ar` and English under `/en`, each with the right direction. Only production can be indexed | P-01 |
 | S-02 | Doctor page at `/ar/doctor/{slug}` | Name, specialty, branches, hours, prices and the booking button are in the HTML without JavaScript. Each page has its own title, description, canonical link, links between the two languages, share image and structured data that matches the visible text. A doctor who is not reviewed, or is hidden, returns 404. If a slug changes, the old link redirects permanently and is never given to another doctor | S-01, D-04 |
 | S-03 | Sitemap and indexing rules | The sitemap lists only pages that can be indexed, and updates by itself. Booking, tracking and account pages are marked `noindex`, and `robots.txt` does not block them, because search engines must read the page to see the mark. No patient data appears in a URL or page title | S-02 |
 | S-04 | Specialty and city pages, such as dentists in Qena city | Built from the specialties and geography tables. A page is indexed only when it has at least 3 doctors (a setting) | S-02 |

@@ -1155,5 +1155,138 @@
     <text name="StaffGrantDenied" value="You can only give or take what your own account holds. Only an administrator can change administrators." />
     <text name="LastAdminMustRemain" value="This is the last active administrator. Add another one first." />
     <text name="ClinicSuspended" value="The account of this clinic is suspended. You can view the data but not change it. Please contact Nabda." />
+    <text name="Platform.Monitoring" value="View system status" />
+    <text name="Platform.Privacy" value="Answer personal data requests and record data breaches" />
+    <text name="RecordNotFound" value="This item was not found. Reload the page." />
+    <text name="AlreadyHandled" value="Someone has already dealt with this. Reload the page." />
+    <text name="BreachTimesWrong" value="Check the times: none may be in the future, and nobody can be told before the discovery." />
+    <text name="MessageTextNoPlaceholders" value="This text must not contain braces { }." />
+    <text name="MessageTextPlaceholders" value="Keep each of these in the text, and add no other braces: {0}" />
+    <text name="SettingOutOfRange" value="{0}: enter a number from {1} to {2}." />
+    <text name="AuditPeriodWrong" value="Choose a period of {0} days or less, with the start before the end." />
+    <text name="PublicMyData" value="My data" />
+    <text name="PublicDataRequestLink" value="Ask about my data" />
+    <text name="PublicDataRequestHint" value="You can ask Nabda for a copy of your data, to correct it, to delete it, or withdraw your consent. We answer within 6 working days. Your medical file belongs to your clinic: ask the clinic about it." />
+    <text name="PublicDataRequestKind" value="What do you want?" />
+    <text name="PublicDataRequestDetailsHint" value="Do not write anything medical here." />
+    <text name="PublicDataRequestSent" value="We received your request, and will call you within 6 working days." />
+    <text name="PersonalDataRequestKind_Copy" value="A copy of my data" />
+    <text name="PersonalDataRequestKind_Correct" value="Correct my data" />
+    <text name="PersonalDataRequestKind_Delete" value="Delete my data" />
+    <text name="PersonalDataRequestKind_WithdrawConsent" value="Withdraw my consent" />
+    <text name="MessageTexts" value="Message texts" />
+    <text name="MessageTextsHint" value="These are the SMS texts. The WhatsApp texts are changed at the provider. Never name a specialty, a service or anything medical." />
+    <text name="MessageTextChanged" value="Changed" />
+    <text name="RestoreDefaultText" value="Restore the default" />
+    <text name="RestoreDefaultQuestion" value="The default text will be used again: {0}" />
+    <text name="EditMessageText" value="Edit the text" />
+    <text name="MessageText" value="Text" />
+    <text name="MessageTextLength" value="{0} characters, about {1} SMS" />
+    <text name="MessagePlaceholders" value="Must stay in the text: {0}" />
+    <text name="MessageGroup_Patients" value="To patients" />
+    <text name="MessageGroup_Doctors" value="To doctors" />
+    <text name="MessageName_PatientMessage_Received" value="Booking received" />
+    <text name="MessageName_PatientMessage_Confirmed" value="Appointment confirmed" />
+    <text name="MessageName_PatientMessage_CancelledByPatient" value="Cancelled by the patient" />
+    <text name="MessageName_PatientMessage_Rescheduled" value="Appointment moved" />
+    <text name="MessageName_PatientMessage_CancelledByClinic" value="Cancelled by the clinic" />
+    <text name="MessageName_PatientMessage_Reminder" value="Appointment reminder" />
+    <text name="MessageName_PatientMessage_PaymentRejected" value="Transfer not confirmed" />
+    <text name="MessageName_PatientMessage_DepositIncomplete" value="Deposit incomplete" />
+    <text name="MessageName_DoctorMessage_LicenseAccepted" value="Licence accepted" />
+    <text name="MessageName_DoctorMessage_LicenseRejected" value="Licence not accepted" />
+    <text name="MessageName_DoctorMessage_DocumentAccepted" value="Document accepted" />
+    <text name="MessageName_DoctorMessage_DocumentRejected" value="Document not accepted" />
+    <text name="MessageName_DoctorMessage_ProfileChangeAccepted" value="Page changes accepted" />
+    <text name="MessageName_DoctorMessage_ProfileChangeRejected" value="Page changes not accepted" />
+    <text name="MessageName_DoctorMessage_DocumentExpiring" value="Document will expire" />
+    <text name="MessageName_DoctorMessage_DocumentExpired" value="Document expired" />
+    <text name="MessageName_DoctorMessage_ClinicReady" value="Clinic ready" />
+    <text name="MessageName_DoctorMessage_DoctorApproved" value="Doctor approved" />
+    <text name="MessageName_DoctorMessage_SubscriptionRenewed" value="Subscription renewed" />
+    <text name="MessageName_DoctorMessage_SubscriptionEnding" value="Subscription will end" />
+    <text name="MessageName_DoctorMessage_SubscriptionEnded" value="Subscription ended" />
+    <text name="MessageName_DoctorMessage_PaymentRejected" value="Payment not confirmed" />
+    <text name="MessageName_DoctorMessage_FinallyRejected" value="Application rejected" />
+    <text name="MessageName_DoctorMessage_PaymentReturned" value="Payment returned" />
+    <text name="MessageName_PasswordChangedMessage" value="Password changed" />
+    <text name="PlatformSettings" value="Platform settings" />
+    <text name="PlatformSettingsHint" value="These apply to all clinics at once." />
+    <text name="AllowedRange" value="From {0} to {1}" />
+    <text name="SettingGroup_Booking" value="Bookings" />
+    <text name="SettingGroup_Otp" value="Verification codes" />
+    <text name="SettingGroup_Other" value="Other" />
+    <text name="Setting_App_Booking_ReminderHours" value="Hours before an appointment to remind the patient" />
+    <text name="Setting_App_Booking_MaxHoldsPerPhone" value="Bookings one phone can have in progress" />
+    <text name="Setting_App_Booking_MaxUpcomingPerPhone" value="Upcoming online bookings for each phone" />
+    <text name="Setting_App_Booking_MaxPerDoctorAndDay" value="Online bookings for each phone with one doctor in a day" />
+    <text name="Setting_App_Booking_NoShowsBeforeApproval" value="Missed appointments before the clinic must approve" />
+    <text name="Setting_App_Booking_NoShowDays" value="Days in which missed appointments count" />
+    <text name="Setting_App_Otp_PerPhonePerHour" value="Codes for each phone in an hour" />
+    <text name="Setting_App_Otp_PerPhonePerDay" value="Codes for each phone in a day" />
+    <text name="Setting_App_Otp_PerIpPerHour" value="Codes for each internet address in an hour" />
+    <text name="Setting_App_Otp_PlatformPerHour" value="Codes for the whole platform in an hour" />
+    <text name="Setting_App_Otp_PlatformPerDay" value="Codes for the whole platform in a day" />
+    <text name="Setting_App_Login_PortalSessionHours" value="Hours before staff must sign in again" />
+    <text name="Setting_App_PublicPages_MinDoctorsToIndex" value="Doctors a list needs to appear in search engines" />
+    <text name="AuditLog" value="Audit log" />
+    <text name="AuditLogHint" value="What the employees of Nabda did. What happens inside a clinic is not shown here." />
+    <text name="AuditStaffActions" value="Actions" />
+    <text name="AuditFileAccess" value="Documents opened" />
+    <text name="FromDate" value="From" />
+    <text name="ToDate" value="To" />
+    <text name="AuditFailed" value="Failed" />
+    <text name="NoAuditLogs" value="Nothing was recorded in this period." />
+    <text name="RevenueReport" value="Revenue" />
+    <text name="RevenuePaid" value="Paid" />
+    <text name="RevenueRefunded" value="Returned" />
+    <text name="RevenueNet" value="Net" />
+    <text name="RevenuePayments" value="Payments" />
+    <text name="RevenueByMonth" value="By month" />
+    <text name="RevenueByPlan" value="By plan" />
+    <text name="RevenueByMethod" value="By payment method" />
+    <text name="NoRevenue" value="No payments in this year." />
+    <text name="SystemStatus" value="System status" />
+    <text name="WorkWaiting" value="Work waiting now" />
+    <text name="WorkWaitingSince" value="Oldest since" />
+    <text name="WorkFailed" value="Failed in the last 7 days" />
+    <text name="WorkOk" value="Everything is up to date." />
+    <text name="WorkLate" value="Messages are late. The background work may have stopped: tell the developers." />
+    <text name="RetryFailedWork" value="Try again" />
+    <text name="RetryFailedQuestion" value="Everything that failed in the last 24 hours will be tried again: {0}" />
+    <text name="MessagesLastDay" value="Messages in the last 24 hours" />
+    <text name="NoMessagesLastDay" value="No messages were sent." />
+    <text name="MessagesSent" value="Sent" />
+    <text name="MessagesFailed" value="Failed" />
+    <text name="RunningVersion" value="Version built on" />
+    <text name="Privacy" value="Data protection" />
+    <text name="DataRequests" value="Personal data requests" />
+    <text name="DataRequestsOpen" value="Waiting" />
+    <text name="DataRequestsClosed" value="Answered" />
+    <text name="NewDataRequest" value="New request" />
+    <text name="NewDataRequestHint" value="For someone who called or wrote. Make sure that it is their phone before you give them any data." />
+    <text name="DataRequestDueOn" value="Answer by {0}" />
+    <text name="DataRequestLate" value="Late" />
+    <text name="DataRequestFromAccount" value="From their account" />
+    <text name="AnswerDataRequest" value="Record the answer" />
+    <text name="DataRequestAnswer" value="What was done" />
+    <text name="AnswerWithdrawHint" value="Their consent will be recorded as withdrawn. The bookings and medical files at the clinics stay, as the law asks." />
+    <text name="NoDataRequests" value="No requests." />
+    <text name="DataBreaches" value="Data breaches" />
+    <text name="NewDataBreach" value="Record a breach" />
+    <text name="EditDataBreach" value="Edit the breach" />
+    <text name="NoDataBreaches" value="No breaches are recorded." />
+    <text name="BreachHint" value="Tell the data protection centre within 72 hours, and the people within 3 working days after that." />
+    <text name="BreachDiscoveredAt" value="Discovered at" />
+    <text name="BreachDescription" value="What happened" />
+    <text name="BreachAffected" value="People affected" />
+    <text name="BreachMeasures" value="What was done about it" />
+    <text name="BreachAuthorityToldAt" value="Centre told at" />
+    <text name="BreachPeopleToldAt" value="People told at" />
+    <text name="BreachAuthorityDue" value="Tell the centre by {0}" />
+    <text name="BreachPeopleDue" value="Tell the people by {0}" />
+    <text name="BreachClosed" value="Closed" />
+    <text name="DataRequestPersonNotFound" value="No patient has this name and mobile number. Ask how the name was written when they booked." />
+    <text name="AuditUserDeleted" value="Account deleted" />
   </texts>
 </localizationDictionary>

@@ -24,6 +24,8 @@
 <h2>@Model.L("Password")</h2>
 <p>@Model.L("PublicChangePasswordHint")</p>
 <p class="actions"><a class="action" href="@PublicSiteAddress.AccountPath(Model.Language)/start">@Model.L("PublicChangePassword")</a></p>
+<h2>@Model.L("PublicMyData")</h2>
+<p class="actions"><a class="action" href="@PublicSiteAddress.AccountPath(Model.Language)/data">@Model.L("PublicDataRequestLink")</a></p>
 <form method="post" class="actions">
     <button class="button danger" asp-page-handler="Logout">@Model.L("PublicSignOut")</button>
 </form>

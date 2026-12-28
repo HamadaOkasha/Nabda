@@ -5,6 +5,7 @@ using Nabda.Authorization.Users;
 using Nabda.Bookings;
 using Nabda.Otp;
 using Nabda.Patients;
+using Nabda.Privacy;
 using Shouldly;
 using System;
 using System.Collections.Generic;
@@ -25,6 +26,86 @@ public class PatientAccount_Tests : OpenClinicSqlTestBase
     }
 
     private PatientAccountManager Accounts => Resolve<PatientAccountManager>();
+
+    [Fact]
+    public async Task A_Withdrawal_Should_Count_At_Once_And_Only_For_Their_Own_Consents()
+    {
+        var clinic = await CreateOpenClinicAsync();
+        var phone = NewPhone();
+        using (ActFor(clinic))
+        {
+            await BookAsync(clinic, 11, phone, "Mona Ali");
+            await BookAsync(clinic, 12, phone, "Omar Ali");
+        }
+
+        var user = await RegisterAsync(phone);
+        var requests = Resolve<PersonalDataRequestManager>();
+        var asked = await requests.CreateAsync(PersonalDataRequestKind.WithdrawConsent, "Mona Ali", phone, null, user.Id);
+        (await requests.CreateAsync(PersonalDataRequestKind.WithdrawConsent, "Mona Ali", phone, null, user.Id)).Id.ShouldBe(asked.Id);
+
+        async Task<List<(string Name, bool Withdrawn)>> ReadAsync() => (await InClinicAsync(clinic, c => (
+                from consent in c.PatientConsents
+                join patient in c.Patients on consent.PatientId equals patient.Id
+                where patient.Phone == phone
+                select new { patient.FullName, consent.WithdrawnAt }).ToListAsync()))
+            .Select(c => (c.FullName, c.WithdrawnAt != null)).ToList();
+
+        var consents = await ReadAsync();
+        consents.Where(c => c.Name == "Mona Ali").ShouldAllBe(c => c.Withdrawn);
+        consents.Single(c => c.Name == "Omar Ali").Withdrawn.ShouldBeFalse();
+
+        // They book again, and agree to that. The answer to the old request leaves it alone
+        using (ActFor(clinic))
+        {
+            await BookAsync(clinic, 13, phone, "Mona Ali");
+        }
+
+        await requests.CloseAsync(asked.Id, "Done", user.Id);
+        (await ReadAsync()).Count(c => c.Name == "Mona Ali" && !c.Withdrawn).ShouldBe(1);
+
+        // Asked twice while the first request is open: also what they agreed to in between
+        await requests.CreateAsync(PersonalDataRequestKind.WithdrawConsent, "Mona Ali", phone, null, user.Id);
+        using (ActFor(clinic))
+        {
+            await BookAsync(clinic, 10, phone, "Mona Ali");
+        }
+
+        await requests.CreateAsync(PersonalDataRequestKind.WithdrawConsent, "Mona Ali", phone, null, user.Id);
+        (await ReadAsync()).Where(c => c.Name == "Mona Ali").ShouldAllBe(c => c.Withdrawn);
+    }
+
+    [Fact]
+    public async Task A_Request_By_Phone_Should_Be_For_One_Person_Of_The_Family()
+    {
+        var clinic = await CreateOpenClinicAsync();
+        var phone = NewPhone();
+        using (ActFor(clinic))
+        {
+            await BookAsync(clinic, 11, phone, "Mona Ali");
+            await BookAsync(clinic, 12, phone, "Omar Ali");
+        }
+
+        var requests = Resolve<PersonalDataRequestManager>();
+        async Task<long> AskAsync(string name, PersonalDataRequestKind kind) =>
+            (await requests.CreateAsync(kind, name, phone, null, null)).Id;
+        var copy = await AskAsync("Mona Ali", PersonalDataRequestKind.Copy);
+        (await AskAsync("mona  ali", PersonalDataRequestKind.Copy)).ShouldBe(copy);
+        (await AskAsync("Omar Ali", PersonalDataRequestKind.Copy)).ShouldNotBe(copy);
+        await Should.ThrowAsync<UserFriendlyException>(() => AskAsync("Nobody Ali", PersonalDataRequestKind.WithdrawConsent));
+
+        // Pressed at the same time
+        var same = await Task.WhenAll(Enumerable.Range(0, 5).Select(_ => Task.Run(
+            () => AskAsync("Mona Ali", PersonalDataRequestKind.WithdrawConsent))));
+        same.Distinct().ShouldHaveSingleItem();
+
+        await requests.CloseAsync(same[0], "Done", 1);
+        var withdrawn = await InClinicAsync(clinic, c => (
+            from consent in c.PatientConsents
+            join patient in c.Patients on consent.PatientId equals patient.Id
+            where patient.Phone == phone && consent.WithdrawnAt != null
+            select patient.FullName).Distinct().ToListAsync());
+        withdrawn.ShouldBe(new[] { "Mona Ali" });
+    }
 
     [Fact]
     public async Task An_Account_Should_Show_The_Bookings_Of_Its_Person_In_Every_Clinic()

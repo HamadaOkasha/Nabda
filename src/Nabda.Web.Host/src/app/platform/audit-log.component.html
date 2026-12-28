@@ -1,0 +1,84 @@
+<div [@routerTransition]>
+    <section class="content-header">
+        <div class="container-fluid">
+            <h1>{{ 'AuditLog' | localize }}</h1>
+        </div>
+    </section>
+    <section class="content px-2 pb-3">
+        <div class="container-fluid">
+            <p>{{ 'AuditLogHint' | localize }}</p>
+            <div class="card table-wrapper">
+                <div class="card-header list-filters">
+                    <label class="filter-date">
+                        {{ 'FromDate' | localize }}
+                        <input
+                            type="date"
+                            class="form-control"
+                            [value]="from()"
+                            (change)="setPeriod($any($event.target).value, to())" />
+                    </label>
+                    <label class="filter-date">
+                        {{ 'ToDate' | localize }}
+                        <input
+                            type="date"
+                            class="form-control"
+                            [min]="from()"
+                            [value]="to()"
+                            (change)="setPeriod(from(), $any($event.target).value)" />
+                    </label>
+                    <label class="filter-date">
+                        {{ 'UserName' | localize }}
+                        <input
+                            type="search"
+                            class="form-control"
+                            dir="ltr"
+                            [value]="userName()"
+                            (change)="setUser($any($event.target).value)" />
+                    </label>
+                    <select
+                        class="custom-select"
+                        [attr.aria-label]="'AuditLog' | localize"
+                        (change)="showFiles($any($event.target).value === 'files')">
+                        <option value="actions" [selected]="!files()">{{ 'AuditStaffActions' | localize }}</option>
+                        <option value="files" [selected]="files()">{{ 'AuditFileAccess' | localize }}</option>
+                    </select>
+                </div>
+                <app-page-state [loaded]="!!data()" [failed]="failed()" (retry)="reload()"></app-page-state>
+                @if (data()) {
+                    <ul class="setup-list">
+                        @for (row of data().items; track row.id) {
+                            <li class="row-line">
+                                <div>
+                                    <strong dir="ltr">{{ row.userName }}</strong>
+                                    @if (row.isUserDeleted) {
+                                        <span class="badge badge-secondary mx-1">{{ 'AuditUserDeleted' | localize }}</span>
+                                    }
+                                    @if (row.failed) {
+                                        <span class="badge badge-warning mx-1">{{ 'AuditFailed' | localize }}</span>
+                                    }
+                                    <p class="mb-0" dir="ltr">{{ row.what }}</p>
+                                </div>
+                                <span class="text-muted">
+                                    {{ row.time | instant }}
+                                    @if (row.ipAddress) {
+                                        <br />
+                                        <bdi dir="ltr">{{ row.ipAddress }}</bdi>
+                                    }
+                                </span>
+                            </li>
+                        } @empty {
+                            <li class="empty-state">{{ 'NoAuditLogs' | localize }}</li>
+                        }
+                    </ul>
+                    @if (data().totalCount > rows) {
+                        <p-paginator
+                            [rows]="rows"
+                            [first]="first()"
+                            [totalRecords]="data().totalCount"
+                            (onPageChange)="changePage($event.first)"></p-paginator>
+                    }
+                }
+            </div>
+        </div>
+    </section>
+</div>

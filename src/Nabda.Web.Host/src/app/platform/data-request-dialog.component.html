@@ -1,0 +1,96 @@
+<form autocomplete="off" (validSubmit)="save()">
+    <abp-modal-header
+        [title]="(request ? 'AnswerDataRequest' : 'NewDataRequest') | localize"
+        (onCloseClick)="close()"></abp-modal-header>
+    <div class="modal-body" [attr.inert]="saving() ? '' : null">
+        @if (request) {
+            <p>
+                <strong>{{ request.fullName }}</strong>
+                - {{ 'PersonalDataRequestKind_' + PersonalDataRequestKind[request.kind] | localize }}
+            </p>
+            @if (request.kind === PersonalDataRequestKind.WithdrawConsent) {
+                <p class="alert alert-info">{{ 'AnswerWithdrawHint' | localize }}</p>
+            }
+            <div class="form-group required">
+                <label for="answer">{{ 'DataRequestAnswer' | localize }}</label>
+                <textarea
+                    class="form-control"
+                    id="answer"
+                    name="answer"
+                    rows="4"
+                    required
+                    maxChars="1000"
+                    [(ngModel)]="answer"
+                    #answerModel="ngModel"
+                    #answerEl></textarea>
+                <abp-validation-summary [control]="answerModel" [controlEl]="answerEl"></abp-validation-summary>
+            </div>
+        } @else {
+            <p>{{ 'NewDataRequestHint' | localize }}</p>
+            <div class="form-row">
+                <div class="form-group required col-md-6">
+                    <label for="fullName">{{ 'FullName' | localize }}</label>
+                    <input
+                        type="text"
+                        class="form-control"
+                        id="fullName"
+                        name="fullName"
+                        required
+                        maxChars="128"
+                        [(ngModel)]="fullName"
+                        #nameModel="ngModel"
+                        #nameEl />
+                    <abp-validation-summary [control]="nameModel" [controlEl]="nameEl"></abp-validation-summary>
+                </div>
+                <div class="form-group required col-md-6">
+                    <label for="phoneNumber">{{ 'PhoneNumber' | localize }}</label>
+                    <input
+                        type="tel"
+                        class="form-control"
+                        id="phoneNumber"
+                        name="phoneNumber"
+                        dir="ltr"
+                        required
+                        phoneFormat
+                        maxChars="20"
+                        [(ngModel)]="phoneNumber"
+                        #phoneModel="ngModel"
+                        #phoneEl />
+                    <abp-validation-summary [control]="phoneModel" [controlEl]="phoneEl"></abp-validation-summary>
+                </div>
+            </div>
+            <div class="form-group required">
+                <label for="kind">{{ 'PublicDataRequestKind' | localize }}</label>
+                <select
+                    class="custom-select"
+                    id="kind"
+                    name="kind"
+                    required
+                    [(ngModel)]="kind"
+                    #kindModel="ngModel"
+                    #kindEl>
+                    @for (option of kinds; track option) {
+                        <option [ngValue]="option">
+                            {{ 'PersonalDataRequestKind_' + PersonalDataRequestKind[option] | localize }}
+                        </option>
+                    }
+                </select>
+                <abp-validation-summary [control]="kindModel" [controlEl]="kindEl"></abp-validation-summary>
+            </div>
+            <div class="form-group">
+                <label for="details">{{ 'PublicReportDetails' | localize }}</label>
+                <textarea
+                    class="form-control"
+                    id="details"
+                    name="details"
+                    rows="3"
+                    maxChars="500"
+                    [(ngModel)]="details"
+                    #detailsModel="ngModel"
+                    #detailsEl></textarea>
+                <abp-validation-summary [control]="detailsModel" [controlEl]="detailsEl"></abp-validation-summary>
+            </div>
+        }
+    </div>
+    <abp-modal-footer [saving]="saving()" (onCancelClick)="close()"></abp-modal-footer>
+</form>

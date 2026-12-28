@@ -7,6 +7,7 @@ using Nabda.Authorization.Login;
 using Nabda.Authorization.Users;
 using Nabda.Otp;
 using Nabda.Patients;
+using Nabda.Privacy;
 using Nabda.PublicPages.Dto;
 using Nabda.PublicPages.Guests;
 using Nabda.Validation;
@@ -29,19 +30,22 @@ public class PatientAccountAppService : NabdaAppServiceBase, IPatientAccountAppS
     private readonly PasswordResetManager _passwords;
     private readonly GuestCodes _codes;
     private readonly OtpManager _otp;
+    private readonly PersonalDataRequestManager _requests;
 
     public PatientAccountAppService(
         PatientAccountManager accounts,
         PatientAccountBookings bookings,
         PasswordResetManager passwords,
         GuestCodes codes,
-        OtpManager otp)
+        OtpManager otp,
+        PersonalDataRequestManager requests)
     {
         _accounts = accounts;
         _bookings = bookings;
         _passwords = passwords;
         _codes = codes;
         _otp = otp;
+        _requests = requests;
     }
 
     public async Task<GuestCodeDto> SendCodeAsync(string phone, Guid formKey, bool again = false)
@@ -102,6 +106,16 @@ public class PatientAccountAppService : NabdaAppServiceBase, IPatientAccountAppS
     public Task RenameAsync(PatientAccountDto account, string fullName)
     {
         return _accounts.RenameAsync(account.UserId, fullName);
+    }
+
+    public Task AskAboutDataAsync(PatientAccountDto account, PersonalDataRequestKind kind, string details)
+    {
+        if (details?.Trim().Length > PersonalDataRequest.MaxDetailsLength)
+        {
+            throw new UserFriendlyException(L("PublicTooLong", PersonalDataRequest.MaxDetailsLength));
+        }
+
+        return _requests.CreateAsync(kind, account.FullName, account.Phone, details, account.UserId);
     }
 
     public async Task<AccountBookingsDto> GetBookingsAsync(PatientAccountDto account, bool isUpcoming, int page)

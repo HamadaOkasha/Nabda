@@ -28,7 +28,7 @@ public class Permission_Tests : NabdaTestBase
         "Platform.Dashboard", "Platform.Doctors", "Platform.Doctors.ReviewLicense", "Platform.Doctors.Approve",
         "Platform.Doctors.Hide", "Platform.Tenants", "Platform.Plans", "Platform.Payments", "Platform.Payments.Confirm",
         "Platform.Refunds", "Platform.Specialties", "Platform.Geography", "Platform.Reports", "Platform.AuditLogs",
-        "Platform.Settings", "Platform.NotificationTemplates"
+        "Platform.Settings", "Platform.NotificationTemplates", "Platform.Monitoring", "Platform.Privacy"
     };
 
     private static readonly string[] DoctorOnly =

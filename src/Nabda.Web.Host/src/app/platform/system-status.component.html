@@ -1,0 +1,57 @@
+<div [@routerTransition]>
+    <section class="content-header">
+        <div class="container-fluid">
+            <h1>{{ 'SystemStatus' | localize }}</h1>
+        </div>
+    </section>
+    <section class="content px-2 pb-3">
+        <div class="container-fluid">
+            <app-page-state [loaded]="!!data()" [failed]="failed()" (retry)="reload()"></app-page-state>
+            @if (data()) {
+                @let status = data();
+                @if (isLate()) {
+                    <p class="alert alert-warning" role="alert">{{ 'WorkLate' | localize }}</p>
+                } @else if (!status.failedWork) {
+                    <p class="alert alert-info">{{ 'WorkOk' | localize }}</p>
+                }
+                <div class="figures">
+                    <div class="card">
+                        <span>{{ 'WorkWaiting' | localize }}</span>
+                        <strong>{{ status.waitingWork }}</strong>
+                        @if (status.waitingSince) {
+                            <small>{{ 'WorkWaitingSince' | localize }} {{ status.waitingSince | instant }}</small>
+                        }
+                    </div>
+                    <div class="card">
+                        <span>{{ 'WorkFailed' | localize }}</span>
+                        <strong>{{ status.failedWork }}</strong>
+                    </div>
+                </div>
+                @if (status.retryableWork) {
+                    <p>
+                        <button type="button" class="btn btn-default" [disabled]="busy()" (click)="retry()">
+                            {{ 'RetryFailedWork' | localize }}
+                        </button>
+                    </p>
+                }
+                <div class="card">
+                    <h2 class="card-header">{{ 'MessagesLastDay' | localize }}</h2>
+                    <ul class="setup-list">
+                        @for (channel of status.channels; track channel.channel) {
+                            <li class="row-line">
+                                <strong>{{ NotificationChannel[channel.channel] }}</strong>
+                                <span>
+                                    {{ 'MessagesSent' | localize }}: {{ channel.sent }} -
+                                    {{ 'MessagesFailed' | localize }}: {{ channel.failed }}
+                                </span>
+                            </li>
+                        } @empty {
+                            <li class="empty-state">{{ 'NoMessagesLastDay' | localize }}</li>
+                        }
+                    </ul>
+                </div>
+                <p class="text-muted">{{ 'RunningVersion' | localize }} {{ status.builtAt | instant }}</p>
+            }
+        </div>
+    </section>
+</div>

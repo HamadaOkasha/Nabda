@@ -9,6 +9,7 @@ using Nabda.Outbox;
 using Nabda.Patients;
 using Nabda.PublicPages;
 using Nabda.Scheduling;
+using Nabda.Timing;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -49,6 +50,7 @@ public class PatientNotification : IOutboxHandler, ITransientDependency
     private readonly IRepository<Doctor> _doctors;
     private readonly NotificationManager _notifications;
     private readonly ILocalizationManager _localization;
+    private readonly MessageTexts _texts;
     private readonly PublicSiteAddress _site;
 
     public record Payload(long AppointmentId, PatientMessage Message);
@@ -61,6 +63,7 @@ public class PatientNotification : IOutboxHandler, ITransientDependency
         IRepository<Doctor> doctors,
         NotificationManager notifications,
         ILocalizationManager localization,
+        MessageTexts texts,
         PublicSiteAddress site)
     {
         _appointments = appointments;
@@ -70,6 +73,7 @@ public class PatientNotification : IOutboxHandler, ITransientDependency
         _doctors = doctors;
         _notifications = notifications;
         _localization = localization;
+        _texts = texts;
         _site = site;
     }
 
@@ -94,8 +98,16 @@ public class PatientNotification : IOutboxHandler, ITransientDependency
             return;
         }
 
-        if (payload.Message == PatientMessage.Reminder &&
-            (appointment.Status != AppointmentStatus.Confirmed || appointment.StartUtc <= Clock.Now))
+        // It can be sent long after it was written, when a fault has been repaired
+        var isTrue = payload.Message switch
+        {
+            PatientMessage.Received => appointment.Status == AppointmentStatus.Pending && !IsPast(appointment),
+            PatientMessage.Confirmed or PatientMessage.Reminder =>
+                appointment.Status == AppointmentStatus.Confirmed && !IsPast(appointment),
+            PatientMessage.Rescheduled => !IsPast(appointment),
+            _ => true
+        };
+        if (!isTrue)
         {
             return;
         }
@@ -115,12 +127,19 @@ public class PatientNotification : IOutboxHandler, ITransientDependency
 
         await _notifications.SendToPhoneAsync(
             phone,
-            string.Format(language, GetText($"PatientMessage_{payload.Message}", language),
+            string.Format(language, await _texts.GetAsync($"PatientMessage_{payload.Message}", language),
                 values.Select(v => (object)v.Value).ToArray()),
             new MessageTemplate("Patient" + payload.Message, appointment.Language, values),
             messageId,
             cancellationToken,
             appointment.TenantId);
+    }
+
+    private static bool IsPast(Appointment appointment)
+    {
+        return appointment.StartUtc != null
+            ? appointment.StartUtc <= Clock.Now
+            : appointment.LocalDate < EgyptTime.Today(Clock.Now);
     }
 
     private async Task<string> GetTimeAsync(Appointment appointment, CultureInfo language)

@@ -1,0 +1,54 @@
+<div [@routerTransition]>
+    <section class="content-header">
+        <div class="container-fluid">
+            <h1>{{ 'PlatformSettings' | localize }}</h1>
+        </div>
+    </section>
+    <section class="content px-2 pb-3">
+        <div class="container-fluid">
+            <app-page-state [loaded]="!!data()" [failed]="failed()" (retry)="reload()"></app-page-state>
+            @if (data()) {
+                <form class="card" autocomplete="off" (validSubmit)="save()">
+                    <div class="card-body" [attr.inert]="busy() ? '' : null">
+                        <p>{{ 'PlatformSettingsHint' | localize }}</p>
+                        @for (group of data(); track group.title) {
+                            <h2>{{ group.title | localize }}</h2>
+                            <div class="form-row">
+                                @for (setting of group.settings; track setting.name) {
+                                    <div class="form-group required col-md-6">
+                                        <label [for]="setting.name">{{ labelOf(setting) | localize }}</label>
+                                        <input
+                                            type="number"
+                                            class="form-control"
+                                            [id]="setting.name"
+                                            [name]="setting.name"
+                                            dir="ltr"
+                                            wholeNumber
+                                            required
+                                            [min]="setting.min"
+                                            [max]="setting.max"
+                                            [attr.aria-describedby]="setting.name + '-hint'"
+                                            [(ngModel)]="setting.value"
+                                            #settingModel="ngModel"
+                                            #settingEl />
+                                        <abp-validation-summary
+                                            [control]="settingModel"
+                                            [controlEl]="settingEl"></abp-validation-summary>
+                                        <small class="form-text text-muted" [id]="setting.name + '-hint'">
+                                            {{ 'AllowedRange' | localize: setting.min : setting.max }}
+                                        </small>
+                                    </div>
+                                }
+                            </div>
+                        }
+                    </div>
+                    <div class="card-footer">
+                        <button type="submit" class="btn btn-primary" [disabled]="busy()">
+                            {{ 'Save' | localize }}
+                        </button>
+                    </div>
+                </form>
+            }
+        </div>
+    </section>
+</div>

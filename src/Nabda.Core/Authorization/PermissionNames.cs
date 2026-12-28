@@ -19,6 +19,8 @@ public static class PermissionNames
     public const string Platform_AuditLogs = "Platform.AuditLogs";
     public const string Platform_Settings = "Platform.Settings";
     public const string Platform_NotificationTemplates = "Platform.NotificationTemplates";
+    public const string Platform_Monitoring = "Platform.Monitoring";
+    public const string Platform_Privacy = "Platform.Privacy";
 
     // Clinic (tenant side)
     public const string Clinic_Settings = "Clinic.Settings";

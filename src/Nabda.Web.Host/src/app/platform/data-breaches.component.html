@@ -1,0 +1,46 @@
+<section class="card table-wrapper">
+    <div class="card-header page-title">
+        <h2>{{ 'DataBreaches' | localize }}</h2>
+        <button type="button" class="btn btn-default" (click)="edit()">{{ 'NewDataBreach' | localize }}</button>
+    </div>
+    <p class="card-body mb-0">{{ 'BreachHint' | localize }}</p>
+    <app-page-state [loaded]="!!data()" [failed]="failed()" (retry)="reload()"></app-page-state>
+    @if (data()) {
+        <ul class="setup-list">
+            @for (breach of data().items; track breach.id) {
+                <li class="row-line">
+                    <div>
+                        <strong>{{ breach.discoveredAt | instant }}</strong>
+                        @if (breach.closedAt) {
+                            <span class="badge badge-secondary mx-1">{{ 'BreachClosed' | localize }}</span>
+                        }
+                        <p class="mb-0 typed-text">{{ breach.description }}</p>
+                        @if (!breach.closedAt && !breach.authorityToldAt) {
+                            <p class="mb-0 text-danger">
+                                {{ 'BreachAuthorityDue' | localize: (breach.authorityDueAt | instant) }}
+                            </p>
+                        } @else if (!breach.closedAt && !breach.peopleToldAt) {
+                            <p class="mb-0 text-danger">
+                                {{ 'BreachPeopleDue' | localize: (breach.peopleDueOn | day) }}
+                            </p>
+                        }
+                    </div>
+                    <div class="page-actions">
+                        <button type="button" class="btn btn-default" (click)="edit(breach)">
+                            {{ 'Edit' | localize }}
+                        </button>
+                    </div>
+                </li>
+            } @empty {
+                <li class="empty-state">{{ 'NoDataBreaches' | localize }}</li>
+            }
+        </ul>
+        @if (data().totalCount > rows) {
+            <p-paginator
+                [rows]="rows"
+                [first]="first()"
+                [totalRecords]="data().totalCount"
+                (onPageChange)="changePage($event.first)"></p-paginator>
+        }
+    }
+</section>

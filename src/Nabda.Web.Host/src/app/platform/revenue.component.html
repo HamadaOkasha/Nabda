@@ -1,0 +1,97 @@
+<div [@routerTransition]>
+    <section class="content-header">
+        <div class="container-fluid page-title">
+            <h1>{{ 'RevenueReport' | localize }}</h1>
+            <div class="page-actions">
+                <button type="button" class="btn btn-default" (click)="show(year() - 1)" [disabled]="year() <= 2026">
+                    {{ year() - 1 }}
+                </button>
+                <strong role="status">{{ year() }}</strong>
+                <button
+                    type="button"
+                    class="btn btn-default"
+                    (click)="show(year() + 1)"
+                    [disabled]="year() >= thisYear">
+                    {{ year() + 1 }}
+                </button>
+            </div>
+        </div>
+    </section>
+    <section class="content px-2 pb-3">
+        <div class="container-fluid">
+            <app-page-state [loaded]="!!data()" [failed]="failed()" (retry)="reload()"></app-page-state>
+            @if (data()) {
+                @let r = data();
+                <div class="figures">
+                    <div class="card">
+                        <span>{{ 'RevenuePaid' | localize }}</span>
+                        <strong>{{ 'PriceInPounds' | localize: r.paid }}</strong>
+                    </div>
+                    <div class="card">
+                        <span>{{ 'RevenueRefunded' | localize }}</span>
+                        <strong>{{ 'PriceInPounds' | localize: r.refunded }}</strong>
+                    </div>
+                    <div class="card">
+                        <span>{{ 'RevenueNet' | localize }}</span>
+                        <strong>{{ 'PriceInPounds' | localize: r.paid - r.refunded }}</strong>
+                    </div>
+                </div>
+                @if (!r.methods.length && !r.refunded) {
+                    <p class="card card-body empty-state">{{ 'NoRevenue' | localize }}</p>
+                } @else {
+                    <div class="card">
+                        <h2 class="card-header">{{ 'RevenueByMonth' | localize }}</h2>
+                        <ul class="setup-list">
+                            @for (month of r.months; track month.month) {
+                                @if (month.payments || month.refunded) {
+                                    <li class="row-line">
+                                        <strong>{{ nameOf(month.month) }}</strong>
+                                        <span>
+                                            {{ 'RevenuePayments' | localize }}: {{ month.payments }} -
+                                            {{ 'PriceInPounds' | localize: month.paid }}
+                                            @if (month.refunded) {
+                                                <br />
+                                                {{ 'RevenueRefunded' | localize }}:
+                                                {{ 'PriceInPounds' | localize: month.refunded }}
+                                            }
+                                        </span>
+                                    </li>
+                                }
+                            }
+                        </ul>
+                    </div>
+                    <div class="report-columns">
+                        <div class="card">
+                            <h2 class="card-header">{{ 'RevenueByPlan' | localize }}</h2>
+                            <dl class="card-body facts">
+                                @for (plan of r.plans; track plan.nameEn) {
+                                    <div>
+                                        <dt>{{ isArabic ? plan.nameAr : plan.nameEn }} ({{ plan.payments }})</dt>
+                                        <dd>{{ 'PriceInPounds' | localize: plan.paid }}</dd>
+                                    </div>
+                                }
+                            </dl>
+                        </div>
+                        <div class="card">
+                            <h2 class="card-header">{{ 'RevenueByMethod' | localize }}</h2>
+                            <dl class="card-body facts">
+                                @for (method of r.methods; track method.method) {
+                                    <div>
+                                        <dt>
+                                            {{
+                                                'PlatformPaymentMethod_' + PlatformPaymentMethod[method.method]
+                                                    | localize
+                                            }}
+                                            ({{ method.payments }})
+                                        </dt>
+                                        <dd>{{ 'PriceInPounds' | localize: method.paid }}</dd>
+                                    </div>
+                                }
+                            </dl>
+                        </div>
+                    </div>
+                }
+            }
+        </div>
+    </section>
+</div>

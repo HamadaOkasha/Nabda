@@ -115,7 +115,7 @@ Rules for using them:
 - Besides the public pages below, only three places may turn off a filter: the licence review service (`OwnerDoctor`), the patient's own bookings service (`ClinicData`, always with a `PatientId` condition) and the branches' geography usage check (`OwnerDoctor` and ABP's `MayHaveTenant`, returning only whether a unit is in use, so that platform staff cannot delete a used one).
 - `PhoneBookings` turns off `ClinicData` and ABP's `MustHaveTenant` for the limits of one phone number in all clinics. Only counts leave it, and the clinic of an appointment whose number and phone the patient gave.
 - The public doctor page and public booking find the doctor from the page link, then switch to that clinic with `SetTenantId`. `PublicDoctorFinder` turns off `OwnerDoctor` and ABP's `MayHaveTenant` to ask which doctors have a published branch, and returns only doctors. `PublicDoctorAppService` turns off `OwnerDoctor`, because a visitor is no doctor and an unpaid doctor has no clinic yet; every query names the doctor.
-- Do not enable ABP's `UseAbpQueryCompiler` option. Its cache key does not include these filters.
+- Keep ABP's `UseAbpQueryCompiler` option on. It writes ABP's own filters into the SQL, so that the clinic indexes are used. Our two filters must stay query parameters, because its cache key does not include them.
 - Raw SQL bypasses all filters, so it must include the tenant condition itself.
 - Every ID a client sends is loaded through a filtered repository before it is saved on a row.
 - A link between two clinic tables is a composite foreign key on (`TenantId`, `Id`), so a row cannot point into another clinic.
@@ -353,6 +353,10 @@ Each waits at most 5 seconds; then nothing is saved and the patient is asked to 
 | `NotificationLogs` | Platform | OutboxMessageId, TenantId, Channel, Provider, MaskedPhone, Status, ProviderMessageId, Cost | Unique (OutboxMessageId, Channel) stops repeat sending. `TenantId` records the clinic |
 | `IdempotencyRecords` | Platform | Scope, Key, RequestHash, ResultReference, ExpiresAt | Unique (Scope, Key) |
 | `SensitiveAccessLogs` | Platform | UserId, TenantId, EntityType, EntityId, Action | Append only. Used for documents and patient data, and later for medical records |
+| `PersonalDataRequests` | Platform | UserId, FullName, Phone, Kind, Details, DueOn, ClosedAt, Answer | Index (ClosedAt, DueOn). Names no clinic |
+| `DataBreachIncidents` | Platform | DiscoveredAt, Description, AffectedPeople, Measures, AuthorityToldAt, PeopleToldAt, ClosedAt | The deadlines are computed: 72 hours, then 3 working days |
+
+`NotificationTemplates` holds only the texts that platform staff have replaced. The defaults are in the language files.
 
 OTP messages are the exception to the outbox. The code is sent directly after the transaction commits, because the code is not stored.
 

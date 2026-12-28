@@ -4,6 +4,7 @@ using Abp.Domain.Uow;
 using Abp.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata;
+using Nabda.Auditing;
 using Nabda.Authorization.Login;
 using Nabda.Authorization.Users;
 using Nabda.Bookings;
@@ -12,10 +13,12 @@ using Nabda.Doctors;
 using Nabda.EntityFrameworkCore;
 using Nabda.Files;
 using Nabda.Geography;
+using Nabda.Monitoring;
 using Nabda.Notifications;
 using Nabda.Otp;
 using Nabda.Patients;
 using Nabda.Outbox;
+using Nabda.Privacy;
 using Nabda.PublicPages;
 using Nabda.Reports;
 using Nabda.Specialties;
@@ -63,7 +66,7 @@ public class PlatformData_Tests : NabdaTestBase
         (typeof(DoctorProfileChangeManager), "A doctor's own request, found from the signed-in account"),
         (typeof(DocumentExpiryManager), "Reminds of expiring documents, for the worker only"),
         (typeof(SubscriptionReminderManager), "Reminds of subscriptions that end, for the worker only"),
-        (typeof(OldRecordsCleaner), "Deletes expired requests, tickets, sessions and closed reports, for the worker only"),
+        (typeof(OldRecordsCleaner), "Deletes expired requests, tickets, sessions and closed reports and old logs, for the worker only"),
         (typeof(DoctorNotification), "Reads the phone number of the doctor a message is for"),
         (typeof(DoctorStatusManager), "The only way to change a status"),
         (typeof(DoctorDocumentFileAccessPolicy), "Checks who may read a doctor's document"),
@@ -103,6 +106,13 @@ public class PlatformData_Tests : NabdaTestBase
         (typeof(PhoneBookings), "Counts what a phone has booked, for its limits"),
         (typeof(BookingManager), "Reads the phone of the patient whose appointment moves"),
         (typeof(PatientNotification), "Reads the phone and doctor of the appointment a message is about"),
+        (typeof(MessageTexts), "Reads the texts that platform staff have replaced"),
+        (typeof(MessageTextAppService), "Needs Platform.NotificationTemplates"),
+        (typeof(RevenueReportAppService), "Needs Platform.Reports, and gives only counts and sums"),
+        (typeof(AuditLogAppService), "Needs Platform.AuditLogs, and shows only what platform staff did"),
+        (typeof(SystemStatusAppService), "Needs Platform.Monitoring, and gives only counts"),
+        (typeof(PersonalDataRequestManager), "The requests of the signed-in patient, and those that PrivacyAppService handles"),
+        (typeof(PrivacyAppService), "Needs Platform.Privacy"),
         (typeof(BookingTransaction), "Keeps the idempotency records, and checks that the doctor is the clinic's")
     };
 

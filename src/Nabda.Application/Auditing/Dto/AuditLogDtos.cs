@@ -12,6 +12,8 @@ public class StaffActionDto : EntityDto<long>
 
     public string UserName { get; set; }
 
+    public bool IsUserDeleted { get; set; }
+
     /// <summary>Without the namespace, such as PlanAppService.</summary>
     public string Service { get; set; }
 
@@ -27,6 +29,8 @@ public class FileAccessDto : EntityDto<long>
     public DateTime Time { get; set; }
 
     public string UserName { get; set; }
+
+    public bool IsUserDeleted { get; set; }
 
     public string Action { get; set; }
 

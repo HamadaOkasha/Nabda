@@ -86,11 +86,11 @@ public class PlatformAdmin_Tests : PublishedDoctorTestBase
         settings.ShouldAllBe(s => s.GetProperty("min").GetInt32() < s.GetProperty("max").GetInt32());
 
         const string hours = "App.Booking.ReminderHours";
-        (await SetAsync(admin, hours, 0)).StatusCode.ShouldBe(Refused);
+        (await SetAsync(admin, hours, 14)).StatusCode.ShouldBe(Refused);
         (await SetAsync(admin, "App.Otp.MaxAttempts", 100)).StatusCode.ShouldBe(Refused); // Not theirs
-        (await SetAsync(admin, hours, 12)).StatusCode.ShouldBe(HttpStatusCode.OK);
+        (await SetAsync(admin, hours, 15)).StatusCode.ShouldBe(HttpStatusCode.OK);
         (await ResultAsync(admin, "PlatformSettings/Get")).GetProperty("items").EnumerateArray()
-            .Single(s => s.GetProperty("name").GetString() == hours).GetProperty("value").GetInt32().ShouldBe(12);
+            .Single(s => s.GetProperty("name").GetString() == hours).GetProperty("value").GetInt32().ShouldBe(15);
         (await SetAsync(admin, hours, 24)).StatusCode.ShouldBe(HttpStatusCode.OK);
     }
 
@@ -125,6 +125,7 @@ public class PlatformAdmin_Tests : PublishedDoctorTestBase
             return true;
         });
         (await ResultAsync(admin, "SystemStatus/Get")).GetProperty("failedWork").GetInt32().ShouldBeGreaterThanOrEqualTo(2);
+        (await ResultAsync(admin, "SystemStatus/Get")).GetProperty("retryableWork").GetInt32().ShouldBeGreaterThanOrEqualTo(1);
 
         (await SendAsync(HttpMethod.Post, Root + "SystemStatus/RetryFailed", admin)).StatusCode.ShouldBe(HttpStatusCode.OK);
 

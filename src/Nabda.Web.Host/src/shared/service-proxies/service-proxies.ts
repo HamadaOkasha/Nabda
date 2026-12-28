@@ -14698,6 +14698,7 @@ export class FileAccessDto implements IFileAccessDto {
     id: number;
     time: moment.Moment;
     userName: string | undefined;
+    isUserDeleted: boolean;
     action: string | undefined;
     entityType: string | undefined;
     entityId: string | undefined;
@@ -14716,6 +14717,7 @@ export class FileAccessDto implements IFileAccessDto {
             this.id = _data["id"];
             this.time = _data["time"] ? moment(_data["time"].toString()) : <any>undefined;
             this.userName = _data["userName"];
+            this.isUserDeleted = _data["isUserDeleted"];
             this.action = _data["action"];
             this.entityType = _data["entityType"];
             this.entityId = _data["entityId"];
@@ -14734,6 +14736,7 @@ export class FileAccessDto implements IFileAccessDto {
         data["id"] = this.id;
         data["time"] = this.time ? this.time.toISOString() : <any>undefined;
         data["userName"] = this.userName;
+        data["isUserDeleted"] = this.isUserDeleted;
         data["action"] = this.action;
         data["entityType"] = this.entityType;
         data["entityId"] = this.entityId;
@@ -14752,6 +14755,7 @@ export interface IFileAccessDto {
     id: number;
     time: moment.Moment;
     userName: string | undefined;
+    isUserDeleted: boolean;
     action: string | undefined;
     entityType: string | undefined;
     entityId: string | undefined;
@@ -21428,6 +21432,7 @@ export class StaffActionDto implements IStaffActionDto {
     id: number;
     time: moment.Moment;
     userName: string | undefined;
+    isUserDeleted: boolean;
     service: string | undefined;
     method: string | undefined;
     ipAddress: string | undefined;
@@ -21447,6 +21452,7 @@ export class StaffActionDto implements IStaffActionDto {
             this.id = _data["id"];
             this.time = _data["time"] ? moment(_data["time"].toString()) : <any>undefined;
             this.userName = _data["userName"];
+            this.isUserDeleted = _data["isUserDeleted"];
             this.service = _data["service"];
             this.method = _data["method"];
             this.ipAddress = _data["ipAddress"];
@@ -21466,6 +21472,7 @@ export class StaffActionDto implements IStaffActionDto {
         data["id"] = this.id;
         data["time"] = this.time ? this.time.toISOString() : <any>undefined;
         data["userName"] = this.userName;
+        data["isUserDeleted"] = this.isUserDeleted;
         data["service"] = this.service;
         data["method"] = this.method;
         data["ipAddress"] = this.ipAddress;
@@ -21485,6 +21492,7 @@ export interface IStaffActionDto {
     id: number;
     time: moment.Moment;
     userName: string | undefined;
+    isUserDeleted: boolean;
     service: string | undefined;
     method: string | undefined;
     ipAddress: string | undefined;
@@ -21812,6 +21820,7 @@ export class SystemStatusDto implements ISystemStatusDto {
     waitingWork: number;
     waitingSince: moment.Moment | undefined;
     failedWork: number;
+    retryableWork: number;
     channels: ChannelStatusDto[] | undefined;
 
     constructor(data?: ISystemStatusDto) {
@@ -21830,6 +21839,7 @@ export class SystemStatusDto implements ISystemStatusDto {
             this.waitingWork = _data["waitingWork"];
             this.waitingSince = _data["waitingSince"] ? moment(_data["waitingSince"].toString()) : <any>undefined;
             this.failedWork = _data["failedWork"];
+            this.retryableWork = _data["retryableWork"];
             if (Array.isArray(_data["channels"])) {
                 this.channels = [] as any;
                 for (let item of _data["channels"])
@@ -21852,6 +21862,7 @@ export class SystemStatusDto implements ISystemStatusDto {
         data["waitingWork"] = this.waitingWork;
         data["waitingSince"] = this.waitingSince ? this.waitingSince.toISOString() : <any>undefined;
         data["failedWork"] = this.failedWork;
+        data["retryableWork"] = this.retryableWork;
         if (Array.isArray(this.channels)) {
             data["channels"] = [];
             for (let item of this.channels)
@@ -21874,6 +21885,7 @@ export interface ISystemStatusDto {
     waitingWork: number;
     waitingSince: moment.Moment | undefined;
     failedWork: number;
+    retryableWork: number;
     channels: ChannelStatusDto[] | undefined;
 }
 

@@ -2,6 +2,7 @@ using Abp.Application.Services.Dto;
 using Abp.Auditing;
 using Abp.Authorization;
 using Abp.Domain.Repositories;
+using Abp.Domain.Uow;
 using Abp.Linq.Extensions;
 using Abp.UI;
 using Microsoft.EntityFrameworkCore;
@@ -37,11 +38,12 @@ public class AuditLogAppService : NabdaAppServiceBase, IAuditLogAppService
     public async Task<PagedResultDto<StaffActionDto>> GetStaffActionsAsync(GetAuditLogsInput input)
     {
         var (start, end) = GetPeriod(input);
+        using var deletedToo = CurrentUnitOfWork.DisableFilter(AbpDataFilters.SoftDelete);
         var query =
             from log in _logs.GetAll().AsNoTracking()
             join user in Staff(input) on log.UserId equals user.Id
             where log.TenantId == null && log.ExecutionTime >= start && log.ExecutionTime < end
-            select new { log, user.UserName };
+            select new { log, user.UserName, user.IsDeleted };
 
         var count = await query.CountAsync();
         var items = await query.OrderByDescending(l => l.log.ExecutionTime).ThenByDescending(l => l.log.Id).PageBy(input)
@@ -50,6 +52,7 @@ public class AuditLogAppService : NabdaAppServiceBase, IAuditLogAppService
                 Id = l.log.Id,
                 Time = l.log.ExecutionTime,
                 UserName = l.UserName,
+                IsUserDeleted = l.IsDeleted,
                 Service = l.log.ServiceName,
                 Method = l.log.MethodName,
                 IpAddress = l.log.ClientIpAddress,
@@ -68,11 +71,12 @@ public class AuditLogAppService : NabdaAppServiceBase, IAuditLogAppService
     public async Task<PagedResultDto<FileAccessDto>> GetFileAccessAsync(GetAuditLogsInput input)
     {
         var (start, end) = GetPeriod(input);
+        using var deletedToo = CurrentUnitOfWork.DisableFilter(AbpDataFilters.SoftDelete);
         var query =
             from log in _access.GetAll().AsNoTracking()
             join user in Staff(input) on log.UserId equals user.Id
             where log.TenantId == null && log.CreationTime >= start && log.CreationTime < end
-            select new { log, user.UserName };
+            select new { log, user.UserName, user.IsDeleted };
 
         var count = await query.CountAsync();
         var items = await query.OrderByDescending(l => l.log.Id).PageBy(input)
@@ -81,6 +85,7 @@ public class AuditLogAppService : NabdaAppServiceBase, IAuditLogAppService
                 Id = l.log.Id,
                 Time = l.log.CreationTime,
                 UserName = l.UserName,
+                IsUserDeleted = l.IsDeleted,
                 Action = l.log.Action,
                 EntityType = l.log.EntityType,
                 EntityId = l.log.EntityId
@@ -90,6 +95,7 @@ public class AuditLogAppService : NabdaAppServiceBase, IAuditLogAppService
         return new PagedResultDto<FileAccessDto>(count, items);
     }
 
+    /// <summary>Also those who have left: what they did stays.</summary>
     private IQueryable<User> Staff(GetAuditLogsInput input)
     {
         var name = input.UserName?.Trim();

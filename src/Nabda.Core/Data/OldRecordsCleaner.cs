@@ -80,6 +80,8 @@ public class OldRecordsCleaner : DomainService
         do
         {
             using var unitOfWork = UnitOfWorkManager.Begin(TransactionScopeOption.RequiresNew);
+            // The log of what users did has a tenant, and that of every clinic grows
+            using var allClinics = UnitOfWorkManager.Current.DisableFilter(AbpDataFilters.MayHaveTenant);
             count = await repository.GetAll().Where(isOld).OrderBy(r => r.Id).Take(BatchSize).ExecuteDeleteAsync();
             await unitOfWork.CompleteAsync();
         } while (count == BatchSize);

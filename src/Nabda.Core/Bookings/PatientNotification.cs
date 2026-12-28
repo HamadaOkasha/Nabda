@@ -9,6 +9,7 @@ using Nabda.Outbox;
 using Nabda.Patients;
 using Nabda.PublicPages;
 using Nabda.Scheduling;
+using Nabda.Timing;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -97,8 +98,16 @@ public class PatientNotification : IOutboxHandler, ITransientDependency
             return;
         }
 
-        if (payload.Message == PatientMessage.Reminder &&
-            (appointment.Status != AppointmentStatus.Confirmed || appointment.StartUtc <= Clock.Now))
+        // It can be sent long after it was written, when a fault has been repaired
+        var isTrue = payload.Message switch
+        {
+            PatientMessage.Received => appointment.Status == AppointmentStatus.Pending && !IsPast(appointment),
+            PatientMessage.Confirmed or PatientMessage.Reminder =>
+                appointment.Status == AppointmentStatus.Confirmed && !IsPast(appointment),
+            PatientMessage.Rescheduled => !IsPast(appointment),
+            _ => true
+        };
+        if (!isTrue)
         {
             return;
         }
@@ -124,6 +133,13 @@ public class PatientNotification : IOutboxHandler, ITransientDependency
             messageId,
             cancellationToken,
             appointment.TenantId);
+    }
+
+    private static bool IsPast(Appointment appointment)
+    {
+        return appointment.StartUtc != null
+            ? appointment.StartUtc <= Clock.Now
+            : appointment.LocalDate < EgyptTime.Today(Clock.Now);
     }
 
     private async Task<string> GetTimeAsync(Appointment appointment, CultureInfo language)

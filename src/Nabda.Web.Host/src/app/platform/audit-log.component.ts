@@ -14,6 +14,7 @@ interface Row {
     id: number;
     time: { toDate(): Date };
     userName: string;
+    isUserDeleted?: boolean;
     what: string;
     ipAddress?: string;
     failed?: boolean;

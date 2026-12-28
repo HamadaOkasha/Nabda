@@ -3,12 +3,14 @@ using Abp.Dependency;
 using Abp.Domain.Repositories;
 using Abp.Domain.Uow;
 using Abp.Localization;
+using Microsoft.EntityFrameworkCore;
 using Nabda.Authorization.Users;
 using Nabda.Notifications;
 using Nabda.Outbox;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Linq;
 using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
@@ -45,6 +47,8 @@ public class DoctorNotification : IOutboxHandler, ITransientDependency
 
     private readonly IRepository<Doctor> _doctors;
     private readonly IRepository<User, long> _users;
+    private readonly IRepository<DoctorDocument, long> _documents;
+    private readonly IRepository<DoctorApplication> _applications;
     private readonly NotificationManager _notifications;
     private readonly ILocalizationManager _localization;
     private readonly MessageTexts _texts;
@@ -57,6 +61,8 @@ public class DoctorNotification : IOutboxHandler, ITransientDependency
     public DoctorNotification(
         IRepository<Doctor> doctors,
         IRepository<User, long> users,
+        IRepository<DoctorDocument, long> documents,
+        IRepository<DoctorApplication> applications,
         NotificationManager notifications,
         ILocalizationManager localization,
         MessageTexts texts,
@@ -65,6 +71,8 @@ public class DoctorNotification : IOutboxHandler, ITransientDependency
     {
         _doctors = doctors;
         _users = users;
+        _documents = documents;
+        _applications = applications;
         _notifications = notifications;
         _localization = localization;
         _texts = texts;
@@ -94,7 +102,7 @@ public class DoctorNotification : IOutboxHandler, ITransientDependency
         }
 
         // The account can be gone by now.
-        if (user?.PhoneNumber == null)
+        if (user?.PhoneNumber == null || !await IsStillTrueAsync(payload))
         {
             return;
         }
@@ -124,6 +132,24 @@ public class DoctorNotification : IOutboxHandler, ITransientDependency
             messageId,
             cancellationToken,
             doctor.TenantId);
+    }
+
+    /// <summary>A rejection can be sent late, after the doctor has corrected what was wrong.</summary>
+    private async Task<bool> IsStillTrueAsync(Payload payload)
+    {
+        switch (payload.Message)
+        {
+            case DoctorMessage.DocumentRejected:
+                var latest = await _documents.GetAll().AsNoTracking()
+                    .Where(d => d.DoctorId == payload.DoctorId && d.Type == payload.DocumentType)
+                    .OrderByDescending(d => d.Id).FirstOrDefaultAsync();
+                return latest?.Status == DocumentStatus.Rejected;
+            case DoctorMessage.LicenseRejected:
+                return await _applications.CountAsync(a =>
+                    a.DoctorId == payload.DoctorId && a.Status == ApplicationStatus.LicenseRejected) > 0;
+            default:
+                return true;
+        }
     }
 
     private string GetText(string name, CultureInfo culture)

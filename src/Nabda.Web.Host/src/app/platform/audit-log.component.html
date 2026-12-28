@@ -50,6 +50,9 @@
                             <li class="row-line">
                                 <div>
                                     <strong dir="ltr">{{ row.userName }}</strong>
+                                    @if (row.isUserDeleted) {
+                                        <span class="badge badge-secondary mx-1">{{ 'AuditUserDeleted' | localize }}</span>
+                                    }
                                     @if (row.failed) {
                                         <span class="badge badge-warning mx-1">{{ 'AuditFailed' | localize }}</span>
                                     }

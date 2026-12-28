@@ -19,17 +19,18 @@ public class PlatformSettingsAppService : NabdaAppServiceBase, IPlatformSettings
 {
     private static readonly IReadOnlyList<(string Name, int Min, int Max)> Editable = new[]
     {
-        (AppSettingNames.BookingReminderHours, 1, 72),
+        // With less, a morning appointment is only reached at night, when no reminder is sent
+        (AppSettingNames.BookingReminderHours, 15, 72),
         (AppSettingNames.BookingMaxHoldsPerPhone, 1, 10),
         (AppSettingNames.BookingMaxUpcomingPerPhone, 1, 20),
         (AppSettingNames.BookingMaxPerDoctorAndDay, 1, 10),
-        (AppSettingNames.BookingNoShowsBeforeApproval, 1, 20),
-        (AppSettingNames.BookingNoShowDays, 7, 365),
+        (AppSettingNames.BookingNoShowsBeforeApproval, 1, 5),
+        (AppSettingNames.BookingNoShowDays, 30, 365),
         (AppSettingNames.OtpPerPhonePerHour, 1, 20),
         (AppSettingNames.OtpPerPhonePerDay, 1, 50),
-        (AppSettingNames.OtpPerIpPerHour, 5, 1000),
-        (AppSettingNames.OtpPlatformPerHour, 10, 100_000),
-        (AppSettingNames.OtpPlatformPerDay, 10, 1_000_000),
+        (AppSettingNames.OtpPerIpPerHour, 5, 200),
+        (AppSettingNames.OtpPlatformPerHour, 50, 3000),
+        (AppSettingNames.OtpPlatformPerDay, 200, 20_000),
         (AppSettingNames.PortalSessionHours, 1, 24),
         (AppSettingNames.PublicMinDoctorsToIndex, 1, 50)
     };

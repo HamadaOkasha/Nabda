@@ -1286,5 +1286,7 @@
     <text name="BreachAuthorityDue" value="Tell the centre by {0}" />
     <text name="BreachPeopleDue" value="Tell the people by {0}" />
     <text name="BreachClosed" value="Closed" />
+    <text name="DataRequestPersonNotFound" value="No patient has this name and mobile number. Ask how the name was written when they booked." />
+    <text name="AuditUserDeleted" value="Account deleted" />
   </texts>
 </localizationDictionary>

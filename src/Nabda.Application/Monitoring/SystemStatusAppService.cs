@@ -48,6 +48,7 @@ public class SystemStatusAppService : NabdaAppServiceBase, ISystemStatusAppServi
             WaitingWork = await waiting.CountAsync(),
             WaitingSince = await waiting.MinAsync(m => (DateTime?)m.NextAttemptAt),
             FailedWork = await _work.CountAsync(m => m.FailedAt >= week),
+            RetryableWork = await _work.CountAsync(m => m.FailedAt >= now - RetriedFor),
             Channels = channels.GroupBy(c => c.Channel).OrderBy(g => g.Key).Select(g => new ChannelStatusDto
             {
                 Channel = g.Key,

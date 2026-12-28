@@ -25,6 +25,7 @@ public class MessageTextInput
     public string Name { get; set; }
 
     [Required]
+    [StringLength(2)]
     [RegularExpression("^(ar|en)$")]
     public string Language { get; set; }
 }

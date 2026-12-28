@@ -21,6 +21,9 @@ public class SystemStatusDto
     /// <summary>Tried as often as allowed in the last 7 days, and given up.</summary>
     public int FailedWork { get; set; }
 
+    /// <summary>Those that failed in the last day, which can be tried again.</summary>
+    public int RetryableWork { get; set; }
+
     /// <summary>Of the last 24 hours.</summary>
     public List<ChannelStatusDto> Channels { get; set; }
 }

@@ -62,6 +62,49 @@ public class PatientAccount_Tests : OpenClinicSqlTestBase
 
         await requests.CloseAsync(asked.Id, "Done", user.Id);
         (await ReadAsync()).Count(c => c.Name == "Mona Ali" && !c.Withdrawn).ShouldBe(1);
+
+        // Asked twice while the first request is open: also what they agreed to in between
+        await requests.CreateAsync(PersonalDataRequestKind.WithdrawConsent, "Mona Ali", phone, null, user.Id);
+        using (ActFor(clinic))
+        {
+            await BookAsync(clinic, 10, phone, "Mona Ali");
+        }
+
+        await requests.CreateAsync(PersonalDataRequestKind.WithdrawConsent, "Mona Ali", phone, null, user.Id);
+        (await ReadAsync()).Where(c => c.Name == "Mona Ali").ShouldAllBe(c => c.Withdrawn);
+    }
+
+    [Fact]
+    public async Task A_Request_By_Phone_Should_Be_For_One_Person_Of_The_Family()
+    {
+        var clinic = await CreateOpenClinicAsync();
+        var phone = NewPhone();
+        using (ActFor(clinic))
+        {
+            await BookAsync(clinic, 11, phone, "Mona Ali");
+            await BookAsync(clinic, 12, phone, "Omar Ali");
+        }
+
+        var requests = Resolve<PersonalDataRequestManager>();
+        async Task<long> AskAsync(string name, PersonalDataRequestKind kind) =>
+            (await requests.CreateAsync(kind, name, phone, null, null)).Id;
+        var copy = await AskAsync("Mona Ali", PersonalDataRequestKind.Copy);
+        (await AskAsync("mona  ali", PersonalDataRequestKind.Copy)).ShouldBe(copy);
+        (await AskAsync("Omar Ali", PersonalDataRequestKind.Copy)).ShouldNotBe(copy);
+        await Should.ThrowAsync<UserFriendlyException>(() => AskAsync("Nobody Ali", PersonalDataRequestKind.WithdrawConsent));
+
+        // Pressed at the same time
+        var same = await Task.WhenAll(Enumerable.Range(0, 5).Select(_ => Task.Run(
+            () => AskAsync("Mona Ali", PersonalDataRequestKind.WithdrawConsent))));
+        same.Distinct().ShouldHaveSingleItem();
+
+        await requests.CloseAsync(same[0], "Done", 1);
+        var withdrawn = await InClinicAsync(clinic, c => (
+            from consent in c.PatientConsents
+            join patient in c.Patients on consent.PatientId equals patient.Id
+            where patient.Phone == phone && consent.WithdrawnAt != null
+            select patient.FullName).Distinct().ToListAsync());
+        withdrawn.ShouldBe(new[] { "Mona Ali" });
     }
 
     [Fact]

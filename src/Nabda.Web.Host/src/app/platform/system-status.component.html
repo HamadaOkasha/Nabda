@@ -27,7 +27,7 @@
                         <strong>{{ status.failedWork }}</strong>
                     </div>
                 </div>
-                @if (status.failedWork) {
+                @if (status.retryableWork) {
                     <p>
                         <button type="button" class="btn btn-default" [disabled]="busy()" (click)="retry()">
                             {{ 'RetryFailedWork' | localize }}

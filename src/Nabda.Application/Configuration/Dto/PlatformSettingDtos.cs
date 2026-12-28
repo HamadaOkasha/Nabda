@@ -7,6 +7,7 @@ namespace Nabda.Configuration.Dto;
 public class PlatformSettingDto
 {
     [Required]
+    [StringLength(128)]
     public string Name { get; set; }
 
     public int Value { get; set; }

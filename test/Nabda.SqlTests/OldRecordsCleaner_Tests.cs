@@ -1,5 +1,6 @@
 using Abp.Auditing;
 using Abp.Domain.Repositories;
+using Abp.Domain.Uow;
 using Nabda.Authorization.Login;
 using Nabda.Bookings;
 using Nabda.Data;
@@ -60,6 +61,9 @@ public class OldRecordsCleaner_Tests : DoctorSqlTestBase
             {
                 await Resolve<IRepository<AuditLog, long>>().InsertAsync(
                     new AuditLog { ExecutionTime = time, ServiceName = scope, MethodName = "Test" });
+                // Of a clinic
+                await Resolve<IRepository<AuditLog, long>>().InsertAsync(
+                    new AuditLog { ExecutionTime = time, ServiceName = scope, MethodName = "Test", TenantId = 1 });
                 await Resolve<IRepository<NotificationLog, long>>().InsertAsync(new NotificationLog
                 {
                     CreationTime = time, AttemptedAt = time, Channel = NotificationChannel.Sms, Provider = "Fake", MaskedPhone = scope
@@ -77,7 +81,12 @@ public class OldRecordsCleaner_Tests : DoctorSqlTestBase
                 .Single().ExpiresAt.ShouldBeGreaterThan(now);
             (await Resolve<IRepository<RefreshToken, long>>().GetAllListAsync(t => t.FamilyId == family)).Count.ShouldBe(1);
             (await Resolve<IRepository<PageReport, long>>().GetAllListAsync(r => r.DoctorId == doctorId)).Count.ShouldBe(2);
-            (await Resolve<IRepository<AuditLog, long>>().GetAllListAsync(l => l.ServiceName == scope)).Count.ShouldBe(1);
+            using (Resolve<IUnitOfWorkManager>().Current.DisableFilter(AbpDataFilters.MayHaveTenant))
+            {
+                (await Resolve<IRepository<AuditLog, long>>().GetAllListAsync(l => l.ServiceName == scope))
+                    .Select(l => l.TenantId).ShouldBe(new int?[] { null, 1 }, ignoreOrder: true);
+            }
+
             (await Resolve<IRepository<NotificationLog, long>>().GetAllListAsync(l => l.MaskedPhone == scope)).Count.ShouldBe(1);
         });
     }

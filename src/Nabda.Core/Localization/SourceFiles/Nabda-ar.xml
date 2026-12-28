@@ -1286,5 +1286,7 @@
     <text name="BreachAuthorityDue" value="أبلغ المركز حتى {0}" />
     <text name="BreachPeopleDue" value="أبلغ أصحاب البيانات حتى {0}" />
     <text name="BreachClosed" value="مغلق" />
+    <text name="DataRequestPersonNotFound" value="لا يوجد مريض بهذا الاسم ورقم الموبايل. اسأل كيف كُتب الاسم عند الحجز." />
+    <text name="AuditUserDeleted" value="حساب محذوف" />
   </texts>
 </localizationDictionary>

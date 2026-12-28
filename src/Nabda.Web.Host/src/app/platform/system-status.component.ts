@@ -36,7 +36,7 @@ export class SystemStatusComponent extends LoadedPage<SystemStatusDto> {
     }
 
     retry(): void {
-        this.ask('RetryFailedQuestion', `${this.data().failedWork}`, () => this.run(this.service.retryFailed()));
+        this.ask('RetryFailedQuestion', `${this.data().retryableWork}`, () => this.run(this.service.retryFailed()));
     }
 
     protected load(): Observable<SystemStatusDto> {

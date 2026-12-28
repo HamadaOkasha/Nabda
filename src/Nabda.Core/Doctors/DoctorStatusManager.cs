@@ -162,6 +162,18 @@ public class DoctorStatusManager : DomainService
         doctor.AccountStatus = status;
     }
 
+    /// <summary>Takes the page away from visitors, or brings it back. A reason is required to hide.</summary>
+    public void ChangeVisibility(Doctor doctor, bool isHidden, string reason = null)
+    {
+        if (isHidden == (doctor.HiddenAt != null))
+        {
+            throw new UserFriendlyException(L("DoctorAccountStatusChangeNotAllowed"));
+        }
+
+        doctor.HiddenReason = CheckReason(reason, isHidden);
+        doctor.HiddenAt = isHidden ? Clock.Now : null;
+    }
+
     private string CheckReason(string reason, bool required)
     {
         reason = string.IsNullOrWhiteSpace(reason) ? null : reason.Trim();

@@ -27,7 +27,9 @@ public enum DoctorMessage : byte
     DocumentExpired = 8,
     ClinicReady = 9,
     DoctorApproved = 10,
-    SubscriptionRenewed = 11
+    SubscriptionRenewed = 11,
+    SubscriptionEnding = 12,
+    SubscriptionEnded = 13
 }
 
 /// <summary>

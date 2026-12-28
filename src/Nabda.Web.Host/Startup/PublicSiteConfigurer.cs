@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
@@ -44,7 +45,14 @@ namespace Nabda.Web.Host.Startup
         {
             // Canonical links come from this setting, never from the request's Host header, which the visitor chooses
             services.AddSingleton(new PublicSiteAddress(configuration.GetRequired("App:ServerRootAddress")));
-            services.AddDataProtection();
+            var protection = services.AddDataProtection().SetApplicationName("Nabda");
+            // Without a folder that outlives the process, patients lose a booking they have not confirmed at each restart
+            var keysPath = configuration["DataProtection:KeysPath"];
+            if (!string.IsNullOrWhiteSpace(keysPath))
+            {
+                protection.PersistKeysToFileSystem(new DirectoryInfo(keysPath));
+            }
+
             services.AddSingleton<GuestCookies>();
             services.AddRazorPages(options => AddLanguageRoutes(options.Conventions));
 

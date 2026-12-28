@@ -56,6 +56,8 @@ public class PlatformData_Tests : NabdaTestBase
         (typeof(DoctorReviewAppService), "Needs Platform.Doctors.ReviewLicense"),
         (typeof(DoctorProfileChangeManager), "A doctor's own request, found from the signed-in account"),
         (typeof(DocumentExpiryManager), "Reminds of expiring documents, for the worker only"),
+        (typeof(SubscriptionReminderManager), "Reminds of subscriptions that end, for the worker only"),
+        (typeof(OldRecordsCleaner), "Deletes expired requests, tickets and sessions, for the worker only"),
         (typeof(DoctorNotification), "Reads the phone number of the doctor a message is for"),
         (typeof(DoctorStatusManager), "The only way to change a status"),
         (typeof(DoctorDocumentFileAccessPolicy), "Checks who may read a doctor's document"),

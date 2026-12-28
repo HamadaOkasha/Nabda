@@ -43,6 +43,7 @@ public class SourceCode_Tests
         ("Nabda.EntityFrameworkCore/EntityFrameworkCore/Repositories/OutboxMessageRepository.cs", "raw SQL", "Claiming outbox messages, platform data, needs lock hints"),
         ("Nabda.EntityFrameworkCore/EntityFrameworkCore/Repositories/OutboxMessageRepository.cs", "ExecuteUpdate", "An outbox message, platform data, is saved only while its claim still holds"),
         ("Nabda.EntityFrameworkCore/EntityFrameworkCore/Repositories/OtpCodeRepository.cs", "ExecuteUpdate", "One-time codes, platform data, are counted, verified and consumed in one statement each, against races"),
+        ("Nabda.Core/Data/OldRecordsCleaner.cs", "ExecuteDelete", "Deletes expired requests, tickets and sessions, platform data that nothing can use any more"),
         ("Nabda.EntityFrameworkCore/Locking/SqlServerAppLock.cs", "raw SQL", "Calls sp_getapplock, which reads no table"),
         ("Nabda.Core/Branches/BranchGeoUnitUsage.cs", "DisableFilter", "Platform staff delete geography; returns only whether any branch uses it"),
         ("Nabda.Core/Branches/PublishedBranchCheck.cs", "DisableFilter", "A review by platform staff asks whether a doctor has a published branch; returns only yes or no"),

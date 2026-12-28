@@ -153,7 +153,8 @@ These come from the plan for phases 8 and 9. None is needed for the trial.
 | What does a visitor see when documents expired or booking is paused? | "Online booking is not available now", without the reason |
 | Does the page say that a doctor is not subscribed? | Yes, with the sentence of the specification. It may put doctors off, so ask the trial doctors |
 | How large may a photo be? | 1 MB after the portal has made it smaller. Location and other hidden data are removed |
-| Can visitors report a page, and can staff hide one? | Not yet. Until then, staff can suspend the doctor |
+| Can visitors report a page, and can staff hide one? | Staff can hide a page, with a reason. Visitors cannot report one yet |
+| When does a doctor hear that the paid time ends? | 7 days before, 2 days before, and when it has ended |
 
 ## 15. Booking without an account
 
@@ -170,7 +171,7 @@ These come from the plan for phases 8 and 9. None is needed for the trial.
 | Is there a check against robots? | Not on these pages, which work without JavaScript. The limits on codes for each phone and address protect them |
 | What is the approved consent text? | **Needed before launch.** The text now is temporary and says so |
 
-For deployment: the ASP.NET Core data protection keys must be stored where they survive a restart and are shared by all servers. Otherwise patients lose a booking that they have not confirmed yet.
+For deployment: set `DataProtection__KeysPath` to a folder that survives a restart and is shared by all servers. Otherwise patients lose a booking that they have not confirmed yet.
 
 ## 16. Reception and the daily queue
 

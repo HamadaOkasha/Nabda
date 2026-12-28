@@ -781,7 +781,7 @@
     <text name="Suspend" value="Suspend" />
     <text name="Reactivate" value="Reactivate" />
     <text name="SuspendDoctor" value="Suspend {0}" />
-    <text name="SuspendHint" value="New bookings stop at once. The clinic can still sign in and read its data, and will read this reason." />
+    <text name="SuspendHint" value="New bookings stop at once. The clinic can still sign in and read its data. Only platform staff see the reason." />
     <text name="ReactivateQuestion" value="Reactivate the account of {0}?" />
     <text name="NoClinics" value="No clinics were found." />
     <text name="OpenClinicHint" value="The clinic is made at once. The paid time starts later, with the final approval." />
@@ -827,5 +827,12 @@
     <text name="ValidationMoney" value="Use two decimals at most" />
     <text name="ApplicationNotSent" value="The application was not sent, because something is missing. The page now shows what is needed." />
     <text name="StartAgain" value="Start again with the phone number" />
+    <text name="DoctorMessage_SubscriptionEnding" value="Nabda: your subscription is valid until {0}. Renew it, so that bookings do not stop." />
+    <text name="DoctorMessage_SubscriptionEnded" value="Nabda: your subscription ended on {0} and new bookings have stopped. Renew it to open them again." />
+    <text name="PageHidden" value="Page hidden" />
+    <text name="HidePage" value="Hide the page" />
+    <text name="ShowPage" value="Show the page" />
+    <text name="HidePageOf" value="Hide the page of {0}" />
+    <text name="HidePageHint" value="Visitors no longer find the page, and online booking stops. The clinic goes on booking by itself. Only platform staff see the reason." />
   </texts>
 </localizationDictionary>

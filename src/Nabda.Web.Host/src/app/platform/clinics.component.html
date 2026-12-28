@@ -43,6 +43,9 @@
                                         @if (clinic.accountStatus !== AccountStatus.Active) {
                                             <span class="badge badge-danger">{{ 'Suspended' | localize }}</span>
                                         }
+                                        @if (clinic.isHidden) {
+                                            <span class="badge badge-secondary">{{ 'PageHidden' | localize }}</span>
+                                        }
                                         @if (clinic.verificationStatus === VerificationStatus.RequiresUpdate) {
                                             <span class="badge badge-warning">
                                                 {{ 'DocumentsNeedUpdate' | localize }}
@@ -57,6 +60,9 @@
                                     </p>
                                     @if (clinic.accountStatus !== AccountStatus.Active && clinic.accountStatusReason) {
                                         <p class="text-danger">{{ clinic.accountStatusReason }}</p>
+                                    }
+                                    @if (clinic.isHidden) {
+                                        <p class="text-muted">{{ clinic.hiddenReason }}</p>
                                     }
                                 </div>
                                 <div class="page-actions">
@@ -86,6 +92,14 @@
                                             [routerLink]="['/app/platform/reviews', clinic.applicationId]">
                                             {{ 'DetailsAndDocuments' | localize }}
                                         </a>
+                                    }
+                                    @if (canHide) {
+                                        <button
+                                            type="button"
+                                            class="btn btn-default"
+                                            (click)="clinic.isHidden ? show(clinic) : hide(clinic)">
+                                            {{ (clinic.isHidden ? 'ShowPage' : 'HidePage') | localize }}
+                                        </button>
                                     }
                                     @if (canSuspend) {
                                         @if (clinic.accountStatus === AccountStatus.Active) {

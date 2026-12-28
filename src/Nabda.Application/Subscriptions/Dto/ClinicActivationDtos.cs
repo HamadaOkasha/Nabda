@@ -45,6 +45,11 @@ public class ClinicDto
     /// <summary>Why the account was suspended.</summary>
     public string AccountStatusReason { get; set; }
 
+    /// <summary>Visitors do not see the page.</summary>
+    public bool IsHidden { get; set; }
+
+    public string HiddenReason { get; set; }
+
     public VerificationStatus VerificationStatus { get; set; }
 
     public DoctorTitle? RequestedTitle { get; set; }

@@ -12,8 +12,8 @@
                 @if (endsSoon(s) || s.stage === ClinicStage.Expired) {
                     <p class="alert alert-warning" role="alert">{{ 'RenewHint' | localize }}</p>
                 }
-                <div class="card setup-form">
-                    <dl class="card-body facts">
+                <div class="card">
+                    <dl class="card-body facts facts-grid">
                         <div>
                             <dt>{{ 'Plan' | localize }}</dt>
                             <dd>{{ isArabic ? s.planNameAr : s.planNameEn || s.planNameAr }}</dd>
@@ -47,9 +47,7 @@
                     </dl>
                 </div>
                 @if (isDoctor) {
-                    <div class="setup-form">
-                        <app-pay-subscription></app-pay-subscription>
-                    </div>
+                    <app-pay-subscription></app-pay-subscription>
                 }
             }
         </div>

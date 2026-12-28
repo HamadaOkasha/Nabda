@@ -47,7 +47,7 @@
             }
             @if (queue() && !sessions().length) {
                 <div class="card">
-                    <p class="card-body text-center text-muted mb-0">{{ 'NoSessionsToday' | localize }}</p>
+                    <p class="card-body empty-state mb-0">{{ 'NoSessionsToday' | localize }}</p>
                 </div>
             }
 
@@ -129,7 +129,7 @@
 
                         <h3>{{ 'QueueWaiting' | localize }} ({{ view.waiting.length }})</h3>
                         @if (!view.waiting.length) {
-                            <p class="text-muted">{{ 'NobodyWaiting' | localize }}</p>
+                            <p class="text-center text-muted">{{ 'NobodyWaiting' | localize }}</p>
                         }
                         <ol class="queue-list">
                             @for (item of view.waiting; track item.appointmentId) {

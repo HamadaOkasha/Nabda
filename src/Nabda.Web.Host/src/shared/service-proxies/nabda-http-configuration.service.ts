@@ -5,8 +5,8 @@ import { AppConsts } from '@shared/AppConsts';
 import { serverErrors, ServerValidationError } from '@shared/forms/server-errors';
 
 /**
- * Shows validation errors under their fields, and adds a message for 429,
- * which the rate limiter returns without an ABP response body.
+ * Shows validation errors under their fields, says what ABP has only in English in the user's language, and adds
+ * messages for answers without an ABP body: 429 from the rate limiter, and 5xx when the API is not running.
  */
 @Injectable()
 export class NabdaHttpConfigurationService extends AbpHttpConfigurationService {
@@ -29,7 +29,7 @@ export class NabdaHttpConfigurationService extends AbpHttpConfigurationService {
     showError(error: any): any {
         const errors: ServerValidationError[] = error.validationErrors;
         if (!errors?.length || !serverErrors.active) {
-            return super.showError(error);
+            return super.showError(this.translate(error));
         }
 
         const rest = serverErrors.active.showServerErrors(errors);
@@ -45,12 +45,17 @@ export class NabdaHttpConfigurationService extends AbpHttpConfigurationService {
     }
 
     handleNonAbpErrorResponse(response: HttpResponse<any>): void {
+        const source = AppConsts.localization.defaultLocalizationSourceName;
+        // The API sends an ABP body with its own errors, so this is a proxy that could not reach it
+        if (response.status >= 500) {
+            abp.message.error(abp.localization.localize('ServerNotAnswering', source));
+            return;
+        }
         if (response.status !== 429) {
             super.handleNonAbpErrorResponse(response);
             return;
         }
 
-        const source = AppConsts.localization.defaultLocalizationSourceName;
         const seconds = Number(response.headers.get('Retry-After'));
         const message =
             seconds > 0
@@ -58,5 +63,23 @@ export class NabdaHttpConfigurationService extends AbpHttpConfigurationService {
                 : abp.localization.localize('TooManyRequests', source);
 
         abp.message.error(message);
+    }
+
+    /** ABP writes its own messages in English. Read here, as the texts are not loaded yet when this service is made. */
+    private translate(error: any): any {
+        const text = (key: string) => abp.localization.abpWeb(key);
+        switch (error) {
+            case this.defaultError401:
+                return { message: text('DefaultError401'), details: text('DefaultErrorDetail401') };
+            case this.defaultError403:
+                return { message: text('DefaultError403'), details: text('DefaultErrorDetail403') };
+            case this.defaultError404:
+                return { message: text('DefaultError404'), details: text('DefaultErrorDetail404') };
+            case this.defaultError:
+                // Its details only say that there are none
+                return { message: text('DefaultError') };
+            default:
+                return error.message ? error : { ...error, message: text('DefaultError') };
+        }
     }
 }

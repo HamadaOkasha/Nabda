@@ -7,7 +7,7 @@
             @let last = options.lastRequest;
             @if (last?.status === PaymentRequestStatus.Pending) {
                 <p class="alert alert-info">{{ 'PaymentBeingChecked' | localize }}</p>
-                <dl class="facts">
+                <dl class="facts facts-grid">
                     <div>
                         <dt>{{ 'Plan' | localize }}</dt>
                         <dd>{{ isArabic ? last.planNameAr : last.planNameEn }}</dd>

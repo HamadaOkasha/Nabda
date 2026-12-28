@@ -12,7 +12,7 @@
         <div class="container-fluid">
             <app-page-state [loaded]="!!data()" [failed]="failed()" (retry)="reload()"></app-page-state>
             @if (data() && !data().services.length) {
-                <p class="card card-body">{{ 'NoServices' | localize }}</p>
+                <p class="card card-body empty-state">{{ 'NoServices' | localize }}</p>
             }
             <div class="setup-cards" [attr.inert]="busy() ? '' : null">
                 @for (service of data()?.services; track service.id) {

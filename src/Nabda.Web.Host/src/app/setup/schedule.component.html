@@ -32,7 +32,7 @@
                 @if (!data().branches.length) {
                     <p class="alert alert-warning">{{ 'AddBranchFirst' | localize }}</p>
                 } @else if (!days().length) {
-                    <p class="card card-body">{{ 'NoSessions' | localize }}</p>
+                    <p class="card card-body empty-state">{{ 'NoSessions' | localize }}</p>
                 }
                 <div class="setup-cards">
                     @for (day of days(); track day.name) {
@@ -104,7 +104,7 @@
                         </button>
                     </div>
                     @if (!data().exceptions.length) {
-                        <p class="card-body mb-0">{{ 'NoExceptions' | localize }}</p>
+                        <p class="card-body empty-state mb-0">{{ 'NoExceptions' | localize }}</p>
                     }
                     <ul class="setup-list">
                         @for (exception of data().exceptions; track exception.id) {

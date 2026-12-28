@@ -19,3 +19,18 @@ export function rememberLanguage(language: string): void {
         abp.appPath
     );
 }
+
+const CHOSEN_BEFORE_SIGN_IN = 'nabda.chosenLanguage';
+
+/** Keeps a choice made on the sign-in pages of this tab, to save it for the user who signs in there. */
+export function chooseBeforeSignIn(language: string): void {
+    rememberLanguage(language);
+    sessionStorage.setItem(CHOSEN_BEFORE_SIGN_IN, language);
+}
+
+/** The choice made before signing in, once. */
+export function takeChoiceBeforeSignIn(): string | null {
+    const language = sessionStorage.getItem(CHOSEN_BEFORE_SIGN_IN);
+    sessionStorage.removeItem(CHOSEN_BEFORE_SIGN_IN);
+    return language;
+}

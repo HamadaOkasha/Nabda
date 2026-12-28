@@ -4,10 +4,11 @@ import { HttpClient } from '@angular/common/http';
 import * as moment from 'moment-timezone';
 import { filter as _filter, merge as _merge } from 'lodash-es';
 import { AppConsts } from '@shared/AppConsts';
-import { applyLanguageDirection, rememberLanguage } from '@shared/helpers/LanguageDirection';
+import { applyLanguageDirection, rememberLanguage, takeChoiceBeforeSignIn } from '@shared/helpers/LanguageDirection';
 import { AppSessionService } from '@shared/session/app-session.service';
 import { environment } from './environments/environment';
 import { AuthSessionService } from '@shared/auth/auth-session.service';
+import { ChangeUserLanguageDto, ProfileServiceProxy } from '@shared/service-proxies/service-proxies';
 
 @Injectable({
     providedIn: 'root',
@@ -56,7 +57,9 @@ export class AppInitializer {
                             .catch(fail);
                     });
 
-                this.getApplicationConfig(appBaseUrl, fail, () => this.restoreSession(fail, loadUser));
+                this.getApplicationConfig(appBaseUrl, fail, () =>
+                    this.restoreSession(fail, () => this.saveLanguageChoice(loadUser))
+                );
             });
         };
     }
@@ -141,6 +144,20 @@ export class AppInitializer {
         const session = this._injector.get(AuthSessionService);
         abp.auth.getToken = () => session.accessToken;
         session.refresh().then(callback, fail);
+    }
+
+    /** A language chosen on the sign-in pages becomes the user's own. Without an answer the saved one stays. */
+    private saveLanguageChoice(callback: () => void): void {
+        const languageName = abp.auth.getToken() && takeChoiceBeforeSignIn();
+        if (!languageName) {
+            callback();
+            return;
+        }
+
+        this._injector
+            .get(ProfileServiceProxy)
+            .changeLanguage(new ChangeUserLanguageDto({ languageName }))
+            .subscribe({ next: callback, error: callback });
     }
 
     private getUserConfiguration(fail: (error: unknown) => void, callback: () => void): void {

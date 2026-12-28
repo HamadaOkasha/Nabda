@@ -287,7 +287,7 @@
     <text name="PublicLanguageName" value="العربية" />
     <text name="PublicSkipToContent" value="انتقل إلى المحتوى" />
     <text name="PublicHomeTitle" value="مواعيد الأطباء" />
-    <text name="PublicHomeSentence" value="نبضة خدمة قيد الإنشاء لمساعدة المرضى على حجز مواعيدهم مع الطبيب ومساعدة الطبيب على تنظيمها." />
+    <text name="PublicHomeSentence" value="ابحث عن طبيب بالاسم أو التخصص أو المكان، واعرف مواعيده وأسعاره، واحجز موعدك عبر الإنترنت مجانًا." />
     <text name="PublicHomeLink" value="العودة إلى الصفحة الرئيسية" />
     <text name="PublicNotFoundTitle" value="الصفحة غير موجودة" />
     <text name="PublicNotFoundText" value="لا توجد صفحة بهذا العنوان." />
@@ -685,7 +685,7 @@
     <text name="ApplicationHint_Draft" value="أكمل البيانات الناقصة ثم أرسل الطلب." />
     <text name="ApplicationHint_LicenseReview" value="يمكنك تعديل بياناتك بعد انتهاء المراجعة، وسنرسل لك رسالة." />
     <text name="ApplicationHint_LicenseRejected" value="صحح المكتوب بالأسفل ثم أرسل الطلب مرة أخرى." />
-    <text name="ApplicationHint_Published" value="يمكن للمرضى رؤية صفحتك. لفتح الحجوزات، تواصل مع نبضة لدفع الاشتراك." />
+    <text name="ApplicationHint_Published" value="يستطيع المرضى رؤية صفحتك. لفتح الحجوزات ادفع اشتراكًا." />
     <text name="ApplicationHint_PaymentUnderReview" value="سنرسل لك رسالة عند تأكيدها." />
     <text name="ApplicationHint_Provisioning" value="يستغرق ذلك دقائق قليلة، وسنرسل لك رسالة." />
     <text name="ApplicationHint_Completed" value="حافظ على تحديث بياناتك ومستنداتك." />
@@ -900,7 +900,7 @@
     <text name="OpenReceipt" value="فتح الإيصال" />
     <text name="LowerPlansLater" value="يمكنك اختيار باقة أقل بدءًا من {0}." />
     <text name="LowerPlanHint" value="هذه الباقة أقل من باقتك. عند تأكيد الدفع تتوقف الفروع وحسابات الاستقبال الزائدة عن حدودها، ولا يُحذف شيء." />
-    <text name="HigherPlanHint" value="تبدأ الباقة الجديدة فور تأكيد الدفع، وتشمل الأيام التي دفعت مقابلها من قبل." />
+    <text name="HigherPlanHint" value="تبدأ الباقة الجديدة فور تأكيد الدفع. يشمل المبلغ فرق السعر عن المدة التي دفعت مقابلها من قبل." />
     <text name="PaymentRequests" value="المدفوعات" />
     <text name="NoPaymentRequests" value="لا توجد مدفوعات هنا." />
     <text name="PaymentRequestStatus_Pending" value="في الانتظار" />
@@ -925,5 +925,23 @@
     <text name="NoPaymentInstructions" value="لا يستطيع الأطباء إرسال الإيصالات بعد، لأن تعليمات الدفع غير مكتوبة." />
     <text name="InstructionsAr" value="بالعربية" />
     <text name="InstructionsEn" value="بالإنجليزية" />
+    <text name="PublicAboutWhat" value="نبضة خدمة مواعيد للأطباء والمرضى في مصر. يبحث المريض عن الطبيب ويرى مواعيد العمل والأسعار ويحجز عبر الإنترنت، وتنظم بها العيادة مواعيدها وقائمة الانتظار." />
+    <text name="PublicAboutPatients" value="للمرضى" />
+    <text name="PublicAboutFree" value="البحث والحجز مجانيان ولا يحتاجان إلى حساب. تدفع سعر الكشف في العيادة." />
+    <text name="PublicAboutReviewed" value="نراجع ترخيص مزاولة المهنة لكل طبيب قبل نشر صفحته." />
+    <text name="PublicAboutNotMedical" value="نبضة لا تقدم استشارات طبية. في حالات الطوارئ اتصل بالإسعاف على 123." />
+    <text name="PublicForDoctors" value="للأطباء" />
+    <text name="PublicForDoctorsText" value="احصل على صفحة خاصة بك برابط ورمز QR، واستقبل الحجوزات عبر الإنترنت، وأدر الاستقبال وقائمة الانتظار والتذكيرات من مكان واحد." />
+    <text name="PublicRegisterDoctor" value="سجّل كطبيب" />
+    <text name="PublicContact" value="تواصل معنا" />
+    <text name="PublicContactAppointment" value="للاستفسار عن موعد اتصل بالعيادة، ورقمها في صفحة الطبيب. ويمكنك تعديل الحجز أو إلغاؤه بنفسك باستخدام رقمه." />
+    <text name="PublicContactReport" value="إذا كانت في صفحة طبيب بيانات خاطئة فاستخدم رابط الإبلاغ في نهاية الصفحة." />
+    <text name="PublicContactNabda" value="لأي أمر آخر تواصل مع نبضة:" />
+    <text name="PublicContactPhone" value="الهاتف" />
+    <text name="PublicContactWhatsApp" value="واتساب" />
+    <text name="PublicContactEmail" value="البريد الإلكتروني" />
+    <text name="PublicPrivacy" value="سياسة الخصوصية" />
+    <text name="PublicPrivacyDescription" value="ما تحفظه نبضة عند الحجز، ومن يمكنه الاطلاع عليه، وما يمكنك طلبه." />
+    <text name="PublicAboutNabda" value="عن نبضة" />
   </texts>
 </localizationDictionary>

@@ -287,7 +287,7 @@
     <text name="PublicLanguageName" value="English" />
     <text name="PublicSkipToContent" value="Skip to content" />
     <text name="PublicHomeTitle" value="Doctor appointments" />
-    <text name="PublicHomeSentence" value="Nabda is being built to help patients book appointments with doctors and help doctors manage them." />
+    <text name="PublicHomeSentence" value="Find a doctor by name, specialty or place, see their hours and prices, and book your appointment online for free." />
     <text name="PublicHomeLink" value="Go to the home page" />
     <text name="PublicNotFoundTitle" value="Page not found" />
     <text name="PublicNotFoundText" value="There is no page at this address." />
@@ -900,7 +900,7 @@
     <text name="OpenReceipt" value="Open the receipt" />
     <text name="LowerPlansLater" value="You can choose a lower plan from {0}." />
     <text name="LowerPlanHint" value="This plan allows less than yours. Branches and receptionists above its limits stop working when the payment is confirmed. Nothing is deleted." />
-    <text name="HigherPlanHint" value="The new plan starts as soon as the payment is confirmed, also for the days you already paid for." />
+    <text name="HigherPlanHint" value="The new plan starts as soon as the payment is confirmed. The amount includes the price difference for the time you already paid for." />
     <text name="PaymentRequests" value="Payments" />
     <text name="NoPaymentRequests" value="There are no payments here." />
     <text name="PaymentRequestStatus_Pending" value="Waiting" />
@@ -925,5 +925,23 @@
     <text name="NoPaymentInstructions" value="Doctors cannot send receipts yet, because there are no payment instructions." />
     <text name="InstructionsAr" value="In Arabic" />
     <text name="InstructionsEn" value="In English" />
+    <text name="PublicAboutWhat" value="Nabda is an appointment service for doctors and patients in Egypt. Patients find a doctor, see the working hours and prices, and book online. Clinics organise their appointments and the waiting queue with it." />
+    <text name="PublicAboutPatients" value="For patients" />
+    <text name="PublicAboutFree" value="Searching and booking are free, and you do not need an account. You pay the doctor&#x27;s fee at the clinic." />
+    <text name="PublicAboutReviewed" value="We review the practice licence of each doctor before their page is published." />
+    <text name="PublicAboutNotMedical" value="Nabda does not give medical advice. In an emergency call the ambulance on 123." />
+    <text name="PublicForDoctors" value="For doctors" />
+    <text name="PublicForDoctorsText" value="Get your own page with a link and a QR code, take bookings online, and run the reception, the queue and the reminders from one place." />
+    <text name="PublicRegisterDoctor" value="Register as a doctor" />
+    <text name="PublicContact" value="Contact us" />
+    <text name="PublicContactAppointment" value="To ask about an appointment, call the clinic. Its number is on the doctor&#x27;s page. You can change or cancel a booking yourself with its number." />
+    <text name="PublicContactReport" value="If a doctor&#x27;s page has wrong details, use the report link at the end of that page." />
+    <text name="PublicContactNabda" value="For anything else, contact Nabda:" />
+    <text name="PublicContactPhone" value="Phone" />
+    <text name="PublicContactWhatsApp" value="WhatsApp" />
+    <text name="PublicContactEmail" value="Email" />
+    <text name="PublicPrivacy" value="Privacy policy" />
+    <text name="PublicPrivacyDescription" value="What Nabda stores when you book, who can see it, and what you can ask for." />
+    <text name="PublicAboutNabda" value="About Nabda" />
   </texts>
 </localizationDictionary>

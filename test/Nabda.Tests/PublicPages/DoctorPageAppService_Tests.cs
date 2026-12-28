@@ -22,7 +22,7 @@ public class DoctorPageAppService_Tests : ClinicSetupTestBase
     public DoctorPageAppService_Tests()
     {
         LocalIocManager.IocContainer.Register(
-            Component.For<PublicSiteAddress>().Instance(new PublicSiteAddress("https://example.test/")));
+            Component.For<PublicSiteAddress>().Instance(new PublicSiteAddress("https://example.test/", "https://portal.test/")));
         (_userId, _doctorId) = AddDoctorWithSlug("first");
         ActAs(_userId, null, _doctorId);
     }

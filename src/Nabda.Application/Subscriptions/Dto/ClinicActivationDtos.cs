@@ -73,6 +73,9 @@ public class ClinicDto
 
     public DateOnly? PeriodEnd { get; set; }
 
+    /// <summary>How many times a more expensive plan costs the difference of the prices, besides its own months.</summary>
+    public int MonthsToTopUp { get; set; }
+
     /// <summary>The doctor sent a receipt. It is reviewed first: no payment can be recorded by hand meanwhile.</summary>
     public bool HasPaymentRequest { get; set; }
 }

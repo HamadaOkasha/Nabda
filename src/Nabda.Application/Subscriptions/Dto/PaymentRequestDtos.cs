@@ -34,12 +34,18 @@ public class PaymentOptionsDto
     /// <summary>Before this day only the same or a higher plan can be paid for. Null if every plan can.</summary>
     public DateOnly? LowerPlansFrom { get; set; }
 
+    /// <summary>How many times a more expensive plan costs the difference of the prices, besides its own months.</summary>
+    public int MonthsToTopUp { get; set; }
+
     public PaymentInstructionsDto Instructions { get; set; }
+
+    /// <summary>A suspended doctor contacts Nabda instead of paying.</summary>
+    public bool IsAccountActive { get; set; }
 
     /// <summary>False while a receipt waits, before the page is published, and before the final approval.</summary>
     public bool CanSend { get; set; }
 
-    /// <summary>Null if none was ever sent.</summary>
+    /// <summary>Null if none was sent, or if a payment was recorded after it was rejected.</summary>
     public SentPaymentDto LastRequest { get; set; }
 }
 
@@ -83,11 +89,16 @@ public class PaymentRequestDto : SentPaymentDto
     public int PlanId { get; set; }
 
     /// <summary>The plan of the clinic now. Null for a first payment.</summary>
+    public int? CurrentPlanId { get; set; }
+
     public string CurrentPlanNameAr { get; set; }
 
     public string CurrentPlanNameEn { get; set; }
 
-    /// <summary>The price of the plan for these months today.</summary>
+    /// <summary>See <see cref="PaymentOptionsDto.MonthsToTopUp"/>.</summary>
+    public int MonthsToTopUp { get; set; }
+
+    /// <summary>What these months of the plan cost today, with the top-up.</summary>
     public decimal ExpectedAmount { get; set; }
 }
 

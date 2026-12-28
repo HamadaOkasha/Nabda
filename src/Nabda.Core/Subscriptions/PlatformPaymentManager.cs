@@ -45,8 +45,10 @@ public class PlatformPaymentManager : DomainService
     }
 
     /// <summary>Refuses details that cannot be right.</summary>
+    /// <param name="topUp">Added to the price of the months, for a clinic that moves to a more expensive plan.</param>
     /// <returns>The reference as it is stored, or null for a payment that has none.</returns>
-    public (string Reference, decimal Expected, string Note) Check(SubscriptionPlan plan, PaymentDetails details)
+    public (string Reference, decimal Expected, string Note) Check(
+        SubscriptionPlan plan, PaymentDetails details, decimal topUp = 0)
     {
         if (!Enum.IsDefined(details.Method))
         {
@@ -82,7 +84,7 @@ public class PlatformPaymentManager : DomainService
             throw new UserFriendlyException(L("PaymentReferenceRequired"));
         }
 
-        var expected = plan.MonthlyPrice * details.Months;
+        var expected = plan.MonthlyPrice * details.Months + topUp;
         var note = Clean(details.Note);
         if (details.Amount < expected && note == null)
         {
@@ -92,9 +94,10 @@ public class PlatformPaymentManager : DomainService
         return (reference, expected, note);
     }
 
-    public async Task<PlatformPayment> RecordAsync(int doctorId, SubscriptionPlan plan, PaymentDetails details)
+    public async Task<PlatformPayment> RecordAsync(
+        int doctorId, SubscriptionPlan plan, PaymentDetails details, decimal topUp = 0)
     {
-        var (reference, expected, note) = Check(plan, details);
+        var (reference, expected, note) = Check(plan, details, topUp);
         var payment = new PlatformPayment
         {
             DoctorId = doctorId,

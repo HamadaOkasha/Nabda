@@ -100,6 +100,8 @@ public class ClinicActivationAppService : NabdaAppServiceBase, IClinicActivation
             PlanNameAr = r.plan?.NameAr,
             PlanNameEn = r.plan?.Name,
             PeriodEnd = r.subscription?.PeriodEnd,
+            MonthsToTopUp = r.subscription == null
+                ? 0 : ClinicActivationManager.GetMonthsToTopUp(r.subscription, today),
             HasPaymentRequest = withRequest.Contains(r.doctor.Id)
         }).ToList());
     }

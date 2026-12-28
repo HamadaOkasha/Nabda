@@ -6,6 +6,7 @@ using Abp.Runtime.Session;
 using Abp.Timing;
 using Abp.UI;
 using Microsoft.EntityFrameworkCore;
+using Nabda.Configuration;
 using Nabda.Data;
 using Nabda.Doctors;
 using Nabda.Files;
@@ -78,9 +79,11 @@ public class PaymentRequestManager : DomainService
             }
 
             var plan = await _plans.FirstOrDefaultAsync(planId) ?? throw new UserFriendlyException(L("PlanNotAvailable"));
-            if (payment.Method is PlatformPaymentMethod.Cash or PlatformPaymentMethod.Free)
+            CheckHasReference(payment);
+            if (string.IsNullOrEmpty(
+                await SettingManager.GetSettingValueForApplicationAsync(AppSettingNames.PaymentInstructionsAr)))
             {
-                throw new UserFriendlyException(L("PaymentMethodNotAllowed"));
+                throw new UserFriendlyException(L("PayContactUs"));
             }
 
             // The employee writes why less was accepted
@@ -126,6 +129,8 @@ public class PaymentRequestManager : DomainService
     /// <param name="payment">What was received, which can differ from what the doctor wrote.</param>
     public Task ConfirmAsync(long id, byte[] version, PaymentDetails payment)
     {
+        CheckHasReference(payment);
+
         return PlatformPaymentManager.ExplainAsync(L, () => ReviewAsync(id, version, async (doctor, application, request) =>
         {
             await _appLock.AcquireAsync(AppLockNames.Doctor(doctor.Id));
@@ -154,6 +159,15 @@ public class PaymentRequestManager : DomainService
             await _outbox.EnqueueAsync(
                 DoctorNotification.Type, new DoctorNotification.Payload(doctor.Id, DoctorMessage.PaymentRejected));
         });
+    }
+
+    // Without a reference, the same transfer could be sent and confirmed again
+    private void CheckHasReference(PaymentDetails payment)
+    {
+        if (payment.Method is PlatformPaymentMethod.Cash or PlatformPaymentMethod.Free)
+        {
+            throw new UserFriendlyException(L("PaymentMethodNotAllowed"));
+        }
     }
 
     private void Close(PaymentRequest request, PaymentRequestStatus status)

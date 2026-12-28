@@ -45,7 +45,9 @@ namespace Nabda.Web.Host.Startup
         public static void Configure(IServiceCollection services, IConfiguration configuration)
         {
             // Canonical links come from this setting, never from the request's Host header, which the visitor chooses
-            services.AddSingleton(new PublicSiteAddress(configuration.GetRequired("App:ServerRootAddress")));
+            services.AddSingleton(new PublicSiteAddress(
+                configuration.GetRequired("App:ServerRootAddress"), configuration.GetRequired("App:ClientRootAddress")));
+            services.Configure<ContactOptions>(configuration.GetSection("App:Contact"));
             var protection = services.AddDataProtection().SetApplicationName("Nabda");
             // Without a folder that outlives the process, patients lose a booking they have not confirmed at each restart
             var keysPath = configuration["DataProtection:KeysPath"];
@@ -137,7 +139,13 @@ namespace Nabda.Web.Host.Startup
             var root = GetSite(context).Root;
             var slugs = await context.RequestServices.GetRequiredService<IPublicDoctorAppService>().GetSlugsAsync();
             var lists = await context.RequestServices.GetRequiredService<IPublicDirectoryAppService>().GetListPagesAsync();
-            var pages = new Func<string, string>[] { language => "/" + language }
+            var pages = new Func<string, string>[]
+                {
+                    language => "/" + language, PublicSiteAddress.AboutPath, PublicSiteAddress.ContactPath
+                }
+                .Concat(PrivacyPolicy.IsApproved
+                    ? new Func<string, string>[] { PublicSiteAddress.PrivacyPath }
+                    : new Func<string, string>[0])
                 // Without a doctor the search page is not for search engines
                 .Concat(slugs.Take(1).Select(_ => (Func<string, string>)PublicSiteAddress.SearchPath))
                 .Concat(lists.Select(l => (Func<string, string>)(language =>

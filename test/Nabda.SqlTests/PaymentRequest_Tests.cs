@@ -1,7 +1,9 @@
+using Abp.Configuration;
 using Abp.Domain.Repositories;
 using Microsoft.EntityFrameworkCore;
 using Nabda.Authorization.Users;
 using Nabda.Branches;
+using Nabda.Configuration;
 using Nabda.Doctors;
 using Nabda.Staff;
 using Nabda.Subscriptions;
@@ -23,6 +25,22 @@ public class PaymentRequest_Tests : PaidClinicSqlTestBase
     }
 
     private PaymentRequestManager Requests => Resolve<PaymentRequestManager>();
+
+    public override async Task InitializeAsync()
+    {
+        await base.InitializeAsync();
+        await SetInstructionsAsync("Pay here");
+    }
+
+    [Fact]
+    public async Task Nothing_Should_Be_Sent_Before_There_Are_Instructions()
+    {
+        var userId = await PublishedDoctorAsync();
+        var planId = await PlanAsync();
+        await SetInstructionsAsync("");
+
+        await ShouldBeRefusedAsync(() => SendAsync(userId, planId, Transfer()), "PayContactUs");
+    }
 
     [Fact]
     public async Task A_Receipt_Should_Wait_Alone_And_Open_Nothing()
@@ -77,6 +95,8 @@ public class PaymentRequest_Tests : PaidClinicSqlTestBase
         var request = await SendAsync(userId, planId, Transfer());
 
         await ShouldBeRefusedAsync(() => RejectAsync(request, " "), "RejectReasonRequired");
+        // They have no reference, so the same transfer could be used again
+        await ShouldBeRefusedAsync(() => ConfirmAsync(request, Cash()), "PaymentMethodNotAllowed");
         await RejectAsync(request, "Nothing arrived");
 
         (await StatusAsync(userId)).ShouldBe(ApplicationStatus.Published);
@@ -152,6 +172,32 @@ public class PaymentRequest_Tests : PaidClinicSqlTestBase
     }
 
     [Fact]
+    public async Task A_Plan_That_Costs_The_Same_But_Allows_Less_Should_Wait_Too()
+    {
+        var userId = await PublishedDoctorAsync();
+        await ActivateAsync(userId, await PlanAsync(maxBranches: 3));
+        await ApproveAsync(userId);
+        var smaller = await PlanAsync(maxBranches: 1, price: Price + 1);
+
+        (await ErrorAsync(() => SendAsync(userId, smaller, Transfer() with { Amount = Price + 1 })))
+            .ShouldBe(string.Format(Text("PlanChangeTooEarly"), ClinicActivationManager.DaysToLowerPlan));
+    }
+
+    [Theory]
+    [InlineData(-3, 0)]
+    [InlineData(7, 0)]
+    [InlineData(8, 1)]
+    [InlineData(31, 1)]
+    [InlineData(32, 2)]
+    [InlineData(364, 12)]
+    public void A_Better_Plan_Should_Be_Paid_For_The_Months_Left(int daysLeft, int months)
+    {
+        var subscription = new Subscription { PeriodEnd = Today.AddDays(daysLeft) };
+
+        ClinicActivationManager.GetMonthsToTopUp(subscription, Today).ShouldBe(months);
+    }
+
+    [Fact]
     public async Task A_Renewal_Should_Move_To_A_Lower_Plan_Late_And_To_A_Higher_One_At_Once()
     {
         var small = await PlanAsync(maxBranches: 1, price: 100, maxReceptionists: 1);
@@ -176,7 +222,12 @@ public class PaymentRequest_Tests : PaidClinicSqlTestBase
         await CheckClinicAsync(tenantId, small, new[] { branches[0] }, 1);
         (await MessagesAsync(userId)).Last().ShouldBe(DoctorMessage.SubscriptionRenewed);
 
-        var higher = Transfer() with { Amount = 500 };
+        // One month and a few days are left, which count as two
+        await SetPeriodEndAsync(subscription.Id, Today.AddDays(35));
+        var higher = Transfer() with { Amount = 500 + 2 * 400 };
+        await ShouldBeRefusedAsync(async () => await ConfirmAsync(
+            await SendAsync(userId, large, higher), higher with { Amount = 500 }), "PaymentNoteRequired");
+        await RejectAsync(await PendingAsync(userId), "Less than the price");
         await ConfirmAsync(await SendAsync(userId, large, higher), higher);
 
         // The branches come back. The doctor opens the accounts of the staff again
@@ -205,6 +256,19 @@ public class PaymentRequest_Tests : PaidClinicSqlTestBase
     {
         return InUnitOfWorkAsync(async () =>
             await (await ContextAsync()).PaymentRequests.AsNoTracking().SingleAsync(r => r.Id == id));
+    }
+
+    private async Task<PaymentRequest> PendingAsync(long userId)
+    {
+        var doctorId = (await DoctorAsync(userId)).Id;
+        return await InUnitOfWorkAsync(async () => await (await ContextAsync()).PaymentRequests.AsNoTracking()
+            .SingleAsync(r => r.DoctorId == doctorId && r.Status == PaymentRequestStatus.Pending));
+    }
+
+    private Task SetInstructionsAsync(string text)
+    {
+        return InUnitOfWorkAsync(() => Resolve<ISettingManager>().ChangeSettingForApplicationAsync(
+            AppSettingNames.PaymentInstructionsAr, text));
     }
 
     private Task<PlatformPayment[]> PaymentsAsync(int doctorId)

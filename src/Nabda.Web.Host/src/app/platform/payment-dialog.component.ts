@@ -37,14 +37,14 @@ export class PaymentDialogComponent extends SetupDialog implements OnInit {
     request?: PaymentRequestDto;
 
     readonly PlatformPaymentMethod = PlatformPaymentMethod;
-    readonly methods = [
+    readonly today = today();
+    methods = [
         PlatformPaymentMethod.Cash,
         PlatformPaymentMethod.InstaPay,
         PlatformPaymentMethod.Wallet,
         PlatformPaymentMethod.BankTransfer,
         PlatformPaymentMethod.Free,
     ];
-    readonly today = today();
     readonly isArabic = abp.localization.currentLanguage.name === 'ar';
 
     readonly plans = signal<PlanDto[] | null>(null);
@@ -54,8 +54,10 @@ export class PaymentDialogComponent extends SetupDialog implements OnInit {
     readonly amount = signal<number | null>(null);
     readonly expected = computed(() =>
         priceOf(
-            this.plans()?.find((plan) => plan.id === this.planId()),
-            this.months()
+            this.find(this.planId()),
+            this.months(),
+            this.find(this.request ? this.request.currentPlanId : this.clinic.planId),
+            (this.request ?? this.clinic).monthsToTopUp
         )
     );
     readonly isFree = computed(() => this.method() === PlatformPaymentMethod.Free);
@@ -89,10 +91,17 @@ export class PaymentDialogComponent extends SetupDialog implements OnInit {
 
     ngOnInit(): void {
         const planId = this.request?.planId ?? this.clinic?.planId;
+        if (this.request) {
+            const others = [PlatformPaymentMethod.Cash, PlatformPaymentMethod.Free];
+            this.methods = this.methods.filter((method) => !others.includes(method)); // A receipt has a reference
+        }
         this.planService.getAll().subscribe({
             next: ({ items }) => {
                 // A clinic keeps its plan when it is no longer on sale
-                this.plans.set(items.filter((plan) => plan.id === planId || (plan.isActive && !this.request)));
+                const known = [planId, this.request?.currentPlanId];
+                this.plans.set(
+                    items.filter((plan) => known.includes(plan.id) || (plan.isActive && !this.request))
+                );
                 this.setPlan(planId ?? null);
                 if (this.request) {
                     this.months.set(this.request.months);
@@ -114,6 +123,10 @@ export class PaymentDialogComponent extends SetupDialog implements OnInit {
     setMonths(months: number | null): void {
         this.months.set(months);
         this.amount.set(this.expected());
+    }
+
+    private find(id: number | undefined): PlanDto | undefined {
+        return this.plans()?.find((plan) => plan.id === id);
     }
 
     nameOf(plan: PlanDto): string {

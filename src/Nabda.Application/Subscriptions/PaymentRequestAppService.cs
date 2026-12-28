@@ -3,10 +3,12 @@ using Abp.Authorization;
 using Abp.Domain.Repositories;
 using Abp.Domain.Uow;
 using Abp.Linq.Extensions;
+using Abp.Timing;
 using Microsoft.EntityFrameworkCore;
 using Nabda.Authorization;
 using Nabda.Doctors;
 using Nabda.Subscriptions.Dto;
+using Nabda.Timing;
 using System.Linq;
 using System.Threading.Tasks;
 
@@ -47,8 +49,9 @@ public class PaymentRequestAppService : NabdaAppServiceBase, IPaymentRequestAppS
             join p in _plans.GetAll() on subscription.PlanId equals p.Id into currentPlans
             from currentPlan in currentPlans.DefaultIfEmpty()
             where request.Status == input.Status
-            select new { request, doctor, plan, currentPlan };
+            select new { request, doctor, plan, subscription, currentPlan };
 
+        var today = EgyptTime.Today(Clock.Now);
         var totalCount = await query.CountAsync();
         var ordered = input.Status == PaymentRequestStatus.Pending
             ? query.OrderBy(r => r.request.Id)
@@ -63,9 +66,13 @@ public class PaymentRequestAppService : NabdaAppServiceBase, IPaymentRequestAppS
                 DoctorName = r.doctor.FullName,
                 IsFirst = r.doctor.TenantId == null,
                 PlanId = r.plan.Id,
+                CurrentPlanId = r.currentPlan?.Id,
                 CurrentPlanNameAr = r.currentPlan?.NameAr,
                 CurrentPlanNameEn = r.currentPlan?.Name,
-                ExpectedAmount = r.plan.MonthlyPrice * r.request.Months
+                MonthsToTopUp = r.subscription == null
+                    ? 0 : ClinicActivationManager.GetMonthsToTopUp(r.subscription, today),
+                ExpectedAmount = r.plan.MonthlyPrice * r.request.Months + (r.subscription == null
+                    ? 0 : ClinicActivationManager.GetTopUp(r.subscription, r.currentPlan, r.plan, today))
             },
             r.request,
             r.plan)).ToList());

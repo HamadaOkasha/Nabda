@@ -239,8 +239,8 @@ public class ClinicActivationManager : DomainService
     }
 
     /// <summary>
-    /// Whether the time can be extended with this plan. A higher one starts at once, also for the days already paid for. A
-    /// lower one would take those days away, so it waits until the last ones.
+    /// Whether the time can be extended with this plan. A higher one starts at once. One that costs or allows less would
+    /// take away what was paid for, so it waits until the last days.
     /// </summary>
     internal async Task CheckRenewalAsync(Subscription subscription, SubscriptionPlan plan)
     {
@@ -257,17 +257,46 @@ public class ClinicActivationManager : DomainService
         CheckOnSale(plan);
         var current = await _plans.GetAsync(subscription.PlanId);
         var daysLeft = subscription.PeriodEnd.Value.DayNumber - EgyptTime.Today(Clock.Now).DayNumber;
-        if (plan.MonthlyPrice < current.MonthlyPrice && daysLeft > DaysToLowerPlan)
+        if (daysLeft > DaysToLowerPlan && await IsLowerAsync(plan, current))
         {
             throw new UserFriendlyException(L("PlanChangeTooEarly", DaysToLowerPlan));
         }
+    }
+
+    private async Task<bool> IsLowerAsync(SubscriptionPlan plan, SubscriptionPlan current)
+    {
+        return plan.MonthlyPrice < current.MonthlyPrice ||
+            await AllowsLessAsync(NabdaFeatures.MaxBranches) || await AllowsLessAsync(NabdaFeatures.MaxReceptionists);
+
+        async Task<bool> AllowsLessAsync(string feature) =>
+            await _planLimits.GetAsync(plan.Id, feature) < await _planLimits.GetAsync(current.Id, feature);
+    }
+
+    /// <summary>
+    /// The months already paid for that a more expensive plan has to be topped up for, a started one as a whole. Without
+    /// it, a year of the cheapest plan would become a year of the best one. The last days are free.
+    /// </summary>
+    public static int GetMonthsToTopUp(Subscription subscription, DateOnly today)
+    {
+        var daysLeft = subscription.PeriodEnd == null ? 0 : subscription.PeriodEnd.Value.DayNumber - today.DayNumber;
+
+        return daysLeft <= DaysToLowerPlan ? 0 : (daysLeft + 30) / 31;
+    }
+
+    /// <summary>What moving to the plan costs besides its own months.</summary>
+    public static decimal GetTopUp(
+        Subscription subscription, SubscriptionPlan current, SubscriptionPlan plan, DateOnly today)
+    {
+        return Math.Max(0, plan.MonthlyPrice - current.MonthlyPrice) * GetMonthsToTopUp(subscription, today);
     }
 
     /// <summary><see cref="RenewAsync"/> for a caller that has both locks and a transaction, and made the checks.</summary>
     internal async Task<PlatformPayment> ExtendAsync(
         Doctor doctor, Subscription subscription, SubscriptionPlan plan, PaymentDetails details)
     {
-        var payment = await _paymentManager.RecordAsync(doctor.Id, plan, details);
+        var topUp = GetTopUp(
+            subscription, await _plans.GetAsync(subscription.PlanId), plan, EgyptTime.Today(Clock.Now));
+        var payment = await _paymentManager.RecordAsync(doctor.Id, plan, details, topUp);
         if (subscription.PlanId != plan.Id)
         {
             await ChangePlanAsync(subscription, plan);

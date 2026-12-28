@@ -15,7 +15,7 @@ import {
     PlatformPaymentMethod,
 } from '@shared/service-proxies/service-proxies';
 import { SetupDialog } from '../setup/setup-dialog';
-import { priceOf } from './price-of';
+import { isLowerPlan, priceOf } from './price-of';
 
 const MAX_SIDE = 2000;
 const SMALL_ENOUGH = 1024 * 1024;
@@ -45,7 +45,7 @@ export class ReceiptDialogComponent extends SetupDialog implements OnInit {
     readonly months = signal<number | null>(1);
     readonly amount = signal<number | null>(null);
     readonly plan = computed(() => this.plans.find((p) => p.id === this.planId()));
-    readonly expected = computed(() => priceOf(this.plan(), this.months()));
+    readonly expected = computed(() => priceOf(this.plan(), this.months(), this.current, this.options.monthsToTopUp));
     readonly file = signal<File | null>(null);
     readonly fileMissing = signal(false);
     method: PlatformPaymentMethod | null = null;
@@ -61,7 +61,7 @@ export class ReceiptDialogComponent extends SetupDialog implements OnInit {
     ngOnInit(): void {
         const { plans, currentPlanId, lowerPlansFrom } = this.options;
         this.current = plans.find((plan) => plan.id === currentPlanId);
-        this.plans = plans.filter((plan) => !lowerPlansFrom || plan.monthlyPrice >= this.current.monthlyPrice);
+        this.plans = plans.filter((plan) => !lowerPlansFrom || !isLowerPlan(plan, this.current));
         this.setPlan(this.current?.id ?? (this.plans.length === 1 ? this.plans[0].id : null));
     }
 
@@ -84,7 +84,7 @@ export class ReceiptDialogComponent extends SetupDialog implements OnInit {
         if (!this.current || !this.plan() || this.plan() === this.current) {
             return null;
         }
-        return this.plan().monthlyPrice < this.current.monthlyPrice ? 'LowerPlanHint' : 'HigherPlanHint';
+        return isLowerPlan(this.plan(), this.current) ? 'LowerPlanHint' : 'HigherPlanHint';
     }
 
     choose(input: HTMLInputElement): void {

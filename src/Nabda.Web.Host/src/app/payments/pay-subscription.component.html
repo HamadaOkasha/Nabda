@@ -69,6 +69,8 @@
                 } @else {
                     <p>{{ 'PayContactUs' | localize }}</p>
                 }
+            } @else if (!options.isAccountActive) {
+                <p>{{ 'PayContactUs' | localize }}</p>
             } @else if (last?.status !== PaymentRequestStatus.Pending) {
                 <p>{{ 'SubscriptionNotStarted' | localize }}</p>
             }

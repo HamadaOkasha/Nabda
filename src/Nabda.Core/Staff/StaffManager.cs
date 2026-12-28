@@ -213,9 +213,14 @@ public class StaffManager : DomainService
     /// <summary>For a clinic that moves to a lower plan. The oldest accounts stay, and nothing is deleted.</summary>
     public async Task ApplyLimitAsync(int max)
     {
-        foreach (var user in (await GetAllAsync()).Where(u => u.IsActive).Skip(max))
+        // Only the IDs, because each account is read after its lock
+        var tenantId = CurrentTenantId;
+        var ids = await _users.GetAll()
+            .Where(u => u.TenantId == tenantId && u.UserType == UserType.Receptionist && u.IsActive)
+            .OrderBy(u => u.Id).Select(u => u.Id).Skip(max).ToListAsync();
+        foreach (var id in ids)
         {
-            await DeactivateAsync(await GetForChangeAsync(user.Id));
+            await DeactivateAsync(await GetForChangeAsync(id));
         }
     }
 

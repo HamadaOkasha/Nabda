@@ -366,6 +366,10 @@ label:not(.form-check-label):not(.custom-file-label) {
     display: block;
     margin: 0 -48px;
     width: calc(100% + 96px);
+    // Runs the way the page is read
+    [dir='rtl'] & {
+        transform: scaleX(-1);
+    }
 }
 .auth-brand path {
     fill: none;
@@ -488,6 +492,52 @@ label:not(.form-check-label):not(.custom-file-label) {
 }
 .login-card-body .input-group:has(.form-control.is-invalid:focus) {
     box-shadow: 0 0 0 3px fade(@danger, 28%);
+}
+// The button that shows a password lies over the end of its field
+@eye: 2.75rem;
+.password-box {
+    display: flex;
+}
+.form-control.password-input {
+    // Physical sides: a password can be typed left to right on an Arabic page.
+    // The theme marks the padding of a wrong field as important
+    padding-right: @eye;
+    &::-ms-reveal {
+        display: none;
+    }
+    &.is-invalid {
+        padding-right: (@eye + 1.5rem) !important;
+        background-position: right @eye center;
+    }
+    [dir='rtl'] & {
+        padding-right: 0.75rem;
+        padding-left: @eye;
+        &.is-invalid {
+            padding-right: 0.75rem !important;
+            padding-left: (@eye + 1.5rem) !important;
+            background-position: left @eye center;
+        }
+    }
+}
+.password-eye {
+    // Above the field, which rises when it has the focus
+    position: relative;
+    z-index: 4;
+    flex: none;
+    width: @eye;
+    margin-inline-start: -@eye;
+    padding: 0;
+    border: 0;
+    border-radius: @radius;
+    background: transparent;
+    color: @muted;
+    &:hover {
+        color: @nabda-primary;
+    }
+    &:focus-visible {
+        outline: 2px solid @nabda-primary;
+        outline-offset: -4px;
+    }
 }
 // Leaves room for the arrow on nested menu items
 .nav-sidebar.nav-child-indent .nav-treeview {
@@ -1097,7 +1147,9 @@ label:not(.form-check-label):not(.custom-file-label) {
     .favorite-toggle {
         width: 44px;
     }
-    account-languages a,
+    .language-switch button {
+        min-height: 40px;
+    }
     tenant-change a {
         align-items: center;
         display: inline-flex;
@@ -1474,6 +1526,49 @@ label:not(.form-check-label):not(.custom-file-label) {
     text-align: left;
     [dir='rtl'] & {
         text-align: right;
+    }
+}
+
+// Language
+.language-switch {
+    display: inline-flex;
+    padding: 2px;
+    border: 1px solid #c9d6d3;
+    border-radius: 999px;
+    background-color: @canvas;
+    button {
+        padding: 0.25rem 0.875rem;
+        border: 0;
+        border-radius: 999px;
+        background-color: transparent;
+        color: @muted;
+        font-size: 0.9375rem;
+        font-weight: 500;
+        line-height: 1.5;
+        white-space: nowrap;
+        &:hover {
+            color: @nabda-primary;
+        }
+        &:focus-visible {
+            outline: 0;
+            box-shadow: @ring;
+        }
+        &[aria-pressed='true'] {
+            background: @btn-bg;
+            color: #fff;
+        }
+        &:disabled {
+            cursor: progress;
+        }
+    }
+}
+.main-header .language-switch {
+    margin-inline: 0.5rem;
+}
+@media (max-width: 575.98px) {
+    .language-switch button {
+        padding-inline: 0.625rem;
+        font-size: 0.875rem;
     }
 }
 

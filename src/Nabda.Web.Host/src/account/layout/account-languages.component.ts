@@ -1,30 +1,20 @@
-import { Component, OnInit, Injector, ChangeDetectionStrategy } from '@angular/core';
-import { AppComponentBase } from '@shared/app-component-base';
+import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
+import { LanguageSwitchComponent } from '@shared/components/language-switch/language-switch.component';
 import { rememberLanguage } from '@shared/helpers/LanguageDirection';
-import { filter as _filter } from 'lodash-es';
 
 @Component({
     selector: 'account-languages',
     templateUrl: './account-languages.component.html',
     changeDetection: ChangeDetectionStrategy.OnPush,
     standalone: true,
+    imports: [LanguageSwitchComponent],
 })
-export class AccountLanguagesComponent extends AppComponentBase implements OnInit {
-    languages: abp.localization.ILanguageInfo[];
-    currentLanguage: abp.localization.ILanguageInfo;
-
-    constructor(injector: Injector) {
-        super(injector);
-    }
-
-    ngOnInit() {
-        this.languages = _filter(this.localization.languages, (l) => !l.isDisabled);
-        this.currentLanguage = this.localization.currentLanguage;
-    }
+export class AccountLanguagesComponent {
+    readonly changingTo = signal<string | null>(null);
 
     changeLanguage(languageName: string): void {
+        this.changingTo.set(languageName);
         rememberLanguage(languageName);
-
         location.reload();
     }
 }

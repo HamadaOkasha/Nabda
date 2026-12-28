@@ -1,6 +1,7 @@
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { AbpValidationSummaryComponent } from '../components/validation/abp-validation.summary.component';
 import { EqualValidator } from '../directives/equal-validator.directive';
+import { PasswordEyeDirective } from './password-eye.directive';
 import { ValidSubmitDirective } from './valid-submit.directive';
 import {
     EmailFormatValidator,
@@ -22,6 +23,7 @@ export {
     WholeNumberValidator,
     EqualValidator,
     AbpValidationSummaryComponent,
+    PasswordEyeDirective,
 };
 
 /** Every component with a form imports this. `yarn check:forms` enforces the rules it relies on. */
@@ -37,4 +39,5 @@ export const FORM_IMPORTS = [
     WholeNumberValidator,
     EqualValidator,
     AbpValidationSummaryComponent,
+    PasswordEyeDirective,
 ] as const;

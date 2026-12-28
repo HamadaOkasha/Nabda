@@ -87,8 +87,12 @@ public class PatientAccountBookings : DomainService
                 select new { Appointment = appointment, tenantPatient.FullName };
 
             mine = isUpcoming
-                ? mine.Where(m => Appointment.OpenStatuses.Contains(m.Appointment.Status) && m.Appointment.LocalDate >= today)
-                : mine.Where(m => !Appointment.OpenStatuses.Contains(m.Appointment.Status) || m.Appointment.LocalDate < today);
+                ? mine.Where(m => Appointment.OpenStatuses.Contains(m.Appointment.Status) &&
+                                  (m.Appointment.LocalDate >= today ||
+                                   m.Appointment.Status == AppointmentStatus.ReschedulingPending))
+                : mine.Where(m => !Appointment.OpenStatuses.Contains(m.Appointment.Status) ||
+                                  m.Appointment.LocalDate < today &&
+                                  m.Appointment.Status != AppointmentStatus.ReschedulingPending);
             var total = await mine.CountAsync();
             var ordered = isUpcoming
                 ? mine.OrderBy(m => m.Appointment.LocalDate).ThenBy(m => m.Appointment.StartTime).ThenBy(m => m.Appointment.Id)

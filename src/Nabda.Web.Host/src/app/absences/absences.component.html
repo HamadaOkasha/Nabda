@@ -1,0 +1,58 @@
+<div [@routerTransition]>
+    <section class="content-header">
+        <div class="container-fluid page-title">
+            <h1>{{ 'EmergencyAbsences' | localize }}</h1>
+            <button type="button" class="btn btn-primary" (click)="add()">
+                <i class="fas fa-plus" aria-hidden="true"></i>
+                {{ 'NewAbsence' | localize }}
+            </button>
+        </div>
+    </section>
+    <section class="content px-2 pb-3">
+        <div class="container-fluid">
+            <p>{{ 'EmergencyAbsencesHint' | localize }}</p>
+            <app-page-state [loaded]="!!data()" [failed]="failed()" (retry)="reload()"></app-page-state>
+            @if (data()) {
+                <div class="card table-wrapper">
+                    <ul class="setup-list" [attr.inert]="busy() ? '' : null">
+                        @for (absence of data().items; track absence.id) {
+                            <li class="row-line">
+                                <div>
+                                    <strong>
+                                        {{
+                                            'TimeRange'
+                                                | localize: (absence.startUtc | instant) : (absence.endUtc | instant)
+                                        }}
+                                    </strong>
+                                    <span class="badge mx-1" [class]="badges[stateOf(absence)]">
+                                        {{ 'AbsenceState_' + stateOf(absence) | localize }}
+                                    </span>
+                                    <p>{{ 'AbsenceAppointmentCount' | localize: absence.appointmentCount }}</p>
+                                    @if (absence.openCount) {
+                                        <p class="text-danger">
+                                            {{ 'AbsenceOpenCount' | localize: absence.openCount }}
+                                        </p>
+                                    }
+                                </div>
+                                <div class="page-actions">
+                                    <a class="btn btn-default" [routerLink]="['/app/absences', absence.id]">
+                                        {{ 'Details' | localize }}
+                                    </a>
+                                </div>
+                            </li>
+                        } @empty {
+                            <li class="empty-state">{{ 'NoAbsences' | localize }}</li>
+                        }
+                    </ul>
+                    @if (data().totalCount > rows) {
+                        <p-paginator
+                            [rows]="rows"
+                            [first]="first()"
+                            [totalRecords]="data().totalCount"
+                            (onPageChange)="changePage($event.first)"></p-paginator>
+                    }
+                </div>
+            }
+        </div>
+    </section>
+</div>

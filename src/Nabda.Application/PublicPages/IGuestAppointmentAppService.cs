@@ -35,6 +35,17 @@ public interface IGuestAppointmentAppService : IApplicationService
     /// <param name="key">Made with the page: the same button pressed twice moves it once.</param>
     Task MoveAsync(string number, string phone, Guid key, string slot);
 
+    /// <param name="branchId">Null for the branch that the appointment was in.</param>
+    /// <returns>Null if there is nothing to choose: see <see cref="GuestAppointmentDto.IsDoctorAway"/>.</returns>
+    Task<GuestAwayDto> FindAwayAsync(string number, string phone, int? branchId, DateOnly? from);
+
+    /// <summary>Takes another time, because the doctor will not be there.</summary>
+    /// <param name="key">As in <see cref="MoveAsync"/>.</param>
+    Task ChooseAsync(string number, string phone, Guid key, int branchId, string slot);
+
+    /// <summary>Cancels for the same reason, and what was paid is given back in full.</summary>
+    Task DeclineAsync(string number, string phone);
+
     /// <param name="branchId">Null for the branch of the visit, or another one if that takes no follow-ups.</param>
     /// <returns>Null if no follow-up of this visit can be booked here.</returns>
     Task<GuestFollowUpDto> FindFollowUpAsync(string number, string phone, int? branchId, DateOnly? from);

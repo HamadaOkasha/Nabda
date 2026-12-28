@@ -2,7 +2,7 @@
 
 **Status:** Approved on 26 December 2026
 **Stack:** ASP.NET Boilerplate 10.5.2, EF Core 9, SQL Server
-**Scope:** Phases 1 to 13, and medical records and follow-ups of Release 2. Emergency absence and offline tables are designed when their phase starts. Section 9 has what exists for Release 2.
+**Scope:** Phases 1 to 13, and medical records, follow-ups and emergency absence of Release 2. Offline tables are designed when their phase starts. Section 9 has what exists for Release 2.
 
 "Spec 5.4" refers to the Master Specification v2.6. Decisions D1 to D9 are in [Technical_Audit_and_Architecture.md](Technical_Audit_and_Architecture.md).
 
@@ -384,7 +384,11 @@ OTP messages are the exception to the outbox. The code is sent directly after th
   - `FollowUpPolicies` (one for each service, same id) and `FollowUpPolicyBranches`: what the doctor allows. No branches means all of them.
   - `FollowUpEntitlements` (one for each completed visit): number, last day, price, duration and payment as they were on that day. Later changes of the policy do not touch them.
   - The number used is counted from the appointments under a lock on the original appointment, and is not stored.
-- **Emergency absence:** `ReschedulingPending` exists. Release 1 uses `ScheduleExceptions` and a list of affected appointments.
+- **Emergency absence:** from one moment to another, unlike `ScheduleExceptions`, whose times repeat on each date. An appointment it touches becomes `ReschedulingPending` and holds no time.
+  - `EmergencyClosureEvents`: reason, start, end, the end as first recorded, and whether it was cancelled. `EmergencyClosureTargets`: its branches or sessions. None means everything.
+  - `EmergencyClosureAppointments`: one row for each appointment it touched, with the old place, when the patient was told, the outcome, who decided and the new place. An appointment has at most one open row, which a unique index keeps. The patient's answer of the spec (EmergencyPatientResponses) is in this row, because there is only one.
+  - `EmergencyRescheduleOffers`: the times suggested to the patient. Rows are only added.
+  - Recording takes the doctor's lock alone, so no booking can come in between. Bookings share that lock.
 - **Offline:** `ClinicReservedSlots` and `IdempotencyRecords` exist. Device and sync tables are added later.
 
 ## 10. Build order
@@ -403,3 +407,5 @@ Each group is one migration, reviewed before the next begins.
 | 8 | ClinicPaymentAccounts, AppointmentPayments, PaymentVerificationLogs, PaymentRefunds | 12 |
 | 9 | QueueEntries and QueueStatusHistories (built with the reception) | 13 |
 | 10 | MedicalRecords, MedicalRecordVersions, MedicalVisits, MedicalVisitVersions, MedicalAttachments, and the new columns of TenantPatients | 15 |
+| 11 | FollowUpPolicies, FollowUpPolicyBranches, FollowUpEntitlements | 16 |
+| 12 | EmergencyClosureEvents, EmergencyClosureTargets, EmergencyClosureAppointments, EmergencyRescheduleOffers | 17 |

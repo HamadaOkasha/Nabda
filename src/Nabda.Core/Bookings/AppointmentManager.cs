@@ -78,11 +78,7 @@ public class AppointmentManager : DomainService
     internal async Task CreateAsync(
         BookingContext context, Appointment appointment, AppointmentActor actor, string reason, long? convertedHoldId)
     {
-        if (!InitialStatuses.Contains(appointment.Status))
-        {
-            throw NotAllowed();
-        }
-
+        CheckInitial(appointment.Status);
         await _guard.AcceptAsync(context, appointment, convertedHoldId);
 
         appointment.Number ??= RandomNumberGenerator.GetString(NumberCharacters, Appointment.NumberLength);
@@ -107,8 +103,10 @@ public class AppointmentManager : DomainService
     /// <summary>
     /// Confirms an appointment that was waiting to be rescheduled, at the time it now has, if that time is free.
     /// </summary>
+    /// <param name="to">Pending for one that still waits for the clinic or its deposit.</param>
     public async Task ConfirmRescheduledAsync(
-        BookingContext context, long appointmentId, AppointmentActor actor, string reason = null)
+        BookingContext context, long appointmentId, AppointmentActor actor, string reason = null,
+        AppointmentStatus to = AppointmentStatus.Confirmed)
     {
         var doctorId = context.DoctorId;
         var appointment = await (await _appointments.GetAllAsync())
@@ -121,8 +119,9 @@ public class AppointmentManager : DomainService
             throw NotAllowed();
         }
 
+        CheckInitial(to);
         await _guard.RequireFreeAsync(context, appointment, appointmentId: appointment.Id);
-        await SetStatusAsync(appointment, AppointmentStatus.Confirmed, actor, reason);
+        await SetStatusAsync(appointment, to, actor, reason);
     }
 
     /// <summary>
@@ -145,19 +144,23 @@ public class AppointmentManager : DomainService
     /// Moves an appointment, which the current unit of work tracks and which already has its new time, if that time is
     /// free. It keeps its status and its price, but one that had lost its time is confirmed.
     /// </summary>
+    /// <param name="resumeStatus">For one that had lost its time and was not confirmed before.</param>
+    /// <param name="countsMove">False if the doctor was away, so that the patient can still move it once themselves.</param>
     internal async Task RescheduleAsync(
-        BookingContext context, Appointment appointment, DateTime? oldStart, AppointmentActor actor)
+        BookingContext context, Appointment appointment, DateTime? oldStart, AppointmentActor actor,
+        AppointmentStatus resumeStatus = AppointmentStatus.Confirmed, bool countsMove = true)
     {
+        CheckInitial(resumeStatus);
         context.RequireLocked(appointment.SessionDate, appointment.StartUtc, appointment.BlockedUntilUtc);
         await _guard.RequireFreeAsync(context, appointment, appointmentId: appointment.Id);
 
         var from = appointment.Status;
         if (from == AppointmentStatus.ReschedulingPending)
         {
-            appointment.Status = AppointmentStatus.Confirmed;
+            appointment.Status = resumeStatus;
         }
 
-        appointment.RescheduleCount++;
+        appointment.RescheduleCount += countsMove ? 1 : 0;
         appointment.RemindedAt = null;
         appointment.ContactedAt = null;
         appointment.ContactedByUserId = null;
@@ -189,6 +192,14 @@ public class AppointmentManager : DomainService
             ActorType = actor,
             Reason = reason
         });
+    }
+
+    private void CheckInitial(AppointmentStatus status)
+    {
+        if (!InitialStatuses.Contains(status))
+        {
+            throw NotAllowed();
+        }
     }
 
     private UserFriendlyException NotAllowed()

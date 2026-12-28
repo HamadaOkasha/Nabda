@@ -1,0 +1,76 @@
+@page
+@model Nabda.Web.Host.Pages.Booking.AwayModel
+@{
+    var appointment = Model.Appointment;
+    var away = Model.Away;
+}
+
+<h1>@Model.Title</h1>
+<p>@Model.Format("PublicAwayIntro", appointment.DoctorName, Model.Day(appointment.Date), Model.TimeOr(appointment.Time, appointment.SessionStart))</p>
+<p class="actions">
+    <a class="action" href="/@Model.Language/booking/details">@Model.L("PublicBackToBooking")</a>
+    <a class="action" href="#cancel">@Model.L(Model.HasPaid ? "PublicAwayRefund" : "PublicCancelAppointment")</a>
+</p>
+<partial name="_Problem" model="Model" />
+@if (away.Suggestions.Count > 0)
+{
+    <h2>@Model.L("PublicAwayNearest")</h2>
+    <ul class="choices">
+        @foreach (var suggestion in away.Suggestions)
+        {
+            <li>
+                <form method="post">
+                    <input type="hidden" name="Key" value="@Model.Key" />
+                    <input type="hidden" name="Branch" value="@suggestion.Branch.Id" />
+                    <button class="button" name="Slot" value="@suggestion.Slot.Code">
+                        @Model.Day(suggestion.Slot.Date), @Model.TimeOr(suggestion.Slot.Time, suggestion.Slot.SessionStart)<br />
+                        @suggestion.Branch.Name
+                    </button>
+                </form>
+            </li>
+        }
+    </ul>
+}
+@if (away.Branches.Count > 0)
+{
+    <h2>@Model.L("PublicAwayAllTimes")</h2>
+    foreach (var branch in away.Branches)
+    {
+        if (branch.Id == away.BranchId)
+        {
+            <p>@branch.Name<br />@branch.Address</p>
+        }
+    }
+    @if (away.Branches.Count > 1)
+    {
+        <p class="actions">
+            @foreach (var branch in away.Branches)
+            {
+                if (branch.Id != away.BranchId)
+                {
+                    <a class="action" href="?branch=@branch.Id">@Model.Format("PublicFollowUpBranch", branch.Name)</a>
+                }
+            }
+        </p>
+    }
+    <form method="post">
+        <input type="hidden" name="Key" value="@Model.Key" />
+        <input type="hidden" name="Branch" value="@away.BranchId" />
+        <partial name="_TimeButtons" model="Model.TimeButtons" />
+    </form>
+}
+else
+{
+    <p class="notice">@Model.L("PublicAwayNoTimes")</p>
+}
+@if (appointment.BranchPhone != null)
+{
+    <p class="actions"><a class="action" href="tel:@appointment.BranchPhone">@Model.L("PublicCall")&nbsp;<bdi dir="ltr">@Model.LocalPhone(appointment.BranchPhone)</bdi></a></p>
+}
+<details class="fold" id="cancel">
+    <summary>@Model.L(Model.HasPaid ? "PublicAwayRefund" : "PublicCancelAppointment")</summary>
+    <p>@Model.L(Model.HasPaid ? "PublicAwayRefundQuestion" : "PublicCancelQuestion")</p>
+    <form method="post">
+        <button class="button danger" asp-page-handler="Decline">@Model.L(Model.HasPaid ? "PublicAwayRefundConfirm" : "PublicCancelConfirm")</button>
+    </form>
+</details>

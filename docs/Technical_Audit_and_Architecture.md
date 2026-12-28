@@ -231,7 +231,7 @@ The spec says no phase depends on a later one. These do:
 | Doctor registration (phase 4) needs OTP, which is in phase 11 | Move OTP to phase 3 |
 | Doctor registration needs secure file upload, which is in no phase | Add file storage to phase 3 |
 | Phase 4 delivers doctor approval, but final approval comes after payment (phase 9) | Phase 4 delivers the licence check only. Final approval moves to phase 9 |
-| Emergency absence is in Release 2, so Release 1 has no process for a doctor's sudden absence | Release 1 blocks the period and lists affected appointments. Staff contact patients manually |
+| Emergency absence is in Release 2, so Release 1 has no process for a doctor's sudden absence | Release 1 blocks the period and lists affected appointments. Staff contact patients manually. Phase 17 adds the messages and the patient's choice |
 
 Also remove the stray line "إنشاء Tenant" at the end of phase 20, and replace the EF6 references in spec 2.1, 10.9, 23.1 and 31.
 

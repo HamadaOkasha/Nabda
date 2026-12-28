@@ -57,6 +57,8 @@ public record SlotRequest
 
     public IReadOnlyCollection<ScheduleException> Exceptions { get; init; } = [];
 
+    public IReadOnlyCollection<AbsencePeriod> Absences { get; init; } = [];
+
     /// <summary>
     /// Of this doctor in all branches: every row whose session date is in the asked range, starting a day
     /// early (walk-ins have no time, so only the date finds them), and every row whose UTC interval touches

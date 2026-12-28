@@ -309,6 +309,23 @@ For deployment: set `DataProtection__KeysPath` to a folder that survives a resta
 | Is consent asked again? | No. The consent of the original visit covers it |
 | What about an online follow-up with a deposit? | It waits for the clinic, and the patient sends the receipt from the page of the booking. Its time is kept meanwhile |
 
+## 27. Emergency absence of the doctor
+
+| Question | For now |
+|---|---|
+| Who records it? | Only the doctor, like the working hours. Receptionists who may see appointments get the list of patients to call, without the reason. **To decide:** whether a receptionist may record it when the doctor phones |
+| Which plans include it? | Every plan |
+| What happens to the appointments? | Nothing is moved or cancelled by itself. The patient gets a message at once, also at night, and chooses another time or cancels. The clinic can do the same for them |
+| What if the patient does not answer? | The booking stays open and the clinic calls. There is no second message and no automatic refund. **To decide:** whether it should be cancelled after some days |
+| What does a new time cost? | The old price, and what was paid counts for it |
+| How soon must the clinic give the money back? | The clinic sees the refund as due until it records it. **To decide:** a deadline |
+| What about patients who are in the clinic already? | They leave the queue and are asked like the others. The doctor is told how many before saving |
+| What about a patient who missed their time before the absence began and is not in the clinic? | Nothing changes for them: they count as missed when the session is closed. **To decide:** whether they should be asked too |
+| What about a visit that has started? | The doctor finishes it |
+| How long can an absence be? | 90 days. For longer, record another one |
+| What if the doctor comes back sooner? | Appointments still to come get their old time back, if nobody has decided about them and the time is free |
+| What if the clinic is suspended or its subscription ends meanwhile? | The patient can only cancel and ask for the money |
+
 ## Decided
 
 | Date | Decision |

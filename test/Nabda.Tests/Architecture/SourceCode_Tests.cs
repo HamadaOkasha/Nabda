@@ -77,6 +77,7 @@ public class SourceCode_Tests
         ("Nabda.Application/PublicPages/GuestBookingAppService.cs", "AbpSession.Use", "A visitor books as the clinic of the doctor whose page was found"),
         ("Nabda.Application/PublicPages/GuestAppointmentAppService.cs", "AbpSession.Use", "A visitor acts on their own appointment in its clinic, found by its number and their phone"),
         ("Nabda.Application/PublicPages/GuestAppointmentAppService.cs", "DisableFilter", "Shows a deleted branch or session of the patient's own appointment; only the soft delete filter is off"),
+        ("Nabda.Application/Absences/EmergencyAbsenceAppService.cs", "DisableFilter", "Names the deleted branches and sessions of an absence; only the soft delete filter is off"),
         ("Nabda.Application/PublicPages/PublicDirectoryAppService.cs", "SetTenantId", "Reads the places of the published branches of a doctor whom PublicDoctorFinder returned"),
         ("Nabda.Application/PublicPages/PublicDirectoryAppService.cs", "DisableFilter", "Visitors are no doctor; the query names the doctor"),
         ("Nabda.Application/PublicPages/PublicDoctorAppService.cs", "SetTenantId", "Reads what a clinic has published, for the doctor whose page was found"),

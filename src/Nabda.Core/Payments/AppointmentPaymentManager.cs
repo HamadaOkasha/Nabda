@@ -3,6 +3,7 @@ using Abp.Domain.Repositories;
 using Abp.Domain.Services;
 using Abp.UI;
 using Microsoft.EntityFrameworkCore;
+using Nabda.Absences;
 using Nabda.Bookings;
 using Nabda.Files;
 using Nabda.Outbox;
@@ -36,6 +37,7 @@ public class AppointmentPaymentManager : DomainService
 
     private readonly BookingTransaction _transaction;
     private readonly BookingManager _bookings;
+    private readonly AbsenceRecords _absences;
     private readonly AppointmentManager _appointmentManager;
     private readonly StoredFileManager _files;
     private readonly IOutbox _outbox;
@@ -49,6 +51,7 @@ public class AppointmentPaymentManager : DomainService
     public AppointmentPaymentManager(
         BookingTransaction transaction,
         BookingManager bookings,
+        AbsenceRecords absences,
         AppointmentManager appointmentManager,
         StoredFileManager files,
         IOutbox outbox,
@@ -61,6 +64,7 @@ public class AppointmentPaymentManager : DomainService
     {
         _transaction = transaction;
         _bookings = bookings;
+        _absences = absences;
         _appointmentManager = appointmentManager;
         _files = files;
         _outbox = outbox;
@@ -76,7 +80,9 @@ public class AppointmentPaymentManager : DomainService
     /// <summary>Whether the patient can send a receipt now. Call it in a unit of work.</summary>
     public async Task<bool> CanSendReceiptAsync(Appointment appointment)
     {
-        if (!Appointment.OpenStatuses.Contains(appointment.Status) || appointment.DepositDue == 0)
+        // Without a time there is nothing to pay for yet
+        if (!Appointment.OpenStatuses.Contains(appointment.Status) || appointment.DepositDue == 0 ||
+            appointment.Status == AppointmentStatus.ReschedulingPending)
         {
             return false;
         }
@@ -420,9 +426,19 @@ public class AppointmentPaymentManager : DomainService
     /// <summary>One that the doctor wants to approve stays as it is.</summary>
     private async Task ConfirmIfPaidAsync(BookingContext context, Appointment appointment)
     {
-        if (appointment.Status != AppointmentStatus.Pending || !appointment.ConfirmWhenPaid ||
+        var row = appointment.Status == AppointmentStatus.ReschedulingPending
+            ? await _absences.FindOpenAsync(appointment.Id)
+            : null;
+        if ((row?.ResumeStatus ?? appointment.Status) != AppointmentStatus.Pending || !appointment.ConfirmWhenPaid ||
             await GetHeldAsync(await GetPaymentsAsync(appointment.Id)) < appointment.DepositDue)
         {
+            return;
+        }
+
+        if (row != null)
+        {
+            // It is confirmed with the time that the patient chooses
+            row.ResumeStatus = AppointmentStatus.Confirmed;
             return;
         }
 

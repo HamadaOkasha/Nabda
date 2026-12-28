@@ -32,6 +32,7 @@ export class AppMenu {
                 'fas fa-calendar-alt',
                 'Clinic.Appointments.View'
             ),
+            new MenuItem(this.text('EmergencyAbsences'), '/app/absences', 'fas fa-user-clock', 'Clinic.Schedule'),
             new MenuItem(this.text('Patients'), '/app/patients', 'fas fa-user-injured', 'Clinic.Patients.View'),
             new MenuItem(this.text('PatientPayments'), '/app/payments', 'fas fa-receipt', 'Clinic.Payments.View'),
             new MenuItem(this.text('MonthlyReport'), '/app/report', 'fas fa-chart-bar', 'Clinic.Reports'),

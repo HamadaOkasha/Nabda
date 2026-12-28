@@ -219,6 +219,14 @@ public class QueueManager : DomainService
         return ChangeAsync(doctorId, entryId, QueueStatus.Left);
     }
 
+    /// <summary>
+    /// The doctor had to leave. Not for the one who is being seen. Only under the lock of the queue, which the caller holds.
+    /// </summary>
+    internal Task SendHomeAsync(QueueEntry entry, DateTime now)
+    {
+        return SetStatusAsync(entry, QueueStatus.Left, now);
+    }
+
     /// <summary>The wrong patient was called or started: they wait again, in their place.</summary>
     public Task ReturnToWaitingAsync(int doctorId, long entryId)
     {

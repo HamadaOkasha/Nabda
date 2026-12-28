@@ -6,6 +6,7 @@ using Nabda.Authorization.Users;
 using Nabda.Doctors;
 using Nabda.Files;
 using Nabda.FollowUps;
+using Nabda.Absences;
 using Nabda.Medical;
 using Nabda.MultiTenancy;
 using Nabda.Outbox;
@@ -91,6 +92,10 @@ public partial class NabdaDbContext : AbpZeroDbContext<Tenant, Role, User, Nabda
     public DbSet<FollowUpPolicy> FollowUpPolicies { get; set; }
     public DbSet<FollowUpPolicyBranch> FollowUpPolicyBranches { get; set; }
     public DbSet<FollowUpEntitlement> FollowUpEntitlements { get; set; }
+    public DbSet<EmergencyClosureEvent> EmergencyClosureEvents { get; set; }
+    public DbSet<EmergencyClosureTarget> EmergencyClosureTargets { get; set; }
+    public DbSet<EmergencyClosureAppointment> EmergencyClosureAppointments { get; set; }
+    public DbSet<EmergencyRescheduleOffer> EmergencyRescheduleOffers { get; set; }
     public DbSet<MedicalRecord> MedicalRecords { get; set; }
     public DbSet<MedicalRecordVersion> MedicalRecordVersions { get; set; }
     public DbSet<MedicalVisit> MedicalVisits { get; set; }

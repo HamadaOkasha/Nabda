@@ -647,7 +647,8 @@ public class ClinicActivation_Tests : ApiTestBase
         Text(followUp, "patientName").ShouldBe("هدى علي");
         followUp.GetProperty("price").GetDecimal().ShouldBe(20);
 
-        await new GuestVisitor(Api, phone).FollowUpAsync(Text(visit, "number"));
+        var visitor = new GuestVisitor(Api, phone);
+        await visitor.FollowUpAsync(Text(visit, "number"));
         given = await GetAsync(reception, "FollowUp/GetForAppointment?id=" + id);
         given.GetProperty("remaining").GetInt32().ShouldBe(0);
         given.GetProperty("canBook").GetBoolean().ShouldBeFalse();
@@ -661,6 +662,61 @@ public class ClinicActivation_Tests : ApiTestBase
             .Select(s => Text(s, "date") + Text(s, "startTime")).ToList();
         places.ShouldNotBeEmpty();
         places.ShouldNotContain(Text(online, "date") + Text(online, "startTime"));
+        await BeAwayAsync(doctor, reception, online.GetProperty("id").GetInt64(), visitor);
+    }
+
+    /// <summary>The doctor is away twice: first the patient takes another time, then none.</summary>
+    private async Task BeAwayAsync(string doctor, string reception, long appointmentId, GuestVisitor visitor)
+    {
+        var first = await RecordAsync();
+        await visitor.ChooseAfterAbsenceAsync();
+        var row = await RowAsync(first);
+        row.GetProperty("outcome").GetInt32().ShouldBe(1);
+        row.GetProperty("offers").GetArrayLength().ShouldBeGreaterThan(0);
+        Text(row.GetProperty("new"), "date").ShouldNotBe(Text(row.GetProperty("old"), "date"));
+
+        var second = await RecordAsync();
+        await visitor.DeclineAfterAbsenceAsync();
+        (await RowAsync(second)).GetProperty("outcome").GetInt32().ShouldBe(2);
+        (await GetAsync(doctor, "EmergencyAbsence/GetAll")).GetProperty("totalCount").GetInt32().ShouldBe(2);
+        await CallAsync(doctor, "EmergencyAbsence/End", new { id = second });
+        await CallAsync(doctor, "EmergencyAbsence/End", new { id = second }); // Twice
+        (await SendAsync(HttpMethod.Post, Services + "EmergencyAbsence/End", doctor,
+            JsonContent.Create(new { id = second, toDate = "2099-01-01" }))).IsSuccessStatusCode.ShouldBeFalse();
+
+        var get = Services + "EmergencyAbsence/Get?id=" + first;
+        (await SendAsync(HttpMethod.Get, get, await StaffWithoutPermissionAsync())).StatusCode.ShouldBe(HttpStatusCode.Forbidden);
+        (await SendAsync(HttpMethod.Get, get, null)).StatusCode.ShouldBe(HttpStatusCode.Unauthorized);
+        (await SendAsync(HttpMethod.Get, get, (await CreateDoctorAsync()).Token)).IsSuccessStatusCode.ShouldBeFalse();
+
+        // The reception works with its own list, which does not tell the reason
+        (await SendAsync(HttpMethod.Get, get, reception)).StatusCode.ShouldBe(HttpStatusCode.Forbidden);
+
+        // The whole day of the appointment. The first answer only counts, and the last request is sent twice
+        async Task<int> RecordAsync()
+        {
+            var date = Text(await GetAsync(doctor, "Appointment/Get?id=" + appointmentId), "date");
+            object Absence(int count, string reason = "Ill") => new
+            {
+                reason, fromDate = date, toDate = date, confirmedAppointmentCount = count
+            };
+            (await SendAsync(HttpMethod.Post, Services + "EmergencyAbsence/Create", await StaffWithoutPermissionAsync(),
+                JsonContent.Create(Absence(0)))).StatusCode.ShouldBe(HttpStatusCode.Forbidden);
+            (await SendAsync(HttpMethod.Post, Services + "EmergencyAbsence/Create", doctor, JsonContent.Create(Absence(0, null))))
+                .StatusCode.ShouldBe(HttpStatusCode.BadRequest);
+            var asked = await CallAsync(doctor, "EmergencyAbsence/Create", Absence(0));
+            asked.GetProperty("id").ValueKind.ShouldBe(JsonValueKind.Null);
+            var count = asked.GetProperty("appointmentCount").GetInt32();
+            count.ShouldBeGreaterThan(0);
+
+            return (await CallAsync(doctor, "EmergencyAbsence/Create", Absence(count))).GetProperty("id").GetInt32();
+        }
+
+        async Task<JsonElement> RowAsync(int id)
+        {
+            return (await GetAsync(doctor, "EmergencyAbsence/Get?id=" + id)).GetProperty("appointments").EnumerateArray()
+                .Single(a => a.GetProperty("appointmentId").GetInt64() == appointmentId);
+        }
     }
 
     /// <summary>The page, its photo and the sitemap must always agree.</summary>

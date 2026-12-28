@@ -7,6 +7,7 @@ using Abp.Runtime.Session;
 using Abp.Timing;
 using Abp.UI;
 using Microsoft.EntityFrameworkCore;
+using Nabda.Absences;
 using Nabda.Bookings;
 using Nabda.Branches;
 using Nabda.Data;
@@ -23,6 +24,7 @@ using Nabda.Services.Dto;
 using Nabda.Timing;
 using Nabda.Validation;
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 
@@ -35,6 +37,8 @@ namespace Nabda.PublicPages;
 [UnitOfWork(IsDisabled = true)]
 public class GuestAppointmentAppService : NabdaAppServiceBase, IGuestAppointmentAppService
 {
+    private const int MaxSuggestions = 3;
+
     private readonly PhoneBookings _phoneBookings;
     private readonly GuestTimes _times;
     private readonly GuestCodes _codes;
@@ -46,6 +50,9 @@ public class GuestAppointmentAppService : NabdaAppServiceBase, IGuestAppointment
     private readonly AppointmentPaymentManager _payments;
     private readonly GuestPayments _guestPayments;
     private readonly FollowUpManager _followUps;
+    private readonly AbsenceRecords _absences;
+    private readonly IRepository<ServiceBranch> _serviceBranches;
+    private readonly IRepository<Service> _services;
     private readonly ServiceDeposit _deposit;
     private readonly IRepository<DoctorSettings> _settings;
     private readonly IRepository<AppointmentPayment, long> _paid;
@@ -68,6 +75,9 @@ public class GuestAppointmentAppService : NabdaAppServiceBase, IGuestAppointment
         AppointmentPaymentManager payments,
         GuestPayments guestPayments,
         FollowUpManager followUps,
+        AbsenceRecords absences,
+        IRepository<ServiceBranch> serviceBranches,
+        IRepository<Service> services,
         ServiceDeposit deposit,
         IRepository<DoctorSettings> settings,
         IRepository<AppointmentPayment, long> paid,
@@ -89,6 +99,9 @@ public class GuestAppointmentAppService : NabdaAppServiceBase, IGuestAppointment
         _payments = payments;
         _guestPayments = guestPayments;
         _followUps = followUps;
+        _absences = absences;
+        _serviceBranches = serviceBranches;
+        _services = services;
         _deposit = deposit;
         _settings = settings;
         _paid = paid;
@@ -196,6 +209,120 @@ public class GuestAppointmentAppService : NabdaAppServiceBase, IGuestAppointment
             await _bookings.RescheduleByPatientAsync(
                 key, found.Id, code.ScheduleSessionId, code.SessionDate, code.StartUtc);
         }
+    }
+
+    public async Task<GuestAwayDto> FindAwayAsync(string number, string phone, int? branchId, DateOnly? from)
+    {
+        var found = await RequireAsync(number, phone);
+        using (AbpSession.Use(found.TenantId, null))
+        {
+            var (appointment, absenceEnd) = await _transaction.ReadAsync(async () =>
+                (await _appointments.GetAsync(found.Id), await _absences.FindOpenEndAsync(found.Id)));
+            if (absenceEnd == null)
+            {
+                return null;
+            }
+
+            var result = new GuestAwayDto { Branches = await _transaction.ReadAsync(() => GetBranchesAsync(appointment)) };
+            if (result.Branches.Count == 0)
+            {
+                return result;
+            }
+
+            var back = EgyptTime.Today(absenceEnd.Value);
+            var wanted = result.Branches.Find(b => b.Id == (branchId ?? appointment.BranchId)) ?? result.Branches[0];
+            result.BranchId = wanted.Id;
+            result.Times = await GetTimesAsync(appointment, wanted.Id, from, back);
+            if (from != null)
+            {
+                return result; // They look further themselves
+            }
+
+            foreach (var branch in result.Branches)
+            {
+                var times = branch == wanted ? result.Times : await GetTimesAsync(appointment, branch.Id, null, back);
+                result.Suggestions.AddRange(
+                    times.Slots.Take(MaxSuggestions).Select(s => new GuestSuggestionDto { Branch = branch, Slot = s }));
+            }
+
+            result.Suggestions = result.Suggestions
+                .OrderBy(s => s.Slot.Date).ThenBy(s => s.Slot.Time ?? s.Slot.SessionStart).Take(MaxSuggestions).ToList();
+            await _transaction.ReadAsync(async () =>
+            {
+                await _absences.AddOffersAsync(found.Id, result.Suggestions.ConvertAll(ToOffer));
+                return true;
+            });
+
+            return result;
+        }
+    }
+
+    public async Task ChooseAsync(string number, string phone, Guid key, int branchId, string slot)
+    {
+        var found = await RequireAsync(number, phone);
+        var code = SlotCode.Parse(slot) ?? throw new UserFriendlyException(L("BookingNotAvailable"));
+        using (AbpSession.Use(found.TenantId, null))
+        {
+            await _bookings.ChooseAfterAbsenceAsync(
+                key, found.Id, branchId, code.ScheduleSessionId, code.SessionDate, code.StartUtc);
+        }
+    }
+
+    public async Task DeclineAsync(string number, string phone)
+    {
+        var found = await RequireAsync(number, phone);
+        using (AbpSession.Use(found.TenantId, null))
+        {
+            await _bookings.DeclineAfterAbsenceAsync(found.Id);
+        }
+    }
+
+    /// <summary>In a long absence the first months have no times, so the list then starts when the doctor is back.</summary>
+    private async Task<PublicTimesDto> GetTimesAsync(Appointment appointment, int branchId, DateOnly? from, DateOnly back)
+    {
+        var times = await _times.GetAsync(
+            appointment.DoctorId, branchId, appointment.ServiceId, from, appointment.Id, appointment.OriginalAppointmentId);
+
+        return times.Slots.Count > 0 || from != null
+            ? times
+            : await _times.GetAsync(
+                appointment.DoctorId, branchId, appointment.ServiceId, back, appointment.Id, appointment.OriginalAppointmentId);
+    }
+
+    /// <summary>Where the service of the appointment is given now. None while the clinic can take no bookings at all.</summary>
+    private async Task<List<GuestBranchDto>> GetBranchesAsync(Appointment appointment)
+    {
+        // Also of a doctor who has paused online booking: this patient has a booking already
+        if (await _eligibility.GetReasonAsync(appointment.DoctorId, SlotChannel.Clinic, Clock.Now) != null)
+        {
+            return new List<GuestBranchDto>();
+        }
+
+        var ids = appointment.OriginalAppointmentId == null
+            ? await _serviceBranches.GetAll().Where(l => l.ServiceId == appointment.ServiceId).Select(l => l.BranchId).ToListAsync()
+            : (await _followUps.FindTermsAsync(appointment.OriginalAppointmentId.Value))?.BranchIds.ToList() ?? new List<int>();
+        if (await _services.CountAsync(s => s.Id == appointment.ServiceId) == 0)
+        {
+            return new List<GuestBranchDto>();
+        }
+
+        return await _branches.GetAll()
+            .Where(b => ids.Contains(b.Id) && b.IsActive && b.IsPublished).OrderBy(b => b.Id)
+            .Select(b => new GuestBranchDto { Id = b.Id, Name = b.Name, Address = b.Address }).ToListAsync();
+    }
+
+    private static EmergencyRescheduleOffer ToOffer(GuestSuggestionDto suggestion)
+    {
+        var code = SlotCode.Parse(suggestion.Slot.Code);
+
+        return new EmergencyRescheduleOffer
+        {
+            BranchId = suggestion.Branch.Id,
+            ScheduleSessionId = code.ScheduleSessionId,
+            SessionDate = code.SessionDate,
+            Date = suggestion.Slot.Date,
+            StartTime = suggestion.Slot.Time
+        };
     }
 
     public async Task<GuestFollowUpDto> FindFollowUpAsync(string number, string phone, int? branchId, DateOnly? from)
@@ -325,7 +452,8 @@ public class GuestAppointmentAppService : NabdaAppServiceBase, IGuestAppointment
                 Time = appointment.StartTime,
                 SessionStart = session.StartTime,
                 CancellationDeadlineHours = appointment.CancellationDeadlineHours,
-                CanCancel = await IsBeforeDeadlineAsync(appointment),
+                IsDoctorAway = await _absences.FindOpenAsync(id) != null,
+                CanCancel = appointment.Status != AppointmentStatus.ReschedulingPending && await IsBeforeDeadlineAsync(appointment),
                 CanMove = await CanMoveAsync(appointment),
                 FollowUpUntil = followUp?.ValidUntil
             };

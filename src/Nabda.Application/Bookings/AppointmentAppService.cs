@@ -7,6 +7,7 @@ using Abp.Linq.Extensions;
 using Abp.Timing;
 using Abp.UI;
 using Microsoft.EntityFrameworkCore;
+using Nabda.Absences;
 using Nabda.Authorization;
 using Nabda.Bookings.Dto;
 using Nabda.Branches;
@@ -39,6 +40,7 @@ public class AppointmentAppService : NabdaAppServiceBase, IAppointmentAppService
     private readonly DoctorAccess _doctorAccess;
     private readonly ClinicPatients _patients;
     private readonly AffectedAppointments _affected;
+    private readonly AbsenceRecords _absences;
     private readonly IRepository<Appointment, long> _appointments;
     private readonly IRepository<AppointmentStatusHistory, long> _history;
     private readonly IRepository<Branch> _branches;
@@ -49,6 +51,7 @@ public class AppointmentAppService : NabdaAppServiceBase, IAppointmentAppService
         DoctorAccess doctorAccess,
         ClinicPatients patients,
         AffectedAppointments affected,
+        AbsenceRecords absences,
         IRepository<Appointment, long> appointments,
         IRepository<AppointmentStatusHistory, long> history,
         IRepository<Branch> branches)
@@ -58,6 +61,7 @@ public class AppointmentAppService : NabdaAppServiceBase, IAppointmentAppService
         _doctorAccess = doctorAccess;
         _patients = patients;
         _affected = affected;
+        _absences = absences;
         _appointments = appointments;
         _history = history;
         _branches = branches;
@@ -114,6 +118,7 @@ public class AppointmentAppService : NabdaAppServiceBase, IAppointmentAppService
 
         appointment.ContactedAt = input.IsContacted ? Clock.Now : null;
         appointment.ContactedByUserId = input.IsContacted ? AbpSession.UserId : null;
+        await _absences.SetContactedAsync(input.Id, appointment.ContactedAt, appointment.ContactedByUserId);
     }
 
     [AbpAuthorize(PermissionNames.Clinic_Appointments_View)]

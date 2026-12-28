@@ -114,7 +114,8 @@ public static class SlotCalculator
         var isOnline = request.Channel == SlotChannel.Online;
 
         SlotUnavailableReason? reason = null;
-        if (occurrence.IsCancelled)
+        // Someone who walks in wants to be seen now, whatever was free earlier in the session
+        if (occurrence.IsCancelled || occurrence.IsAbsentNow)
         {
             reason = SlotUnavailableReason.Away;
         }
@@ -287,6 +288,9 @@ public static class SlotCalculator
         public IReadOnlyList<Period> Breaks { get; }
         public IReadOnlyList<Period> Away { get; }
         public bool IsCancelled { get; }
+
+        /// <summary>The doctor had to leave this session and is not back.</summary>
+        public bool IsAbsentNow { get; }
         public IReadOnlyCollection<SlotBooking> Bookings { get; }
 
         public Occurrence(SlotRequest request, ScheduleSession session, DateOnly date)
@@ -312,14 +316,21 @@ public static class SlotCalculator
                 .Where(p => p.From < p.To)
                 .ToList();
 
+            var absences = request.Absences
+                .Where(a => a.AppliesTo(session.BranchId, session.Id) && a.Overlaps(StartUtc, EndUtc)).ToList();
+
             Away = request.Exceptions
                 .Where(e => e.StartTime != null && e.AppliesTo(session))
                 .SelectMany(e => GetAwayPeriods(e, session, date))
+                .Concat(absences.Select(a => (From: a.FromUtc, To: a.ToUtc)))
                 .Select(p => new Period(p.From, p.To))
                 .Where(p => p.From < p.To)
                 .ToList();
 
-            IsCancelled = request.Exceptions.Any(e => e.Cancels(session, date));
+            // Nobody in a session without times knows when they are seen, so until the doctor is back it takes no one
+            IsCancelled = request.Exceptions.Any(e => e.Cancels(session, date)) ||
+                          session.Mode == ScheduleMode.DailyCapacity && absences.Any(a => a.ToUtc > request.NowUtc);
+            IsAbsentNow = absences.Any(a => a.FromUtc <= request.NowUtc && request.NowUtc < a.ToUtc);
 
             Bookings = request.Bookings
                 .Where(b => b.ScheduleSessionId == session.Id && b.SessionDate == date)

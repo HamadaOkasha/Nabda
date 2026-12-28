@@ -109,12 +109,22 @@ public class BookingTransaction : DomainService
         return RunCoreAsync(doctorId, dates, work, isTaken, key);
     }
 
+    /// <summary>
+    /// Like <see cref="RunAsync{T}"/>, but alone: no booking of the doctor runs meanwhile, so every date counts as locked.
+    /// For what changes many dates at once.
+    /// </summary>
+    public Task<T> RunExclusiveAsync<T>(int doctorId, Func<BookingContext, Task<T>> work)
+    {
+        return RunCoreAsync(doctorId, null, work, null, null);
+    }
+
     /// <summary>Reads as the current clinic, before or after a booking. What is read may change at once.</summary>
     public Task<T> ReadAsync<T>(Func<Task<T>> read)
     {
         return InUnitOfWorkAsync(GetTenantId(), false, read);
     }
 
+    /// <param name="dates">Null for all of them.</param>
     private async Task<T> RunCoreAsync<T>(
         int doctorId,
         IReadOnlyCollection<DateOnly> dates,
@@ -127,13 +137,13 @@ public class BookingTransaction : DomainService
             throw new InvalidOperationException("A booking opens its own transaction: disable the unit of work of the caller.");
         }
 
-        if (dates.Count == 0)
+        if (dates?.Count == 0)
         {
             throw new ArgumentException("A booking locks at least one date.", nameof(dates));
         }
 
         var tenantId = GetTenantId();
-        var ordered = dates.Distinct().OrderBy(d => d).ToList();
+        var ordered = dates?.Distinct().OrderBy(d => d).ToList();
 
         // Before the quick check, which would find the time taken by the request that is being repeated.
         var first = await FindResultAsync<T>(tenantId, key);
@@ -142,7 +152,7 @@ public class BookingTransaction : DomainService
             return first.Result;
         }
 
-        using var entry = await _gate.EnterAsync(doctorId, ordered) ?? throw Refuse(BookingRefusal.TryAgain);
+        using var entry = await _gate.EnterAsync(doctorId, ordered ?? new List<DateOnly>()) ?? throw Refuse(BookingRefusal.TryAgain);
 
         if (isTaken != null && await LooksTakenAsync(tenantId, isTaken))
         {
@@ -187,8 +197,16 @@ public class BookingTransaction : DomainService
         Func<BookingContext, Task<T>> work,
         RecordKey key)
     {
-        await _appLock.AcquireSharedAsync(AppLockNames.Doctor(doctorId), LockTimeout);
-        foreach (var date in dates)
+        if (dates == null)
+        {
+            await _appLock.AcquireAsync(AppLockNames.Doctor(doctorId), LockTimeout);
+        }
+        else
+        {
+            await _appLock.AcquireSharedAsync(AppLockNames.Doctor(doctorId), LockTimeout);
+        }
+
+        foreach (var date in dates ?? Array.Empty<DateOnly>())
         {
             await _appLock.AcquireAsync(DateLockName(tenantId, date), LockTimeout);
         }

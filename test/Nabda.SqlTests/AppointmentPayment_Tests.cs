@@ -76,6 +76,30 @@ public class AppointmentPayment_Tests : OpenClinicSqlTestBase
     }
 
     [Fact]
+    public async Task Money_That_Is_On_Its_Way_When_The_Doctor_Leaves_Still_Makes_A_Booking()
+    {
+        var clinic = await CreateDepositClinicAsync((_, settings) => settings.AutoConfirm = true);
+        using var session = ActFor(clinic);
+        var (phone, late) = (NewPhone(), NewPhone());
+        var hold = await HoldAsync(clinic, 10, phone: phone);
+        await StartAsync(hold, phone);
+        var notStarted = await HoldAsync(clinic, 11, phone: late);
+        await Resolve<Nabda.Absences.EmergencyAbsenceManager>().CreateAsync(clinic.DoctorId, new Nabda.Absences.AbsenceDetails(
+            "Ill", At(Monday, 0).StartUtc, At(Monday, 23).StartUtc.Value, Array.Empty<int>(), Array.Empty<int>()), 0);
+
+        await RefusedAsync(BookingRefusal.NotAvailable, () => StartAsync(notStarted, late));
+        await BookAsync(hold);
+
+        var (appointment, payment) = await SingleAsync(clinic);
+        appointment.Status.ShouldBe(AppointmentStatus.ReschedulingPending);
+        await Payments.AcceptAsync(payment.Id, Deposit, "REF-1");
+        var next = Monday.AddDays(7);
+        await Bookings.ChooseAfterAbsenceAsync(
+            Guid.NewGuid(), appointment.Id, clinic.BranchId, clinic.SessionId, next, At(next, 10).StartUtc);
+        (await SingleAppointmentAsync(clinic)).Status.ShouldBe(AppointmentStatus.Confirmed);
+    }
+
+    [Fact]
     public async Task The_Limits_Of_A_Phone_Should_Be_Checked_Before_Any_Money_Is_Sent()
     {
         var clinic = await CreateDepositClinicAsync();

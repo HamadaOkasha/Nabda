@@ -8,7 +8,7 @@ using System.Threading.Tasks;
 
 namespace Nabda.Medical;
 
-/// <summary>Who wrote the versions of a medical record: users of the current clinic.</summary>
+/// <summary>Who wrote a medical record, or acted on an absence: users of the current clinic.</summary>
 public class MedicalAuthors : ITransientDependency
 {
     private readonly IRepository<User, long> _users;

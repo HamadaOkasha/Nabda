@@ -239,6 +239,60 @@ h4 {
     white-space: pre-line;
 }
 
+/* Search and lists */
+.site-footer .action {
+    margin-inline-end: 1rem;
+}
+
+.doctors,
+.links {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.doctors {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
+    gap: 1rem;
+}
+
+.doctors .card {
+    display: flex;
+    gap: 1rem;
+}
+
+.doctors .card > div {
+    flex: 1;
+    min-inline-size: 0;
+}
+
+.doctors h3,
+.doctors p {
+    margin-block: 0;
+}
+
+.doctors .action {
+    justify-content: flex-start;
+}
+
+.doctors .doctor-photo {
+    flex: none;
+    inline-size: 4.5rem;
+    block-size: 4.5rem;
+}
+
+.links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.5rem;
+}
+
+.pager {
+    align-items: center;
+    margin-block-start: 1.5rem;
+}
+
 /* Booking */
 .button {
     display: inline-flex;
@@ -376,6 +430,17 @@ form.actions {
 }
 
 @media (min-width: 48rem) {
+    .search {
+        grid-template-columns: 2fr 1fr 1fr auto;
+        align-items: start;
+        max-inline-size: none;
+    }
+
+    /* In line with the fields, under the height of a label */
+    .search .button {
+        margin-block-start: 1.95rem;
+    }
+
     main {
         padding-block: 3rem;
     }

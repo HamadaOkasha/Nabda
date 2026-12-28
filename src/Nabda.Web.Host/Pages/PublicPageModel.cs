@@ -3,9 +3,13 @@ using Abp.Localization;
 using Abp.Localization.Sources;
 using Abp.Web.Models;
 using Microsoft.AspNetCore.Mvc.RazorPages;
+using Nabda.Doctors;
 using Nabda.PublicPages;
 using System;
 using System.Globalization;
+using System.Text.Encodings.Web;
+using System.Text.Json;
+using System.Text.Unicode;
 
 namespace Nabda.Web.Host.Pages
 {
@@ -17,6 +21,12 @@ namespace Nabda.Web.Host.Pages
     [DontWrapResult] // A failure gets the error page, not ABP's JSON envelope
     public abstract class PublicPageModel : PageModel
     {
+        // Arabic stays readable. The characters that could end a script element are still escaped.
+        private static readonly JsonSerializerOptions JsonOptions = new JsonSerializerOptions
+        {
+            Encoder = JavaScriptEncoder.Create(UnicodeRanges.All)
+        };
+
         private readonly ILocalizationSource _texts;
         private readonly PublicSiteAddress _address;
 
@@ -84,6 +94,23 @@ namespace Nabda.Web.Host.Pages
         public string Price(decimal price)
         {
             return price == 0 ? L("PublicFree") : Format("PublicPrice", price.ToString("#,0.##", CultureInfo.CurrentCulture));
+        }
+
+        /// <summary>With the title that the platform has approved.</summary>
+        protected string SpecialtyWithTitle(DoctorTitle? title, string specialty)
+        {
+            switch (title)
+            {
+                case DoctorTitle.Specialist: return Format("PublicTitleSpecialist", specialty);
+                case DoctorTitle.Consultant: return Format("PublicTitleConsultant", specialty);
+                default: return specialty;
+            }
+        }
+
+        /// <summary>For <see cref="StructuredData"/>.</summary>
+        protected static string ToJson(object data)
+        {
+            return JsonSerializer.Serialize(data, JsonOptions);
         }
 
         /// <summary>As people in Egypt write it. The link keeps the international form.</summary>

@@ -3,3 +3,19 @@
 
 <h1>@Model.L("PublicProductName")</h1>
 <p>@Model.L("PublicHomeSentence")</p>
+
+@if (Model.Directory.Specialties.Count > 0)
+{
+    <h2>@Model.L("PublicSearchTitle")</h2>
+    <partial name="_SearchForm" model="@(new SearchForm { Page = Model, Directory = Model.Directory })" />
+
+    <nav aria-labelledby="specialties">
+        <h2 id="specialties">@Model.L("PublicSpecialties")</h2>
+        <ul class="links">
+            @foreach (var specialty in Model.Directory.Specialties)
+            {
+                <li><a class="action" href="@PublicSiteAddress.ListPath(Model.Language, specialty.Slug)">@specialty.Name (@specialty.DoctorCount)</a></li>
+            }
+        </ul>
+    </nav>
+}

@@ -1,0 +1,19 @@
+@page
+@model Nabda.Web.Host.Pages.DoctorsModel
+
+<h1>@Model.L("PublicSearchTitle")</h1>
+<partial name="_SearchForm" model="Model.Form" />
+
+@if (Model.Result.TotalCount == 0)
+{
+    <p class="notice" role="status">@Model.L(Model.IsFiltered ? "PublicNoneFound" : "PublicNoDoctors")</p>
+    @if (Model.IsFiltered)
+    {
+        <p><a class="action" href="@PublicSiteAddress.SearchPath(Model.Language)">@Model.L("PublicAllDoctors")</a></p>
+    }
+}
+else
+{
+    <h2 role="status">@Model.Format("PublicFoundCount", Model.Result.TotalCount)</h2>
+    <partial name="_DoctorList" model="Model" />
+}

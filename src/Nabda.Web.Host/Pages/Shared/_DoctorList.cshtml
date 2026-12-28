@@ -1,0 +1,39 @@
+@model Nabda.Web.Host.Pages.DoctorListPageModel
+<ul class="doctors">
+    @foreach (var doctor in Model.Result.Doctors)
+    {
+        <li class="card">
+            @if (doctor.PhotoId != null)
+            {
+                <img class="doctor-photo" src="@PublicSiteAddress.PhotoPath(doctor.PhotoId.Value)" alt="" width="72" height="72" loading="lazy" />
+            }
+            <div>
+                <h3><a class="action" href="@PublicSiteAddress.DoctorPath(Model.Language, doctor.Slug)">@doctor.Name</a></h3>
+                <p>@Model.SpecialtyOf(doctor)</p>
+                @foreach (var place in Model.PlacesOf(doctor))
+                {
+                    <p>@place</p>
+                }
+                @if (doctor.YearsOfExperience > 0)
+                {
+                    <p>@Model.Format("PublicYearsOfExperience", doctor.YearsOfExperience)</p>
+                }
+                <p class="hint">@Model.StateOf(doctor)</p>
+            </div>
+        </li>
+    }
+</ul>
+@if (Model.Result.PageCount > 1)
+{
+    <nav class="actions pager" aria-label="@Model.L("PublicPages")">
+        @if (Model.Number > 1)
+        {
+            <a class="action" rel="prev" href="@Model.PathOfNumber(Model.Number - 1)">@Model.L("PublicPreviousPage")</a>
+        }
+        <span>@Model.Format("PublicPageOf", Model.Number, Model.Result.PageCount)</span>
+        @if (Model.Number < Model.Result.PageCount)
+        {
+            <a class="action" rel="next" href="@Model.PathOfNumber(Model.Number + 1)">@Model.L("PublicNextPage")</a>
+        }
+    </nav>
+}

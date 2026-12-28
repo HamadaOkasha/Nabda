@@ -65,6 +65,7 @@ public class PlatformData_Tests : NabdaTestBase
         (typeof(DoctorSlugManager), "Changes the page link of one doctor, for callers that hold the lock of that doctor"),
         (typeof(PublicDoctorFinder), "Finds only doctors who have a public page"),
         (typeof(PublicDoctorAppService), "The names of the specialty and places on a public page"),
+        (typeof(PublicDirectoryAppService), "The names of specialties and places, and the doctors that PublicDoctorFinder returns"),
         (typeof(DoctorPageAppService), "The page link of the doctor whom DoctorAccess allows"),
         (typeof(DoctorIdLookup), "Finds the doctor of the account that is signing in"),
         (typeof(DoctorSpecialtyUsage), "Only asks whether a specialty is in use"),

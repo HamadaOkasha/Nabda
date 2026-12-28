@@ -17,7 +17,6 @@ using Nabda.Specialties;
 using Nabda.Timing;
 using System;
 using System.Collections.Generic;
-using System.Globalization;
 using System.Linq;
 using System.Threading.Tasks;
 
@@ -29,8 +28,8 @@ namespace Nabda.PublicPages;
 [DisableAuditing]
 public class PublicDoctorAppService : NabdaAppServiceBase, IPublicDoctorAppService
 {
-    /// <summary>A sitemap may list 50,000 addresses, and each doctor has two.</summary>
-    private const int MaxSlugs = 24_000;
+    /// <summary>A sitemap may list 50,000 addresses, and each doctor has two. The rest is for the lists.</summary>
+    private const int MaxSlugs = 20_000;
 
     private readonly PublicDoctorFinder _finder;
     private readonly StoredFileManager _files;
@@ -89,7 +88,7 @@ public class PublicDoctorAppService : NabdaAppServiceBase, IPublicDoctorAppServi
         {
             Slug = doctor.Slug,
             Name = doctor.FullName,
-            Specialty = Pick(specialty.NameAr, specialty.NameEn),
+            Specialty = PublicNames.Pick(specialty.NameAr, specialty.NameEn),
             Title = isApproved ? doctor.ApprovedTitle : null,
             IsApproved = isApproved,
             YearsOfExperience = doctor.YearsOfExperience,
@@ -141,7 +140,7 @@ public class PublicDoctorAppService : NabdaAppServiceBase, IPublicDoctorAppServi
             Id = b.Id,
             Name = b.Name,
             Address = b.Address,
-            Places = GetPlaces(geoUnits[b.GeoUnitId]),
+            Places = PublicNames.Places(geoUnits[b.GeoUnitId]),
             Phone = b.Phone,
             Latitude = b.Latitude,
             Longitude = b.Longitude,
@@ -173,30 +172,12 @@ public class PublicDoctorAppService : NabdaAppServiceBase, IPublicDoctorAppServi
                 Id = s.Service.Id,
                 BranchIds = s.Branches.Select(b => b.Id).ToList(),
                 CanBook = s.Service.BookingEnabled,
-                Name = Pick(s.Service.NameAr, s.Service.NameEn),
+                Name = PublicNames.Pick(s.Service.NameAr, s.Service.NameEn),
                 Description = s.Service.Description,
                 Price = s.Service.Price,
                 DurationMinutes = s.Service.DurationMinutes,
                 OnlyInBranches = s.Branches.Count == branches.Count ? null : s.Branches.Select(b => b.Name).ToList()
             })
             .ToList();
-    }
-
-    private static List<string> GetPlaces(GeoUnit unit)
-    {
-        var places = new List<string>();
-        for (; unit != null && unit.Level != GeoLevel.Country; unit = unit.Parent)
-        {
-            places.Add(Pick(unit.NameAr, unit.NameEn));
-        }
-
-        return places;
-    }
-
-    private static string Pick(string arabic, string english)
-    {
-        return CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ar" || string.IsNullOrWhiteSpace(english)
-            ? arabic
-            : english;
     }
 }

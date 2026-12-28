@@ -1,0 +1,38 @@
+@model Nabda.Web.Host.Pages.SearchForm
+@{
+    var view = Model.Page;
+}
+<form method="get" action="@PublicSiteAddress.SearchPath(view.Language)" class="form search" role="search">
+    <div class="field">
+        <label for="q">@view.L("PublicSearchText")</label>
+        <input id="q" name="q" type="search" maxlength="@DoctorSearchWords.MaxTextLength" value="@Model.Text" aria-describedby="qHint" />
+        <p class="hint" id="qHint">@view.L("PublicSearchHint")</p>
+    </div>
+    <div class="field">
+        <label for="specialty">@view.L("PublicSpecialty")</label>
+        <select id="specialty" name="specialty">
+            <option value="">@view.L("PublicAllSpecialties")</option>
+            @foreach (var specialty in Model.Directory.Specialties)
+            {
+                <option value="@specialty.Id" selected="@(specialty.Id == Model.Specialty)">@specialty.Name</option>
+            }
+        </select>
+    </div>
+    <div class="field">
+        <label for="place">@view.L("PublicPlace")</label>
+        <select id="place" name="place">
+            <option value="">@view.L("PublicAllPlaces")</option>
+            @foreach (var governorate in Model.Directory.Governorates)
+            {
+                <optgroup label="@view.Format("PublicGovernorate", governorate.Name)">
+                    <option value="@governorate.Id" selected="@(governorate.Id == Model.Place)">@view.Format("PublicWholeGovernorate", governorate.Name)</option>
+                    @foreach (var markaz in governorate.Markazes)
+                    {
+                        <option value="@markaz.Id" selected="@(markaz.Id == Model.Place)">@markaz.Name</option>
+                    }
+                </optgroup>
+            }
+        </select>
+    </div>
+    <button class="button primary">@view.L("PublicSearch")</button>
+</form>

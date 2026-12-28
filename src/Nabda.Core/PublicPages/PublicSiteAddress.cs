@@ -1,3 +1,6 @@
+using System.Linq;
+using System.Text.RegularExpressions;
+
 namespace Nabda.PublicPages;
 
 /// <summary>Where visitors reach the public site, from the setting App:ServerRootAddress.</summary>
@@ -12,6 +15,32 @@ public class PublicSiteAddress
 
     /// <summary>The address of a doctor's page, without the root.</summary>
     public static string DoctorPath(string language, string slug) => $"/{language}/doctor/{slug}";
+
+    /// <summary>Where visitors search for a doctor.</summary>
+    public static string SearchPath(string language) => $"/{language}/doctors";
+
+    /// <summary>The doctors of a specialty, in one place or in all.</summary>
+    /// <param name="specialty">From <see cref="ListSlug"/>, as is the place.</param>
+    public static string ListPath(string language, string specialty, string place = null)
+    {
+        return $"/{language}/specialty/{specialty}" + (place == null ? "" : "/" + place);
+    }
+
+    /// <summary>A specialty or place in an address: its English name for people, and its ID, which never changes.</summary>
+    public static string ListSlug(string nameEn, int id)
+    {
+        var words = Regex.Matches((nameEn ?? "").ToLowerInvariant(), "[a-z0-9]+").Select(m => m.Value);
+
+        return string.Join("-", words.Append(id.ToString(System.Globalization.CultureInfo.InvariantCulture)));
+    }
+
+    /// <returns>Null if it cannot be one. Compare the slug of what is found, as the name may have changed.</returns>
+    public static int? IdOfListSlug(string slug)
+    {
+        var digits = (slug ?? "").Substring((slug ?? "").LastIndexOf('-') + 1);
+
+        return digits.All(char.IsAsciiDigit) && int.TryParse(digits, out var id) ? id : null;
+    }
 
     /// <summary>Where patients choose a time.</summary>
     public static string BookPath(string language, string slug) => $"/{language}/book/times/{slug}";

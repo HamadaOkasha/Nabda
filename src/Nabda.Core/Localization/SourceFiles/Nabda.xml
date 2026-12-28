@@ -834,5 +834,33 @@
     <text name="ShowPage" value="Show the page" />
     <text name="HidePageOf" value="Hide the page of {0}" />
     <text name="HidePageHint" value="Visitors no longer find the page, and online booking stops. The clinic goes on booking by itself. Only platform staff see the reason." />
+    <text name="PublicSearchTitle" value="Find a doctor" />
+    <text name="PublicSearchDescription" value="Search for a doctor by name, specialty or place, and see addresses, working hours and prices." />
+    <text name="PublicSearchText" value="Name, specialty or place" />
+    <text name="PublicSearchHint" value="For example: dentistry Qena. You can also write a village or an area." />
+    <text name="PublicSearch" value="Search" />
+    <text name="PublicSpecialty" value="Specialty" />
+    <text name="PublicSpecialties" value="Specialties" />
+    <text name="PublicAllSpecialties" value="All specialties" />
+    <text name="PublicPlace" value="Place" />
+    <text name="PublicPlaces" value="Places" />
+    <text name="PublicOtherPlaces" value="Other places" />
+    <text name="PublicAllPlaces" value="All places" />
+    <text name="PublicGovernorate" value="{0} governorate" />
+    <text name="PublicWholeGovernorate" value="All of {0} governorate" />
+    <text name="PublicFoundCount" value="Doctors found: {0}" />
+    <text name="PublicNoneFound" value="No doctor matches your search. Try fewer words, another specialty or another place." />
+    <text name="PublicNoDoctors" value="There are no doctors here yet." />
+    <text name="PublicAllDoctors" value="Show all doctors" />
+    <text name="PublicCanBook" value="Online booking is available." />
+    <text name="PublicCannotBookUnderReview" value="Online booking is not available yet." />
+    <text name="PublicCannotBook" value="Online booking is not available." />
+    <text name="PublicPages" value="Pages" />
+    <text name="PublicPreviousPage" value="Previous" />
+    <text name="PublicNextPage" value="Next" />
+    <text name="PublicPageOf" value="Page {0} of {1}" />
+    <text name="PublicTitleOfPage" value="{0}, page {1}" />
+    <text name="PublicListTitle" value="{0} doctors" />
+    <text name="PublicListTitleWithPlace" value="{0} doctors in {1}" />
   </texts>
 </localizationDictionary>

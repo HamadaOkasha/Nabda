@@ -47,7 +47,7 @@
                                     <bdi>{{ review.syndicateNumber }}</bdi>
                                 </dd>
                             }
-                            @if (review.yearsOfExperience !== undefined) {
+                            @if ((review.yearsOfExperience ?? null) !== null) {
                                 <dt>{{ 'YearsOfExperience' | localize }}</dt>
                                 <dd>{{ review.yearsOfExperience }}</dd>
                             }
@@ -71,7 +71,7 @@
                             <p>{{ 'WaitingSince' | localize: (change.creationTime | instant) }}</p>
                             <dl class="facts">
                                 @if (change.newName) {
-                                    <dt>{{ 'DoctorFullName' | localize }}</dt>
+                                    <dt>{{ 'Name' | localize }}</dt>
                                     <dd>{{ change.newName }}</dd>
                                 }
                                 @if (change.newSpecialtyId) {

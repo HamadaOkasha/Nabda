@@ -49,6 +49,7 @@ public class PatientNotification : IOutboxHandler, ITransientDependency
     private readonly IRepository<Doctor> _doctors;
     private readonly NotificationManager _notifications;
     private readonly ILocalizationManager _localization;
+    private readonly MessageTexts _texts;
     private readonly PublicSiteAddress _site;
 
     public record Payload(long AppointmentId, PatientMessage Message);
@@ -61,6 +62,7 @@ public class PatientNotification : IOutboxHandler, ITransientDependency
         IRepository<Doctor> doctors,
         NotificationManager notifications,
         ILocalizationManager localization,
+        MessageTexts texts,
         PublicSiteAddress site)
     {
         _appointments = appointments;
@@ -70,6 +72,7 @@ public class PatientNotification : IOutboxHandler, ITransientDependency
         _doctors = doctors;
         _notifications = notifications;
         _localization = localization;
+        _texts = texts;
         _site = site;
     }
 
@@ -115,7 +118,7 @@ public class PatientNotification : IOutboxHandler, ITransientDependency
 
         await _notifications.SendToPhoneAsync(
             phone,
-            string.Format(language, GetText($"PatientMessage_{payload.Message}", language),
+            string.Format(language, await _texts.GetAsync($"PatientMessage_{payload.Message}", language),
                 values.Select(v => (object)v.Value).ToArray()),
             new MessageTemplate("Patient" + payload.Message, appointment.Language, values),
             messageId,

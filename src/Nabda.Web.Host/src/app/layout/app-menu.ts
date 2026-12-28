@@ -101,6 +101,27 @@ export class AppMenu {
                     'Platform.Specialties'
                 ),
                 new MenuItem(this.text('Areas'), '/app/platform/areas', 'fas fa-map', 'Platform.Geography'),
+                new MenuItem(
+                    this.text('MessageTexts'),
+                    '/app/platform/messages',
+                    'fas fa-comment-dots',
+                    'Platform.NotificationTemplates'
+                ),
+                new MenuItem(this.text('RevenueReport'), '/app/platform/revenue', 'fas fa-coins', 'Platform.Reports'),
+                new MenuItem(this.text('Privacy'), '/app/platform/privacy', 'fas fa-user-shield', 'Platform.Privacy'),
+                new MenuItem(this.text('AuditLog'), '/app/platform/audit', 'fas fa-history', 'Platform.AuditLogs'),
+                new MenuItem(
+                    this.text('SystemStatus'),
+                    '/app/platform/status',
+                    'fas fa-heartbeat',
+                    'Platform.Monitoring'
+                ),
+                new MenuItem(
+                    this.text('PlatformSettings'),
+                    '/app/platform/settings',
+                    'fas fa-sliders-h',
+                    'Platform.Settings'
+                ),
             ]),
             new MenuItem(this.text('Roles'), '/app/roles', 'fas fa-theater-masks', 'Pages.Roles'),
             new MenuItem(this.text('Tenants'), '/app/tenants', 'fas fa-user-md', 'Pages.Tenants'),

@@ -12,6 +12,7 @@ using Nabda.Specialties;
 using Nabda.Notifications;
 using Nabda.Otp;
 using Nabda.Services;
+using Nabda.Privacy;
 using Nabda.PublicPages;
 using Nabda.Scheduling;
 using Nabda.Patients;
@@ -51,6 +52,10 @@ public partial class NabdaDbContext : AbpZeroDbContext<Tenant, Role, User, Nabda
     public DbSet<Specialty> Specialties { get; set; }
 
     public DbSet<NotificationTemplate> NotificationTemplates { get; set; }
+
+    public DbSet<PersonalDataRequest> PersonalDataRequests { get; set; }
+
+    public DbSet<DataBreachIncident> DataBreachIncidents { get; set; }
 
     public DbSet<NotificationLog> NotificationLogs { get; set; }
 

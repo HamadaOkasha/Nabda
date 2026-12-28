@@ -47,6 +47,7 @@ public class DoctorNotification : IOutboxHandler, ITransientDependency
     private readonly IRepository<User, long> _users;
     private readonly NotificationManager _notifications;
     private readonly ILocalizationManager _localization;
+    private readonly MessageTexts _texts;
     private readonly ISettingManager _settings;
     private readonly IUnitOfWorkManager _unitOfWorkManager;
 
@@ -58,6 +59,7 @@ public class DoctorNotification : IOutboxHandler, ITransientDependency
         IRepository<User, long> users,
         NotificationManager notifications,
         ILocalizationManager localization,
+        MessageTexts texts,
         ISettingManager settings,
         IUnitOfWorkManager unitOfWorkManager)
     {
@@ -65,6 +67,7 @@ public class DoctorNotification : IOutboxHandler, ITransientDependency
         _users = users;
         _notifications = notifications;
         _localization = localization;
+        _texts = texts;
         _settings = settings;
         _unitOfWorkManager = unitOfWorkManager;
     }
@@ -112,7 +115,7 @@ public class DoctorNotification : IOutboxHandler, ITransientDependency
         }
 
         var text = string.Format(
-            culture, GetText($"DoctorMessage_{payload.Message}", culture), values.ConvertAll(v => (object)v.Value).ToArray());
+            culture, await _texts.GetAsync($"DoctorMessage_{payload.Message}", culture), values.ConvertAll(v => (object)v.Value).ToArray());
 
         await _notifications.SendToPhoneAsync(
             user.PhoneNumber,

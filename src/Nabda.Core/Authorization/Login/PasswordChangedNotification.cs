@@ -1,6 +1,5 @@
 using Abp.Domain.Repositories;
 using Abp.Domain.Uow;
-using Abp.Localization;
 using Nabda.Authorization.Users;
 using Nabda.Notifications;
 using Nabda.Outbox;
@@ -19,7 +18,7 @@ public class PasswordChangedNotification : IOutboxHandler
 
     private readonly IRepository<User, long> _userRepository;
     private readonly NotificationManager _notifications;
-    private readonly ILocalizationManager _localization;
+    private readonly MessageTexts _texts;
     private readonly IUnitOfWorkManager _unitOfWorkManager;
 
     public record Payload(long UserId, int? TenantId, string Language);
@@ -27,12 +26,12 @@ public class PasswordChangedNotification : IOutboxHandler
     public PasswordChangedNotification(
         IRepository<User, long> userRepository,
         NotificationManager notifications,
-        ILocalizationManager localization,
+        MessageTexts texts,
         IUnitOfWorkManager unitOfWorkManager)
     {
         _userRepository = userRepository;
         _notifications = notifications;
-        _localization = localization;
+        _texts = texts;
         _unitOfWorkManager = unitOfWorkManager;
     }
 
@@ -58,8 +57,8 @@ public class PasswordChangedNotification : IOutboxHandler
             return;
         }
 
-        var text = _localization.GetString(
-            NabdaConsts.LocalizationSourceName, "PasswordChangedMessage", CultureInfo.GetCultureInfo(payload.Language));
+        var text = await _texts.GetAsync(
+            MessageTexts.PasswordChanged, CultureInfo.GetCultureInfo(payload.Language));
 
         await _notifications.SendToPhoneAsync(
             user.PhoneNumber,

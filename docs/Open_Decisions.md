@@ -270,6 +270,17 @@ For deployment: set `DataProtection__KeysPath` to a folder that survives a resta
 | Does signing out of a patient account end it everywhere? | Only in that browser. Someone who copied the cookie before, on a shared computer, could use it until it ends (2 hours, or 30 days if they stayed signed in). A new password ends all of them. Accepted: the cookie cannot be read by scripts |
 | What if a login is refreshed twice within 10 seconds? | Both work, so that two open tabs do not sign each other out. A stolen cookie used in those seconds is not noticed. Accepted |
 
+## 24. Platform screens
+
+| Question | For now |
+|---|---|
+| Which message texts can platform staff change? | The SMS texts to patients and doctors. A text keeps its placeholders, and the default can be restored. The text of a code is fixed, and WhatsApp texts are approved at the provider |
+| Which settings can they change? | 13 limits of bookings, codes and logins, each within safe bounds. No setting turns a protection off |
+| What does the audit log show? | Calls of platform staff, without parameters, and the documents they opened. Nothing of what happens inside a clinic |
+| How long are logs kept? | Audit and message logs 2 years, the log of who opened documents and patient data for ever. **To decide:** with the legal adviser |
+| How does a patient ask about their data? | From their account, or by phone and an employee writes it down. Due after 6 working days, without counting public holidays. An employee does the work by hand |
+| What happens when a patient withdraws consent? | The withdrawal is recorded at once, and nothing is deleted. Each new booking asks for consent again. **To decide:** with the legal adviser, whether open bookings are cancelled |
+
 ## Decided
 
 | Date | Decision |

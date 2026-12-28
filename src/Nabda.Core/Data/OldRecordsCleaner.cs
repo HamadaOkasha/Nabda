@@ -1,3 +1,4 @@
+using Abp.Auditing;
 using Abp.Domain.Entities;
 using Abp.Domain.Repositories;
 using Abp.Domain.Services;
@@ -6,6 +7,7 @@ using Abp.Timing;
 using Microsoft.EntityFrameworkCore;
 using Nabda.Authorization.Login;
 using Nabda.Bookings;
+using Nabda.Notifications;
 using Nabda.PublicPages;
 using System;
 using System.Linq;
@@ -24,23 +26,35 @@ public class OldRecordsCleaner : DomainService
     /// <summary>A visitor may have written about someone, so a closed report is not kept for ever.</summary>
     public static readonly TimeSpan ReportsKept = TimeSpan.FromDays(365);
 
+    /// <summary>
+    /// What users did and which messages were sent. Who opened medical records and documents is kept for ever:
+    /// <see cref="Auditing.SensitiveAccessLog"/> is not here.
+    /// </summary>
+    public static readonly TimeSpan LogsKept = TimeSpan.FromDays(2 * 365);
+
     private const int BatchSize = 1000;
 
     private readonly IRepository<IdempotencyRecord, long> _requests;
     private readonly IRepository<LoginTicket, long> _tickets;
     private readonly IRepository<RefreshToken, long> _tokens;
     private readonly IRepository<PageReport, long> _reports;
+    private readonly IRepository<AuditLog, long> _audit;
+    private readonly IRepository<NotificationLog, long> _messages;
 
     public OldRecordsCleaner(
         IRepository<IdempotencyRecord, long> requests,
         IRepository<LoginTicket, long> tickets,
         IRepository<RefreshToken, long> tokens,
-        IRepository<PageReport, long> reports)
+        IRepository<PageReport, long> reports,
+        IRepository<AuditLog, long> audit,
+        IRepository<NotificationLog, long> messages)
     {
         _requests = requests;
         _tickets = tickets;
         _tokens = tokens;
         _reports = reports;
+        _audit = audit;
+        _messages = messages;
     }
 
     public async Task RunAsync()
@@ -53,6 +67,9 @@ public class OldRecordsCleaner : DomainService
         await DeleteAsync(_tokens, t => t.FamilyExpiresAt < endedBefore);
         var closedBefore = now - ReportsKept;
         await DeleteAsync(_reports, r => r.ClosedAt < closedBefore);
+        var loggedBefore = now - LogsKept;
+        await DeleteAsync(_audit, l => l.ExecutionTime < loggedBefore);
+        await DeleteAsync(_messages, m => m.CreationTime < loggedBefore);
     }
 
     /// <summary>In small parts, because one large deletion would lock the table for everyone.</summary>

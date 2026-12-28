@@ -1155,5 +1155,136 @@
     <text name="StaffGrantDenied" value="يمكنك منح أو سحب ما يملكه حسابك فقط. المسؤول وحده يمكنه تعديل حسابات المسؤولين وصلاحياتهم." />
     <text name="LastAdminMustRemain" value="هذا آخر مسؤول نشط. أضف مسؤولًا آخر أولًا." />
     <text name="ClinicSuspended" value="حساب هذه العيادة موقوف. يمكنك عرض البيانات دون تعديلها. من فضلك تواصل مع نبضة." />
+    <text name="Platform.Monitoring" value="عرض حالة النظام" />
+    <text name="Platform.Privacy" value="الرد على طلبات البيانات الشخصية وتسجيل حوادث تسرب البيانات" />
+    <text name="RecordNotFound" value="هذا العنصر غير موجود. أعد تحميل الصفحة." />
+    <text name="AlreadyHandled" value="تم التعامل مع هذا الطلب من قبل. أعد تحميل الصفحة." />
+    <text name="BreachTimesWrong" value="راجع الأوقات: لا يمكن أن يكون أي منها في المستقبل، ولا أن يسبق الإبلاغ وقت الاكتشاف." />
+    <text name="MessageTextNoPlaceholders" value="يجب ألا يحتوي هذا النص على أقواس { }." />
+    <text name="MessageTextPlaceholders" value="احتفظ بكل من هذه الرموز في النص، ولا تضف أقواسًا أخرى: {0}" />
+    <text name="SettingOutOfRange" value="{0}: أدخل رقمًا من {1} إلى {2}." />
+    <text name="AuditPeriodWrong" value="اختر فترة لا تزيد على {0} يومًا، تبدأ قبل نهايتها." />
+    <text name="PublicMyData" value="بياناتي" />
+    <text name="PublicDataRequestLink" value="طلب بخصوص بياناتي" />
+    <text name="PublicDataRequestHint" value="يمكنك أن تطلب من نبضة نسخة من بياناتك أو تصحيحها أو حذفها أو سحب موافقتك. نرد خلال 6 أيام عمل. ملفك الطبي يخص عيادتك، فاسأل العيادة عنه." />
+    <text name="PublicDataRequestKind" value="ماذا تريد؟" />
+    <text name="PublicDataRequestDetailsHint" value="لا تكتب هنا أي معلومات طبية." />
+    <text name="PublicDataRequestSent" value="وصلنا طلبك، وسنتصل بك خلال 6 أيام عمل." />
+    <text name="PersonalDataRequestKind_Copy" value="نسخة من بياناتي" />
+    <text name="PersonalDataRequestKind_Correct" value="تصحيح بياناتي" />
+    <text name="PersonalDataRequestKind_Delete" value="حذف بياناتي" />
+    <text name="PersonalDataRequestKind_WithdrawConsent" value="سحب موافقتي" />
+    <text name="MessageTexts" value="نصوص الرسائل" />
+    <text name="MessageTextsHint" value="هذه نصوص رسائل SMS. أما نصوص WhatsApp فتُعدَّل عند مزود الخدمة. لا تذكر أبدًا تخصصًا أو خدمة أو أي معلومة طبية." />
+    <text name="MessageTextChanged" value="معدَّل" />
+    <text name="RestoreDefaultText" value="استعادة النص الأصلي" />
+    <text name="RestoreDefaultQuestion" value="سيُستخدم النص الأصلي مرة أخرى: {0}" />
+    <text name="EditMessageText" value="تعديل النص" />
+    <text name="MessageText" value="النص" />
+    <text name="MessageTextLength" value="{0} حرفًا، حوالي {1} رسالة SMS" />
+    <text name="MessagePlaceholders" value="يجب أن تبقى في النص: {0}" />
+    <text name="MessageGroup_Patients" value="إلى المرضى" />
+    <text name="MessageGroup_Doctors" value="إلى الأطباء" />
+    <text name="MessageName_PatientMessage_Received" value="استلام الحجز" />
+    <text name="MessageName_PatientMessage_Confirmed" value="تأكيد الموعد" />
+    <text name="MessageName_PatientMessage_CancelledByPatient" value="إلغاء من المريض" />
+    <text name="MessageName_PatientMessage_Rescheduled" value="تغيير الموعد" />
+    <text name="MessageName_PatientMessage_CancelledByClinic" value="إلغاء من العيادة" />
+    <text name="MessageName_PatientMessage_Reminder" value="تذكير بالموعد" />
+    <text name="MessageName_PatientMessage_PaymentRejected" value="عدم تأكيد التحويل" />
+    <text name="MessageName_PatientMessage_DepositIncomplete" value="العربون غير مكتمل" />
+    <text name="MessageName_DoctorMessage_LicenseAccepted" value="قبول الترخيص" />
+    <text name="MessageName_DoctorMessage_LicenseRejected" value="عدم قبول الترخيص" />
+    <text name="MessageName_DoctorMessage_DocumentAccepted" value="قبول مستند" />
+    <text name="MessageName_DoctorMessage_DocumentRejected" value="عدم قبول مستند" />
+    <text name="MessageName_DoctorMessage_ProfileChangeAccepted" value="قبول تعديل الصفحة" />
+    <text name="MessageName_DoctorMessage_ProfileChangeRejected" value="عدم قبول تعديل الصفحة" />
+    <text name="MessageName_DoctorMessage_DocumentExpiring" value="قرب انتهاء مستند" />
+    <text name="MessageName_DoctorMessage_DocumentExpired" value="انتهاء مستند" />
+    <text name="MessageName_DoctorMessage_ClinicReady" value="العيادة جاهزة" />
+    <text name="MessageName_DoctorMessage_DoctorApproved" value="اعتماد الطبيب" />
+    <text name="MessageName_DoctorMessage_SubscriptionRenewed" value="تجديد الاشتراك" />
+    <text name="MessageName_DoctorMessage_SubscriptionEnding" value="قرب انتهاء الاشتراك" />
+    <text name="MessageName_DoctorMessage_SubscriptionEnded" value="انتهاء الاشتراك" />
+    <text name="MessageName_DoctorMessage_PaymentRejected" value="عدم تأكيد الدفع" />
+    <text name="MessageName_DoctorMessage_FinallyRejected" value="رفض الطلب نهائيًا" />
+    <text name="MessageName_DoctorMessage_PaymentReturned" value="رد المبلغ" />
+    <text name="MessageName_PasswordChangedMessage" value="تغيير كلمة المرور" />
+    <text name="PlatformSettings" value="إعدادات المنصة" />
+    <text name="PlatformSettingsHint" value="تسري هذه الإعدادات على كل العيادات فورًا." />
+    <text name="AllowedRange" value="من {0} إلى {1}" />
+    <text name="SettingGroup_Booking" value="الحجوزات" />
+    <text name="SettingGroup_Otp" value="رموز التحقق" />
+    <text name="SettingGroup_Other" value="أخرى" />
+    <text name="Setting_App_Booking_ReminderHours" value="تذكير المريض قبل الموعد بعدد ساعات" />
+    <text name="Setting_App_Booking_MaxHoldsPerPhone" value="الحجوزات غير المكتملة لكل رقم هاتف" />
+    <text name="Setting_App_Booking_MaxUpcomingPerPhone" value="الحجوزات القادمة عبر الإنترنت لكل رقم هاتف" />
+    <text name="Setting_App_Booking_MaxPerDoctorAndDay" value="الحجوزات لكل رقم هاتف مع طبيب واحد في اليوم" />
+    <text name="Setting_App_Booking_NoShowsBeforeApproval" value="عدد مرات الغياب قبل اشتراط موافقة العيادة" />
+    <text name="Setting_App_Booking_NoShowDays" value="مدة احتساب مرات الغياب بالأيام" />
+    <text name="Setting_App_Otp_PerPhonePerHour" value="الرموز لكل رقم هاتف في الساعة" />
+    <text name="Setting_App_Otp_PerPhonePerDay" value="الرموز لكل رقم هاتف في اليوم" />
+    <text name="Setting_App_Otp_PerIpPerHour" value="الرموز لكل عنوان إنترنت في الساعة" />
+    <text name="Setting_App_Otp_PlatformPerHour" value="الرموز للمنصة كلها في الساعة" />
+    <text name="Setting_App_Otp_PlatformPerDay" value="الرموز للمنصة كلها في اليوم" />
+    <text name="Setting_App_Login_PortalSessionHours" value="ساعات بقاء تسجيل دخول العاملين" />
+    <text name="Setting_App_PublicPages_MinDoctorsToIndex" value="عدد الأطباء اللازم لظهور القائمة في محركات البحث" />
+    <text name="AuditLog" value="سجل العمليات" />
+    <text name="AuditLogHint" value="ما قام به موظفو نبضة. ولا يظهر هنا ما يحدث داخل العيادات." />
+    <text name="AuditStaffActions" value="العمليات" />
+    <text name="AuditFileAccess" value="المستندات المفتوحة" />
+    <text name="FromDate" value="من" />
+    <text name="ToDate" value="إلى" />
+    <text name="AuditFailed" value="فشلت" />
+    <text name="NoAuditLogs" value="لا يوجد شيء مسجل في هذه الفترة." />
+    <text name="RevenueReport" value="الإيرادات" />
+    <text name="RevenuePaid" value="المدفوع" />
+    <text name="RevenueRefunded" value="المسترد" />
+    <text name="RevenueNet" value="الصافي" />
+    <text name="RevenuePayments" value="عدد المدفوعات" />
+    <text name="RevenueByMonth" value="حسب الشهر" />
+    <text name="RevenueByPlan" value="حسب الباقة" />
+    <text name="RevenueByMethod" value="حسب وسيلة الدفع" />
+    <text name="NoRevenue" value="لا توجد مدفوعات في هذه السنة." />
+    <text name="SystemStatus" value="حالة النظام" />
+    <text name="WorkWaiting" value="عمليات في الانتظار الآن" />
+    <text name="WorkWaitingSince" value="أقدمها منذ" />
+    <text name="WorkFailed" value="فشلت خلال آخر 7 أيام" />
+    <text name="WorkOk" value="كل العمليات منتهية في وقتها." />
+    <text name="WorkLate" value="الرسائل متأخرة. ربما توقف العمل في الخلفية: أبلغ المطورين." />
+    <text name="RetryFailedWork" value="إعادة المحاولة" />
+    <text name="RetryFailedQuestion" value="ستُعاد محاولة كل ما فشل خلال آخر 24 ساعة: {0}" />
+    <text name="MessagesLastDay" value="الرسائل خلال آخر 24 ساعة" />
+    <text name="NoMessagesLastDay" value="لم تُرسل أي رسائل." />
+    <text name="MessagesSent" value="أُرسلت" />
+    <text name="MessagesFailed" value="فشلت" />
+    <text name="RunningVersion" value="تاريخ بناء النسخة" />
+    <text name="Privacy" value="حماية البيانات" />
+    <text name="DataRequests" value="طلبات البيانات الشخصية" />
+    <text name="DataRequestsOpen" value="في الانتظار" />
+    <text name="DataRequestsClosed" value="تم الرد" />
+    <text name="NewDataRequest" value="طلب جديد" />
+    <text name="NewDataRequestHint" value="لشخص اتصل أو كتب. تأكد أن الهاتف يخصه قبل أن تعطيه أي بيانات." />
+    <text name="DataRequestDueOn" value="الرد حتى {0}" />
+    <text name="DataRequestLate" value="متأخر" />
+    <text name="DataRequestFromAccount" value="من حسابه" />
+    <text name="AnswerDataRequest" value="تسجيل الرد" />
+    <text name="DataRequestAnswer" value="ما تم" />
+    <text name="AnswerWithdrawHint" value="سيُسجل سحب الموافقة. وتبقى الحجوزات والملفات الطبية لدى العيادات كما يطلب القانون." />
+    <text name="NoDataRequests" value="لا توجد طلبات." />
+    <text name="DataBreaches" value="حوادث تسرب البيانات" />
+    <text name="NewDataBreach" value="تسجيل حادث" />
+    <text name="EditDataBreach" value="تعديل الحادث" />
+    <text name="NoDataBreaches" value="لا توجد حوادث مسجلة." />
+    <text name="BreachHint" value="أبلغ مركز حماية البيانات خلال 72 ساعة، ثم أصحاب البيانات خلال 3 أيام عمل بعدها." />
+    <text name="BreachDiscoveredAt" value="وقت الاكتشاف" />
+    <text name="BreachDescription" value="ما حدث" />
+    <text name="BreachAffected" value="عدد المتأثرين" />
+    <text name="BreachMeasures" value="الإجراءات المتخذة" />
+    <text name="BreachAuthorityToldAt" value="وقت إبلاغ المركز" />
+    <text name="BreachPeopleToldAt" value="وقت إبلاغ أصحاب البيانات" />
+    <text name="BreachAuthorityDue" value="أبلغ المركز حتى {0}" />
+    <text name="BreachPeopleDue" value="أبلغ أصحاب البيانات حتى {0}" />
+    <text name="BreachClosed" value="مغلق" />
   </texts>
 </localizationDictionary>

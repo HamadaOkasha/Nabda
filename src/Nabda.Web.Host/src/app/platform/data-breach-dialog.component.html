@@ -1,0 +1,105 @@
+<form autocomplete="off" (validSubmit)="save()">
+    <abp-modal-header
+        [title]="(breach ? 'EditDataBreach' : 'NewDataBreach') | localize"
+        (onCloseClick)="close()"></abp-modal-header>
+    <div class="modal-body" [attr.inert]="saving() ? '' : null">
+        <div class="form-row">
+            <div class="form-group required col-md-6">
+                <label for="discoveredAt">{{ 'BreachDiscoveredAt' | localize }}</label>
+                <input
+                    type="datetime-local"
+                    class="form-control"
+                    id="discoveredAt"
+                    name="discoveredAt"
+                    dir="ltr"
+                    required
+                    [(ngModel)]="discoveredAt"
+                    #discoveredAtModel="ngModel"
+                    #discoveredAtEl />
+                <abp-validation-summary
+                    [control]="discoveredAtModel"
+                    [controlEl]="discoveredAtEl"></abp-validation-summary>
+            </div>
+            <div class="form-group col-md-6">
+                <label for="affectedPeople">{{ 'BreachAffected' | localize }}</label>
+                <input
+                    type="number"
+                    class="form-control"
+                    id="affectedPeople"
+                    name="affectedPeople"
+                    dir="ltr"
+                    wholeNumber
+                    min="0"
+                    max="100000000"
+                    [(ngModel)]="affectedPeople"
+                    #affectedModel="ngModel"
+                    #affectedEl />
+                <abp-validation-summary [control]="affectedModel" [controlEl]="affectedEl"></abp-validation-summary>
+            </div>
+        </div>
+        <div class="form-group required">
+            <label for="description">{{ 'BreachDescription' | localize }}</label>
+            <textarea
+                class="form-control"
+                id="description"
+                name="description"
+                rows="3"
+                required
+                maxChars="2000"
+                [(ngModel)]="description"
+                #descriptionModel="ngModel"
+                #descriptionEl></textarea>
+            <abp-validation-summary [control]="descriptionModel" [controlEl]="descriptionEl"></abp-validation-summary>
+        </div>
+        <div class="form-group">
+            <label for="measures">{{ 'BreachMeasures' | localize }}</label>
+            <textarea
+                class="form-control"
+                id="measures"
+                name="measures"
+                rows="3"
+                maxChars="2000"
+                [(ngModel)]="measures"
+                #measuresModel="ngModel"
+                #measuresEl></textarea>
+            <abp-validation-summary [control]="measuresModel" [controlEl]="measuresEl"></abp-validation-summary>
+        </div>
+        <div class="form-row">
+            <div class="form-group col-md-6">
+                <label for="authorityToldAt">{{ 'BreachAuthorityToldAt' | localize }}</label>
+                <input
+                    type="datetime-local"
+                    class="form-control"
+                    id="authorityToldAt"
+                    name="authorityToldAt"
+                    dir="ltr"
+                    [(ngModel)]="authorityToldAt"
+                    #authorityToldAtModel="ngModel"
+                    #authorityToldAtEl />
+                <abp-validation-summary
+                    [control]="authorityToldAtModel"
+                    [controlEl]="authorityToldAtEl"></abp-validation-summary>
+            </div>
+            <div class="form-group col-md-6">
+                <label for="peopleToldAt">{{ 'BreachPeopleToldAt' | localize }}</label>
+                <input
+                    type="datetime-local"
+                    class="form-control"
+                    id="peopleToldAt"
+                    name="peopleToldAt"
+                    dir="ltr"
+                    [(ngModel)]="peopleToldAt"
+                    #peopleToldAtModel="ngModel"
+                    #peopleToldAtEl />
+                <abp-validation-summary
+                    [control]="peopleToldAtModel"
+                    [controlEl]="peopleToldAtEl"></abp-validation-summary>
+            </div>
+        </div>
+        <div class="custom-control custom-checkbox">
+            <input type="checkbox" class="custom-control-input" id="isClosed" name="isClosed" [(ngModel)]="isClosed" />
+            <label class="custom-control-label" for="isClosed">{{ 'BreachClosed' | localize }}</label>
+        </div>
+    </div>
+    <abp-modal-footer [saving]="saving()" (onCancelClick)="close()"></abp-modal-footer>
+</form>

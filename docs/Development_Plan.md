@@ -88,13 +88,13 @@ These rules apply to the portal and the public site.
 
 | Side | Permissions |
 |---|---|
-| Platform | `Platform.Dashboard`, `Platform.Doctors`, `Platform.Doctors.ReviewLicense`, `Platform.Doctors.Approve`, `Platform.Doctors.Hide`, `Platform.Tenants`, `Platform.Plans`, `Platform.Payments`, `Platform.Payments.Confirm`, `Platform.Refunds`, `Platform.Specialties`, `Platform.Geography`, `Platform.Reports`, `Platform.AuditLogs`, `Platform.Settings`, `Platform.NotificationTemplates` |
+| Platform | `Platform.Dashboard`, `Platform.Doctors`, `Platform.Doctors.ReviewLicense`, `Platform.Doctors.Approve`, `Platform.Doctors.Hide`, `Platform.Tenants`, `Platform.Plans`, `Platform.Payments`, `Platform.Payments.Confirm`, `Platform.Refunds`, `Platform.Specialties`, `Platform.Geography`, `Platform.Reports`, `Platform.AuditLogs`, `Platform.Settings`, `Platform.NotificationTemplates`, `Platform.Monitoring`, `Platform.Privacy` |
 | Clinic, doctor only | `Clinic.Settings`, `Clinic.Branches`, `Clinic.Services`, `Clinic.Schedule`, `Clinic.Staff`, `Clinic.Subscription`, `Clinic.Reports`, `Clinic.Payments.Refund` |
 | Clinic, can be given to receptionists | `Clinic.Appointments.View`, `.Create`, `.Edit`, `.Confirm`, `.Cancel`, `Clinic.Patients.View`, `Clinic.Payments.View`, `Clinic.Payments.Verify`, `Clinic.Queue` |
 
 - The clinic roles are Doctor and Receptionist. The Receptionist role starts with no permissions, and the doctor grants them per person.
 - Patients and applicants have no permissions. Their services check `UserType` and work only on the signed-in person's own data.
-- No platform permission gives access to patient details.
+- No platform permission gives access to patient details. `Platform.Privacy` shows only the name and phone of someone who asked about their data.
 
 ## 4. Phase 1: Foundation
 

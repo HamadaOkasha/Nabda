@@ -1,0 +1,47 @@
+<div [@routerTransition]>
+    <section class="content-header">
+        <div class="container-fluid">
+            <h1>{{ 'MessageTexts' | localize }}</h1>
+        </div>
+    </section>
+    <section class="content px-2 pb-3">
+        <div class="container-fluid">
+            <app-page-state [loaded]="!!data()" [failed]="failed()" (retry)="reload()"></app-page-state>
+            @if (data()) {
+                <p>{{ 'MessageTextsHint' | localize }}</p>
+                @for (group of data(); track group.title) {
+                    <section class="card" [attr.inert]="busy() ? '' : null">
+                        <h2 class="card-header">{{ group.title | localize }}</h2>
+                        <ul class="setup-list">
+                            @for (text of group.texts; track text.name + text.language) {
+                                <li class="row-line">
+                                    <div>
+                                        <strong>{{ 'MessageName_' + text.name | localize }}</strong>
+                                        @if (text.text !== text.defaultText) {
+                                            <span class="badge badge-info mx-1">
+                                                {{ 'MessageTextChanged' | localize }}
+                                            </span>
+                                        }
+                                        <p class="typed-text" [dir]="text.language === 'ar' ? 'rtl' : 'ltr'">
+                                            {{ text.text }}
+                                        </p>
+                                    </div>
+                                    <div class="page-actions">
+                                        <button type="button" class="btn btn-default" (click)="edit(text)">
+                                            {{ 'Edit' | localize }}
+                                        </button>
+                                        @if (text.text !== text.defaultText) {
+                                            <button type="button" class="btn btn-default" (click)="reset(text)">
+                                                {{ 'RestoreDefaultText' | localize }}
+                                            </button>
+                                        }
+                                    </div>
+                                </li>
+                            }
+                        </ul>
+                    </section>
+                }
+            }
+        </div>
+    </section>
+</div>

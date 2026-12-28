@@ -24,6 +24,8 @@ public class NabdaAuthorizationProvider : AuthorizationProvider
         CreatePlatformPermission(context, PermissionNames.Platform_AuditLogs);
         CreatePlatformPermission(context, PermissionNames.Platform_Settings);
         CreatePlatformPermission(context, PermissionNames.Platform_NotificationTemplates);
+        CreatePlatformPermission(context, PermissionNames.Platform_Monitoring);
+        CreatePlatformPermission(context, PermissionNames.Platform_Privacy);
 
         CreateClinicPermission(context, PermissionNames.Clinic_Settings);
         CreateClinicPermission(context, PermissionNames.Clinic_Branches);

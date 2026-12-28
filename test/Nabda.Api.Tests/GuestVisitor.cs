@@ -215,6 +215,11 @@ public class GuestVisitor
             await PostAsync("/en/account/profile", profile, new() { ["FullName"] = "Sara <b>Ali" }), "/en/account/profile?saved=true");
         (await GetAsync("/en/account")).ShouldContain("Hello, Sara &lt;b&gt;Ali");
 
+        var data = await GetAsync("/en/account/data");
+        (await ReadAsync(await PostAsync("/en/account/data", data, new()))).ShouldContain("aria-invalid=\"true\"");
+        ShouldLeadTo(
+            await PostAsync("/en/account/data", data, new() { ["Kind"] = "4", ["Details"] = "Please" }), "/en/account/data?sent=true");
+
         // A new password signs out every other browser
         var other = _cookies["nabda_account"];
         await LetTimePassAsync();

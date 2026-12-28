@@ -175,6 +175,45 @@ import { CLINICS_PERMISSIONS } from './layout/app-menu';
                         canActivate: [AppRouteGuard],
                     },
                     {
+                        path: 'platform/messages',
+                        loadComponent: () =>
+                            import('./platform/message-texts.component').then((m) => m.MessageTextsComponent),
+                        data: { permission: 'Platform.NotificationTemplates' },
+                        canActivate: [AppRouteGuard],
+                    },
+                    {
+                        path: 'platform/revenue',
+                        loadComponent: () => import('./platform/revenue.component').then((m) => m.RevenueComponent),
+                        data: { permission: 'Platform.Reports' },
+                        canActivate: [AppRouteGuard],
+                    },
+                    {
+                        path: 'platform/privacy',
+                        loadComponent: () => import('./platform/privacy.component').then((m) => m.PrivacyComponent),
+                        data: { permission: 'Platform.Privacy' },
+                        canActivate: [AppRouteGuard],
+                    },
+                    {
+                        path: 'platform/audit',
+                        loadComponent: () => import('./platform/audit-log.component').then((m) => m.AuditLogComponent),
+                        data: { permission: 'Platform.AuditLogs' },
+                        canActivate: [AppRouteGuard],
+                    },
+                    {
+                        path: 'platform/status',
+                        loadComponent: () =>
+                            import('./platform/system-status.component').then((m) => m.SystemStatusComponent),
+                        data: { permission: 'Platform.Monitoring' },
+                        canActivate: [AppRouteGuard],
+                    },
+                    {
+                        path: 'platform/settings',
+                        loadComponent: () =>
+                            import('./platform/platform-settings.component').then((m) => m.PlatformSettingsComponent),
+                        data: { permission: 'Platform.Settings' },
+                        canActivate: [AppRouteGuard],
+                    },
+                    {
                         path: 'update-password',
                         loadComponent: () =>
                             import('./users/change-password/change-password.component').then(

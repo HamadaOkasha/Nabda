@@ -1,0 +1,91 @@
+<div [@routerTransition]>
+    <section class="content-header">
+        <div class="container-fluid">
+            <h1>{{ 'Privacy' | localize }}</h1>
+        </div>
+    </section>
+    <section class="content px-2 pb-3">
+        <div class="container-fluid">
+            <app-page-state [loaded]="!!data()" [failed]="failed()" (retry)="reload()"></app-page-state>
+            @if (data()) {
+                <section class="card table-wrapper">
+                    <div class="card-header page-title">
+                        <h2>{{ 'DataRequests' | localize }}</h2>
+                        <div class="page-actions">
+                            <select
+                                #closedBox
+                                class="custom-select"
+                                [attr.aria-label]="'Status' | localize"
+                                (change)="showClosed(closedBox.value === 'closed')">
+                                <option value="open" [selected]="!closed()">
+                                    {{ 'DataRequestsOpen' | localize }}
+                                </option>
+                                <option value="closed" [selected]="closed()">
+                                    {{ 'DataRequestsClosed' | localize }}
+                                </option>
+                            </select>
+                            <button type="button" class="btn btn-primary" (click)="create()">
+                                {{ 'NewDataRequest' | localize }}
+                            </button>
+                        </div>
+                    </div>
+                    <ul class="setup-list">
+                        @for (request of data().items; track request.id) {
+                            <li class="row-line">
+                                <div>
+                                    <strong>{{ request.fullName }}</strong>
+                                    <bdi class="mx-1" dir="ltr">{{ request.phoneNumber }}</bdi>
+                                    @if (request.isLate) {
+                                        <span class="badge badge-warning">{{ 'DataRequestLate' | localize }}</span>
+                                    }
+                                    @if (request.isFromAccount) {
+                                        <span class="badge badge-info">
+                                            {{ 'DataRequestFromAccount' | localize }}
+                                        </span>
+                                    }
+                                    <p class="mb-0">
+                                        {{
+                                            'PersonalDataRequestKind_' + PersonalDataRequestKind[request.kind]
+                                                | localize
+                                        }}
+                                        <span class="text-muted">{{ request.creationTime | instant }}</span>
+                                    </p>
+                                    @if (request.details) {
+                                        <p class="mb-0 typed-text">{{ request.details }}</p>
+                                    }
+                                    @if (request.closedAt) {
+                                        <p class="mb-0 typed-text">
+                                            {{ request.answer }}
+                                            <span class="text-muted">{{ request.closedAt | instant }}</span>
+                                        </p>
+                                    } @else {
+                                        <p class="mb-0">
+                                            {{ 'DataRequestDueOn' | localize: (request.dueOn | day) }}
+                                        </p>
+                                    }
+                                </div>
+                                @if (!request.closedAt) {
+                                    <div class="page-actions">
+                                        <button type="button" class="btn btn-default" (click)="answer(request)">
+                                            {{ 'AnswerDataRequest' | localize }}
+                                        </button>
+                                    </div>
+                                }
+                            </li>
+                        } @empty {
+                            <li class="empty-state">{{ 'NoDataRequests' | localize }}</li>
+                        }
+                    </ul>
+                    @if (data().totalCount > rows) {
+                        <p-paginator
+                            [rows]="rows"
+                            [first]="first()"
+                            [totalRecords]="data().totalCount"
+                            (onPageChange)="changePage($event.first)"></p-paginator>
+                    }
+                </section>
+            }
+            <app-data-breaches></app-data-breaches>
+        </div>
+    </section>
+</div>

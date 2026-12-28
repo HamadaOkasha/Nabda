@@ -1,5 +1,6 @@
 using Abp.Application.Services;
 using Nabda.Patients;
+using Nabda.Privacy;
 using Nabda.PublicPages.Dto;
 using System;
 using System.Threading.Tasks;
@@ -39,6 +40,9 @@ public interface IPatientAccountAppService : IApplicationService
     Task<PatientAccountDto> FindSignedInAsync(long userId, string stampHash);
 
     Task RenameAsync(PatientAccountDto account, string fullName);
+
+    /// <summary>A request about their own data, for the employees who answer it.</summary>
+    Task AskAboutDataAsync(PatientAccountDto account, PersonalDataRequestKind kind, string details);
 
     Task<AccountBookingsDto> GetBookingsAsync(PatientAccountDto account, bool isUpcoming, int page);
 

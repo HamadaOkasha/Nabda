@@ -5,6 +5,7 @@ using Nabda.Authorization.Users;
 using Nabda.Bookings;
 using Nabda.Otp;
 using Nabda.Patients;
+using Nabda.Privacy;
 using Shouldly;
 using System;
 using System.Collections.Generic;
@@ -25,6 +26,43 @@ public class PatientAccount_Tests : OpenClinicSqlTestBase
     }
 
     private PatientAccountManager Accounts => Resolve<PatientAccountManager>();
+
+    [Fact]
+    public async Task A_Withdrawal_Should_Count_At_Once_And_Only_For_Their_Own_Consents()
+    {
+        var clinic = await CreateOpenClinicAsync();
+        var phone = NewPhone();
+        using (ActFor(clinic))
+        {
+            await BookAsync(clinic, 11, phone, "Mona Ali");
+            await BookAsync(clinic, 12, phone, "Omar Ali");
+        }
+
+        var user = await RegisterAsync(phone);
+        var requests = Resolve<PersonalDataRequestManager>();
+        var asked = await requests.CreateAsync(PersonalDataRequestKind.WithdrawConsent, "Mona Ali", phone, null, user.Id);
+        (await requests.CreateAsync(PersonalDataRequestKind.WithdrawConsent, "Mona Ali", phone, null, user.Id)).Id.ShouldBe(asked.Id);
+
+        async Task<List<(string Name, bool Withdrawn)>> ReadAsync() => (await InClinicAsync(clinic, c => (
+                from consent in c.PatientConsents
+                join patient in c.Patients on consent.PatientId equals patient.Id
+                where patient.Phone == phone
+                select new { patient.FullName, consent.WithdrawnAt }).ToListAsync()))
+            .Select(c => (c.FullName, c.WithdrawnAt != null)).ToList();
+
+        var consents = await ReadAsync();
+        consents.Where(c => c.Name == "Mona Ali").ShouldAllBe(c => c.Withdrawn);
+        consents.Single(c => c.Name == "Omar Ali").Withdrawn.ShouldBeFalse();
+
+        // They book again, and agree to that. The answer to the old request leaves it alone
+        using (ActFor(clinic))
+        {
+            await BookAsync(clinic, 13, phone, "Mona Ali");
+        }
+
+        await requests.CloseAsync(asked.Id, "Done", user.Id);
+        (await ReadAsync()).Count(c => c.Name == "Mona Ali" && !c.Withdrawn).ShouldBe(1);
+    }
 
     [Fact]
     public async Task An_Account_Should_Show_The_Bookings_Of_Its_Person_In_Every_Clinic()

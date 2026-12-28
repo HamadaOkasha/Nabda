@@ -2,6 +2,7 @@ using Abp.Localization;
 using Microsoft.AspNetCore.Mvc;
 using Nabda.PublicPages;
 using Nabda.PublicPages.Dto;
+using System.Globalization;
 using System.Threading.Tasks;
 
 namespace Nabda.Web.Host.Pages.Account
@@ -9,6 +10,8 @@ namespace Nabda.Web.Host.Pages.Account
     /// <summary>A page about the account of a patient.</summary>
     public abstract class AccountPageModel : GuestPageModel
     {
+        private const int MaxPage = 1000;
+
         protected AccountPageModel(
             ILocalizationManager localizationManager,
             PublicSiteAddress address,
@@ -35,6 +38,30 @@ namespace Nabda.Web.Host.Pages.Account
             Account = session == null ? null : await Accounts.FindSignedInAsync(session.UserId, session.StampHash);
 
             return Account == null ? Redirect(HomePath + "/login") : null;
+        }
+
+        /// <summary>Shows one of their bookings. The number goes into the encrypted cookie, not into the address.</summary>
+        /// <param name="otherwise">Where to go if it is not theirs.</param>
+        protected async Task<IActionResult> OpenBookingAsync(string number, string otherwise)
+        {
+            if (string.IsNullOrWhiteSpace(number) || !await Accounts.OwnsAsync(Account, number))
+            {
+                return Redirect(otherwise);
+            }
+
+            Cookies.Write(HttpContext, AppointmentAccess.Cookie, new AppointmentAccess
+            {
+                Number = number.Trim(), Phone = Account.Phone, IsVerified = true, AccountId = Account.UserId
+            }, AppointmentAccess.Lifetime);
+
+            return Redirect($"/{Language}/booking/details");
+        }
+
+        /// <summary>The page that the address asks for, from 1.</summary>
+        protected int ReadPage(string key)
+        {
+            return int.TryParse(Request.Query[key], NumberStyles.None, CultureInfo.InvariantCulture, out var number)
+                   && number >= 1 && number <= MaxPage ? number : 1;
         }
 
         protected IActionResult SignIn(PatientAccountDto account, bool remember)

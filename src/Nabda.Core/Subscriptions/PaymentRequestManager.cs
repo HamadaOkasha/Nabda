@@ -11,6 +11,7 @@ using Nabda.Data;
 using Nabda.Doctors;
 using Nabda.Files;
 using Nabda.Locking;
+using Nabda.Notifications;
 using Nabda.Outbox;
 using System;
 using System.IO;
@@ -117,6 +118,8 @@ public class PaymentRequestManager : DomainService
                 ReceiptFileId = file.Id
             };
             await _requests.InsertAndGetIdAsync(request);
+            await _outbox.EnqueueAsync(
+                StaffNotice.Type, new StaffNotice.Payload(Notices.PaymentToCheck, DoctorId: doctor.Id));
 
             return request;
         });

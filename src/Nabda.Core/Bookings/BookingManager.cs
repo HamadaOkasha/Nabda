@@ -8,6 +8,7 @@ using Nabda.Absences;
 using Nabda.Authorization.Login;
 using Nabda.FollowUps;
 using Nabda.Otp;
+using Nabda.Notifications;
 using Nabda.Outbox;
 using Nabda.Patients;
 using Nabda.Payments;
@@ -282,6 +283,7 @@ public class BookingManager : DomainService
                 }
 
                 var absenceId = pay == null ? null : await _absences.FindCoveringAsync(appointment);
+                await TellStaffAsync(appointment, pay == null ? Notices.NewBooking : Notices.NewPaidBooking);
                 if (absenceId != null)
                 {
                     // The money may be on its way, so the booking counts, and its patient chooses like the others
@@ -435,6 +437,11 @@ public class BookingManager : DomainService
                 Fill(appointment, choice, slot);
                 await _appointmentManager.CreateAsync(
                     context, appointment, isOnline ? AppointmentActor.Patient : AppointmentActor.Staff);
+                if (isOnline)
+                {
+                    await TellStaffAsync(appointment, Notices.NewBooking);
+                }
+
                 if (!isWalkIn)
                 {
                     await NotifyAsync(appointment, appointment.Status == AppointmentStatus.Confirmed
@@ -490,6 +497,7 @@ public class BookingManager : DomainService
             await _appointmentManager.ChangeStatusAsync(
                 appointment, AppointmentStatus.CancelledByPatient, AppointmentActor.Patient);
             await NotifyAsync(appointment, PatientMessage.CancelledByPatient);
+            await TellStaffAsync(appointment, Notices.CancelledByPatient);
 
             return true;
         });
@@ -631,6 +639,7 @@ public class BookingManager : DomainService
                 throw context.Refuse(BookingRefusal.ChangeNotAllowed);
             await CancelAfterAbsenceAsync(
                 context, appointment, row, AbsenceOutcome.RefundAsked, AppointmentActor.Patient, null);
+            await TellStaffAsync(appointment, Notices.CancelledByPatient);
 
             return true;
         });
@@ -717,6 +726,10 @@ public class BookingManager : DomainService
                 }
 
                 await NotifyAsync(appointment, PatientMessage.Rescheduled);
+                if (isPatient)
+                {
+                    await TellStaffAsync(appointment, Notices.MovedByPatient);
+                }
 
                 return appointment.Number;
             });
@@ -766,6 +779,12 @@ public class BookingManager : DomainService
     private Task NotifyAsync(Appointment appointment, PatientMessage message)
     {
         return _outbox.EnqueueAsync(PatientNotification.Type, new PatientNotification.Payload(appointment.Id, message));
+    }
+
+    /// <summary>Of what the patient did. What the staff did themselves is no news to them.</summary>
+    private Task TellStaffAsync(Appointment appointment, string notice)
+    {
+        return _outbox.EnqueueAsync(StaffNotice.Type, new StaffNotice.Payload(notice, appointment.Id));
     }
 
     private static void CheckWithoutTime(

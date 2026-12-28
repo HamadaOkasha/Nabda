@@ -1932,3 +1932,17 @@ label:not(.form-check-label):not(.custom-file-label) {
         padding-inline: 0.25rem;
     }
 }
+// The bell in the header, with the number of new notifications at its corner
+.notices-link {
+    align-items: center;
+    display: inline-flex;
+    justify-content: center;
+    min-height: 44px;
+    min-width: 44px;
+    position: relative;
+    .badge {
+        inset-inline-end: 0;
+        position: absolute;
+        top: 0.125rem;
+    }
+}

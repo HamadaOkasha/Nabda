@@ -1,0 +1,55 @@
+<div [@routerTransition]>
+    <section class="content-header">
+        <div class="container-fluid page-title">
+            <h1>{{ 'Notifications' | localize }}</h1>
+            @if (unread()) {
+                <button type="button" class="btn btn-default" [disabled]="busy()" (click)="markAll()">
+                    {{ 'MarkAllRead' | localize }}
+                </button>
+            }
+        </div>
+    </section>
+    <section class="content px-2 pb-3">
+        <div class="container-fluid">
+            <app-page-state [loaded]="!!data()" [failed]="failed()" (retry)="reload()"></app-page-state>
+            @if (data()) {
+                <div class="card table-wrapper">
+                    <ul class="setup-list" [attr.inert]="busy() ? '' : null">
+                        @for (notice of data().items; track notice.id) {
+                            <li class="row-line">
+                                <div>
+                                    <strong>{{ notice.title }}</strong>
+                                    @if (!notice.isRead) {
+                                        <span class="badge badge-info mx-1">{{ 'NotificationNew' | localize }}</span>
+                                    }
+                                    @if (detailsOf(notice); as details) {
+                                        <p>{{ details }}</p>
+                                    }
+                                    <p class="text-muted">{{ notice.creationTime | instant }}</p>
+                                </div>
+                                <div class="page-actions">
+                                    <button
+                                        type="button"
+                                        class="btn btn-default"
+                                        [attr.aria-label]="('Details' | localize) + ': ' + notice.title"
+                                        (click)="open(notice)">
+                                        {{ 'Details' | localize }}
+                                    </button>
+                                </div>
+                            </li>
+                        } @empty {
+                            <li class="empty-state">{{ 'NoNotifications' | localize }}</li>
+                        }
+                    </ul>
+                    @if (data().totalCount > rows) {
+                        <p-paginator
+                            [rows]="rows"
+                            [first]="first()"
+                            [totalRecords]="data().totalCount"
+                            (onPageChange)="changePage($event.first)"></p-paginator>
+                    }
+                </div>
+            }
+        </div>
+    </section>
+</div>

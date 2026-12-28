@@ -2,6 +2,7 @@ using Abp.Domain.Repositories;
 using Abp.Domain.Services;
 using Abp.UI;
 using Microsoft.EntityFrameworkCore;
+using Nabda.Notifications;
 using System.Linq;
 using System.Threading.Tasks;
 
@@ -79,6 +80,7 @@ public class DoctorProfileChangeManager : DomainService
             }
 
             await _changes.InsertOrUpdateAsync(change);
+            await _applicationManager.TellPlatformAsync(doctor.Id, Notices.ProfileChangeToReview);
             return true;
         });
     }

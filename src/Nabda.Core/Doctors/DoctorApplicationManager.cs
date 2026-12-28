@@ -6,6 +6,8 @@ using Abp.Timing;
 using Abp.UI;
 using Microsoft.EntityFrameworkCore;
 using Nabda.Locking;
+using Nabda.Notifications;
+using Nabda.Outbox;
 using Nabda.Specialties;
 using Nabda.Text;
 using Nabda.Timing;
@@ -31,6 +33,7 @@ public class DoctorApplicationManager : DomainService
     private readonly DoctorStatusManager _statusManager;
     private readonly IAppLock _appLock;
     private readonly IPublishedBranchCheck _branches;
+    private readonly IOutbox _outbox;
 
     public DoctorApplicationManager(
         IRepository<Doctor> doctors,
@@ -40,7 +43,8 @@ public class DoctorApplicationManager : DomainService
         IRepository<Specialty> specialties,
         DoctorStatusManager statusManager,
         IAppLock appLock,
-        IPublishedBranchCheck branches)
+        IPublishedBranchCheck branches,
+        IOutbox outbox)
     {
         _doctors = doctors;
         _applications = applications;
@@ -50,6 +54,7 @@ public class DoctorApplicationManager : DomainService
         _statusManager = statusManager;
         _appLock = appLock;
         _branches = branches;
+        _outbox = outbox;
 
         LocalizationSourceName = NabdaConsts.LocalizationSourceName;
     }
@@ -320,9 +325,16 @@ public class DoctorApplicationManager : DomainService
             doctor.LicenseNumber = license;
             doctor.SyndicateNumber = Newest(documents, DocumentType.SyndicateCard).Number;
             await _statusManager.ChangeAsync(application, ApplicationStatus.LicenseReview);
+            await TellPlatformAsync(doctor.Id, Notices.ApplicationToReview);
 
             return missing;
         });
+    }
+
+    /// <summary>Something of this doctor waits for platform staff. Part of the change that is being saved.</summary>
+    internal Task TellPlatformAsync(int doctorId, string notice)
+    {
+        return _outbox.EnqueueAsync(StaffNotice.Type, new StaffNotice.Payload(notice, DoctorId: doctorId));
     }
 
     /// <summary>

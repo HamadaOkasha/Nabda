@@ -2,7 +2,7 @@
 
 **Status:** Approved on 26 December 2026
 **Stack:** ASP.NET Boilerplate 10.5.2, EF Core 9, SQL Server
-**Scope:** Phases 1 to 13, and medical records, follow-ups and emergency absence of Release 2. Offline tables are designed when their phase starts. Section 9 has what exists for Release 2.
+**Scope:** Phases 1 to 13, and medical records, follow-ups, emergency absence and notifications of Release 2. Offline tables are designed when their phase starts. Section 9 has what exists for Release 2.
 
 "Spec 5.4" refers to the Master Specification v2.6. Decisions D1 to D9 are in [Technical_Audit_and_Architecture.md](Technical_Audit_and_Architecture.md).
 
@@ -312,7 +312,7 @@ Clinic staff never query `Patients` directly. They start from `TenantPatients`, 
 | DepositDue, KeepDeposit | What the patient had to transfer when they booked, and whether it is kept after the deadline. Also on the hold with CancellationDeadlineHours, so that nothing changes after they read it |
 | ConfirmWhenPaid | The clinic confirms by itself, so accepting the payment confirms the appointment |
 | KeepsPayment | Set when it is cancelled for the patient after the deadline and `KeepDeposit` applies. Otherwise the clinic owes the money back |
-| RescheduleCount, RemindedAt, OriginalAppointmentId, RowVersion | |
+| RescheduleCount, RemindedAt, FollowUpRemindedAt, OriginalAppointmentId, RowVersion | |
 
 **Last line of defence against double booking.** This index was tested on SQL Server 2022: it rejected a duplicate, and allowed cancelled bookings and bookings without a time.
 
@@ -384,6 +384,7 @@ OTP messages are the exception to the outbox. The code is sent directly after th
   - `FollowUpPolicies` (one for each service, same id) and `FollowUpPolicyBranches`: what the doctor allows. No branches means all of them.
   - `FollowUpEntitlements` (one for each completed visit): number, last day, price, duration and payment as they were on that day. Later changes of the policy do not touch them.
   - The number used is counted from the appointments under a lock on the original appointment, and is not stored.
+- **Notifications in the portal and the patient's account:** in ABP's `AbpTenantNotifications` (one row for each message, with its kind and data but no text) and `AbpUserNotifications` (one row for each reader). The ID of the first comes from the outbox message, so the same message is written once. Rows of patients and platform staff have no `TenantId`. Rows are deleted after 90 days.
 - **Emergency absence:** from one moment to another, unlike `ScheduleExceptions`, whose times repeat on each date. An appointment it touches becomes `ReschedulingPending` and holds no time.
   - `EmergencyClosureEvents`: reason, start, end, the end as first recorded, and whether it was cancelled. `EmergencyClosureTargets`: its branches or sessions. None means everything.
   - `EmergencyClosureAppointments`: one row for each appointment it touched, with the old place, when the patient was told, the outcome, who decided and the new place. An appointment has at most one open row, which a unique index keeps. The patient's answer of the spec (EmergencyPatientResponses) is in this row, because there is only one.

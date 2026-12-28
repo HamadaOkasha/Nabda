@@ -5,6 +5,7 @@ using Abp.Timing;
 using Abp.UI;
 using Microsoft.EntityFrameworkCore;
 using Nabda.Files;
+using Nabda.Notifications;
 using Nabda.Timing;
 using System;
 using System.IO;
@@ -103,6 +104,11 @@ public class DoctorDocumentManager : DomainService
                 ExpiryDate = expiryDate
             };
             await _documents.InsertAndGetIdAsync(document);
+            if (application.IsPublished)
+            {
+                // Before that, the whole application is reviewed at once
+                await _applicationManager.TellPlatformAsync(doctor.Id, Notices.DocumentToReview);
+            }
 
             return document;
         });

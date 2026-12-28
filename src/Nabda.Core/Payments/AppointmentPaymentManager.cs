@@ -6,6 +6,7 @@ using Microsoft.EntityFrameworkCore;
 using Nabda.Absences;
 using Nabda.Bookings;
 using Nabda.Files;
+using Nabda.Notifications;
 using Nabda.Outbox;
 using Nabda.Patients;
 using Nabda.Scheduling;
@@ -125,6 +126,7 @@ public class AppointmentPaymentManager : DomainService
             }
 
             await AddReceiptAsync(appointment, money, reference, receipt);
+            await _outbox.EnqueueAsync(StaffNotice.Type, new StaffNotice.Payload(Notices.NewReceipt, appointment.Id));
         });
     }
 
@@ -143,10 +145,18 @@ public class AppointmentPaymentManager : DomainService
             payment.Amount = amount;
             payment.ReferenceNumber = checkedReference;
             await SetStatusAsync(payment, AppointmentPaymentReview.Accepted, null);
-            await ConfirmIfPaidAsync(context, appointment);
+            if (await ConfirmIfPaidAsync(context, appointment))
+            {
+                return; // They were told that it is confirmed
+            }
+
             if (appointment.Status == AppointmentStatus.Pending && await CanSendReceiptAsync(appointment))
             {
                 await NotifyAsync(appointment, PatientMessage.DepositIncomplete);
+            }
+            else if (Appointment.OpenStatuses.Contains(appointment.Status))
+            {
+                await NotifyAsync(appointment, PatientMessage.PaymentAccepted);
             }
         });
     }
@@ -239,6 +249,7 @@ public class AppointmentPaymentManager : DomainService
                     Reason = checkedReason
                 });
                 await UpdateStatusAsync(appointment);
+                await NotifyAsync(appointment, PatientMessage.Refunded);
 
                 return id.ToString(CultureInfo.InvariantCulture);
             });
@@ -424,7 +435,8 @@ public class AppointmentPaymentManager : DomainService
     }
 
     /// <summary>One that the doctor wants to approve stays as it is.</summary>
-    private async Task ConfirmIfPaidAsync(BookingContext context, Appointment appointment)
+    /// <returns>Whether the patient was told that it is confirmed.</returns>
+    private async Task<bool> ConfirmIfPaidAsync(BookingContext context, Appointment appointment)
     {
         var row = appointment.Status == AppointmentStatus.ReschedulingPending
             ? await _absences.FindOpenAsync(appointment.Id)
@@ -432,27 +444,31 @@ public class AppointmentPaymentManager : DomainService
         if ((row?.ResumeStatus ?? appointment.Status) != AppointmentStatus.Pending || !appointment.ConfirmWhenPaid ||
             await GetHeldAsync(await GetPaymentsAsync(appointment.Id)) < appointment.DepositDue)
         {
-            return;
+            return false;
         }
 
         if (row != null)
         {
             // It is confirmed with the time that the patient chooses
             row.ResumeStatus = AppointmentStatus.Confirmed;
-            return;
+            return false;
         }
 
         var session = await _sessions.FirstOrDefaultAsync(appointment.ScheduleSessionId);
         if (ScheduleSession.GetEndUtc(session, appointment.SessionDate) <= context.Now)
         {
-            return;
+            return false;
         }
 
         await _appointmentManager.ChangeStatusAsync(appointment, AppointmentStatus.Confirmed, AppointmentActor.Staff);
-        if (await _bookings.GetStartAsync(appointment) > context.Now)
+        if (await _bookings.GetStartAsync(appointment) <= context.Now)
         {
-            await NotifyAsync(appointment, PatientMessage.Confirmed);
+            return false;
         }
+
+        await NotifyAsync(appointment, PatientMessage.Confirmed);
+
+        return true;
     }
 
     private Task NotifyAsync(Appointment appointment, PatientMessage message)

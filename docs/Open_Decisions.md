@@ -326,6 +326,20 @@ For deployment: set `DataProtection__KeysPath` to a folder that survives a resta
 | What if the doctor comes back sooner? | Appointments still to come get their old time back, if nobody has decided about them and the time is free |
 | What if the clinic is suspended or its subscription ends meanwhile? | The patient can only cancel and ask for the money |
 
+## 28. Notifications in the portal and the patient's account
+
+| Question | For now |
+|---|---|
+| Who in the clinic is told? | Whoever may see it: bookings need the appointments permission, receipts and refunds need the payments ones. Taking a permission away also hides the older notifications |
+| What are they told? | What patients do: a new booking, a receipt, a move, a cancellation, and money to return. Not what the staff do themselves |
+| What are platform staff told? | An application, document or page change to review, a subscription payment to check, and a clinic that waits for the final approval. Not privacy requests or reports about pages, which have their own lists |
+| How long are they kept? | 90 days |
+| Can a user turn some off? | No. **To decide:** whether that is needed |
+| Do patients pay with messages for "payment received" and "money returned"? | Patients with an account read them there, and no message is sent. Others get one phone message, which counts for the clinic's plan |
+| When is a patient reminded of a follow-up? | Once, from 3 days before the date the doctor advised, or before the last day. Between 9:00 and 21:00, not if one is booked, not when the clinic has used up its messages, and only if the site offers the follow-up at that moment. Clinics that take follow-ups only through reception send none. The text gives only the last day, not that the doctor advised a date |
+| Does a guest who registers later see older notifications? | No. Their bookings are in the account |
+| Does the doctor keep the notifications from before the clinic opened? | No. They were about the application, which shows its state itself |
+
 ## Decided
 
 | Date | Decision |

@@ -63,8 +63,7 @@ public class AppointmentReminders : DomainService
     public async Task<int> RunAsync()
     {
         var now = Clock.Now;
-        var time = TimeOnly.FromDateTime(EgyptTime.ToLocal(now));
-        if (time < PoliteHours.From || time >= PoliteHours.To)
+        if (!IsPolite(now))
         {
             return 0;
         }
@@ -72,7 +71,7 @@ public class AppointmentReminders : DomainService
         var count = 0;
         foreach (var clinic in (await FindAsync(now)).GroupBy(c => c.TenantId))
         {
-            var left = await GetMessagesLeftAsync(clinic.Key, now);
+            var left = await _usage.CountLeftAsync(clinic.Key, now);
             if (left <= 0)
             {
                 Logger.Warn($"Clinic {clinic.Key} has used the messages of its plan: {clinic.Count()} reminders are not sent.");
@@ -128,15 +127,12 @@ public class AppointmentReminders : DomainService
         }
     }
 
-    private async Task<int> GetMessagesLeftAsync(int tenantId, DateTime now)
+    /// <summary>Whether a message that nobody waits for may be sent at this hour.</summary>
+    internal static bool IsPolite(DateTime now)
     {
-        var today = EgyptTime.Today(now);
-        using var unitOfWork = UnitOfWorkManager.Begin(new UnitOfWorkOptions { IsTransactional = false });
-        var left = await _usage.GetAllowanceAsync(tenantId) -
-                   await _usage.CountAsync(tenantId, new DateOnly(today.Year, today.Month, 1));
-        await unitOfWork.CompleteAsync();
+        var time = TimeOnly.FromDateTime(EgyptTime.ToLocal(now));
 
-        return left;
+        return time >= PoliteHours.From && time < PoliteHours.To;
     }
 
     /// <summary>Under the booking locks, so another server, the patient or the clinic may have been here first.</summary>

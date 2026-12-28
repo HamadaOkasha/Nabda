@@ -14,6 +14,7 @@ using Shouldly;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text.Json;
 using System.Threading.Tasks;
 using Xunit;
 
@@ -255,6 +256,113 @@ public class FollowUp_Tests : OpenClinicSqlTestBase, IDisposable
         using var session = ActFor(other);
         (await FindAsync(visit)).ShouldBeNull();
         await Should.ThrowAsync<EntityNotFoundException>(() => BookAsync(other, visit, LastDay, 10));
+    }
+
+    [Theory]
+    [InlineData(1, 12, 0)] // The visit was yesterday, and there is time
+    [InlineData(10, 12, 0)]
+    [InlineData(11, 8, 0)] // Too early in the morning
+    [InlineData(11, 12, 1)] // Three days before the last one
+    [InlineData(13, 12, 1)]
+    [InlineData(14, 12, 0)] // The last day is too late to say it
+    public async Task Who_Has_Not_Booked_Should_Be_Reminded_Near_The_End(int day, int hour, int expected)
+    {
+        var clinic = await CreateOpenClinicAsync();
+        long visit;
+        using (ActFor(clinic))
+        {
+            await SetPolicyAsync(clinic, p => p);
+            (visit, _) = await CompleteAsync(clinic, 10);
+        }
+
+        SetTime(Monday.AddDays(day), hour, 0);
+        await RemindAsync();
+
+        (await RemindersAsync(clinic, visit)).ShouldBe(expected);
+    }
+
+    [Fact]
+    public async Task The_Reminder_Should_Come_Once_Before_The_Advised_Day_And_Not_After_Booking()
+    {
+        var clinic = await CreateOpenClinicAsync();
+        long early, booked, cancelled;
+        using (ActFor(clinic))
+        {
+            await SetPolicyAsync(clinic, p => p);
+            (early, _) = await CompleteAsync(clinic, 10);
+            await AdviseAsync(early, 0, Monday.AddDays(5));
+            (booked, _) = await CompleteAsync(clinic, 11);
+            (cancelled, _) = await CompleteAsync(clinic, 12);
+            await BookAsync(clinic, booked, LastDay, 10);
+            await Bookings.CancelByPatientAsync(await BookAsync(clinic, cancelled, LastDay, 11));
+        }
+
+        SetTime(Monday.AddDays(2), 12, 0);
+        await Task.WhenAll(Enumerable.Range(0, 3).Select(_ => Task.Run(RemindAsync)));
+        await RemindAsync();
+        (await RemindersAsync(clinic, early)).ShouldBe(1);
+        (await RemindersAsync(clinic, cancelled)).ShouldBe(0);
+
+        SetTime(Monday.AddDays(12), 12, 0);
+        await RemindAsync();
+        (await RemindersAsync(clinic, early)).ShouldBe(1);
+        (await RemindersAsync(clinic, booked)).ShouldBe(0);
+        (await RemindersAsync(clinic, cancelled)).ShouldBe(1);
+    }
+
+    [Fact]
+    public async Task Nobody_Should_Be_Reminded_Of_What_The_Site_Does_Not_Offer()
+    {
+        var clinic = await CreateOpenClinicAsync();
+        long byPhone, visit;
+        using (ActFor(clinic))
+        {
+            await SetPolicyAsync(clinic, p => p);
+            (byPhone, _) = await CompleteAsync(clinic, 10);
+            (visit, _) = await CompleteAsync(clinic, 11);
+            await SetPolicyAsync(clinic, p => p with { OnlineBookingEnabled = false });
+        }
+
+        SetTime(Monday.AddDays(12), 12, 0);
+        await RemindAsync();
+        (await RemindersAsync(clinic, byPhone)).ShouldBe(0);
+
+        using (ActFor(clinic))
+        {
+            await SetPolicyAsync(clinic, p => p);
+        }
+
+        await SetPublishedAsync(false);
+        await RemindAsync();
+        (await RemindersAsync(clinic, visit)).ShouldBe(0);
+
+        // Possible again, and one message is left of the plan: only one of the two is told
+        await SetPublishedAsync(true);
+        await InClinicAsync(clinic, context =>
+        {
+            context.AddRange(Enumerable.Range(0, Nabda.Features.NabdaFeatureProvider.DefaultMaxMonthlyMessages - 1)
+                .Select(_ => new Nabda.Notifications.NotificationLog
+                {
+                    TenantId = clinic.TenantId, Channel = Nabda.Notifications.NotificationChannel.Sms, Provider = "test",
+                    MaskedPhone = "x", Status = Nabda.Notifications.NotificationStatus.Sent, CreationTime = Clock.Now,
+                    AttemptedAt = Clock.Now, AttemptId = Guid.NewGuid()
+                }));
+            return Task.FromResult(true);
+        });
+        await RemindAsync();
+        (await RemindersAsync(clinic, byPhone) + await RemindersAsync(clinic, visit)).ShouldBe(1);
+
+        Task SetPublishedAsync(bool isPublished) => InClinicAsync(clinic, async context =>
+            (await context.Branches.SingleAsync()).IsPublished = isPublished);
+    }
+
+    private Task RemindAsync() => Resolve<FollowUpReminders>().RunAsync();
+
+    private Task<int> RemindersAsync(Clinic clinic, long visit)
+    {
+        var payload = JsonSerializer.Serialize(new PatientNotification.Payload(visit, PatientMessage.FollowUpReminder));
+
+        return InClinicAsync(clinic, c => c.OutboxMessages.CountAsync(m => m.PayloadJson == payload));
     }
 
     private Task SetPolicyAsync(Clinic clinic, Func<FollowUpPolicyDetails, FollowUpPolicyDetails> change)

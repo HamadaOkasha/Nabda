@@ -232,6 +232,12 @@ import { CLINICS_PERMISSIONS } from './layout/app-menu';
                         canActivate: [AppRouteGuard],
                     },
                     {
+                        path: 'notifications',
+                        loadComponent: () =>
+                            import('./notifications/notifications.component').then((m) => m.NotificationsComponent),
+                        canActivate: [AppRouteGuard],
+                    },
+                    {
                         path: 'update-password',
                         loadComponent: () =>
                             import('./users/change-password/change-password.component').then(

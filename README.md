@@ -201,6 +201,10 @@ The API checks these settings at startup. Set them with environment variables su
 
 `Disabled` lets the API start without a provider: it logs a warning at startup, and every send of that channel fails. **With WhatsApp and SMS both disabled, no code can be sent, so nothing that needs an OTP code works**, until a real provider has been added. It is never the default.
 
+### In the portal and the patient's account
+
+`UserNotices` keeps what the bell of the portal and the notifications page of a patient's account show. To tell the staff something, add a kind to `Notices` with the permissions that its readers need and its text as `Notice_<kind>`, and enqueue a `StaffNotice` in the same transaction as the change. Messages to patients and doctors are shown there too, without more code. A notice holds no names or phone numbers of patients. Notices are deleted after 90 days.
+
 To add a provider, implement `INotificationSender` in a class in `Nabda.Core`: return its `Channel`, a `Provider` name and, from `SendAsync`, the provider's message ID and cost. Read its settings in `NotificationSettings.Read` and check them in `EnsureConfigured`, then put the name in the configuration. It is registered automatically.
 
 ## One-time codes
@@ -564,7 +568,7 @@ Each heading links to the full documentation.
 
 ### [Notifications](https://aspnetboilerplate.com/Pages/Documents/Notification-System) and [SignalR](https://aspnetboilerplate.com/Pages/Documents/SignalR-AspNetCore-Integration)
 
-- Send notifications with `INotificationPublisher.PublishAsync`. They reach connected clients through the `/signalr` hub.
+- Do not use `INotificationPublisher`. What is shown in the portal and in the account of a patient goes through `UserNotices`, which uses the same tables but writes each message only once. Connected clients hear of it through the `/signalr` hub.
 
 ### More documentation
 

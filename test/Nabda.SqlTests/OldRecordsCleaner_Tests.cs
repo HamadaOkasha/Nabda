@@ -1,6 +1,7 @@
 using Abp.Auditing;
 using Abp.Domain.Repositories;
 using Abp.Domain.Uow;
+using Abp.Notifications;
 using Nabda.Authorization.Login;
 using Nabda.Bookings;
 using Nabda.Data;
@@ -71,7 +72,26 @@ public class OldRecordsCleaner_Tests : DoctorSqlTestBase
             }
         });
 
+        var user = Random.Shared.NextInt64(1L << 40);
+        var notices = Resolve<UserNotices>();
+        foreach (var days in new[] { 91, 89 })
+        {
+            var id = Random.Shared.NextInt64(1L << 40, 1L << 50);
+            await notices.SendAsync(id, Notices.For(PatientMessage.Confirmed), null, new[] { user }, new NoticeData(days.ToString()));
+        }
+
+        await InUnitOfWorkAsync(async () =>
+        {
+            foreach (var row in await Resolve<IRepository<UserNotificationInfo, Guid>>().GetAllListAsync(n => n.UserId == user))
+            {
+                var notice = await Resolve<IRepository<TenantNotificationInfo, Guid>>().GetAsync(row.TenantNotificationId);
+                notice.CreationTime = row.CreationTime = now.AddDays(-int.Parse(NoticeData.Parse(notice.Data).Number));
+            }
+        });
+
         await Resolve<OldRecordsCleaner>().RunAsync();
+
+        (await notices.GetAsync(new Abp.UserIdentifier(null, user), true, 0, 10)).Items.Single().Data.Number.ShouldBe("89");
 
         await InUnitOfWorkAsync(async () =>
         {

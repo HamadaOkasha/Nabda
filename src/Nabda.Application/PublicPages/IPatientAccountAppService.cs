@@ -46,6 +46,14 @@ public interface IPatientAccountAppService : IApplicationService
 
     Task<AccountBookingsDto> GetBookingsAsync(PatientAccountDto account, bool isUpcoming, int page);
 
+    Task<AccountNoticesDto> GetNoticesAsync(PatientAccountDto account, int page);
+
+    /// <returns>No more than <see cref="Nabda.Notifications.UserNotices.MaxCounted"/>.</returns>
+    Task<int> CountUnreadNoticesAsync(PatientAccountDto account);
+
+    /// <param name="id">Null for all of them.</param>
+    Task MarkNoticesReadAsync(PatientAccountDto account, Guid? id);
+
     /// <summary>Adds the person of a booking to the account, if it is of the account's phone.</summary>
     /// <returns>False if there is no such booking.</returns>
     Task<bool> LinkAsync(PatientAccountDto account, string number);

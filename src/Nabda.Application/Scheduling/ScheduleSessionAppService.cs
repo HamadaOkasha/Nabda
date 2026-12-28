@@ -77,9 +77,12 @@ public class ScheduleSessionAppService : NabdaAppServiceBase, IScheduleSessionAp
         await _scheduleManager.DeleteSessionAsync(await GetForChangeAsync(input.Id));
     }
 
+    /// <summary>Also for the reception, to book and to move.</summary>
     private Task<int> CheckReadAsync()
     {
-        return _doctorAccess.CheckAsync(PermissionNames.Clinic_Schedule, PermissionNames.Clinic_Appointments_View);
+        return _doctorAccess.CheckAsync(
+            PermissionNames.Clinic_Schedule, PermissionNames.Clinic_Appointments_View,
+            PermissionNames.Clinic_Appointments_Create, PermissionNames.Clinic_Appointments_Edit);
     }
 
     private async Task<ScheduleSession> GetForChangeAsync(int id)

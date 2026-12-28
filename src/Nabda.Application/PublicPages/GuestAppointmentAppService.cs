@@ -40,7 +40,6 @@ public class GuestAppointmentAppService : NabdaAppServiceBase, IGuestAppointment
     private readonly BookingEligibility _eligibility;
     private readonly IRepository<Appointment, long> _appointments;
     private readonly IRepository<TenantPatient, long> _tenantPatients;
-    private readonly IRepository<Patient, long> _patients;
     private readonly IRepository<Doctor> _doctors;
     private readonly IRepository<Branch> _branches;
     private readonly IRepository<ScheduleSession> _sessions;
@@ -56,7 +55,6 @@ public class GuestAppointmentAppService : NabdaAppServiceBase, IGuestAppointment
         BookingEligibility eligibility,
         IRepository<Appointment, long> appointments,
         IRepository<TenantPatient, long> tenantPatients,
-        IRepository<Patient, long> patients,
         IRepository<Doctor> doctors,
         IRepository<Branch> branches,
         IRepository<ScheduleSession> sessions)
@@ -71,7 +69,6 @@ public class GuestAppointmentAppService : NabdaAppServiceBase, IGuestAppointment
         _eligibility = eligibility;
         _appointments = appointments;
         _tenantPatients = tenantPatients;
-        _patients = patients;
         _doctors = doctors;
         _branches = branches;
         _sessions = sessions;
@@ -172,7 +169,7 @@ public class GuestAppointmentAppService : NabdaAppServiceBase, IGuestAppointment
     private async Task<GuestAppointmentDto> ReadAsync(long id)
     {
         var appointment = await _appointments.GetAsync(id);
-        var patientId = (await _tenantPatients.GetAsync(appointment.TenantPatientId)).PatientId;
+        var patient = await _tenantPatients.GetAsync(appointment.TenantPatientId);
         var doctor = await _doctors.GetAsync(appointment.DoctorId);
         // Also a branch or session that is gone by now
         using (CurrentUnitOfWork.DisableFilter(AbpDataFilters.SoftDelete))
@@ -184,7 +181,7 @@ public class GuestAppointmentAppService : NabdaAppServiceBase, IGuestAppointment
             {
                 Number = appointment.Number,
                 Status = appointment.Status,
-                PatientName = (await _patients.GetAsync(patientId)).FullName,
+                PatientName = patient.FullName,
                 DoctorName = doctor.FullName,
                 DoctorSlug = await _finder.HasPageAsync(doctor.Id) ? doctor.Slug : null,
                 BranchName = branch.Name,

@@ -280,12 +280,12 @@ erDiagram
 | `PatientConsents` | Platform | PatientId, TextVersion, Channel (code or paper), Phone, WithdrawnAt. Later: PaperFileId | One for each booking the patient agreed in, saved with the patient in the transaction of the booking. It names no clinic |
 | `PersonalDataRequests` | Platform | PatientId, Type, Status, DueDate, ClosedAt | Six working days to respond |
 | `DataBreachIncidents` | Platform | DetectedAt, Description, AuthorityNotifiedAt, PeopleNotifiedAt | |
-| `TenantPatients` | Clinic | PatientId, PatientNumber, AdminNotes | Unique (TenantId, PatientId) and (TenantId, PatientNumber) |
+| `TenantPatients` | Clinic | PatientId, PatientNumber, FullName, NormalizedName, AdminNotes | Unique (TenantId, PatientId) and (TenantId, PatientNumber) |
 | ~~`ClinicCounters`~~ | | | Not built: `PatientNumber` is the last number plus one, under a lock for each clinic |
 | `AppointmentHolds` | Clinic | BranchId, ServiceId, ScheduleSessionId, LocalDate, StartTime, EndTime, Phone, TokenHash, ExpiresAt, AppointmentId | Index (TenantId, LocalDate, ExpiresAt) |
 | `Appointments` | Clinic | See below | See below |
 | `AppointmentStatusHistories` | Clinic | AppointmentId, Action, FromStatus, ToStatus, OldStart, NewStart, Reason, ActorType | Append only |
-| `QueueEntries` | Clinic | AppointmentId, BranchId, ScheduleSessionId, QueueDate, QueueNumber, Status, CheckInTime, CalledTime, StartTime, EndTime, IsUrgent, UrgentReason, SkipCount, RowVersion | Unique `AppointmentId`. Unique (TenantId, BranchId, ScheduleSessionId, QueueDate, QueueNumber). Unique `TenantId` where status is InConsultation |
+| `QueueEntries` | Clinic | AppointmentId, BranchId, ScheduleSessionId, QueueDate, QueueNumber, Status, CheckInTime, CalledTime, StartTime, EndTime, SkippedTime, IsUrgent, UrgentReason, SkipCount, RowVersion | Unique `AppointmentId`. Unique (TenantId, QueueDate, ScheduleSessionId, QueueNumber): a session belongs to one branch. Unique `TenantId` where status is InConsultation |
 | `QueueStatusHistories` | Clinic | QueueEntryId, FromStatus, ToStatus | Append only |
 | `AppointmentPayments` | Clinic | AppointmentId, Method, Type, Amount, Status, ReferenceNumber, RowVersion | Unique (TenantId, Method, ReferenceNumber) where paid |
 | `PaymentReceipts` | Clinic | AppointmentPaymentId, FileId | |
@@ -308,7 +308,7 @@ Clinic staff never query `Patients` directly. They start from `TenantPatients`, 
 | Source, Type | Online, Reception or WalkIn. Regular, or FollowUp in Release 2 |
 | UsesReservedSlot | Counts against `ClinicReservedSlots` |
 | ServiceName, Price, Duration, CancellationDeadlineHours, KeepDeposit, Requirements | Copies taken at booking time. Later changes by the doctor do not affect them |
-| RescheduleCount, OriginalAppointmentId, RowVersion | |
+| RescheduleCount, RemindedAt, OriginalAppointmentId, RowVersion | |
 
 **Last line of defence against double booking.** This index was tested on SQL Server 2022: it rejected a duplicate, and allowed cancelled bookings and bookings without a time.
 
@@ -373,4 +373,4 @@ Each group is one migration, reviewed before the next begins.
 | 6 | `AbpEditions` plan columns, Subscriptions, SubscriptionPeriods, PlatformPayments, `Tenant.DoctorApplicationId`. Later: PlatformRefunds | 9 |
 | 7 | Patients, TenantPatients and PatientConsents (built with guest booking). Later: PersonalDataRequests, DataBreachIncidents | 11 |
 | 8 | ClinicPaymentAccounts, AppointmentPayments, PaymentReceipts, PaymentVerificationLogs, PaymentRefunds | 12 |
-| 9 | QueueEntries, QueueStatusHistories | 13 |
+| 9 | QueueEntries and QueueStatusHistories (built with the reception) | 13 |

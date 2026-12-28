@@ -12,6 +12,9 @@ public class NabdaFeatureProvider : FeatureProvider
     /// <inheritdoc cref="DefaultMaxBranches"/>
     public const int DefaultMaxReceptionists = 5;
 
+    /// <inheritdoc cref="DefaultMaxBranches"/>
+    public const int DefaultMaxMonthlyMessages = 1000;
+
     public override void SetFeatures(IFeatureDefinitionContext context)
     {
         context.Create(
@@ -25,5 +28,11 @@ public class NabdaFeatureProvider : FeatureProvider
             defaultValue: DefaultMaxReceptionists.ToString(),
             displayName: new LocalizableString("MaxReceptionists", NabdaConsts.LocalizationSourceName),
             inputType: new SingleLineStringInputType(new Abp.Runtime.Validation.NumericValueValidator(0, 50)));
+
+        context.Create(
+            NabdaFeatures.MaxMonthlyMessages,
+            defaultValue: DefaultMaxMonthlyMessages.ToString(),
+            displayName: new LocalizableString("MaxMonthlyMessages", NabdaConsts.LocalizationSourceName),
+            inputType: new SingleLineStringInputType(new Abp.Runtime.Validation.NumericValueValidator(0, 100000)));
     }
 }

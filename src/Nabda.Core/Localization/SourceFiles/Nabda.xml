@@ -202,6 +202,7 @@
     <text name="PlanNotAvailable" value="This plan is not on sale. Choose another one." />
     <text name="ClinicCannotBeDeleted" value="This clinic belongs to a doctor and has payments. Suspend the doctor instead." />
     <text name="PlanNameTaken" value="Another plan has this name." />
+    <text name="MaxMonthlyMessages" value="Messages a month" />
     <text name="MaxReceptionists" value="Active receptionists" />
     <text name="StaffPhoneTaken" value="Someone in this clinic already uses this phone number." />
     <text name="StaffNameInvalid" value="Enter a name of up to {0} letters." />
@@ -218,6 +219,18 @@
     <text name="BookingNotAvailable" value="This time is not available. Please choose another one." />
     <text name="BookingHoldExpired" value="We could keep the time only for a few minutes. Please choose a time again." />
     <text name="AvailabilityDatesInvalid" value="Choose valid dates, at most {0} days." />
+    <text name="AppointmentIsOver" value="The session of this appointment is over." />
+    <text name="AppointmentCannotMove" value="This appointment cannot be moved to that time. Refresh the page and choose another time." />
+    <text name="AppointmentPatientIsPresent" value="The patient is in the waiting queue. Mark them as left first." />
+    <text name="QueueAppointmentNotConfirmed" value="Only a confirmed appointment can join the queue. Approve it first." />
+    <text name="QueueAlreadyCalled" value="A patient has been called already. Start their visit, or mark that they did not answer." />
+    <text name="QueueConsultationOpen" value="Another patient is with the doctor. Finish their visit first." />
+    <text name="QueueStillWaiting" value="Some patients are still waiting. Finish their visits or mark them as left first." />
+    <text name="QueueLaterAppointments" value="Some appointments of this session are still to come. Move or cancel them first." />
+    <text name="QueueNotToday" value="This appointment is not today." />
+    <text name="QueueStatusChangeNotAllowed" value="This cannot be done for this patient now. Refresh the queue." />
+    <text name="QueueReasonUnanswered" value="The clinic did not answer the request before the appointment." />
+    <text name="QueueReasonLeft" value="The patient came but left before the visit." />
     <text name="AppointmentStatusChangeNotAllowed">The appointment cannot change to that status.</text>
     <text name="MaxBranches" value="Maximum active branches" />
     <text name="BranchLimitReached" value="Your plan allows {0} active branches. Pause one first." />
@@ -233,7 +246,7 @@
     <text name="ServiceHasAppointments" value="This service has coming appointments. Deactivate it instead." />
     <text name="SessionLimitReached" value="You cannot have more than {0} sessions." />
     <text name="SessionsOverlap" value="This session overlaps another one, here or in another branch." />
-    <text name="SessionHasAppointments" value="This session has coming appointments. Give it an end date instead." />
+    <text name="SessionHasAppointments" value="This session has appointments that are not finished. Give it an end date instead." />
     <text name="ExceptionLimitReached" value="You cannot have more than {0} coming leaves and closures." />
     <text name="ExceptionKeepsSessionsApart" value="An extra session was added in place of one that this leave cancels. Delete the extra session first." />
     <text name="ScheduleEqualTimes" value="The start and end times must be different." />
@@ -296,6 +309,8 @@
     <text name="PatientMessage_Received" value="Nabda: we received your booking {0} with {1} on {2} {3}. The clinic has to approve it. To follow or cancel it: {4}" />
     <text name="PatientMessage_Confirmed" value="Nabda: your appointment {0} with {1} on {2} {3} is confirmed. To follow or cancel it: {4}" />
     <text name="PatientMessage_CancelledByPatient" value="Nabda: your appointment {0} with {1} on {2} {3} is cancelled." />
+    <text name="PatientMessage_CancelledByClinic" value="Nabda: your appointment {0} with {1} on {2} {3} was cancelled by the clinic. To book another time, visit the page of the doctor or call the clinic." />
+    <text name="PatientMessage_Reminder" value="Nabda: a reminder of your appointment {0} with {1} on {2} {3}. To cancel or move it: {4}" />
     <text name="PatientMessage_Rescheduled" value="Nabda: your appointment {0} with {1} has moved to {2} {3}. To follow it: {4}" />
     <text name="PatientMessageAt" value="at {0}" />
     <text name="PatientMessageFrom" value="from {0}" />

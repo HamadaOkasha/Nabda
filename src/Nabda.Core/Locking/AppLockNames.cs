@@ -11,6 +11,9 @@ public static class AppLockNames
     /// <summary>The numbers a clinic gives its patients. After <see cref="PatientPhone"/>.</summary>
     public static string PatientNumbers(int tenantId) => $"Patients:{tenantId}";
 
+    /// <summary>The patients who are in a clinic now. After the locks of a booking.</summary>
+    public static string Queue(int tenantId) => $"Queue:{tenantId}";
+
     /// <summary>Shared to start using a geographic unit, exclusive to delete it.</summary>
     public static string GeoUnit(int geoUnitId) => $"GeoUnit:{geoUnitId}";
 }

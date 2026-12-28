@@ -14,6 +14,8 @@ public class NotificationLogConfiguration : IEntityTypeConfiguration<Notificatio
         builder.Property(l => l.Cost).HasPrecision(10, 4);
         builder.Property(l => l.AttemptId).IsConcurrencyToken();
 
+        builder.HasIndex(l => new { l.TenantId, l.CreationTime });
+
         // Filtered to rows with a message, so sends without the outbox are not limited.
         builder.HasIndex(l => new { l.OutboxMessageId, l.Channel }).IsUnique();
     }

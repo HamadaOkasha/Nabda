@@ -41,7 +41,8 @@ public class AppSettingProvider : SettingProvider
             new SettingDefinition(AppSettingNames.BookingMaxUpcomingPerPhone, "2"),
             new SettingDefinition(AppSettingNames.BookingMaxPerDoctorAndDay, "1"),
             new SettingDefinition(AppSettingNames.BookingNoShowsBeforeApproval, "3"),
-            new SettingDefinition(AppSettingNames.BookingNoShowDays, "90")
+            new SettingDefinition(AppSettingNames.BookingNoShowDays, "90"),
+            new SettingDefinition(AppSettingNames.BookingReminderHours, "24")
         };
     }
 }

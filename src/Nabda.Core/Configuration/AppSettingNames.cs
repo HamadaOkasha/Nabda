@@ -36,4 +36,5 @@ public static class AppSettingNames
     public const string BookingMaxPerDoctorAndDay = "App.Booking.MaxPerDoctorAndDay";
     public const string BookingNoShowsBeforeApproval = "App.Booking.NoShowsBeforeApproval";
     public const string BookingNoShowDays = "App.Booking.NoShowDays";
+    public const string BookingReminderHours = "App.Booking.ReminderHours";
 }

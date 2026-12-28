@@ -202,6 +202,7 @@
     <text name="PlanNotAvailable" value="هذه الباقة غير متاحة. اختر باقة أخرى." />
     <text name="ClinicCannotBeDeleted" value="هذه العيادة تخص طبيبًا ولها مدفوعات. أوقف حساب الطبيب بدلًا من حذفها." />
     <text name="PlanNameTaken" value="هناك باقة أخرى بهذا الاسم." />
+    <text name="MaxMonthlyMessages" value="عدد الرسائل في الشهر" />
     <text name="MaxReceptionists" value="عدد موظفي الاستقبال النشطين" />
     <text name="StaffPhoneTaken" value="رقم الهاتف مستخدم بالفعل في هذه العيادة." />
     <text name="StaffNameInvalid" value="أدخل اسمًا لا يزيد عن {0} حرفًا." />
@@ -218,6 +219,18 @@
     <text name="BookingNotAvailable" value="هذا الموعد غير متاح. من فضلك اختر موعدًا آخر." />
     <text name="BookingHoldExpired" value="انتهت دقائق حجز الموعد لك. من فضلك اختر الموعد مرة أخرى." />
     <text name="AvailabilityDatesInvalid" value="اختر تواريخ صحيحة، بحد أقصى {0} يومًا." />
+    <text name="AppointmentIsOver" value="انتهت الفترة التي كان فيها هذا الموعد." />
+    <text name="AppointmentCannotMove" value="لا يمكن نقل هذا الموعد إلى هذا الوقت. حدّث الصفحة واختر وقتًا آخر." />
+    <text name="AppointmentPatientIsPresent" value="المريض موجود في قائمة الانتظار. سجّل مغادرته أولًا." />
+    <text name="QueueAppointmentNotConfirmed" value="لا يدخل قائمة الانتظار إلا موعد مؤكد. وافق على الموعد أولًا." />
+    <text name="QueueAlreadyCalled" value="يوجد مريض تم النداء عليه. ابدأ الكشف معه أو سجّل أنه لم يرد." />
+    <text name="QueueConsultationOpen" value="يوجد مريض داخل الكشف الآن. أنهِ الكشف معه أولًا." />
+    <text name="QueueStillWaiting" value="ما زال هناك مرضى في الانتظار. أنهِ الكشف معهم أو سجّل مغادرتهم أولًا." />
+    <text name="QueueLaterAppointments" value="ما زالت هناك مواعيد قادمة في هذه الفترة. انقلها أو ألغها أولًا." />
+    <text name="QueueNotToday" value="هذا الموعد ليس اليوم." />
+    <text name="QueueStatusChangeNotAllowed" value="لا يمكن تنفيذ ذلك لهذا المريض الآن. حدّث قائمة الانتظار." />
+    <text name="QueueReasonUnanswered" value="لم ترد العيادة على الطلب قبل الموعد." />
+    <text name="QueueReasonLeft" value="حضر المريض وغادر قبل الكشف." />
     <text name="AppointmentStatusChangeNotAllowed">لا يمكن تغيير حالة الموعد إلى هذه الحالة.</text>
     <text name="MaxBranches" value="الحد الأقصى للفروع المفعّلة" />
     <text name="BranchLimitReached" value="تسمح باقتك بـ {0} فروع مفعّلة. أوقف فرعًا أولًا." />
@@ -233,7 +246,7 @@
     <text name="ServiceHasAppointments" value="لهذه الخدمة مواعيد قادمة. أوقفها بدلًا من حذفها." />
     <text name="SessionLimitReached" value="لا يمكن إضافة أكثر من {0} فترة عمل." />
     <text name="SessionsOverlap" value="هذه الفترة تتداخل مع فترة عمل أخرى في هذا الفرع أو في فرع آخر." />
-    <text name="SessionHasAppointments" value="لهذه الفترة مواعيد قادمة. حدّد لها تاريخ انتهاء بدلًا من حذفها." />
+    <text name="SessionHasAppointments" value="لهذه الفترة مواعيد لم تنتهِ بعد. حدّد لها تاريخ انتهاء بدلًا من حذفها." />
     <text name="ExceptionLimitReached" value="لا يمكن إضافة أكثر من {0} إجازة أو إغلاق قادم." />
     <text name="ExceptionKeepsSessionsApart" value="أُضيفت فترة إضافية مكان فترة ألغتها هذه الإجازة. احذف الفترة الإضافية أولًا." />
     <text name="ScheduleEqualTimes" value="يجب أن يختلف وقت البداية عن وقت النهاية." />
@@ -296,6 +309,8 @@
     <text name="PatientMessage_Received" value="نبضة: استلمنا طلب حجزك رقم {0} مع {1} يوم {2} {3}، وينتظر موافقة العيادة. للمتابعة أو الإلغاء: {4}" />
     <text name="PatientMessage_Confirmed" value="نبضة: تم تأكيد موعدك رقم {0} مع {1} يوم {2} {3}. للمتابعة أو الإلغاء: {4}" />
     <text name="PatientMessage_CancelledByPatient" value="نبضة: تم إلغاء موعدك رقم {0} مع {1} يوم {2} {3}." />
+    <text name="PatientMessage_CancelledByClinic" value="نبضة: ألغت العيادة موعدك رقم {0} مع {1} يوم {2} {3}. لحجز موعد آخر زُر صفحة الطبيب أو اتصل بالعيادة." />
+    <text name="PatientMessage_Reminder" value="نبضة: تذكير بموعدك رقم {0} مع {1} يوم {2} {3}. للإلغاء أو تغيير الموعد: {4}" />
     <text name="PatientMessage_Rescheduled" value="نبضة: تم تغيير موعدك رقم {0} مع {1} إلى يوم {2} {3}. للمتابعة: {4}" />
     <text name="PatientMessageAt" value="الساعة {0}" />
     <text name="PatientMessageFrom" value="من الساعة {0}" />

@@ -43,6 +43,9 @@ public class PlatformData_Tests : NabdaTestBase
         (typeof(DoctorApplicationManager), "The rules of an application, found from the signed-in account"),
         (typeof(DoctorDocumentManager), "A doctor's uploads, for the doctor of the signed-in account"),
         (typeof(DoctorReviewManager), "What a reviewer decides, for callers that need Platform.Doctors.ReviewLicense"),
+        (typeof(GuestAppointmentAppService), "The doctor of the appointment whose number and phone the patient gave"),
+        (typeof(MessageUsage), "Only counts the messages of one clinic"),
+        (typeof(ClinicPatients), "Only the patients of the current clinic, through its own TenantPatients"),
         (typeof(StaffManager), "The receptionists of the current clinic"),
         (typeof(ClinicActivationManager), "Creates and extends clinics, for callers that need Platform permissions"),
         (typeof(ClinicActivationAppService), "Needs Platform permissions"),
@@ -87,7 +90,6 @@ public class PlatformData_Tests : NabdaTestBase
         (typeof(PhoneBookings), "Counts what a phone has booked, for its limits"),
         (typeof(BookingManager), "Reads the phone of the patient whose appointment moves"),
         (typeof(PatientNotification), "Reads the phone and doctor of the appointment a message is about"),
-        (typeof(GuestAppointmentAppService), "Shows a patient the appointment whose number and phone they gave"),
         (typeof(BookingTransaction), "Keeps the idempotency records, and checks that the doctor is the clinic's")
     };
 

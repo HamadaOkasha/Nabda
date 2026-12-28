@@ -126,8 +126,24 @@ public class AppointmentManager : DomainService
     }
 
     /// <summary>
+    /// The patient came after all, and takes their time again if it is still free. The appointment must be tracked by the
+    /// current unit of work.
+    /// </summary>
+    internal async Task CorrectNoShowAsync(BookingContext context, Appointment appointment, AppointmentActor actor)
+    {
+        context.RequireLocked(appointment.SessionDate, appointment.StartUtc, appointment.BlockedUntilUtc);
+        if (appointment.Status != AppointmentStatus.NoShow)
+        {
+            throw NotAllowed();
+        }
+
+        await _guard.RequireFreeAsync(context, appointment, appointmentId: appointment.Id);
+        await SetStatusAsync(appointment, AppointmentStatus.Confirmed, actor, null);
+    }
+
+    /// <summary>
     /// Moves an appointment, which the current unit of work tracks and which already has its new time, if that time is
-    /// free. It keeps its status and its price.
+    /// free. It keeps its status and its price, but one that had lost its time is confirmed.
     /// </summary>
     internal async Task RescheduleAsync(
         BookingContext context, Appointment appointment, DateTime? oldStart, AppointmentActor actor)
@@ -135,9 +151,16 @@ public class AppointmentManager : DomainService
         context.RequireLocked(appointment.SessionDate, appointment.StartUtc, appointment.BlockedUntilUtc);
         await _guard.RequireFreeAsync(context, appointment, appointmentId: appointment.Id);
 
+        var from = appointment.Status;
+        if (from == AppointmentStatus.ReschedulingPending)
+        {
+            appointment.Status = AppointmentStatus.Confirmed;
+        }
+
         appointment.RescheduleCount++;
+        appointment.RemindedAt = null;
         await AddHistoryAsync(
-            appointment, AppointmentAction.Rescheduled, appointment.Status, actor, null, oldStart, appointment.StartUtc);
+            appointment, AppointmentAction.Rescheduled, from, actor, null, oldStart, appointment.StartUtc);
     }
 
     private Task SetStatusAsync(Appointment appointment, AppointmentStatus to, AppointmentActor actor, string reason)

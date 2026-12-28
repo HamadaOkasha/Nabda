@@ -158,8 +158,7 @@ public class ScheduleManager : DomainService
 
     public async Task DeleteSessionAsync(ScheduleSession session)
     {
-        var appointments = await _affectedAppointments.GetFutureAsync(new AppointmentScope(ScheduleSessionId: session.Id));
-        if (appointments.Count > 0)
+        if (await _affectedAppointments.HasUnfinishedAsync(session.Id))
         {
             throw new UserFriendlyException(L("SessionHasAppointments"));
         }

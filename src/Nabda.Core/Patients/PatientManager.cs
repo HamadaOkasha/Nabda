@@ -93,10 +93,11 @@ public class PatientManager : DomainService
             Phone = phone
         });
 
-        return await GetTenantPatientIdAsync(context.TenantId, patient.Id);
+        return await GetTenantPatientIdAsync(context.TenantId, patient.Id, name, normalizedName);
     }
 
-    private async Task<long> GetTenantPatientIdAsync(int tenantId, long patientId)
+    private async Task<long> GetTenantPatientIdAsync(
+        int tenantId, long patientId, string name, string normalizedName)
     {
         var id = await (await _tenantPatients.GetAllAsync())
             .Where(p => p.PatientId == patientId).Select(p => p.Id).FirstOrDefaultAsync();
@@ -110,7 +111,7 @@ public class PatientManager : DomainService
 
         return await _tenantPatients.InsertAndGetIdAsync(new TenantPatient
         {
-            TenantId = tenantId, PatientId = patientId, PatientNumber = last + 1
+            TenantId = tenantId, PatientId = patientId, PatientNumber = last + 1, FullName = name, NormalizedName = normalizedName
         });
     }
 }

@@ -1879,6 +1879,9 @@ namespace Nabda.Migrations
                         .HasPrecision(10, 2)
                         .HasColumnType("decimal(10,2)");
 
+                    b.Property<DateTime?>("RemindedAt")
+                        .HasColumnType("datetime2");
+
                     b.Property<string>("Requirements")
                         .HasMaxLength(4000)
                         .HasColumnType("nvarchar(4000)");
@@ -1933,6 +1936,9 @@ namespace Nabda.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("DoctorId");
+
+                    b.HasIndex("LocalDate")
+                        .HasFilter("[Status] = 1 AND [RemindedAt] IS NULL AND [IsDeleted] = 0");
 
                     b.HasIndex("Number")
                         .IsUnique();
@@ -2944,6 +2950,8 @@ namespace Nabda.Migrations
                         .IsUnique()
                         .HasFilter("[OutboxMessageId] IS NOT NULL");
 
+                    b.HasIndex("TenantId", "CreationTime");
+
                     b.ToTable("NotificationLogs");
                 });
 
@@ -3227,11 +3235,21 @@ namespace Nabda.Migrations
                     b.Property<long?>("CreatorUserId")
                         .HasColumnType("bigint");
 
+                    b.Property<string>("FullName")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("nvarchar(128)");
+
                     b.Property<DateTime?>("LastModificationTime")
                         .HasColumnType("datetime2");
 
                     b.Property<long?>("LastModifierUserId")
                         .HasColumnType("bigint");
+
+                    b.Property<string>("NormalizedName")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("nvarchar(128)");
 
                     b.Property<long>("PatientId")
                         .HasColumnType("bigint");
@@ -3342,6 +3360,135 @@ namespace Nabda.Migrations
                         .IsUnique();
 
                     b.ToTable("DoctorSlugs");
+                });
+
+            modelBuilder.Entity("Nabda.Queue.QueueEntry", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<long>("AppointmentId")
+                        .HasColumnType("bigint");
+
+                    b.Property<int>("BranchId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("CalledTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("CheckInTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("CreationTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<long?>("CreatorUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime?>("EndTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("IsUrgent")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime?>("LastModificationTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<long?>("LastModifierUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateOnly>("QueueDate")
+                        .HasColumnType("date");
+
+                    b.Property<int>("QueueNumber")
+                        .HasColumnType("int");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<int>("ScheduleSessionId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("SkipCount")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("SkippedTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("StartTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<byte>("Status")
+                        .HasColumnType("tinyint");
+
+                    b.Property<int>("TenantId")
+                        .IsConcurrencyToken()
+                        .HasColumnType("int");
+
+                    b.Property<string>("UrgentReason")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AppointmentId")
+                        .IsUnique();
+
+                    b.HasIndex("TenantId")
+                        .IsUnique()
+                        .HasDatabaseName("IX_QueueEntries_InConsultation")
+                        .HasFilter("[Status] = 2");
+
+                    b.HasIndex("AppointmentId", "TenantId");
+
+                    b.HasIndex("TenantId", "QueueDate", "ScheduleSessionId", "QueueNumber")
+                        .IsUnique();
+
+                    b.ToTable("QueueEntries", t =>
+                        {
+                            t.HasCheckConstraint("CK_QueueEntries_Urgent", "[IsUrgent] = 0 OR [UrgentReason] IS NOT NULL");
+                        });
+                });
+
+            modelBuilder.Entity("Nabda.Queue.QueueStatusHistory", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<DateTime>("CreationTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<long?>("CreatorUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<byte?>("FromStatus")
+                        .HasColumnType("tinyint");
+
+                    b.Property<long>("QueueEntryId")
+                        .HasColumnType("bigint");
+
+                    b.Property<int>("TenantId")
+                        .IsConcurrencyToken()
+                        .HasColumnType("int");
+
+                    b.Property<byte>("ToStatus")
+                        .HasColumnType("tinyint");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TenantId");
+
+                    b.HasIndex("QueueEntryId", "TenantId");
+
+                    b.ToTable("QueueStatusHistories");
                 });
 
             modelBuilder.Entity("Nabda.Scheduling.DoctorSettings", b =>
@@ -4727,6 +4874,38 @@ namespace Nabda.Migrations
                     b.HasOne("Nabda.Doctors.Doctor", null)
                         .WithMany()
                         .HasForeignKey("DoctorId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Nabda.Queue.QueueEntry", b =>
+                {
+                    b.HasOne("Nabda.MultiTenancy.Tenant", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Nabda.Bookings.Appointment", null)
+                        .WithMany()
+                        .HasForeignKey("AppointmentId", "TenantId")
+                        .HasPrincipalKey("Id", "TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Nabda.Queue.QueueStatusHistory", b =>
+                {
+                    b.HasOne("Nabda.MultiTenancy.Tenant", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Nabda.Queue.QueueEntry", null)
+                        .WithMany()
+                        .HasForeignKey("QueueEntryId", "TenantId")
+                        .HasPrincipalKey("Id", "TenantId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });

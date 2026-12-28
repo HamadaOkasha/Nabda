@@ -14,4 +14,10 @@ public interface IAffectedAppointments
 
     /// <summary>The same for any part of the setup, such as a session, or a leave that is about to be saved.</summary>
     Task<IReadOnlyList<long>> GetFutureAsync(AppointmentScope scope);
+
+    /// <summary>
+    /// Whether the session has an appointment to come, or one of today or yesterday that is not finished: the patient may
+    /// still be waiting after the end.
+    /// </summary>
+    Task<bool> HasUnfinishedAsync(int scheduleSessionId);
 }

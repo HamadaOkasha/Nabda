@@ -6,6 +6,8 @@ using Nabda.Doctors;
 using Nabda.Geography;
 using Nabda.MultiTenancy;
 using Nabda.PublicPages;
+using Nabda.Scheduling;
+using Nabda.Timing;
 using Shouldly;
 using System;
 using System.Collections.Generic;
@@ -114,7 +116,7 @@ public class ClinicActivation_Tests : ApiTestBase
 
         // Payment
         var name = Guid.NewGuid().ToString("N");
-        var plan = await CallAsync(staff, "Plan/Create", new { nameAr = name, nameEn = name, monthlyPrice = 300, maxBranches = 2, maxReceptionists = 1 });
+        var plan = await CallAsync(staff, "Plan/Create", new { nameAr = name, nameEn = name, monthlyPrice = 300, maxBranches = 2, maxReceptionists = 1, maxMonthlyMessages = 500 });
         plan.GetProperty("maxBranches").GetInt32().ShouldBe(2);
         var planId = Id(plan);
         var clinic = await ClinicAsync(staff, applicationId, stage: 1);
@@ -176,12 +178,14 @@ public class ClinicActivation_Tests : ApiTestBase
         var receptionPhone = NewPhone();
         var staffId = (await CallAsync(clinicToken, "Staff/Create", new
         {
-            name = "Sara", phoneNumber = receptionPhone, password = Password, permissions = new[] { "Clinic.Appointments.Create" }
+            name = "Sara", phoneNumber = receptionPhone, password = Password, 
+            permissions = new[] { "Clinic.Appointments.Create", "Clinic.Appointments.View", "Clinic.Queue" }
         })).GetProperty("id").GetInt64();
         var reception = await TokenAsync(await PortalLoginAsync(receptionPhone));
         await GetAsync(reception, availability);
         (await SendAsync(HttpMethod.Get, Services + "Staff/GetAll", reception)).StatusCode.ShouldBe(HttpStatusCode.Forbidden);
         (await SendAsync(HttpMethod.Get, Services + "Subscription/Get", reception)).StatusCode.ShouldBe(HttpStatusCode.Forbidden);
+        await ReceiveWalkInAsync(clinicToken, reception, branchId, serviceId);
         var cookie = Cookie(await PortalLoginAsync(receptionPhone));
         (await SendAsync(HttpMethod.Post, Services + "Staff/SetPassword", clinicToken,
             JsonContent.Create(new { id = staffId, newPassword = Password }))).StatusCode.ShouldBe(HttpStatusCode.OK);
@@ -210,6 +214,89 @@ public class ClinicActivation_Tests : ApiTestBase
         var tenantId = (await UserInClinicAsync(userId)).TenantId;
         (await SendAsync(HttpMethod.Delete, Services + "Tenant/Delete?id=" + tenantId, staff)).IsSuccessStatusCode.ShouldBeFalse();
         (await GetAsync(clinicToken, "Subscription/Get")).GetProperty("stage").GetInt32().ShouldBe(3);
+    }
+
+    /// <summary>A patient without an appointment, from the door to the end of the visit.</summary>
+    private async Task ReceiveWalkInAsync(string doctor, string reception, int branchId, int serviceId)
+    {
+        var today = EgyptTime.Today(DateTime.UtcNow);
+        var date = today.ToString("yyyy-MM-dd");
+        // Always open now
+        (await InUnitOfWorkAsync(services => services.GetRequiredService<IRepository<ScheduleSession>>().GetAll()
+            .IgnoreQueryFilters().Where(s => s.BranchId == branchId).ExecuteUpdateAsync(s => s
+                .SetProperty(x => x.DayOfWeek, today.DayOfWeek)
+                .SetProperty(x => x.StartTime, new TimeOnly(0, 0)).SetProperty(x => x.EndTime, new TimeOnly(23, 59)))))
+            .ShouldBe(1);
+        var queue = await GetAsync(reception, "Queue/Get");
+        var sessionId = queue.GetProperty("sessions")[0].GetProperty("scheduleSessionId").GetInt32();
+
+        var consent = await GetAsync(reception, "Appointment/GetConsent");
+        Text(consent, "text").ShouldContain("نص مؤقت");
+        var phone = NewPhone();
+        object Booking(string version) => new
+        {
+            key = Guid.NewGuid(), branchId, serviceId, scheduleSessionId = sessionId, sessionDate = date, isWalkIn = true,
+            fullName = "هدى علي", phoneNumber = phone, consentVersion = version, language = "ar"
+        };
+        foreach (var version in new[] { null, "old" })
+        {
+            (await SendAsync(HttpMethod.Post, Services + "Appointment/Create", reception, JsonContent.Create(Booking(version))))
+                .IsSuccessStatusCode.ShouldBeFalse();
+        }
+
+        var appointment = await CallAsync(reception, "Appointment/Create", Booking(Text(consent, "version")));
+        appointment.GetProperty("patientPhone").ValueKind.ShouldBe(JsonValueKind.Null);
+        var id = appointment.GetProperty("id").GetInt64();
+
+        // Only what was given
+        (await SendAsync(HttpMethod.Get, Services + "Patient/GetAll", reception)).StatusCode.ShouldBe(HttpStatusCode.Forbidden);
+        foreach (var (method, body) in new (string, object)[]
+                 {
+                     ("Cancel", new { id, reason = "x" }), ("Confirm", new { id }),
+                     ("Reschedule", new { id, key = Guid.NewGuid(), branchId, scheduleSessionId = sessionId, sessionDate = date })
+                 })
+        {
+            (await SendAsync(HttpMethod.Post, Services + "Appointment/" + method, reception, JsonContent.Create(body)))
+                .StatusCode.ShouldBe(HttpStatusCode.Forbidden, method);
+        }
+
+        var entryId = (await CallAsync(reception, "Queue/CheckIn", new { id })).GetProperty("id").GetInt64();
+        await CallAsync(reception, "Queue/MarkUrgent", new { id = entryId, reason = "ضيق تنفس" });
+        (await CallAsync(reception, "Queue/CallNext", new { scheduleSessionId = sessionId, date }))
+            .GetProperty("entryId").GetInt64().ShouldBe(entryId);
+        await SendDoneAsync("Queue/Start");
+        queue = await GetAsync(doctor, "Queue/Get?date=" + date);
+        queue.GetProperty("openConsultation").GetProperty("id").GetInt64().ShouldBe(entryId);
+        var patient = queue.GetProperty("sessions")[0].GetProperty("patients")[0];
+        Text(patient, "patientName").ShouldBe("هدى علي");
+        patient.GetProperty("isUrgent").GetBoolean().ShouldBeTrue();
+        await SendDoneAsync("Queue/Finish");
+
+        // The doctor finds them by phone, the reception does not
+        var list = $"Appointment/GetAll?from={date}&to={date}&keyword=";
+        (await GetAsync(reception, list + phone)).GetProperty("totalCount").GetInt32().ShouldBe(0);
+        (await GetAsync(reception, list + Uri.EscapeDataString("هدي"))).GetProperty("totalCount").GetInt32().ShouldBe(1);
+        var found = (await GetAsync(doctor, list + phone)).GetProperty("items")[0];
+        found.GetProperty("status").GetInt32().ShouldBe(3);
+        Text(found, "patientPhone").ShouldEndWith(phone);
+        (await GetAsync(doctor, "Appointment/Get?id=" + id)).GetProperty("history").GetArrayLength().ShouldBe(2);
+        (await GetAsync(doctor, "Patient/GetAll?keyword=" + phone)).GetProperty("totalCount").GetInt32().ShouldBe(1);
+        var month = $"Report/GetMonth?year={today.Year}&month={today.Month}";
+        (await SendAsync(HttpMethod.Get, Services + month, reception)).StatusCode.ShouldBe(HttpStatusCode.Forbidden);
+        var report = await GetAsync(doctor, month);
+        report.GetProperty("walkIn").GetInt32().ShouldBe(1);
+        report.GetProperty("completed").GetInt32().ShouldBe(1);
+        report.GetProperty("completedOnline").GetInt32().ShouldBe(0);
+        report.GetProperty("completedValue").GetDecimal().ShouldBe(200);
+        report.GetProperty("messageAllowance").GetInt32().ShouldBe(500);
+        (await SendAsync(HttpMethod.Get, Services + "Appointment/GetAll?from=2026-01-01&to=2027-01-01", doctor))
+            .StatusCode.ShouldBe(HttpStatusCode.BadRequest);
+
+        async Task SendDoneAsync(string method)
+        {
+            (await SendAsync(HttpMethod.Post, Services + method, reception, JsonContent.Create(new { id = entryId })))
+                .StatusCode.ShouldBe(HttpStatusCode.OK, method);
+        }
     }
 
     /// <summary>The page, its photo and the sitemap must always agree.</summary>

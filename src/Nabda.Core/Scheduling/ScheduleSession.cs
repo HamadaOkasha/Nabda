@@ -1,5 +1,6 @@
 using Abp.Domain.Entities.Auditing;
 using Nabda.Data;
+using Nabda.Timing;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -59,6 +60,14 @@ public class ScheduleSession : FullAuditedEntity<int>, IHasOwnerDoctor
     public bool OccursOn(DateOnly date)
     {
         return date.DayOfWeek == DayOfWeek && date >= ValidFrom && (ValidTo == null || date <= ValidTo);
+    }
+
+    /// <summary>When the session of a day ends. One that was deleted since is taken to end with the day.</summary>
+    public static DateTime GetEndUtc(ScheduleSession session, DateOnly date)
+    {
+        return EgyptTime.ToUtcBoundary(session == null
+            ? date.ToDateTime(new TimeOnly(23, 59))
+            : date.ToDateTime(session.StartTime) + session.Length);
     }
 
     /// <summary>A break earlier than the session start belongs to the next day.</summary>

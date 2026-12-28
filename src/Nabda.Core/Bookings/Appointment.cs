@@ -104,7 +104,13 @@ public class Appointment : BookedSlot
 
     public int RescheduleCount { get; set; }
 
+    /// <summary>When a reminder was sent for the time it has now.</summary>
+    public DateTime? RemindedAt { get; set; }
+
     public long? OriginalAppointmentId { get; set; }
+
+    /// <summary>They came without an appointment. One that the clinic has moved since is an appointment like any other.</summary>
+    public bool IsWalkIn => Source == AppointmentSource.WalkIn && StartUtc == null && RescheduleCount == 0;
 
     /// <summary>Whether the patient can still cancel or move it: no later than the hours that they were shown.</summary>
     /// <param name="startUtc">Its start, or the start of its session if it has no time.</param>

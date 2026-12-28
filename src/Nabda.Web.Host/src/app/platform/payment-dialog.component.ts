@@ -99,9 +99,7 @@ export class PaymentDialogComponent extends SetupDialog implements OnInit {
             next: ({ items }) => {
                 // A clinic keeps its plan when it is no longer on sale
                 const known = [planId, this.request?.currentPlanId];
-                this.plans.set(
-                    items.filter((plan) => known.includes(plan.id) || (plan.isActive && !this.request))
-                );
+                this.plans.set(items.filter((plan) => known.includes(plan.id) || (plan.isActive && !this.request)));
                 this.setPlan(planId ?? null);
                 if (this.request) {
                     this.months.set(this.request.months);
@@ -123,10 +121,6 @@ export class PaymentDialogComponent extends SetupDialog implements OnInit {
     setMonths(months: number | null): void {
         this.months.set(months);
         this.amount.set(this.expected());
-    }
-
-    private find(id: number | undefined): PlanDto | undefined {
-        return this.plans()?.find((plan) => plan.id === id);
     }
 
     nameOf(plan: PlanDto): string {
@@ -167,5 +161,9 @@ export class PaymentDialogComponent extends SetupDialog implements OnInit {
                       })
                   )
         );
+    }
+
+    private find(id: number | undefined): PlanDto | undefined {
+        return this.plans()?.find((plan) => plan.id === id);
     }
 }

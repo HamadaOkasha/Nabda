@@ -68,7 +68,7 @@ public class Files_Tests
     public async Task Denied_Unknown_And_Other_Clinic_Files_Should_Look_The_Same()
     {
         using var host = await FilesTestHost.StartAsync();
-        var denied = await SaveAsync(host, FileCategory.ClinicReceipt);
+        var denied = await SaveAsync(host, FileCategory.PlatformReceipt);
         var otherClinic = await SaveAsync(host, WithoutPolicy, tenantId: 999);
         host.AllowAll(WithoutPolicy);
         var tenantId = await host.InUnitOfWorkAsync(ioc => ioc.Resolve<IRepository<Tenant>>()

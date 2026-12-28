@@ -10272,6 +10272,7 @@ export class ClinicDto implements IClinicDto {
     planNameAr: string | undefined;
     planNameEn: string | undefined;
     periodEnd: string | undefined;
+    monthsToTopUp: number;
     hasPaymentRequest: boolean;
 
     constructor(data?: IClinicDto) {
@@ -10302,6 +10303,7 @@ export class ClinicDto implements IClinicDto {
             this.planNameAr = _data["planNameAr"];
             this.planNameEn = _data["planNameEn"];
             this.periodEnd = _data["periodEnd"];
+            this.monthsToTopUp = _data["monthsToTopUp"];
             this.hasPaymentRequest = _data["hasPaymentRequest"];
         }
     }
@@ -10332,6 +10334,7 @@ export class ClinicDto implements IClinicDto {
         data["planNameAr"] = this.planNameAr;
         data["planNameEn"] = this.planNameEn;
         data["periodEnd"] = this.periodEnd;
+        data["monthsToTopUp"] = this.monthsToTopUp;
         data["hasPaymentRequest"] = this.hasPaymentRequest;
         return data;
     }
@@ -10362,6 +10365,7 @@ export interface IClinicDto {
     planNameAr: string | undefined;
     planNameEn: string | undefined;
     periodEnd: string | undefined;
+    monthsToTopUp: number;
     hasPaymentRequest: boolean;
 }
 
@@ -13116,7 +13120,9 @@ export class PaymentOptionsDto implements IPaymentOptionsDto {
     plans: PlanDto[] | undefined;
     currentPlanId: number | undefined;
     lowerPlansFrom: string | undefined;
+    monthsToTopUp: number;
     instructions: PaymentInstructionsDto;
+    isAccountActive: boolean;
     canSend: boolean;
     lastRequest: SentPaymentDto;
 
@@ -13138,7 +13144,9 @@ export class PaymentOptionsDto implements IPaymentOptionsDto {
             }
             this.currentPlanId = _data["currentPlanId"];
             this.lowerPlansFrom = _data["lowerPlansFrom"];
+            this.monthsToTopUp = _data["monthsToTopUp"];
             this.instructions = _data["instructions"] ? PaymentInstructionsDto.fromJS(_data["instructions"]) : <any>undefined;
+            this.isAccountActive = _data["isAccountActive"];
             this.canSend = _data["canSend"];
             this.lastRequest = _data["lastRequest"] ? SentPaymentDto.fromJS(_data["lastRequest"]) : <any>undefined;
         }
@@ -13160,7 +13168,9 @@ export class PaymentOptionsDto implements IPaymentOptionsDto {
         }
         data["currentPlanId"] = this.currentPlanId;
         data["lowerPlansFrom"] = this.lowerPlansFrom;
+        data["monthsToTopUp"] = this.monthsToTopUp;
         data["instructions"] = this.instructions ? this.instructions.toJSON() : <any>undefined;
+        data["isAccountActive"] = this.isAccountActive;
         data["canSend"] = this.canSend;
         data["lastRequest"] = this.lastRequest ? this.lastRequest.toJSON() : <any>undefined;
         return data;
@@ -13178,7 +13188,9 @@ export interface IPaymentOptionsDto {
     plans: PlanDto[] | undefined;
     currentPlanId: number | undefined;
     lowerPlansFrom: string | undefined;
+    monthsToTopUp: number;
     instructions: PaymentInstructionsDto;
+    isAccountActive: boolean;
     canSend: boolean;
     lastRequest: SentPaymentDto;
 }
@@ -13206,8 +13218,10 @@ export class PaymentRequestDto implements IPaymentRequestDto {
     doctorName: string | undefined;
     isFirst: boolean;
     planId: number;
+    currentPlanId: number | undefined;
     currentPlanNameAr: string | undefined;
     currentPlanNameEn: string | undefined;
+    monthsToTopUp: number;
     expectedAmount: number;
 
     constructor(data?: IPaymentRequestDto) {
@@ -13237,8 +13251,10 @@ export class PaymentRequestDto implements IPaymentRequestDto {
             this.doctorName = _data["doctorName"];
             this.isFirst = _data["isFirst"];
             this.planId = _data["planId"];
+            this.currentPlanId = _data["currentPlanId"];
             this.currentPlanNameAr = _data["currentPlanNameAr"];
             this.currentPlanNameEn = _data["currentPlanNameEn"];
+            this.monthsToTopUp = _data["monthsToTopUp"];
             this.expectedAmount = _data["expectedAmount"];
         }
     }
@@ -13268,8 +13284,10 @@ export class PaymentRequestDto implements IPaymentRequestDto {
         data["doctorName"] = this.doctorName;
         data["isFirst"] = this.isFirst;
         data["planId"] = this.planId;
+        data["currentPlanId"] = this.currentPlanId;
         data["currentPlanNameAr"] = this.currentPlanNameAr;
         data["currentPlanNameEn"] = this.currentPlanNameEn;
+        data["monthsToTopUp"] = this.monthsToTopUp;
         data["expectedAmount"] = this.expectedAmount;
         return data;
     }
@@ -13299,8 +13317,10 @@ export interface IPaymentRequestDto {
     doctorName: string | undefined;
     isFirst: boolean;
     planId: number;
+    currentPlanId: number | undefined;
     currentPlanNameAr: string | undefined;
     currentPlanNameEn: string | undefined;
+    monthsToTopUp: number;
     expectedAmount: number;
 }
 

@@ -292,8 +292,9 @@ public class Notification_Tests : NabdaSqlTestBase, IAsyncLifetime
             await using var transaction = (SqlTransaction)await connection.BeginTransactionAsync();
 
             // The row can be read but not changed, so every attempt reads it before one of them changes it.
+            // INDEX(1) locks the row itself: another index would leave it free to change.
             await using var command = new SqlCommand(
-                "SELECT Id FROM NotificationLogs WITH (UPDLOCK)", connection, transaction);
+                "SELECT Id FROM NotificationLogs WITH (UPDLOCK, INDEX(1))", connection, transaction);
             await command.ExecuteScalarAsync();
 
             attempts = Enumerable.Range(0, count).Select(_ => Task.Run(() => HandleAsync(1))).ToArray();

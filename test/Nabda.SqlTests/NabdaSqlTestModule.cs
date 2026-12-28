@@ -43,6 +43,7 @@ public class NabdaSqlTestModule : AbpModule
     {
         Configuration.DefaultNameOrConnectionString = IocManager.Resolve<SqlTestDatabase>().ConnectionString;
 
+        Configuration.Modules.AbpEfCore().UseAbpQueryCompiler = true; // As in NabdaEntityFrameworkModule
         Configuration.Modules.AbpEfCore().AddDbContext<NabdaDbContext>(options =>
         {
             if (options.ExistingConnection != null)

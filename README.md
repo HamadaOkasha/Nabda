@@ -118,7 +118,7 @@ These settings are in `src/Nabda.Web.Host/appsettings.json`. Override them with 
 | `RateLimiting:Global` | 300 per 60 s | Requests per signed-in user, or per client IP for anonymous callers. |
 | `RateLimiting:TokenAuth` | 10 per 60 s | Requests to `/api/TokenAuth` per client IP. |
 | `RateLimiting:PasswordReset` | 10 per 60 s | Requests to `/api/PasswordReset` per client IP. |
-| `RateLimiting:ChangePassword` | 10 per 60 s | Requests to `/api/services/app/Profile/ChangePassword` per client IP. |
+| `RateLimiting:ChangePassword` | 10 per 60 s | Requests to `/api/services/app/Profile/ChangePassword` and `/api/services/app/User/ResetPassword` per client IP. |
 | `RateLimiting:DoctorRegistration` | 20 per 60 s | Requests to `/api/services/app/DoctorRegistration` (anonymous) per client IP. Sending a code also has the OTP limits, and needs a CAPTCHA verifier: outside Development it is refused until a provider is added. |
 
 For the IP limits, an IPv6 client is its /64 prefix. Behind a proxy that terminates TLS, set `App:KnownProxies`. Without it, requests are redirected in a loop, and all callers share the proxy's IP limit.
@@ -141,7 +141,7 @@ The pages patients and search engines see are ASP.NET Core Razor Pages in `src/N
 
 | Setting | Default | Meaning |
 | --- | --- | --- |
-| `App:ServerRootAddress` | `https://localhost:44144/` | Where visitors reach the site. Canonical links are built from it, so set it on every server. |
+| `App:ServerRootAddress` | `https://localhost:44144/` | Where visitors reach the site. Canonical links are built from it, so set it on every server. In `Production` the API does not start while this, `App:ClientRootAddress` or `App:CorsOrigins` is missing, or one of them, `App:PortalOrigins` or `App:PatientOrigins` is on `localhost`. |
 | `App:Contact:Phone`, `WhatsApp`, `Email` | empty | How visitors reach Nabda, on the contact page. Phone numbers with the country code. What is empty is not shown. |
 | `RateLimiting:PatientAccounts` | 30 per 300 s | Forms sent on the patient account pages per client IP. |
 | `RateLimiting:PageReports` | 20 per hour | Reports of a doctor's page per client IP. Phones on one mobile network can share an address. |

@@ -3,6 +3,8 @@ using Abp.Localization;
 using Abp.UI;
 using Microsoft.AspNetCore.Mvc;
 using Nabda.PublicPages;
+using Nabda.Validation;
+using System;
 using System.Threading.Tasks;
 
 namespace Nabda.Web.Host.Pages.Booking
@@ -29,6 +31,10 @@ namespace Nabda.Web.Host.Pages.Booking
         [BindProperty]
         public string Phone { get; set; }
 
+        /// <summary>So that a form sent twice gets one code.</summary>
+        [BindProperty]
+        public Guid FormKey { get; set; } = Guid.NewGuid();
+
         public override string Title => L("PublicTrackTitle");
 
         public void OnGet()
@@ -46,7 +52,7 @@ namespace Nabda.Web.Host.Pages.Booking
 
             try
             {
-                var code = await _appointments.SendCodeAsync(Number, Phone);
+                var code = await _appointments.SendCodeAsync(Number, Phone, FormKey);
                 Cookies.Write(HttpContext, AppointmentAccess.Cookie, new AppointmentAccess
                 {
                     Number = Number.Trim(),
@@ -57,6 +63,14 @@ namespace Nabda.Web.Host.Pages.Booking
             }
             catch (UserFriendlyException exception)
             {
+                // This browser asked before, and the code may still be on its way
+                var access = Cookies.Read<AppointmentAccess>(HttpContext, AppointmentAccess.Cookie);
+                if (PhoneNumbers.AreSame(access?.Phone, Phone) &&
+                    string.Equals(access.Number, Number.Trim(), StringComparison.OrdinalIgnoreCase))
+                {
+                    return Redirect($"/{Language}/booking/code");
+                }
+
                 Error = exception.Message;
                 return Page();
             }

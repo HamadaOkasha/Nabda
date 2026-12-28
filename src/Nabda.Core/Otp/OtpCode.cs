@@ -58,4 +58,7 @@ public class OtpCode : Entity<long>, IHasCreationTime
     public DateTime? SendFailedAt { get; set; }
 
     public string ClientIp { get; set; }
+
+    /// <summary>The larger IPv6 network of the address, or null for IPv4.</summary>
+    public string ClientNetwork { get; set; }
 }

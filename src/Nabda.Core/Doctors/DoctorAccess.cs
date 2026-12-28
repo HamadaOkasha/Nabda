@@ -15,7 +15,8 @@ namespace Nabda.Doctors;
 
 /// <summary>
 /// Decides who may use a method of the clinic setup (branches, services and the schedule), and whose data it works on.
-/// Call <see cref="CheckForChangeAsync"/> in every such method that changes data, and <see cref="CheckAsync"/> in
+/// Call <see cref="CheckForChangeAsync"/> in every such method that changes data, <see cref="CheckForWorkAsync"/>
+/// in every one that changes appointments, payments or the queue, and <see cref="CheckAsync"/> in
 /// every one that only reads. Take <see cref="IHasOwnerDoctor.OwnerDoctorId"/> of new rows from the result, never from
 /// the request. Set their TenantId too, from the current tenant, and that of a link from its parent: ABP fills it by
 /// itself only for <c>IMustHaveTenant</c>.
@@ -80,6 +81,21 @@ public class DoctorAccess : DomainService
         }
 
         return doctorId ?? throw new AbpAuthorizationException(L("ClinicSetupAccessDenied"));
+    }
+
+    /// <summary>
+    /// <see cref="CheckAsync"/> for the daily work that changes something: appointments, payments and the queue. A
+    /// suspended clinic only reads. It takes no lock, as the reception works at the same time.
+    /// </summary>
+    public async Task<int> CheckForWorkAsync(string permission)
+    {
+        var doctorId = await CheckAsync(permission);
+        if (await _doctors.CountAsync(d => d.Id == doctorId && d.AccountStatus == AccountStatus.Active) == 0)
+        {
+            throw new UserFriendlyException(L("ClinicSuspended"));
+        }
+
+        return doctorId;
     }
 
     /// <summary>

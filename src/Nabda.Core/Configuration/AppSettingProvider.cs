@@ -32,6 +32,8 @@ public class AppSettingProvider : SettingProvider
             new SettingDefinition(AppSettingNames.OtpPerPhonePerDay, "10"),
             new SettingDefinition(AppSettingNames.OtpPerIpPerMinute, "5"),
             new SettingDefinition(AppSettingNames.OtpPerIpPerHour, "20"),
+            // An IPv6 /48, where one client can hold many of the addresses above
+            new SettingDefinition(AppSettingNames.OtpPerNetworkPerHour, "100"),
             new SettingDefinition(AppSettingNames.OtpPlatformPerHour, "300"),
             new SettingDefinition(AppSettingNames.OtpPlatformPerDay, "2000"),
             // The alert about few verified codes needs at least this many codes.

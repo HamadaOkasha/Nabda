@@ -1,6 +1,6 @@
 # Nabda: Open Decisions
 
-**Last updated:** 27 December 2026
+**Last updated:** 28 December 2026
 
 Questions the product owner will answer later. Until then, development uses the choice under "For now". When one is decided, move it to the table at the end with the date.
 
@@ -90,7 +90,7 @@ These come from the plan for phase 4. Each needs an answer before doctors can re
 | | |
 |---|---|
 | **Question** | What is the most we may spend on messages in a day? May we show an "I am not a robot" check, and from which service? One is recommended before public booking opens |
-| **For now** | At most 300 verification messages an hour and 2,000 a day on the whole platform, and 10 a day for each phone, with a warning at half of the hourly limit. Outside development, no code is sent to an anonymous visitor until a robot check service is set up. The daily limit of a phone and the platform limits also count SMS backups; the hourly limit of a phone counts codes |
+| **For now** | At most 300 verification messages an hour and 2,000 a day on the whole platform, and 10 a day for each phone, with a warning at half of the hourly limit. Outside development, doctor registration and the password reset of the portal send no code until a robot check service is set up. The public pages have no robot check, so their codes may use at most 70% of these limits and the rest is kept for the other two. **To decide:** attackers with about 11 addresses can still use up the public share for an hour, and then no patient can book online. A robot check on the public pages would stop them, but needs JavaScript and an outside service. The daily limit of a phone and the platform limits also count SMS backups; the hourly limit of a phone counts codes |
 | **Needed before** | Launch |
 
 ## 10. Monthly message allowance
@@ -260,6 +260,15 @@ For deployment: set `DataProtection__KeysPath` to a folder that survives a resta
 | Question | For now |
 |---|---|
 | Are appointments cancelled when the doctor adds leave? | No. The staff see a list of them, call each patient, and then move or cancel the appointment. They can mark who has been told, and the mark goes when the appointment is moved |
+
+## 23. Security, from the review before launch
+
+| Question | For now |
+|---|---|
+| What can staff who manage users or roles do? | Give and take only what their own account holds. Only an administrator changes administrators, and one active administrator always remains |
+| Can a clinic that is suspended during the day finish its queue? | No. It can only read, as section 13 says. Patients keep their bookings and can still cancel them. **To decide:** whether it may finish that day |
+| Does signing out of a patient account end it everywhere? | Only in that browser. Someone who copied the cookie before, on a shared computer, could use it until it ends (2 hours, or 30 days if they stayed signed in). A new password ends all of them. Accepted: the cookie cannot be read by scripts |
+| What if a login is refreshed twice within 10 seconds? | Both work, so that two open tabs do not sign each other out. A stolen cookie used in those seconds is not noticed. Accepted |
 
 ## Decided
 

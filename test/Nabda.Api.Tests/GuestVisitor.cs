@@ -111,8 +111,17 @@ public class GuestVisitor
         (await ReadAsync(await PostAsync("/en/booking", track, new() { ["Number"] = number, ["Phone"] = "01000000000" })))
             .ShouldContain("There is no booking");
         CodesSent().Count.ShouldBe(2);
-        ShouldLeadTo(
-            await PostAsync("/en/booking", track, new() { ["Number"] = number.ToLowerInvariant(), ["Phone"] = _phone }), "/en/booking/code");
+        var find = new Dictionary<string, string>
+        {
+            ["Number"] = number.ToLowerInvariant(), ["Phone"] = _phone, ["FormKey"] = Value(track, "FormKey")
+        };
+        ShouldLeadTo(await PostAsync("/en/booking", track, find), "/en/booking/code");
+
+        // Without this browser's cookie only the same form gets the waiting code
+        _cookies.Remove("nabda_appointment");
+        (await ReadAsync(await PostAsync("/en/booking", track, new(find) { ["FormKey"] = Guid.NewGuid().ToString() })))
+            .ShouldContain("class=\"problem\"");
+        ShouldLeadTo(await PostAsync("/en/booking", track, find), "/en/booking/code");
         CodesSent().Count.ShouldBe(3);
         ShouldLeadTo(await SendAsync(new HttpRequestMessage(HttpMethod.Get, "/en/booking/details")), "/en/booking");
         ShouldLeadTo(await PostAsync("/en/booking/details?handler=Cancel", track, new()), "/en/booking");
@@ -238,8 +247,15 @@ public class GuestVisitor
         var sent = CodesSent().Count;
         var start = await GetAsync("/en/account/start");
         (await ReadAsync(await PostAsync("/en/account/start", start, new() { ["Phone"] = "12" }))).ShouldContain("class=\"problem\"");
-        ShouldLeadTo(await PostAsync("/en/account/start", start, new() { ["Phone"] = _phone }), "/en/account/code");
+        var form = new Dictionary<string, string> { ["Phone"] = _phone, ["FormKey"] = Value(start, "FormKey") };
+        ShouldLeadTo(await PostAsync("/en/account/start", start, form), "/en/account/code");
         ShouldLeadTo(await PostAsync("/en/account/start", start, new() { ["Phone"] = _phone }), "/en/account/code"); // Twice
+
+        // Without this browser's cookie only the same form gets the waiting code
+        _cookies.Remove("nabda_account_code", out var waiting);
+        (await ReadAsync(await PostAsync("/en/account/start", start, new() { ["Phone"] = _phone }))).ShouldContain("class=\"problem\"");
+        ShouldLeadTo(await PostAsync("/en/account/start", start, form), "/en/account/code");
+        _cookies["nabda_account_code"] = waiting;
         CodesSent().Count.ShouldBe(sent + 1);
         var code = await GetAsync("/en/account/code");
         (await ReadAsync(await PostAsync("/en/account/code", code, new() { ["Code"] = Wrong(CodesSent().Last()) })))

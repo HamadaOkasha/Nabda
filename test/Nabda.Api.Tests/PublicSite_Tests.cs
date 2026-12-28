@@ -20,8 +20,7 @@ namespace Nabda.Api.Tests;
 [Collection(ApiCollection.Name)]
 public class PublicSite_Tests : ApiTestBase
 {
-    // App:ServerRootAddress of appsettings.json
-    private const string Root = "https://localhost:44144";
+    private const string Root = SiteAddress;
 
     private const string Csp =
         "default-src 'none'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'";
@@ -63,7 +62,7 @@ public class PublicSite_Tests : ApiTestBase
         var html = await GetPageAsync(path, HttpStatusCode.OK);
 
         html.ShouldContain($"<h1>{title}</h1>");
-        html.ShouldContain("href=\"http://localhost:4144/account/register\"");
+        html.ShouldContain($"href=\"{PortalOrigin}/account/register\"");
         html.ShouldNotContain("[Public");
         html.Contains("noindex").ShouldBe(!isIndexed);
         (await Api.Client.GetStringAsync("/sitemap.xml")).Contains($"<loc>{Root}{path}</loc>").ShouldBe(isIndexed);

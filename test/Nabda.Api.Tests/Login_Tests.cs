@@ -1,3 +1,5 @@
+using Nabda.Authorization.Roles;
+using System.Net.Http.Headers;
 using Abp.Auditing;
 using Abp.Authorization;
 using Abp.Authorization.Users;
@@ -124,6 +126,31 @@ public class Login_Tests : ApiTestBase
             .Count(a => a.UserId == user.Id && a.Result == AbpLoginResultType.InvalidPassword)
             .ShouldBe(5);
         (await FailAsync("PortalLogin", new { login = phone, password = Password })).ShouldBe(expected);
+    }
+
+    [Fact]
+    public async Task Wrong_Admin_Passwords_In_A_Reset_Should_Lock_The_Account()
+    {
+        var admin = await CreateUserAsync(null, UserType.PlatformStaff);
+        await InUnitOfWorkAsync(async services =>
+        {
+            var userManager = services.GetRequiredService<UserManager>();
+            await userManager.AddToRoleAsync(await userManager.GetUserByIdAsync(admin.Id), StaticRoleNames.Host.Admin);
+            return true;
+        });
+        var token = (await ResultAsync(await PortalLoginAsync(admin.UserName))).GetProperty("accessToken").GetString();
+
+        for (var guess = 0; guess < 5; guess++)
+        {
+            using var request = new HttpRequestMessage(HttpMethod.Post, "/api/services/app/User/ResetPassword")
+            {
+                Content = JsonContent.Create(new { adminPassword = "Wrong-passw0rd" + guess, userId = admin.Id, newPassword = Password })
+            };
+            request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+            (await Api.Client.SendAsync(request)).IsSuccessStatusCode.ShouldBeFalse();
+        }
+
+        (await PortalLoginAsync(admin.UserName)).IsSuccessStatusCode.ShouldBeFalse();
     }
 
     [Fact]

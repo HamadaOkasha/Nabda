@@ -25,6 +25,7 @@ public static class AppSettingNames
     public const string OtpPerPhonePerDay = "App.Otp.PerPhonePerDay";
     public const string OtpPerIpPerMinute = "App.Otp.PerIpPerMinute";
     public const string OtpPerIpPerHour = "App.Otp.PerIpPerHour";
+    public const string OtpPerNetworkPerHour = "App.Otp.PerNetworkPerHour";
     public const string OtpPlatformPerHour = "App.Otp.PlatformPerHour";
     public const string OtpPlatformPerDay = "App.Otp.PlatformPerDay";
     public const string OtpAlertMinSample = "App.Otp.AlertMinSample";

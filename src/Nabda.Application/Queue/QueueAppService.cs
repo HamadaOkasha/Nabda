@@ -219,7 +219,7 @@ public class QueueAppService : NabdaAppServiceBase, IQueueAppService
 
     private Task<int> GetDoctorIdAsync()
     {
-        return _transaction.ReadAsync(() => _doctorAccess.CheckAsync(PermissionNames.Clinic_Queue));
+        return _transaction.ReadAsync(() => _doctorAccess.CheckForWorkAsync(PermissionNames.Clinic_Queue));
     }
 
     private static int GetGroup(QueueItemDto item)

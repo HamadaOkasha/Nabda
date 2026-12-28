@@ -13,7 +13,10 @@ namespace Nabda.PublicPages;
 /// </summary>
 public interface IPatientAccountAppService : IApplicationService
 {
-    Task<GuestCodeDto> SendCodeAsync(string phone, bool again = false);
+    /// <param name="formKey">
+    /// Made for the form. The same form sent twice gets the same code, and nobody else gets its reference.
+    /// </param>
+    Task<GuestCodeDto> SendCodeAsync(string phone, Guid formKey, bool again = false);
 
     Task<GuestCodeDto> SendBySmsAsync(Guid reference, string phone);
 

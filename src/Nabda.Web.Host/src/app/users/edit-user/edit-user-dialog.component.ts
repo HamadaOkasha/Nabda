@@ -34,6 +34,7 @@ export class EditUserDialogComponent extends AppComponentBase implements OnInit 
     roles: RoleDto[] = [];
     checkedRolesMap: { [key: string]: boolean } = {};
     id: number;
+    readonly mayActivate = this.isGranted('Pages.Users.Activation');
     private load = injectDialogLoad();
 
     constructor(

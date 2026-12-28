@@ -17,6 +17,12 @@ public static class PhoneNumbers
         return TryNormalize(input, Mobile, out normalized);
     }
 
+    /// <summary>Whether both are the same valid mobile number, however they are written.</summary>
+    public static bool AreSame(string first, string second)
+    {
+        return TryNormalize(first, out var one) && TryNormalize(second, out var other) && one == other;
+    }
+
     /// <summary>A number with its area code, stored in the same form as a mobile number.</summary>
     public static bool TryNormalizeLandline(string input, out string normalized)
     {

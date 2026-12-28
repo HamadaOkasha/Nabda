@@ -99,7 +99,7 @@ public class AppointmentAppService : NabdaAppServiceBase, IAppointmentAppService
     [AbpAuthorize(PermissionNames.Clinic_Appointments_Edit)]
     public async Task SetContactedAsync(SetContactedDto input)
     {
-        await _doctorAccess.CheckAsync(PermissionNames.Clinic_Appointments_Edit);
+        await _doctorAccess.CheckForWorkAsync(PermissionNames.Clinic_Appointments_Edit);
         var appointment = await _appointments.GetAsync(input.Id);
         if (input.IsContacted == (appointment.ContactedAt != null))
         {
@@ -235,7 +235,7 @@ public class AppointmentAppService : NabdaAppServiceBase, IAppointmentAppService
 
     private Task<int> CheckAsync(string permission)
     {
-        return _transaction.ReadAsync(() => _doctorAccess.CheckAsync(permission));
+        return _transaction.ReadAsync(() => _doctorAccess.CheckForWorkAsync(permission));
     }
 
     private static DateTime? ToUtc(DateTime? time)

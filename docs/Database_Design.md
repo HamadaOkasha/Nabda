@@ -148,7 +148,7 @@ ABP requires a unique username and a unique email within the platform. Patients 
 | Table | Type | Main columns | Rules |
 |---|---|---|---|
 | `RefreshTokens` | Platform | UserId, TokenHash, ExpiresAt, RevokedAt, DeviceName | Unique `TokenHash`. Store the hash only |
-| `OtpCodes` | Platform | Phone, Purpose, ReferenceId, CodeHash, CodeSeed, ExpiresAt, Attempts, SmsBackupAt, ConsumedAt | Index (Phone, Purpose, CreationTime). Store the hash of the code, and the seed that gives it only with the pass phrase. `SmsBackupAt` allows one SMS backup |
+| `OtpCodes` | Platform | Phone, Purpose, ReferenceId, CodeHash, CodeSeed, ExpiresAt, Attempts, SmsBackupAt, ConsumedAt, ClientIp, ClientNetwork | Index (Phone, Purpose, CreationTime). `ClientNetwork` is the /48 of an IPv6 address, for its own hourly limit. Store the hash of the code, and the seed that gives it only with the pass phrase. `SmsBackupAt` allows one SMS backup |
 
 ## 4. Doctors and onboarding
 

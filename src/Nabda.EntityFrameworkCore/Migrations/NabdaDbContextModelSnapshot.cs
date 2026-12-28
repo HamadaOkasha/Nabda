@@ -17,7 +17,7 @@ namespace Nabda.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "9.0.18")
+                .HasAnnotation("ProductVersion", "9.0.23")
                 .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
@@ -3039,6 +3039,10 @@ namespace Nabda.Migrations
                         .HasMaxLength(64)
                         .HasColumnType("nvarchar(64)");
 
+                    b.Property<string>("ClientNetwork")
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
                     b.Property<byte[]>("CodeHash")
                         .IsRequired()
                         .HasMaxLength(32)
@@ -3105,6 +3109,9 @@ namespace Nabda.Migrations
                         .HasFilter("[SmsBackupAt] IS NOT NULL");
 
                     b.HasIndex("ClientIp", "CreationTime");
+
+                    b.HasIndex("ClientNetwork", "CreationTime")
+                        .HasFilter("[ClientNetwork] IS NOT NULL");
 
                     b.HasIndex("Phone", "Purpose", "CreationTime");
 

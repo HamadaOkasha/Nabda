@@ -18,8 +18,18 @@ public class GuestCodes : DomainService
         LocalizationSourceName = NabdaConsts.LocalizationSourceName;
     }
 
+    /// <summary>
+    /// An operation of one form. Without the key, anyone who enters the phone of someone else would get the reference of
+    /// the waiting code, and could use up its attempts.
+    /// </summary>
+    public static string OperationOf(string name, Guid formKey)
+    {
+        return $"{name}:{(formKey == Guid.Empty ? Guid.NewGuid() : formKey):N}";
+    }
+
     /// <param name="operation">
-    /// What the code is for. If a form was sent twice, its second request gets the code of the first.
+    /// What the code is for. If a form was sent twice, its second request gets the code of the first, so no other
+    /// visitor may know it.
     /// </param>
     /// <param name="tenantId">The clinic that the message is for, or null for the platform.</param>
     /// <exception cref="UserFriendlyException">No code is on its way.</exception>

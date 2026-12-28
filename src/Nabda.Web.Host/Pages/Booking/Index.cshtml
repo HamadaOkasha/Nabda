@@ -10,6 +10,7 @@
 <partial name="_Problem" model="Model" />
 <p class="hint">@Model.L("PublicRequiredHint")</p>
 <form method="post" class="form">
+    <input type="hidden" name="FormKey" value="@Model.FormKey" />
     <div class="field">
         <label for="Number">@Model.L("PublicNumber") <span aria-hidden="true">*</span></label>
         <input id="Number" name="Number" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="20" required dir="ltr" value="@Model.Number"

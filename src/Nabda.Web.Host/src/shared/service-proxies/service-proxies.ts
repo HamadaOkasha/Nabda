@@ -9604,6 +9604,7 @@ export class ClinicDto implements IClinicDto {
     applicationRowVersion: string | undefined;
     subscriptionId: number | undefined;
     subscriptionRowVersion: string | undefined;
+    planId: number | undefined;
     planNameAr: string | undefined;
     planNameEn: string | undefined;
     periodEnd: string | undefined;
@@ -9630,6 +9631,7 @@ export class ClinicDto implements IClinicDto {
             this.applicationRowVersion = _data["applicationRowVersion"];
             this.subscriptionId = _data["subscriptionId"];
             this.subscriptionRowVersion = _data["subscriptionRowVersion"];
+            this.planId = _data["planId"];
             this.planNameAr = _data["planNameAr"];
             this.planNameEn = _data["planNameEn"];
             this.periodEnd = _data["periodEnd"];
@@ -9656,6 +9658,7 @@ export class ClinicDto implements IClinicDto {
         data["applicationRowVersion"] = this.applicationRowVersion;
         data["subscriptionId"] = this.subscriptionId;
         data["subscriptionRowVersion"] = this.subscriptionRowVersion;
+        data["planId"] = this.planId;
         data["planNameAr"] = this.planNameAr;
         data["planNameEn"] = this.planNameEn;
         data["periodEnd"] = this.periodEnd;
@@ -9682,6 +9685,7 @@ export interface IClinicDto {
     applicationRowVersion: string | undefined;
     subscriptionId: number | undefined;
     subscriptionRowVersion: string | undefined;
+    planId: number | undefined;
     planNameAr: string | undefined;
     planNameEn: string | undefined;
     periodEnd: string | undefined;

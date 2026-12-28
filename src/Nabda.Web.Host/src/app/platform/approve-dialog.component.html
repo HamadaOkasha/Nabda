@@ -1,0 +1,31 @@
+<form autocomplete="off" (validSubmit)="save()">
+    <abp-modal-header [title]="'FinalApproval' | localize" (onCloseClick)="close()"></abp-modal-header>
+    <div class="modal-body" [attr.inert]="saving() ? '' : null">
+        <p>
+            <strong>{{ clinic.doctorName }}</strong>
+        </p>
+        <p>{{ 'FinalApprovalHint' | localize }}</p>
+        <div class="form-group">
+            <label for="shownTitle">{{ 'ShownTitle' | localize }}</label>
+            <select
+                class="custom-select"
+                id="shownTitle"
+                name="shownTitle"
+                aria-describedby="title-hint"
+                [(ngModel)]="shownTitle"
+                #titleModel="ngModel"
+                #titleEl>
+                <option [ngValue]="null">{{ 'NoTitle' | localize }}</option>
+                @for (title of titles; track title) {
+                    <option [ngValue]="title">{{ 'DoctorTitle_' + DoctorTitle[title] | localize }}</option>
+                }
+            </select>
+            <small class="form-text text-muted" id="title-hint">{{ 'ShownTitleHint' | localize }}</small>
+            <abp-validation-summary [control]="titleModel" [controlEl]="titleEl"></abp-validation-summary>
+        </div>
+    </div>
+    <abp-modal-footer
+        [saving]="saving()"
+        [saveLabel]="'Approve' | localize"
+        (onCancelClick)="close()"></abp-modal-footer>
+</form>

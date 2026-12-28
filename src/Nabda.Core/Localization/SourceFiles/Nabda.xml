@@ -731,5 +731,98 @@
     <text name="NewLicenseNumberHint" value="Leave it empty if it did not change." />
     <text name="NoChange" value="No change" />
     <text name="DataAgreement" value="Data processing agreement" />
+    <text name="Platform" value="Platform" />
+    <text name="WaitingReviews" value="Waiting for review" />
+    <text name="Clinics" value="Clinics" />
+    <text name="Plans" value="Plans" />
+    <text name="Specialties" value="Specialties" />
+    <text name="Areas" value="Areas" />
+    <text name="ReviewKind_Application" value="New application" />
+    <text name="ReviewKind_Document" value="Document" />
+    <text name="ReviewKind_ProfileChange" value="Request to change details" />
+    <text name="WaitingSince" value="Waiting since {0}" />
+    <text name="Review" value="Review" />
+    <text name="NothingToReview" value="Nothing is waiting for review." />
+    <text name="DocumentsToUploadAgain" value="Documents to upload again" />
+    <text name="Confirm" value="Confirm" />
+    <text name="AcceptApplicationQuestion" value="Accept the application of {0} and show the page to patients?" />
+    <text name="AcceptApplicationHint" value="Accepting shows the doctor&#x27;s page to patients. Bookings open after payment and the final approval." />
+    <text name="AcceptApplication" value="Accept the application" />
+    <text name="RejectApplication" value="Send back for changes" />
+    <text name="RejectDocument" value="Refuse the document" />
+    <text name="RejectChange" value="Refuse the change" />
+    <text name="DoctorReadsReason" value="The doctor will read this reason." />
+    <text name="Accept" value="Accept" />
+    <text name="Refuse" value="Refuse" />
+    <text name="Approve" value="Approve" />
+    <text name="Decision" value="Decision" />
+    <text name="CannotAcceptMissing" value="It cannot be accepted yet, because this is missing:" />
+    <text name="History" value="History" />
+    <text name="UploadedAt" value="Uploaded {0}" />
+    <text name="RequestedTitle" value="Title asked for" />
+    <text name="ShownTitle" value="Title shown to patients" />
+    <text name="LicenseNumber" value="Practice licence number" />
+    <text name="SyndicateNumber" value="Syndicate number" />
+    <text name="AboutDoctor" value="About the doctor" />
+    <text name="ReviewStatus_Draft" value="Not sent yet" />
+    <text name="ReviewStatus_LicenseReview" value="Waiting for review" />
+    <text name="ReviewStatus_LicenseRejected" value="Sent back for changes" />
+    <text name="ReviewStatus_Published" value="Accepted, not paid yet" />
+    <text name="ReviewStatus_PaymentUnderReview" value="Payment under review" />
+    <text name="ReviewStatus_Provisioning" value="Clinic being prepared" />
+    <text name="ReviewStatus_Completed" value="Clinic opened" />
+    <text name="Suspended" value="Suspended" />
+    <text name="DocumentsNeedUpdate" value="Documents need an update" />
+    <text name="OpenClinic" value="Record payment and open the clinic" />
+    <text name="FinalApproval" value="Final approval" />
+    <text name="Renew" value="Renew" />
+    <text name="RenewSubscription" value="Renew the subscription" />
+    <text name="DetailsAndDocuments" value="Details and documents" />
+    <text name="Suspend" value="Suspend" />
+    <text name="Reactivate" value="Reactivate" />
+    <text name="SuspendDoctor" value="Suspend {0}" />
+    <text name="SuspendHint" value="New bookings stop at once. The clinic can still sign in and read its data, and will read this reason." />
+    <text name="ReactivateQuestion" value="Reactivate the account of {0}?" />
+    <text name="NoClinics" value="No clinics were found." />
+    <text name="OpenClinicHint" value="The clinic is made at once. The paid time starts later, with the final approval." />
+    <text name="RenewClinicHint" value="The time is added after the last paid day, or from today if it is over." />
+    <text name="NoPlansOnSale" value="No plan is on sale. Add one first." />
+    <text name="MonthsPaid" value="Months" />
+    <text name="PaymentMethod" value="Payment method" />
+    <text name="PlatformPaymentMethod_Cash" value="Cash" />
+    <text name="PlatformPaymentMethod_BankTransfer" value="Bank transfer" />
+    <text name="PlatformPaymentMethod_Wallet" value="Mobile wallet" />
+    <text name="PlatformPaymentMethod_InstaPay" value="InstaPay" />
+    <text name="PlatformPaymentMethod_Free" value="Free" />
+    <text name="PaidOn" value="Day of payment" />
+    <text name="TransferReference" value="Reference number of the transfer" />
+    <text name="AmountPaid" value="Amount paid, in pounds" />
+    <text name="AmountDue" value="Due: EGP {0}" />
+    <text name="PaymentNote" value="Note" />
+    <text name="RecordPayment" value="Record the payment" />
+    <text name="FinalApprovalHint" value="The paid time starts today and bookings open at once." />
+    <text name="ShownTitleHint" value="Choose only what the documents prove." />
+    <text name="NewPlan" value="New plan" />
+    <text name="EditPlan" value="Edit the plan" />
+    <text name="EditPlanHint" value="The limits change at once for the clinics that have this plan." />
+    <text name="NoPlans" value="There are no plans yet. A clinic cannot be opened without one." />
+    <text name="PerMonth" value="a month" />
+    <text name="NotOnSale" value="Not on sale" />
+    <text name="PlanOnSale" value="On sale for new clinics" />
+    <text name="SortOrder" value="Order in the list" />
+    <text name="NewSpecialty" value="New specialty" />
+    <text name="EditSpecialty" value="Edit the specialty" />
+    <text name="NewArea" value="New area" />
+    <text name="EditArea" value="Edit the area" />
+    <text name="AreaKind" value="Kind" />
+    <text name="GeoLevel_Country" value="Country" />
+    <text name="GeoLevel_Governorate" value="Governorate" />
+    <text name="GeoLevel_Markaz" value="Markaz" />
+    <text name="GeoLevel_City" value="City" />
+    <text name="GeoLevel_Village" value="Village" />
+    <text name="GeoLevel_Area" value="Area in it" />
+    <text name="AllCountries" value="All countries" />
+    <text name="ShowWhatIsInside" value="Show what is inside" />
+    <text name="NothingFound" value="Nothing was found." />
   </texts>
 </localizationDictionary>

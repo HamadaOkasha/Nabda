@@ -54,7 +54,7 @@ public class LocalizationTexts_Tests : NabdaTestBase
             @"'([\w{}]+)'\s*\|\s*localize",
             @"\?\s*'(\w+)'\s*:\s*'\w+'\s*\)\s*\|\s*localize",
             @"\?\s*'\w+'\s*:\s*'(\w+)'\s*\)\s*\|\s*localize",
-            @"\b[lL]\(\s*['""]([\w{}]+)['""]",
+            @"\b[lL]\(\s*['""]([\w{}]+)['""]\s*[,)]", // Not l('Prefix_' + value)
             @"localizationKey:\s*'([\w{}]+)'",
             @"\blocalize\(\s*'([\w{}]+)'"
         };

@@ -1,0 +1,44 @@
+<div [@routerTransition]>
+    <section class="content-header">
+        <div class="container-fluid">
+            <h1>{{ 'WaitingReviews' | localize }}</h1>
+        </div>
+    </section>
+    <section class="content px-2 pb-3">
+        <div class="container-fluid setup-form">
+            <app-page-state [loaded]="!!data()" [failed]="failed()" (retry)="reload()"></app-page-state>
+            @if (data()) {
+                <div class="card table-wrapper">
+                    <ul class="setup-list">
+                        @for (item of data().items; track $index) {
+                            <li class="row-line">
+                                <div>
+                                    <strong>{{ item.doctorName }}</strong>
+                                    <p class="badge-line">
+                                        <span class="badge badge-info">
+                                            {{ 'ReviewKind_' + DoctorReviewKind[item.kind] | localize }}
+                                        </span>
+                                        {{ 'WaitingSince' | localize: (item.waitingSince | instant) }}
+                                    </p>
+                                </div>
+                                <a class="btn btn-default" [routerLink]="[item.applicationId]">
+                                    {{ 'Review' | localize }}
+                                    <span class="sr-only">{{ item.doctorName }}</span>
+                                </a>
+                            </li>
+                        } @empty {
+                            <li>{{ 'NothingToReview' | localize }}</li>
+                        }
+                    </ul>
+                    @if (data().totalCount > rows) {
+                        <p-paginator
+                            [rows]="rows"
+                            [first]="first()"
+                            [totalRecords]="data().totalCount"
+                            (onPageChange)="changePage($event.first)"></p-paginator>
+                    }
+                </div>
+            }
+        </div>
+    </section>
+</div>

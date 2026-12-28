@@ -1,0 +1,72 @@
+<form autocomplete="off" (validSubmit)="save()">
+    <abp-modal-header [title]="heading" (onCloseClick)="close()"></abp-modal-header>
+    <div class="modal-body" [attr.inert]="saving() ? '' : null">
+        @if (levels.length > 1) {
+            <div class="form-group required">
+                <label for="level">{{ 'AreaKind' | localize }}</label>
+                <select
+                    class="custom-select"
+                    id="level"
+                    name="level"
+                    required
+                    [(ngModel)]="input.level"
+                    #levelModel="ngModel"
+                    #levelEl>
+                    @for (level of levels; track level) {
+                        <option [ngValue]="level">{{ 'GeoLevel_' + GeoLevel[level] | localize }}</option>
+                    }
+                </select>
+                <abp-validation-summary [control]="levelModel" [controlEl]="levelEl"></abp-validation-summary>
+            </div>
+        }
+        <div class="form-group required">
+            <label for="nameAr">{{ 'NameInArabic' | localize }}</label>
+            <input
+                type="text"
+                class="form-control"
+                id="nameAr"
+                name="nameAr"
+                dir="rtl"
+                required
+                maxChars="128"
+                [(ngModel)]="input.nameAr"
+                #nameArModel="ngModel"
+                #nameArEl />
+            <abp-validation-summary [control]="nameArModel" [controlEl]="nameArEl"></abp-validation-summary>
+        </div>
+        <div class="form-group required">
+            <label for="nameEn">{{ 'NameInEnglish' | localize }}</label>
+            <input
+                type="text"
+                class="form-control"
+                id="nameEn"
+                name="nameEn"
+                dir="ltr"
+                required
+                maxChars="128"
+                [(ngModel)]="input.nameEn"
+                #nameEnModel="ngModel"
+                #nameEnEl />
+            <abp-validation-summary [control]="nameEnModel" [controlEl]="nameEnEl"></abp-validation-summary>
+        </div>
+        @if (hasOrder) {
+            <div class="form-group">
+                <label for="sortOrder">{{ 'SortOrder' | localize }}</label>
+                <input
+                    type="number"
+                    class="form-control"
+                    id="sortOrder"
+                    name="sortOrder"
+                    dir="ltr"
+                    wholeNumber
+                    min="0"
+                    max="1000"
+                    [(ngModel)]="input.sortOrder"
+                    #orderModel="ngModel"
+                    #orderEl />
+                <abp-validation-summary [control]="orderModel" [controlEl]="orderEl"></abp-validation-summary>
+            </div>
+        }
+    </div>
+    <abp-modal-footer [saving]="saving()" (onCancelClick)="close()"></abp-modal-footer>
+</form>

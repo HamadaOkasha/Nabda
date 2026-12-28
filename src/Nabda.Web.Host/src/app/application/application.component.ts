@@ -1,9 +1,10 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, inject, Injector, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, Injector, signal } from '@angular/core';
 import { Router } from '@angular/router';
-import { forkJoin, from, Observable, of } from 'rxjs';
+import { forkJoin, from, Observable } from 'rxjs';
 import { map, switchMap, tap } from 'rxjs/operators';
 import { appModuleAnimation } from '@shared/animations/routerTransition';
 import { PageStateComponent } from '@shared/components/page/page-state.component';
+import { StoredPhotoComponent } from '@shared/components/page/stored-photo.component';
 import { FORM_IMPORTS } from '@shared/forms/form-imports';
 import { shrinkImage } from '@shared/helpers/shrink-image';
 import { LoadedPage } from '@shared/loaded-page';
@@ -27,6 +28,7 @@ import {
 } from '@shared/service-proxies/service-proxies';
 import { StoredFiles } from '@shared/stored-files';
 import { SetupDialogs } from '../setup/setup-dialogs.service';
+import { DOCUMENT_BADGES } from './document-badges';
 import { DocumentDialogComponent } from './document-dialog.component';
 import { ProfileChangeDialogComponent } from './profile-change-dialog.component';
 
@@ -51,7 +53,7 @@ const TYPES = [
     animations: [appModuleAnimation()],
     changeDetection: ChangeDetectionStrategy.OnPush,
     standalone: true,
-    imports: [...FORM_IMPORTS, DayPipe, InstantPipe, LocalizePipe, PageStateComponent],
+    imports: [...FORM_IMPORTS, DayPipe, InstantPipe, LocalizePipe, PageStateComponent, StoredPhotoComponent],
 })
 export class ApplicationComponent extends LoadedPage<Data> {
     readonly ApplicationStatus = ApplicationStatus;
@@ -61,18 +63,11 @@ export class ApplicationComponent extends LoadedPage<Data> {
     readonly ProfileChangeStatus = ProfileChangeStatus;
     readonly titles = [DoctorTitle.Specialist, DoctorTitle.Consultant];
     readonly documentTypes = TYPES;
-    readonly documentBadges = {
-        [DocumentStatus.Pending]: 'badge-info',
-        [DocumentStatus.Accepted]: 'badge-success',
-        [DocumentStatus.Rejected]: 'badge-danger',
-        [DocumentStatus.Superseded]: 'badge-secondary',
-    };
+    readonly documentBadges = DOCUMENT_BADGES;
     readonly isArabic = abp.localization.currentLanguage.name === 'ar';
-    readonly photo = signal<string | null>(null);
     /** Kept apart from what is loaded, so that an upload never undoes what is being typed. */
     readonly profile = signal<UpdateDoctorProfileInput | null>(null);
 
-    private photoId?: string;
     private readonly service = inject(DoctorApplicationServiceProxy);
     private readonly uploads = inject(DoctorUploadServiceProxy);
     private readonly specialties = inject(SpecialtyServiceProxy);
@@ -82,7 +77,6 @@ export class ApplicationComponent extends LoadedPage<Data> {
 
     constructor(injector: Injector) {
         super(injector);
-        inject(DestroyRef).onDestroy(() => this.showPhoto(null));
     }
 
     isPublished(application: DoctorApplicationDto): boolean {
@@ -192,31 +186,7 @@ export class ApplicationComponent extends LoadedPage<Data> {
                         })
                     );
                 }
-                this.loadPhoto(application.profileImageId);
             })
         );
-    }
-
-    private loadPhoto(id: string | undefined): void {
-        if (id === this.photoId) {
-            return;
-        }
-        this.photoId = id;
-        (id ? this.files.get(id) : of(null)).subscribe({
-            next: (photo) => {
-                // Another photo may have been chosen meanwhile
-                if (id === this.photoId) {
-                    this.showPhoto(photo);
-                }
-            },
-            error: () => (this.photoId = undefined),
-        });
-    }
-
-    private showPhoto(photo: Blob | null): void {
-        if (this.photo()) {
-            URL.revokeObjectURL(this.photo());
-        }
-        this.photo.set(photo ? URL.createObjectURL(photo) : null);
     }
 }

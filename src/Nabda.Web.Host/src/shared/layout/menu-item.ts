@@ -4,7 +4,7 @@ export class MenuItem {
     label: string;
     route: string;
     icon: string;
-    permissionName: string;
+    permissionName: string | string[];
     isActive?: boolean;
     isCollapsed = true;
     children: MenuItem[];
@@ -13,7 +13,8 @@ export class MenuItem {
         label: string,
         route: string,
         icon: string,
-        permissionName: string = null,
+        /** One of them is enough. */
+        permissionName: string | string[] = null,
         children: MenuItem[] = null,
         /** Also for a doctor whose clinic is not open yet, who has no permissions. */
         public forApplicant = false

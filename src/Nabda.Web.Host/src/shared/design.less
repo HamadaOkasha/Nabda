@@ -1511,3 +1511,29 @@ label:not(.form-check-label):not(.custom-file-label) {
     height: auto;
     min-height: 44px;
 }
+// One thing in a list, with what can be done to it beside it or below it
+.row-line {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1rem;
+    justify-content: space-between;
+    > :first-child {
+        flex: 1 1 14rem;
+        min-width: 0;
+    }
+}
+.facts {
+    margin: 0;
+    dd {
+        margin-bottom: 0.75rem;
+        overflow-wrap: anywhere;
+        white-space: pre-line;
+    }
+}
+.area-path {
+    margin-bottom: 0.5rem;
+    .btn {
+        padding-inline: 0.25rem;
+    }
+}

@@ -50,13 +50,15 @@
                         <form autocomplete="off" (validSubmit)="saveProfile()">
                             <div class="card-body">
                                 <div class="photo-row">
-                                    <img [src]="photo() || 'assets/img/user.png'" [alt]="'Photo' | localize" />
+                                    <app-stored-photo [fileId]="application.profileImageId"></app-stored-photo>
                                     <div>
                                         <div class="page-actions">
                                             <button type="button" class="btn btn-default" (click)="photoInput.click()">
-                                                {{ (photo() ? 'ChangePhoto' : 'AddPhoto') | localize }}
+                                                {{
+                                                    (application.profileImageId ? 'ChangePhoto' : 'AddPhoto') | localize
+                                                }}
                                             </button>
-                                            @if (photo()) {
+                                            @if (application.profileImageId) {
                                                 <button
                                                     type="button"
                                                     class="btn btn-default text-danger"

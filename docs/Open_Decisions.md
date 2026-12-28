@@ -204,7 +204,7 @@ For deployment: set `DataProtection__KeysPath` to a folder that survives a resta
 | Which doctors does the search show? | Everyone who has a page, also without a subscription (spec 3.4). Those with the final approval come first, then by name. Nobody can pay for a higher place |
 | Which places have a page of their own? | Each markaz, by specialty. A governorate or city often has the same name as its markaz, and two pages for one name would compete with each other |
 | When do search engines get a list? | From 3 doctors (the setting `App.PublicPages.MinDoctorsToIndex`). Smaller lists still work for visitors |
-| Who can report a page? | Any visitor, without a name or phone number, 5 times an hour from one address. A doctor has 50 open reports at most |
+| Who can report a page? | Any visitor, without a name or phone number, 20 times an hour from one address, because phones on one network can share it. A doctor has 50 open reports at most |
 | Does the doctor hear about a report? | No. An employee reads it, and can hide the page or close the report |
 | How long are closed reports kept? | One year |
 

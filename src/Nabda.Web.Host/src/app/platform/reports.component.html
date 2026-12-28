@@ -22,7 +22,8 @@
                                             {{ 'PageReportReason_' + PageReportReason[report.reason] | localize }}
                                             <span class="text-muted">{{ report.creationTime | instant }}</span>
                                             @if (report.details) {
-                                                <br />{{ report.details }}
+                                                <br />
+                                                {{ report.details }}
                                             }
                                         </p>
                                     }
@@ -36,7 +37,10 @@
                                             rel="noopener">
                                             {{ 'OpenPage' | localize }}
                                         </a>
-                                        <button type="button" class="btn btn-default text-danger" (click)="hide(doctor)">
+                                        <button
+                                            type="button"
+                                            class="btn btn-default text-danger"
+                                            (click)="hide(doctor)">
                                             {{ 'HidePage' | localize }}
                                         </button>
                                     }

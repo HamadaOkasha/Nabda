@@ -50,6 +50,6 @@ export class ReportsComponent extends PagedPage<ReportedDoctorDto> {
     }
 
     protected fetch(max: number, skip: number): Observable<ReportedDoctorDtoPagedResultDto> {
-        return this.service.getAll(max, skip);
+        return this.service.getAll(skip, max);
     }
 }

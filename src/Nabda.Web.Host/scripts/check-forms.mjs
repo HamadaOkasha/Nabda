@@ -1,4 +1,5 @@
 // The rules every form follows, so a new one cannot skip them: see src/shared/forms.
+// It also checks that every API service that is used can be injected.
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -206,6 +207,9 @@ function selfTest() {
 selfTest();
 
 const problems = [];
+// Without this, the build passes and the page that needs the service stays empty
+const PROXIES = 'src/shared/service-proxies/service-proxy.module.ts';
+const provided = new Set(readFileSync(join(root, PROXIES), 'utf8').match(/\w+ServiceProxy\b/g));
 for (const entry of readdirSync(join(root, 'src'), { recursive: true, withFileTypes: true })) {
     if (!entry.isFile() || !/\.(html|ts)$/.test(entry.name) || entry.name === 'index.html') {
         continue;
@@ -215,6 +219,13 @@ for (const entry of readdirSync(join(root, 'src'), { recursive: true, withFileTy
     const source = readFileSync(path, 'utf8');
 
     if (entry.name.endsWith('.ts')) {
+        if (!file.startsWith('src/shared/service-proxies/')) {
+            for (const name of new Set(source.match(/\b[A-Z]\w*ServiceProxy\b/g))) {
+                if (!provided.has(name)) {
+                    problems.push(`${file}: add ${name} to ${PROXIES}`);
+                }
+            }
+        }
         const inline = source.match(/\btemplate\s*:\s*(`[^`]*`|'.*'|".*")/)?.[1];
         if (inline && /<form\b|ngModel|formControl/.test(inline)) {
             problems.push(`${file}: a form needs its own .html file, so that it can be checked`);

@@ -22,8 +22,6 @@ namespace Nabda.PublicPages;
 [UnitOfWork(IsDisabled = true)]
 public class PatientAccountAppService : NabdaAppServiceBase, IPatientAccountAppService
 {
-    // One code at a time for a phone, also if the form was sent twice
-
     private static readonly OtpPurpose Purpose = PasswordResetManager.GetPurpose(LoginClient.Patient);
 
     private readonly PatientAccountManager _accounts;

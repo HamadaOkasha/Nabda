@@ -111,8 +111,17 @@ public class GuestVisitor
         (await ReadAsync(await PostAsync("/en/booking", track, new() { ["Number"] = number, ["Phone"] = "01000000000" })))
             .ShouldContain("There is no booking");
         CodesSent().Count.ShouldBe(2);
-        ShouldLeadTo(
-            await PostAsync("/en/booking", track, new() { ["Number"] = number.ToLowerInvariant(), ["Phone"] = _phone }), "/en/booking/code");
+        var find = new Dictionary<string, string>
+        {
+            ["Number"] = number.ToLowerInvariant(), ["Phone"] = _phone, ["FormKey"] = Value(track, "FormKey")
+        };
+        ShouldLeadTo(await PostAsync("/en/booking", track, find), "/en/booking/code");
+
+        // Without this browser's cookie only the same form gets the waiting code
+        _cookies.Remove("nabda_appointment");
+        (await ReadAsync(await PostAsync("/en/booking", track, new(find) { ["FormKey"] = Guid.NewGuid().ToString() })))
+            .ShouldContain("class=\"problem\"");
+        ShouldLeadTo(await PostAsync("/en/booking", track, find), "/en/booking/code");
         CodesSent().Count.ShouldBe(3);
         ShouldLeadTo(await SendAsync(new HttpRequestMessage(HttpMethod.Get, "/en/booking/details")), "/en/booking");
         ShouldLeadTo(await PostAsync("/en/booking/details?handler=Cancel", track, new()), "/en/booking");

@@ -1,11 +1,11 @@
 import { ChangeDetectorRef, Component, Injector, OnDestroy } from '@angular/core';
-import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { Observable } from 'rxjs';
 import { finalize } from 'rxjs/operators';
 import { accountModuleAnimation } from '@shared/animations/routerTransition';
 import { AppComponentBase } from '@shared/app-component-base';
 import { AppConsts } from '@shared/AppConsts';
+import { FORM_IMPORTS } from '@shared/forms/form-imports';
 import { LocalizePipe } from '@shared/pipes/localize.pipe';
 import {
     PasswordResetServiceProxy,
@@ -14,15 +14,13 @@ import {
     VerifyResetCodeModel,
 } from '@shared/service-proxies/service-proxies';
 import { AbpValidationError } from '@shared/components/validation/abp-validation.api';
-import { AbpValidationSummaryComponent } from '../../shared/components/validation/abp-validation.summary.component';
-import { EqualValidator } from '../../shared/directives/equal-validator.directive';
 
 /** Three steps: the phone number, the code sent to it, the new password. */
 @Component({
     templateUrl: './forgot-password.component.html',
     animations: [accountModuleAnimation()],
     standalone: true,
-    imports: [FormsModule, RouterLink, AbpValidationSummaryComponent, EqualValidator, LocalizePipe],
+    imports: [...FORM_IMPORTS, RouterLink, LocalizePipe],
 })
 export class ForgotPasswordComponent extends AppComponentBase implements OnDestroy {
     step: 'phone' | 'code' | 'password' = 'phone';
@@ -33,8 +31,6 @@ export class ForgotPasswordComponent extends AppComponentBase implements OnDestr
     confirmPassword = '';
     secondsToResend = 0;
 
-    // The server has the exact rule and answers with the same message
-    phoneErrors = [{ name: 'pattern', localizationKey: 'InvalidPhoneNumber', propertyKey: '' }];
     codeErrors = [{ name: 'pattern', localizationKey: 'EnterSixDigitCode', propertyKey: '' }];
     confirmErrors: Partial<AbpValidationError>[] = [{ name: 'validateEqual', localizationKey: 'PasswordsDoNotMatch' }];
 

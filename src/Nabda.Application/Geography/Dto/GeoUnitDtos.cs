@@ -56,6 +56,7 @@ public class PagedGeoUnitRequestDto : PagedResultRequestDto
 
     public GeoLevel? Level { get; set; }
 
+    [StringLength(NabdaConsts.MaxKeywordLength)]
     public string Keyword { get; set; }
 
     public bool? IsActive { get; set; }

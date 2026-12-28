@@ -1,9 +1,8 @@
-import { LazyLoadEvent } from 'primeng/api';
-import { Paginator } from 'primeng/paginator';
+import { computed, signal } from '@angular/core';
 import { Table } from 'primeng/table';
 
 export class PrimengTableHelper {
-    predefinedRecordsCountPerPage = [5, 10, 25, 50, 100, 250, 500];
+    predefinedRecordsCountPerPage = [5, 10, 25, 50, 100];
 
     defaultRecordsCountPerPage = 10;
 
@@ -13,18 +12,20 @@ export class PrimengTableHelper {
 
     records: any[];
 
-    isLoading = false;
+    readonly isLoading = computed(() => this.pendingRequests() > 0);
+    private readonly pendingRequests = signal(0);
+
+    /** Placeholder rows for a load with nothing to show yet */
+    skeletonRows(pageSize = this.defaultRecordsCountPerPage): number[] {
+        return this.records?.length ? [] : Array.from({ length: Math.min(pageSize, 10) }, (_, i) => i);
+    }
 
     showLoadingIndicator(): void {
-        setTimeout(() => {
-            this.isLoading = true;
-        }, 0);
+        this.pendingRequests.update((count) => count + 1);
     }
 
     hideLoadingIndicator(): void {
-        setTimeout(() => {
-            this.isLoading = false;
-        }, 0);
+        this.pendingRequests.update((count) => Math.max(0, count - 1));
     }
 
     getSorting(table: Table): string {
@@ -57,38 +58,5 @@ export class PrimengTableHelper {
         }
 
         return sorting;
-    }
-
-    getMaxResultCount(paginator: Paginator, event: LazyLoadEvent): number {
-        if (paginator.rows) {
-            return paginator.rows;
-        }
-
-        if (!event) {
-            return 0;
-        }
-
-        return event.rows;
-    }
-
-    getSkipCount(paginator: Paginator, event: LazyLoadEvent): number {
-        if (paginator.first) {
-            return paginator.first;
-        }
-
-        if (!event) {
-            return 0;
-        }
-
-        return event.first;
-    }
-
-    shouldResetPaging(event: LazyLoadEvent): boolean {
-        if (!event /*|| event.sortField*/) {
-            // if you want to reset after sorting, comment out parameter
-            return true;
-        }
-
-        return false;
     }
 }

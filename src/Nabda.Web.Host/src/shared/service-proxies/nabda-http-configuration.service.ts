@@ -2,9 +2,11 @@ import { Injectable } from '@angular/core';
 import { HttpResponse } from '@angular/common/http';
 import { AbpHttpConfigurationService } from 'abp-ng2-module';
 import { AppConsts } from '@shared/AppConsts';
+import { serverErrors, ServerValidationError } from '@shared/forms/server-errors';
 
 /**
- * Adds a message for 429, which the rate limiter returns without an ABP response body.
+ * Shows validation errors under their fields, and adds a message for 429,
+ * which the rate limiter returns without an ABP response body.
  */
 @Injectable()
 export class NabdaHttpConfigurationService extends AbpHttpConfigurationService {
@@ -21,6 +23,25 @@ export class NabdaHttpConfigurationService extends AbpHttpConfigurationService {
         } else {
             leave();
         }
+    }
+
+    // Runs twice for one response, as the interceptor is registered twice: keep it repeatable
+    showError(error: any): any {
+        const errors: ServerValidationError[] = error.validationErrors;
+        if (!errors?.length || !serverErrors.active) {
+            return super.showError(error);
+        }
+
+        const rest = serverErrors.active.showServerErrors(errors);
+        if (!rest.length) {
+            return undefined;
+        }
+
+        return super.showError(
+            rest.length === errors.length
+                ? error
+                : { message: error.message, details: rest.map((e) => e.message).join('\n') }
+        );
     }
 
     handleNonAbpErrorResponse(response: HttpResponse<any>): void {

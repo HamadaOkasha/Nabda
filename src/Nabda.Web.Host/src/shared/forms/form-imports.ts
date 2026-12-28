@@ -1,0 +1,29 @@
+import { FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { AbpValidationSummaryComponent } from '../components/validation/abp-validation.summary.component';
+import { EqualValidator } from '../directives/equal-validator.directive';
+import { ValidSubmitDirective } from './valid-submit.directive';
+import { EmailFormatValidator, MaxCharsValidator, NotBlankValidator, PhoneFormatValidator } from './validators';
+
+// Exported too, or the compiler cannot import them through the @shared alias
+export {
+    ValidSubmitDirective,
+    NotBlankValidator,
+    MaxCharsValidator,
+    EmailFormatValidator,
+    PhoneFormatValidator,
+    EqualValidator,
+    AbpValidationSummaryComponent,
+};
+
+/** Every component with a form imports this. `yarn check:forms` enforces the rules it relies on. */
+export const FORM_IMPORTS = [
+    FormsModule,
+    ReactiveFormsModule,
+    ValidSubmitDirective,
+    NotBlankValidator,
+    MaxCharsValidator,
+    EmailFormatValidator,
+    PhoneFormatValidator,
+    EqualValidator,
+    AbpValidationSummaryComponent,
+] as const;

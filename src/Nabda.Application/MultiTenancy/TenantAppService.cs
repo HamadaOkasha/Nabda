@@ -5,6 +5,7 @@ using Abp.Domain.Repositories;
 using Abp.Extensions;
 using Abp.IdentityFramework;
 using Abp.Linq.Extensions;
+using Abp.Runtime.Validation;
 using Abp.UI;
 using Nabda.Authorization;
 using Nabda.Authorization.Login;
@@ -14,6 +15,7 @@ using Nabda.Editions;
 using Nabda.MultiTenancy.Dto;
 using Nabda.Validation;
 using Microsoft.AspNetCore.Identity;
+using System.ComponentModel.DataAnnotations;
 using System.Linq;
 using System.Linq.Dynamic.Core;
 using System.Threading.Tasks;
@@ -54,7 +56,8 @@ public class TenantAppService : AsyncCrudAppService<Tenant, TenantDto, int, Page
         // Without a phone number the clinic's admin could never sign in
         if (!PhoneNumbers.TryNormalize(input.AdminPhoneNumber, out var adminPhoneNumber))
         {
-            throw new UserFriendlyException(L("InvalidPhoneNumber"));
+            throw new AbpValidationException(L("InvalidPhoneNumber"),
+                [new ValidationResult(L("InvalidPhoneNumber"), [nameof(input.AdminPhoneNumber)])]);
         }
 
         // Create tenant

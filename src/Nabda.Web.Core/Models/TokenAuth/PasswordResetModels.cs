@@ -8,6 +8,7 @@ namespace Nabda.Models.TokenAuth
     {
         /// <summary>"portal" for doctors, receptionists and applicants, "patient" for patients.</summary>
         [Required]
+        [StringLength(16)]
         [RegularExpression("^(portal|patient)$")]
         public string Client { get; set; }
     }

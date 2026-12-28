@@ -176,6 +176,7 @@ public class UserAppService : AsyncCrudAppService<User, UserDto, long, PagedUser
     {
         return ManageableUsers()
             .WhereIf(!input.Keyword.IsNullOrWhiteSpace(), x => x.UserName.Contains(input.Keyword) || x.Name.Contains(input.Keyword) || x.EmailAddress.Contains(input.Keyword))
+            .WhereIf(input.RoleId.HasValue, x => x.Roles.Any(r => r.RoleId == input.RoleId))
             .WhereIf(input.IsActive.HasValue, x => x.IsActive == input.IsActive);
     }
 

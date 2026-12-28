@@ -5,16 +5,14 @@ import { AuthSessionService } from '@shared/auth/auth-session.service';
 import { AppComponentBase } from '@shared/app-component-base';
 import { ChangePasswordDto, ProfileServiceProxy } from '@shared/service-proxies/service-proxies';
 import { AbpValidationError } from '@shared/components/validation/abp-validation.api';
-import { FormsModule } from '@angular/forms';
-import { AbpValidationSummaryComponent } from '../../../shared/components/validation/abp-validation.summary.component';
-import { EqualValidator } from '../../../shared/directives/equal-validator.directive';
 import { LocalizePipe } from '@shared/pipes/localize.pipe';
+import { FORM_IMPORTS } from '@shared/forms/form-imports';
 
 @Component({
     templateUrl: './change-password.component.html',
     animations: [appModuleAnimation()],
     standalone: true,
-    imports: [FormsModule, AbpValidationSummaryComponent, EqualValidator, LocalizePipe],
+    imports: [...FORM_IMPORTS, LocalizePipe],
 })
 export class ChangePasswordComponent extends AppComponentBase {
     saving = false;

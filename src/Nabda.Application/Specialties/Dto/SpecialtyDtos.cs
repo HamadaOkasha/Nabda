@@ -37,6 +37,7 @@ public class PagedSpecialtyRequestDto : PagedResultRequestDto
     [Range(1, NabdaConsts.MaxPageSize)]
     public override int MaxResultCount { get; set; } = DefaultMaxResultCount;
 
+    [StringLength(NabdaConsts.MaxKeywordLength)]
     public string Keyword { get; set; }
 
     public bool? IsActive { get; set; }

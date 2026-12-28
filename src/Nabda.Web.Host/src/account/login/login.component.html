@@ -15,8 +15,8 @@
             {{ 'Back' | localize }}
         </button>
     } @else {
-        <form novalidate autocomplete="off" #loginForm="ngForm" (ngSubmit)="login()">
-            <div class="form-group">
+        <form novalidate autocomplete="off" (validSubmit)="login()">
+            <div class="form-group required">
                 <div class="input-group">
                     <input
                         type="text"
@@ -26,7 +26,7 @@
                         [placeholder]="'PhoneOrUserName' | localize"
                         autocomplete="username"
                         required
-                        maxlength="256"
+                        maxChars="256"
                         #loginModel="ngModel"
                         #loginEl />
                     <div class="input-group-append">
@@ -39,7 +39,7 @@
                     [control]="loginModel"
                     [controlEl]="loginEl"></abp-validation-summary>
             </div>
-            <div class="form-group">
+            <div class="form-group required">
                 <div class="input-group">
                     <input
                         type="password"
@@ -48,7 +48,7 @@
                         [(ngModel)]="model.password"
                         [placeholder]="'Password' | localize"
                         required
-                        maxlength="32"
+                        maxChars="32"
                         #passwordModel="ngModel"
                         #passwordEl />
                     <div class="input-group-append">
@@ -73,7 +73,10 @@
                 </div>
             </div>
             <div class="form-group">
-                <button type="submit" class="btn btn-primary btn-block" [disabled]="!loginForm.form.valid || submitting">
+                <button type="submit" class="btn btn-primary btn-block" [disabled]="submitting" [attr.aria-busy]="submitting">
+                    @if (submitting) {
+                        <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
+                    }
                     {{ 'LogIn' | localize }}
                 </button>
             </div>

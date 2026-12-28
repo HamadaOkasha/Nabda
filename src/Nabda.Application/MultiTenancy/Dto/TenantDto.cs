@@ -1,6 +1,7 @@
 using Abp.Application.Services.Dto;
 using Abp.AutoMapper;
 using Abp.MultiTenancy;
+using Nabda.Localization;
 using System.ComponentModel.DataAnnotations;
 
 namespace Nabda.MultiTenancy.Dto;
@@ -10,7 +11,8 @@ public class TenantDto : EntityDto
 {
     [Required]
     [StringLength(AbpTenantBase.MaxTenancyNameLength)]
-    [RegularExpression(AbpTenantBase.TenancyNameRegex)]
+    [RegularExpression(AbpTenantBase.TenancyNameRegex,
+        ErrorMessageResourceType = typeof(ValidationTexts), ErrorMessageResourceName = nameof(ValidationTexts.InvalidTenancyName))]
     public string TenancyName { get; set; }
 
     [Required]

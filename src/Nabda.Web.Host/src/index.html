@@ -21,5 +21,74 @@
     </head>
     <body class="hold-transition">
         <app-root></app-root>
+        <!-- Shown until the first page is ready. Colours and line as in design.less and pulse-loader -->
+        <div class="app-splash" role="status">
+            <style>
+                .app-splash {
+                    position: fixed;
+                    inset: 0;
+                    /* Over the app, under message popups */
+                    z-index: 1055;
+                    display: flex;
+                    flex-direction: column;
+                    align-items: center;
+                    justify-content: center;
+                    gap: 14px;
+                    background: linear-gradient(160deg, #0c3c46, #19655b);
+                    color: #fff;
+                    font:
+                        700 22px 'Segoe UI',
+                        Tahoma,
+                        sans-serif;
+                }
+                .app-splash svg {
+                    width: 112px;
+                    height: 88px;
+                    direction: ltr;
+                }
+                .app-splash path {
+                    fill: none;
+                    stroke: rgba(255, 255, 255, 0.18);
+                    stroke-width: 5;
+                    stroke-linecap: round;
+                    stroke-linejoin: round;
+                }
+                .app-splash path + path {
+                    stroke: #32e0a1;
+                }
+                .app-splash .splash-text {
+                    position: absolute;
+                    width: 1px;
+                    height: 1px;
+                    overflow: hidden;
+                    clip-path: inset(50%);
+                }
+                html[lang='en'] .app-splash [lang='ar'],
+                html:not([lang='en']) .app-splash [lang='en'] {
+                    display: none;
+                }
+                @media (prefers-reduced-motion: no-preference) {
+                    .app-splash path + path {
+                        stroke-dasharray: 26 100;
+                        animation: splash-run 1.3s linear infinite;
+                    }
+                }
+                @keyframes splash-run {
+                    from {
+                        stroke-dashoffset: 126;
+                    }
+                    to {
+                        stroke-dashoffset: 0;
+                    }
+                }
+            </style>
+            <svg viewBox="0 0 64 50" aria-hidden="true">
+                <path pathLength="100" d="M4 35H15L21 7L42 43L47 15H60" />
+                <path pathLength="100" d="M4 35H15L21 7L42 43L47 15H60" />
+            </svg>
+            <span>Nabda</span>
+            <span class="splash-text" lang="ar">جارٍ التحميل...</span>
+            <span class="splash-text" lang="en">Loading...</span>
+        </div>
     </body>
 </html>

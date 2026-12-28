@@ -7,6 +7,7 @@ namespace Nabda.Models.TokenAuth
     {
         /// <summary>"portal" or "patient".</summary>
         [Required]
+        [StringLength(16)]
         public string Client { get; set; }
     }
 }

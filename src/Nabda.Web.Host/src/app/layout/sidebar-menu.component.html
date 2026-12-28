@@ -1,9 +1,15 @@
 <nav class="mt-2">
-    <ul
-        class="nav nav-pills nav-sidebar flex-column nav-child-indent"
-        data-widget="treeview"
-        role="menu"
-        data-accordion="false">
+    @if (favoriteItems().length) {
+        <ul
+            class="nav nav-pills nav-sidebar flex-column nav-child-indent menu-favorites"
+            aria-labelledby="menu-favorites-title">
+            <li class="nav-header" id="menu-favorites-title">{{ l('Favorites') }}</li>
+            @for (item of favoriteItems(); track item.route) {
+                <ng-container *ngTemplateOutlet="sidebarInner; context: { item: item }"></ng-container>
+            }
+        </ul>
+    }
+    <ul class="nav nav-pills nav-sidebar flex-column nav-child-indent" data-widget="treeview" data-accordion="false">
         @for (item of menuItems; track item) {
             <ng-container *ngTemplateOutlet="sidebarInner; context: { item: item }"></ng-container>
         }
@@ -12,7 +18,11 @@
 
 <ng-template #sidebarInner let-item="item">
     @if (isMenuItemVisible(item)) {
-        <li class="nav-item" [class.menu-open]="!item.isCollapsed" [class.has-treeview]="item.children">
+        <li
+            class="nav-item"
+            [class.menu-open]="!item.isCollapsed"
+            [class.has-treeview]="item.children"
+            [class.has-favorite-toggle]="item.route && !item.children">
             @if (item.route && item.route.indexOf('http') != 0) {
                 <a class="nav-link" [routerLink]="item.route" [class.active]="item.isActive">
                     <i class="nav-icon {{ item.icon }}"></i>
@@ -28,6 +38,20 @@
                         {{ item.label }}
                     </p>
                 </a>
+            }
+            @if (item.route && !item.children) {
+                <button
+                    type="button"
+                    class="favorite-toggle"
+                    [attr.aria-label]="l('Favorites') + ': ' + item.label"
+                    [attr.aria-pressed]="favoriteRoutes().has(item.route)"
+                    (click)="toggleFavorite(item)">
+                    <i
+                        class="fa-star"
+                        [class.fas]="favoriteRoutes().has(item.route)"
+                        [class.far]="!favoriteRoutes().has(item.route)"
+                        aria-hidden="true"></i>
+                </button>
             }
             @if (!item.route && item.children) {
                 <a

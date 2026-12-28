@@ -1,8 +1,10 @@
 ﻿<?xml version="1.0" encoding="utf-8" ?>
 <localizationDictionary culture="en">
   <texts>
-    <text name="TenancyName" value="Tenancy name" />
+    <text name="TenancyName" value="Doctor's short name" />
+    <text name="TenancyNameHint" value="2 to 64 English letters, digits, - or _, starting with a letter" />
     <text name="Password" value="Password" />
+    <text name="PasswordLengthHint" value="8 to 32 characters" />
     <text name="ResetPassword" value="Reset Password" />
     <text name="UpdatePassword" value="Update Password" />
     <text name="RememberMe" value="Remember me" />
@@ -11,10 +13,12 @@
     <text name="Name" value="Name" />
     <text name="Surname" value="Surname" />
     <text name="EmailAddress" value="Email address" />
-    <text name="Tenants" value="Tenants" />
+    <text name="Tenants" value="Doctors" />
     <text name="SavedSuccessfully" value="Saved successfully" />
-    <text name="CreateNewTenant" value="Create new tenant" />
+    <text name="CreateNewTenant" value="Add new doctor" />
     <text name="AdminEmailAddress" value="Admin email address" />
+    <text name="AdminPhoneNumber" value="Admin mobile number" />
+    <text name="AdminPhoneNumberHint" value="Egyptian mobile number, for example 01012345678" />
     <text name="AdminPassword" value="Admin password" />
     <text name="Save" value="Save" />
     <text name="Cancel" value="Cancel" />
@@ -33,9 +37,10 @@
     <text name="RoleName">Role Name</text>
     <text name="Actions">Actions</text>
     <text name="EditRole">Edit role</text>
-    <text name="EditTenant">Edit tenant</text>
+    <text name="EditTenant">Edit doctor</text>
     <text name="EditUser">Edit user</text>
     <text name="ThisFieldIsRequired">This field is required</text>
+    <text name="CheckEnteredData" value="Please check the data you entered" />
     <text name="Permissions">Permissions</text>
     <text name="RoleDescription">Role description</text>
     <text name="Create">Create</text>
@@ -52,7 +57,7 @@
     <text name="TooManyRequestsRetryAfter" value="Too many requests. Please try again in {0} seconds." />
     <text name="UserDeleteWarningMessage">User {0} will be deleted.</text>
     <text name="RoleDeleteWarningMessage">Role {0} will be deleted and unassigned from all assigned users.</text>
-    <text name="TenantDeleteWarningMessage">Tenant {0} will be deleted.</text>
+    <text name="TenantDeleteWarningMessage">Doctor {0} will be deleted.</text>
     <text name="SearchWithThreeDot">Search...</text>
     <text name="PleaseEnterAtLeastNCharacter">Please enter at least {0} characters</text>
     <text name="PleaseEnterNoMoreThanNCharacter">Please enter no more than {0} characters</text>
@@ -62,7 +67,7 @@
     <text name="All">All</text>
     <text name="TotalRecordsCount">Total: {0}</text>
     <text name="Search">Search</text>
-    <text name="Clear">Clear</text>
+    <text name="Refresh">Refresh</text>
     <text name="ResetPasswordStepOneInfo">1. Enter your administrator password</text>
     <text name="ResetPasswordStepTwoInfo">2. Copy this random password so you can send it to the user</text>
     <text name="UsersActivation">Users activation</text>
@@ -71,11 +76,29 @@
     <text name="Dashboard" value="Dashboard" />
     <text name="Details" value="Details" />
     <text name="NoData" value="No data" />
+    <text name="Status" value="Status" />
+    <text name="Active" value="Active" />
+    <text name="Inactive" value="Inactive" />
+    <text name="AllRoles" value="All roles" />
+    <text name="ClearSearch" value="Clear search" />
+    <text name="ClearAll" value="Clear all" />
+    <text name="ResultCount" value="Results: {0}" />
+    <text name="NoMatches" value="No matches for these filters" />
+    <text name="Retry" value="Try again" />
     <text name="PasswordChangedSuccessfully" value="Password changed successfully" />
     <text name="PasswordReset" value="Password reset" />
     <text name="LogInToResetPassword" value="Please log in before attempting to reset password." />
     <text name="IncorrectAdminPassword" value="Your admin password did not match the one on record. Please try again." />
     <text name="OnlyAdminsCanResetPasswords" value="Only administrators may reset passwords." />
+    <text name="Favorites" value="Favorites" />
+    <text name="ValidationMaxLength" value="Please enter no more than {1} characters" />
+    <text name="ValidationMinLength" value="Please enter at least {1} characters" />
+    <text name="ValidationLength" value="Please enter between {2} and {1} characters" />
+    <text name="ValidationRange" value="Please enter a number from {1} to {2}" />
+    <text name="InvalidTenancyName" value="Use at least 2 English letters, digits, - or _, starting with a letter" />
+    <text name="InvalidSorting" value="The list cannot be sorted this way" />
+    <text name="Loading" value="Loading..." />
+    <text name="LoadFailed" value="Could not load. Check your connection and try again." />
     <text name="OtpMessage" value="Your Nabda code is {0}. Do not share it." />
     <text name="FileIsEmpty" value="The file is empty." />
     <text name="FileIsTooLarge{0}" value="The file is larger than {0} MB." />
@@ -128,7 +151,6 @@
     <text name="ServerNotAnswering" value="The server did not answer. Please try again." />
     <text name="LogoutFailed" value="Could not log out. Please try again." />
     <text name="Back" value="Back" />
-    <text name="AdminPhoneNumber" value="Admin mobile number" />
     <text name="ForgotPassword" value="Forgot password?" />
     <text name="SendCode" value="Send code" />
     <text name="PhoneNumber" value="Mobile number" />

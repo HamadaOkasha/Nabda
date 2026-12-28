@@ -15,6 +15,8 @@ namespace Nabda.Models.TokenAuth
 
         public bool RememberMe { get; set; }
 
+        /// <summary>Cut to the stored length, so the limit is only against abuse.</summary>
+        [StringLength(1024)]
         public string DeviceName { get; set; }
     }
 }

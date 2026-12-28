@@ -1,0 +1,47 @@
+<div class="search-box">
+    <i class="fas fa-search search-icon" aria-hidden="true"></i>
+    <input
+        #box
+        type="search"
+        class="form-control"
+        name="keyword"
+        maxlength="256"
+        autocomplete="off"
+        enterkeyhint="search"
+        [attr.aria-label]="'Search' | localize"
+        [placeholder]="'SearchWithThreeDot' | localize"
+        [value]="text()"
+        (input)="type(box.value)"
+        (keydown.enter)="search()" />
+    @if (text()) {
+        <button type="button" class="search-clear" [attr.aria-label]="'ClearSearch' | localize" (click)="clearSearch()">
+            <i class="fas fa-times" aria-hidden="true"></i>
+        </button>
+    }
+</div>
+@if (showStatus()) {
+    <fieldset class="segments">
+        <legend class="sr-only">{{ 'Status' | localize }}</legend>
+        @for (option of statusOptions; track option.value) {
+            <label>
+                <input
+                    type="radio"
+                    [attr.name]="statusName"
+                    data-filter="status"
+                    [attr.value]="option.value"
+                    [checked]="status() === option.value"
+                    (change)="filterChange.emit({ active: option.value })" />
+                <span>{{ option.label | localize }}</span>
+            </label>
+        }
+    </fieldset>
+}
+<ng-content></ng-content>
+@if (hasFilters()) {
+    <button type="button" class="btn btn-link clear-filters" (click)="clearAll()">
+        {{ 'ClearAll' | localize }}
+    </button>
+}
+<span class="result-count" role="status">
+    {{ total() === null ? '' : ('ResultCount' | localize: total()) }}
+</span>

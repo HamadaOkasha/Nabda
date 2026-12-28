@@ -9,7 +9,7 @@
             <app-page-state [loaded]="!!data()" [failed]="failed()" (retry)="reload()"></app-page-state>
             @if (data()) {
                 @let settings = data();
-                <form class="card setup-form" autocomplete="off" (validSubmit)="save()">
+                <form class="card" autocomplete="off" (validSubmit)="save()">
                     <div class="card-body" [attr.inert]="busy() ? '' : null">
                         <div class="form-group">
                             <div class="custom-control custom-checkbox">

@@ -4,6 +4,7 @@ using Abp.Collections.Extensions;
 using Abp.Dependency;
 using Castle.Facilities.Logging;
 using System;
+using System.IO;
 
 namespace Nabda.Migrator;
 
@@ -17,9 +18,10 @@ public class Program
 
         using (var bootstrapper = AbpBootstrapper.Create<NabdaMigratorModule>())
         {
+            // Next to the program, whatever folder it is started from
             bootstrapper.IocManager.IocContainer
                 .AddFacility<LoggingFacility>(
-                    f => f.UseAbpLog4Net().WithConfig("log4net.config")
+                    f => f.UseAbpLog4Net().WithConfig(Path.Combine(AppContext.BaseDirectory, "log4net.config"))
                 );
 
             bootstrapper.Initialize();

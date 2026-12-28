@@ -1,17 +1,57 @@
 <div [@routerTransition]>
     <section class="content-header">
         <div class="container-fluid">
-            <h1>{{ 'Welcome' | localize: appSession.getShownName() }}</h1>
+            <div class="home-hero">
+                <h1>{{ 'Welcome' | localize: appSession.getShownName() }}</h1>
+                <p>{{ today | day }}</p>
+                <svg viewBox="0 0 800 240" aria-hidden="true">
+                    <path pathLength="1" d="M0 140H250L290 40L400 220L430 80H800" />
+                </svg>
+            </div>
         </div>
     </section>
     <section class="content px-2 pb-3">
         <div class="container-fluid">
-            <nav class="home-tiles" [attr.aria-label]="'Dashboard' | localize">
-                @for (link of links; track link.route) {
-                    <a class="card" [routerLink]="link.route">
-                        <i [class]="link.icon" aria-hidden="true"></i>
-                        {{ link.label }}
-                    </a>
+            <app-table-status [loading]="loading()"></app-table-status>
+            @if (failed()) {
+                <div class="alert alert-warning home-failed" role="alert">
+                    {{ 'LoadFailed' | localize }}
+                    <button type="button" class="btn btn-default" (click)="retry()">{{ 'Retry' | localize }}</button>
+                </div>
+            }
+            <nav [attr.aria-label]="'Dashboard' | localize">
+                @if (cards.length) {
+                    <div class="home-cards">
+                        @for (card of cards; track card.link.route) {
+                            @let count = card.count();
+                            <a class="card" [routerLink]="card.link.route">
+                                <span class="home-icon" aria-hidden="true"><i [class]="card.link.icon"></i></span>
+                                <span class="home-count">
+                                    @if (count === 'loading') {
+                                        <span class="skeleton-row" aria-hidden="true">
+                                            <span class="skeleton">&nbsp;</span>
+                                        </span>
+                                    } @else if (count === 'failed') {
+                                        <span aria-hidden="true">—</span>
+                                    } @else {
+                                        {{ count | number }}
+                                    }
+                                </span>
+                                <span class="home-label">{{ card.link.label }}</span>
+                            </a>
+                        }
+                    </div>
+                }
+                @if (links.length) {
+                    <div class="home-links">
+                        @for (link of links; track link.route) {
+                            <a class="card" [routerLink]="link.route">
+                                <span class="home-icon" aria-hidden="true"><i [class]="link.icon"></i></span>
+                                <span class="home-label">{{ link.label }}</span>
+                                <i class="fas fa-chevron-right home-arrow" aria-hidden="true"></i>
+                            </a>
+                        }
+                    </div>
                 }
             </nav>
         </div>

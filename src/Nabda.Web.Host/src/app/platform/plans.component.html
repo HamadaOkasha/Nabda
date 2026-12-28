@@ -28,7 +28,7 @@
                 </section>
             }
             @if (data() && !data().plans.length) {
-                <p class="card card-body">{{ 'NoPlans' | localize }}</p>
+                <p class="card card-body empty-state">{{ 'NoPlans' | localize }}</p>
             }
             <div class="setup-cards">
                 @for (plan of data()?.plans; track plan.id) {

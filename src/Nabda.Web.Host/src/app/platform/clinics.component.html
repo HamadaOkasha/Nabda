@@ -131,7 +131,7 @@
                                 </div>
                             </li>
                         } @empty {
-                            <li>{{ 'NoClinics' | localize }}</li>
+                            <li class="empty-state">{{ 'NoClinics' | localize }}</li>
                         }
                     </ul>
                     @if (data().totalCount > rows) {

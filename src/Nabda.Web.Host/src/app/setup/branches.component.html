@@ -12,7 +12,7 @@
         <div class="container-fluid">
             <app-page-state [loaded]="!!data()" [failed]="failed()" (retry)="reload()"></app-page-state>
             @if (data() && !data().length) {
-                <p class="card card-body">{{ 'NoBranches' | localize }}</p>
+                <p class="card card-body empty-state">{{ 'NoBranches' | localize }}</p>
             }
             <div class="setup-cards" [attr.inert]="busy() ? '' : null">
                 @for (branch of data(); track branch.id) {

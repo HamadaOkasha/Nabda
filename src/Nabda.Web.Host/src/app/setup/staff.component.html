@@ -14,7 +14,7 @@
             @if (data()) {
                 <p>{{ 'StaffCount' | localize: active() : data().maxActive }}</p>
                 @if (!data().items.length) {
-                    <p class="card card-body">{{ 'NoStaff' | localize }}</p>
+                    <p class="card card-body empty-state">{{ 'NoStaff' | localize }}</p>
                 }
             }
             <div class="setup-cards" [attr.inert]="busy() ? '' : null">

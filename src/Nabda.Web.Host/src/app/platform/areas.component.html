@@ -1,6 +1,6 @@
 <div [@routerTransition]>
     <section class="content-header">
-        <div class="container-fluid page-title setup-form">
+        <div class="container-fluid page-title">
             <h1>{{ 'Areas' | localize }}</h1>
             <button type="button" class="btn btn-primary" (click)="edit()">
                 <i class="fas fa-plus" aria-hidden="true"></i>
@@ -9,7 +9,7 @@
         </div>
     </section>
     <section class="content px-2 pb-3">
-        <div class="container-fluid setup-form">
+        <div class="container-fluid">
             <nav class="page-actions area-path" [attr.aria-label]="'Areas' | localize">
                 <button type="button" class="btn btn-link" [disabled]="!path().length" (click)="show([])">
                     {{ 'AllCountries' | localize }}
@@ -71,7 +71,7 @@
                                 </div>
                             </li>
                         } @empty {
-                            <li>{{ 'NothingFound' | localize }}</li>
+                            <li class="empty-state">{{ 'NothingFound' | localize }}</li>
                         }
                     </ul>
                     @if (data().totalCount > rows) {

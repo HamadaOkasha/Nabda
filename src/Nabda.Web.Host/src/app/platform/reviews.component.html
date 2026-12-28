@@ -5,7 +5,7 @@
         </div>
     </section>
     <section class="content px-2 pb-3">
-        <div class="container-fluid setup-form">
+        <div class="container-fluid">
             <app-page-state [loaded]="!!data()" [failed]="failed()" (retry)="reload()"></app-page-state>
             @if (data()) {
                 <div class="card table-wrapper">
@@ -27,7 +27,7 @@
                                 </a>
                             </li>
                         } @empty {
-                            <li>{{ 'NothingToReview' | localize }}</li>
+                            <li class="empty-state">{{ 'NothingToReview' | localize }}</li>
                         }
                     </ul>
                     @if (data().totalCount > rows) {

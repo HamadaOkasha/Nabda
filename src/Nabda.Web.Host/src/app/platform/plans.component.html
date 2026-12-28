@@ -12,7 +12,7 @@
         <div class="container-fluid">
             <app-page-state [loaded]="!!data()" [failed]="failed()" (retry)="reload()"></app-page-state>
             @if (data() && !data().length) {
-                <p class="card card-body">{{ 'NoPlans' | localize }}</p>
+                <p class="card card-body empty-state">{{ 'NoPlans' | localize }}</p>
             }
             <div class="setup-cards">
                 @for (plan of data(); track plan.id) {

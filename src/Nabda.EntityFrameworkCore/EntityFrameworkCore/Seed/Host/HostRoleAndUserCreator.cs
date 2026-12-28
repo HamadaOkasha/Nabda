@@ -93,7 +93,7 @@ public class HostRoleAndUserCreator
                 UserName = GetAdminUserName(),
                 Name = "admin",
                 Surname = "admin",
-                EmailAddress = "admin@nabda.local",
+                EmailAddress = "admin@nabda.com",
                 IsEmailConfirmed = true,
                 IsActive = true
             };

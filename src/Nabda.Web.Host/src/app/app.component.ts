@@ -27,6 +27,8 @@ export class AppComponent extends AppComponentBase implements OnInit {
 
     ngOnInit(): void {
         this.renderer.addClass(document.body, 'sidebar-mini');
+        // The sidebar is as tall as the screen, not the page, so it looks the same on every page and stays in view
+        this.renderer.addClass(document.body, 'layout-fixed');
 
         SignalRAspNetCoreHelper.initSignalR(this._session);
 

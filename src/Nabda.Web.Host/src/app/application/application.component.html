@@ -1,0 +1,305 @@
+<div [@routerTransition]>
+    <section class="content-header">
+        <div class="container-fluid">
+            <h1>{{ 'MyApplication' | localize }}</h1>
+        </div>
+    </section>
+    <section class="content px-2 pb-3">
+        <div class="container-fluid setup-form">
+            <app-page-state [loaded]="!!data()" [failed]="failed()" (retry)="reload()"></app-page-state>
+            @if (data()) {
+                @let application = data().application;
+                @let isReviewed = application.status === ApplicationStatus.LicenseReview;
+                <section class="card">
+                    <h2 class="card-header">
+                        {{ 'ApplicationStatus_' + ApplicationStatus[application.status] | localize }}
+                    </h2>
+                    <div class="card-body">
+                        <p>{{ 'ApplicationHint_' + ApplicationStatus[application.status] | localize }}</p>
+                        @if (application.status === ApplicationStatus.LicenseRejected && application.rejectReason) {
+                            <p class="alert alert-warning">{{ application.rejectReason }}</p>
+                        }
+                        @if (canAskToPublish(application)) {
+                            @if (application.missingRequirements.length) {
+                                <p>{{ 'StillMissing' | localize }}</p>
+                                <ul class="missing-list">
+                                    @for (missing of application.missingRequirements; track missing.code) {
+                                        <li>
+                                            <button type="button" class="btn btn-link" (click)="goTo(missing.code)">
+                                                {{ missing.text }}
+                                            </button>
+                                        </li>
+                                    }
+                                </ul>
+                            }
+                            <button
+                                type="button"
+                                class="btn btn-primary"
+                                [disabled]="busy() || application.missingRequirements.length > 0"
+                                (click)="requestPublish()">
+                                {{ 'SendApplication' | localize }}
+                            </button>
+                        }
+                    </div>
+                </section>
+
+                @if (profile()) {
+                    @let details = profile();
+                    <section class="card" id="details" [attr.inert]="busy() || isReviewed ? '' : null">
+                        <h2 class="card-header">{{ 'DoctorDetails' | localize }}</h2>
+                        <form autocomplete="off" (validSubmit)="saveProfile()">
+                            <div class="card-body">
+                                <div class="photo-row">
+                                    <app-stored-photo [fileId]="application.profileImageId"></app-stored-photo>
+                                    <div>
+                                        <div class="page-actions">
+                                            <button type="button" class="btn btn-default" (click)="photoInput.click()">
+                                                {{
+                                                    (application.profileImageId ? 'ChangePhoto' : 'AddPhoto') | localize
+                                                }}
+                                            </button>
+                                            @if (application.profileImageId) {
+                                                <button
+                                                    type="button"
+                                                    class="btn btn-default text-danger"
+                                                    (click)="removePhoto()">
+                                                    {{ 'Delete' | localize }}
+                                                </button>
+                                            }
+                                        </div>
+                                        <small class="text-muted">{{ 'PhotoHint' | localize }}</small>
+                                    </div>
+                                    <input
+                                        #photoInput
+                                        type="file"
+                                        hidden
+                                        accept="image/jpeg,image/png"
+                                        (change)="changePhoto(photoInput)" />
+                                </div>
+                                <div class="form-row">
+                                    <div class="form-group required col-md-6">
+                                        <label for="fullName">{{ 'DoctorFullName' | localize }}</label>
+                                        <input
+                                            type="text"
+                                            class="form-control"
+                                            id="fullName"
+                                            name="fullName"
+                                            required
+                                            maxChars="128"
+                                            [disabled]="isPublished(application)"
+                                            [(ngModel)]="details.fullName"
+                                            #nameModel="ngModel"
+                                            #nameEl />
+                                        <abp-validation-summary
+                                            [control]="nameModel"
+                                            [controlEl]="nameEl"></abp-validation-summary>
+                                    </div>
+                                    <div class="form-group required col-md-6">
+                                        <label for="specialtyId">{{ 'Specialty' | localize }}</label>
+                                        <select
+                                            class="custom-select"
+                                            id="specialtyId"
+                                            name="specialtyId"
+                                            required
+                                            [disabled]="isPublished(application)"
+                                            [(ngModel)]="details.specialtyId"
+                                            #specialtyModel="ngModel"
+                                            #specialtyEl>
+                                            @for (specialty of data().specialties; track specialty.id) {
+                                                <option [ngValue]="specialty.id">{{ nameOf(specialty.id) }}</option>
+                                            }
+                                        </select>
+                                        <abp-validation-summary
+                                            [control]="specialtyModel"
+                                            [controlEl]="specialtyEl"></abp-validation-summary>
+                                    </div>
+                                    <div class="form-group col-md-6">
+                                        <label for="requestedTitle">{{ 'DoctorTitle' | localize }}</label>
+                                        <select
+                                            class="custom-select"
+                                            id="requestedTitle"
+                                            name="requestedTitle"
+                                            [disabled]="isPublished(application)"
+                                            [(ngModel)]="details.requestedTitle"
+                                            #titleModel="ngModel"
+                                            #titleEl>
+                                            <option [ngValue]="null">{{ 'NoTitle' | localize }}</option>
+                                            @for (title of titles; track title) {
+                                                <option [ngValue]="title">
+                                                    {{ 'DoctorTitle_' + DoctorTitle[title] | localize }}
+                                                </option>
+                                            }
+                                        </select>
+                                        <abp-validation-summary
+                                            [control]="titleModel"
+                                            [controlEl]="titleEl"></abp-validation-summary>
+                                    </div>
+                                    <div class="form-group col-md-6">
+                                        <label for="yearsOfExperience">{{ 'YearsOfExperience' | localize }}</label>
+                                        <input
+                                            type="number"
+                                            class="form-control"
+                                            id="yearsOfExperience"
+                                            name="yearsOfExperience"
+                                            dir="ltr"
+                                            wholeNumber
+                                            min="0"
+                                            max="80"
+                                            [(ngModel)]="details.yearsOfExperience"
+                                            #yearsModel="ngModel"
+                                            #yearsEl />
+                                        <abp-validation-summary
+                                            [control]="yearsModel"
+                                            [controlEl]="yearsEl"></abp-validation-summary>
+                                    </div>
+                                </div>
+                                @if (isPublished(application)) {
+                                    @let change = application.lastProfileChange;
+                                    @if (change?.status === ProfileChangeStatus.Pending) {
+                                        <p class="alert alert-info">
+                                            {{ 'ProfileChangeWaiting' | localize }}
+                                            <button type="button" class="btn btn-default" (click)="cancelChange()">
+                                                {{ 'TakeBackRequest' | localize }}
+                                            </button>
+                                        </p>
+                                    } @else {
+                                        @if (change?.status === ProfileChangeStatus.Rejected) {
+                                            <p class="alert alert-warning">
+                                                {{ 'ProfileChangeRefused' | localize }} {{ change.rejectReason }}
+                                            </p>
+                                        }
+                                        <p>
+                                            {{ 'ProfileChangeHint' | localize }}
+                                            <button type="button" class="btn btn-default" (click)="askForChange()">
+                                                {{ 'AskForChange' | localize }}
+                                            </button>
+                                        </p>
+                                    }
+                                }
+                                <div class="form-group">
+                                    <label for="qualifications">{{ 'Qualifications' | localize }}</label>
+                                    <textarea
+                                        class="form-control"
+                                        id="qualifications"
+                                        name="qualifications"
+                                        rows="3"
+                                        maxChars="1000"
+                                        [(ngModel)]="details.qualifications"
+                                        #qualificationsModel="ngModel"
+                                        #qualificationsEl></textarea>
+                                    <abp-validation-summary
+                                        [control]="qualificationsModel"
+                                        [controlEl]="qualificationsEl"></abp-validation-summary>
+                                </div>
+                                <div class="form-group">
+                                    <label for="bio">{{ 'AboutMe' | localize }}</label>
+                                    <textarea
+                                        class="form-control"
+                                        id="bio"
+                                        name="bio"
+                                        rows="4"
+                                        maxChars="2000"
+                                        [(ngModel)]="details.bio"
+                                        #bioModel="ngModel"
+                                        #bioEl></textarea>
+                                    <abp-validation-summary
+                                        [control]="bioModel"
+                                        [controlEl]="bioEl"></abp-validation-summary>
+                                </div>
+                                <div class="form-group mb-0">
+                                    <label for="contactEmail">{{ 'EmailOptional' | localize }}</label>
+                                    <input
+                                        type="email"
+                                        class="form-control"
+                                        id="contactEmail"
+                                        name="contactEmail"
+                                        dir="ltr"
+                                        emailFormat
+                                        maxChars="256"
+                                        [(ngModel)]="details.contactEmail"
+                                        #emailModel="ngModel"
+                                        #emailEl />
+                                    <abp-validation-summary
+                                        [control]="emailModel"
+                                        [controlEl]="emailEl"></abp-validation-summary>
+                                </div>
+                            </div>
+                            @if (!isReviewed) {
+                                <div class="card-footer">
+                                    <button type="submit" class="btn btn-primary" [disabled]="busy()">
+                                        {{ 'Save' | localize }}
+                                    </button>
+                                </div>
+                            }
+                        </form>
+                    </section>
+                }
+
+                <section class="card" id="documents" [attr.inert]="busy() ? '' : null">
+                    <h2 class="card-header">{{ 'Documents' | localize }}</h2>
+                    <ul class="setup-list">
+                        @for (type of documentTypes; track type) {
+                            <li>
+                                <strong>{{ 'DocumentType_' + DocumentType[type] | localize }}</strong>
+                                @if (type === DocumentType.SpecialtyCertificate) {
+                                    <span class="text-muted ml-1">({{ 'Optional' | localize }})</span>
+                                }
+                                @for (document of documentsOf(type); track document.fileId) {
+                                    <p class="badge-line">
+                                        <span class="badge" [class]="documentBadges[document.status]">
+                                            {{ 'DocumentStatus_' + DocumentStatus[document.status] | localize }}
+                                        </span>
+                                        @if (document.number) {
+                                            <bdi>{{ document.number }}</bdi>
+                                        }
+                                        @if (document.expiryDate) {
+                                            {{ 'ValidUntil' | localize: (document.expiryDate | day) }}
+                                        }
+                                    </p>
+                                    @if (document.status === DocumentStatus.Rejected && document.rejectReason) {
+                                        <p class="text-danger">{{ document.rejectReason }}</p>
+                                    }
+                                    <button type="button" class="btn btn-default mr-2" (click)="download(document)">
+                                        <i class="fas fa-download" aria-hidden="true"></i>
+                                        {{ 'Download' | localize }}
+                                    </button>
+                                } @empty {
+                                    <p class="text-muted">{{ 'NotUploaded' | localize }}</p>
+                                }
+                                @if (!isReviewed) {
+                                    <button type="button" class="btn btn-default" (click)="upload(type)">
+                                        <i class="fas fa-upload" aria-hidden="true"></i>
+                                        {{ (documentsOf(type).length ? 'UploadNewer' : 'Upload') | localize }}
+                                    </button>
+                                }
+                            </li>
+                        }
+                    </ul>
+                </section>
+
+                <section class="card" id="agreement">
+                    <h2 class="card-header">{{ 'DataAgreement' | localize }}</h2>
+                    <div class="card-body">
+                        <details class="consent">
+                            <summary>{{ 'ReadAgreement' | localize }}</summary>
+                            <p>{{ data().agreement.text }}</p>
+                        </details>
+                        @if (application.agreementVersion === data().agreement.version) {
+                            <p class="mb-0">
+                                {{ 'AgreementAccepted' | localize: (application.agreementAcceptedAt | instant) }}
+                            </p>
+                        } @else {
+                            <button
+                                type="button"
+                                class="btn btn-primary"
+                                [disabled]="busy() || isReviewed"
+                                (click)="acceptAgreement()">
+                                {{ 'AcceptAgreement' | localize }}
+                            </button>
+                        }
+                    </div>
+                </section>
+            }
+        </div>
+    </section>
+</div>

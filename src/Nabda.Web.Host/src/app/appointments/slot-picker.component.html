@@ -1,0 +1,44 @@
+@if (loading()) {
+    <app-pulse-loader></app-pulse-loader>
+} @else if (failed()) {
+    <p role="alert">{{ 'LoadFailed' | localize }}</p>
+    <button type="button" class="btn btn-default" (click)="reload()">{{ 'Retry' | localize }}</button>
+} @else if (!branchId() || !serviceId()) {
+    <p class="text-muted mb-0">{{ 'ChooseBranchAndService' | localize }}</p>
+} @else if (reason() !== null) {
+    <p class="alert alert-warning mb-0" role="alert">{{ 'NotBookableReason_' + reason() | localize }}</p>
+} @else {
+    @if (!days().length) {
+        <p class="text-muted">{{ 'NoFreeTimes' | localize }}</p>
+    }
+    <div class="slot-days" role="group" [attr.aria-label]="'Day' | localize">
+        @for (day of days(); track day) {
+            <button
+                type="button"
+                class="btn btn-default"
+                [class.active]="day === chosenDay()"
+                [attr.aria-pressed]="day === chosenDay()"
+                (click)="chooseDay(day)">
+                {{ day | day }}
+            </button>
+        }
+    </div>
+    <div class="slot-times" role="group" [attr.aria-label]="'Time' | localize">
+        @for (time of times(); track $index) {
+            <button
+                type="button"
+                class="btn btn-default"
+                [class.active]="time === slot()"
+                [attr.aria-pressed]="time === slot()"
+                (click)="slot.set(time)">
+                {{ time.startTime ? (time.startTime | clock) : ('WithoutFixedTime' | localize) }}
+            </button>
+        }
+    </div>
+    <div class="slot-pages">
+        @if (canGoBack()) {
+            <button type="button" class="btn btn-link" (click)="showDays(-1)">{{ 'EarlierDays' | localize }}</button>
+        }
+        <button type="button" class="btn btn-link" (click)="showDays(1)">{{ 'LaterDays' | localize }}</button>
+    </div>
+}

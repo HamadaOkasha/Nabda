@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { PermissionCheckerService } from 'abp-ng2-module';
 import { AppSessionService } from '../session/app-session.service';
+import { isAnyGranted } from './is-any-granted';
 
 import { Router, ActivatedRouteSnapshot, RouterStateSnapshot } from '@angular/router';
 
@@ -22,7 +23,12 @@ export class AppRouteGuard {
             return true;
         }
 
-        if (this._permissionChecker.isGranted(route.data['permission'])) {
+        if (isAnyGranted(this._permissionChecker, route.data['permission'])) {
+            return true;
+        }
+
+        // The pages that prepare a clinic are for a doctor whose clinic is not open yet too
+        if (route.data['forApplicant'] && this._sessionService.isApplicant) {
             return true;
         }
 
@@ -37,10 +43,6 @@ export class AppRouteGuard {
     selectBestRoute(): string {
         if (!this._sessionService.user) {
             return '/account/login';
-        }
-
-        if (this._permissionChecker.isGranted('Pages.Users')) {
-            return '/app/admin/users';
         }
 
         return '/app/home';

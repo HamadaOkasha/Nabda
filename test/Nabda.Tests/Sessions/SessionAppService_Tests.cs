@@ -28,6 +28,7 @@ public class SessionAppService_Tests : NabdaTestBase
         output.User.ShouldNotBe(null);
         output.User.Name.ShouldBe(currentUser.Name);
         output.User.Surname.ShouldBe(currentUser.Surname);
+        output.User.UserType.ShouldBe(currentUser.UserType);
 
         output.Tenant.ShouldBe(null);
     }
@@ -44,6 +45,7 @@ public class SessionAppService_Tests : NabdaTestBase
 
         output.User.ShouldNotBe(null);
         output.User.Name.ShouldBe(currentUser.Name);
+        output.User.UserType.ShouldBe(currentUser.UserType);
 
         output.Tenant.ShouldNotBe(null);
         output.Tenant.Name.ShouldBe(currentTenant.Name);

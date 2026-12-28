@@ -1,0 +1,177 @@
+<div [@routerTransition]>
+    <section class="content-header">
+        <div class="container-fluid page-title">
+            <h1>{{ 'Appointments' | localize }}</h1>
+            @if (canCreate) {
+                <button type="button" class="btn btn-primary" (click)="create()">
+                    <i class="fas fa-calendar-plus" aria-hidden="true"></i>
+                    {{ 'NewAppointment' | localize }}
+                </button>
+            }
+        </div>
+    </section>
+    <section class="content px-2 pb-3">
+        <div class="container-fluid">
+            <div class="card table-wrapper">
+                <div class="card-header">
+                    <app-table-filter
+                        #filter
+                        [keyword]="keyword()"
+                        [showStatus]="false"
+                        [hasFilters]="isFiltered()"
+                        [total]="primengTableHelper.records ? primengTableHelper.totalRecordsCount : null"
+                        (filterChange)="setFilter($event)"
+                        (cleared)="clearFilters()">
+                        @if (!patientId()) {
+                            <label class="filter-date">
+                                {{ 'FromDay' | localize }}
+                                <input
+                                    type="date"
+                                    class="form-control"
+                                    [value]="from()"
+                                    (change)="setFilter({ from: $any($event.target).value })" />
+                            </label>
+                            <label class="filter-date">
+                                {{ 'ToDay' | localize }}
+                                <input
+                                    type="date"
+                                    class="form-control"
+                                    [min]="from()"
+                                    [value]="to()"
+                                    (change)="setFilter({ to: $any($event.target).value })" />
+                            </label>
+                        }
+                        @if (branches().length > 1) {
+                            <select
+                                class="custom-select"
+                                [attr.aria-label]="'Branch' | localize"
+                                (change)="setFilter({ branch: $any($event.target).value })">
+                                <option value="" [selected]="!filters()['branch']">
+                                    {{ 'AllBranches' | localize }}
+                                </option>
+                                @for (branch of branches(); track branch.id) {
+                                    <option [value]="branch.id" [selected]="filters()['branch'] === '' + branch.id">
+                                        {{ branch.name }}
+                                    </option>
+                                }
+                            </select>
+                        }
+                        <select
+                            class="custom-select"
+                            [attr.aria-label]="'Status' | localize"
+                            (change)="setFilter({ status: $any($event.target).value })">
+                            <option value="" [selected]="!filters()['status']">{{ 'AllStatuses' | localize }}</option>
+                            @for (status of statuses; track status) {
+                                <option [value]="status" [selected]="filters()['status'] === '' + status">
+                                    {{ 'AppointmentStatus_' + AppointmentStatus[status] | localize }}
+                                </option>
+                            }
+                        </select>
+                    </app-table-filter>
+                    @if (patientId()) {
+                        <p class="mb-0 mt-2">{{ 'OnlyThisPatient' | localize }}</p>
+                    }
+                </div>
+                <div class="card-body table-responsive table-striped">
+                    <div class="primeng-datatable-container">
+                        <app-table-status [loading]="primengTableHelper.isLoading()"></app-table-status>
+                        <p-table
+                            #dataTable
+                            [value]="primengTableHelper.records"
+                            [rows]="rows"
+                            [paginator]="false"
+                            [lazy]="true"
+                            [lazyLoadOnInit]="false"
+                            [loading]="primengTableHelper.isLoading()"
+                            [showLoader]="!!primengTableHelper.records?.length">
+                            <ng-template pTemplate="loadingicon">
+                                <app-pulse-loader></app-pulse-loader>
+                            </ng-template>
+                            <ng-template pTemplate="loadingbody">
+                                @for (row of primengTableHelper.skeletonRows(rows); track row) {
+                                    <tr
+                                        appSkeletonRow
+                                        [columns]="[
+                                            'Patient' | localize,
+                                            'AppointmentTime' | localize,
+                                            'Branch' | localize,
+                                            'Service' | localize,
+                                            'Status' | localize,
+                                        ]"
+                                        [actions]="['Details' | localize]"></tr>
+                                }
+                            </ng-template>
+                            <ng-template pTemplate="header">
+                                <tr role="row">
+                                    <th role="columnheader">{{ 'Patient' | localize }}</th>
+                                    <th role="columnheader">{{ 'AppointmentTime' | localize }}</th>
+                                    <th role="columnheader">{{ 'Branch' | localize }}</th>
+                                    <th role="columnheader">{{ 'Service' | localize }}</th>
+                                    <th role="columnheader">{{ 'Status' | localize }}</th>
+                                    <th role="columnheader">{{ 'Actions' | localize }}</th>
+                                </tr>
+                            </ng-template>
+                            <ng-template pTemplate="body" let-record="$implicit">
+                                <tr role="row">
+                                    <td role="cell" [attr.data-label]="'Patient' | localize">
+                                        <span>{{ record.patientName }}</span>
+                                    </td>
+                                    <td role="cell" [attr.data-label]="'AppointmentTime' | localize">
+                                        <span>{{ record.date | day }} {{ record.startTime | clock }}</span>
+                                    </td>
+                                    <td role="cell" [attr.data-label]="'Branch' | localize">
+                                        <span>{{ record.branchName || ('DeletedBranch' | localize) }}</span>
+                                    </td>
+                                    <td role="cell" [attr.data-label]="'Service' | localize">
+                                        <span>{{ record.serviceName }}</span>
+                                    </td>
+                                    <td role="cell" [attr.data-label]="'Status' | localize">
+                                        <span class="badge" [class]="badges[record.status]">
+                                            {{ 'AppointmentStatus_' + AppointmentStatus[record.status] | localize }}
+                                        </span>
+                                    </td>
+                                    <td role="cell" class="row-actions">
+                                        <button
+                                            type="button"
+                                            class="btn btn-sm btn-row"
+                                            [title]="'Details' | localize"
+                                            (click)="show(record)">
+                                            <i class="fas fa-info-circle" aria-hidden="true"></i>
+                                            <span class="btn-text">{{ 'Details' | localize }}</span>
+                                        </button>
+                                    </td>
+                                </tr>
+                            </ng-template>
+                        </p-table>
+                        @if (!primengTableHelper.isLoading() && primengTableHelper.totalRecordsCount == 0) {
+                            <app-table-empty
+                                [failed]="loadFailed() && !primengTableHelper.records?.length"
+                                [filtered]="isFiltered()"
+                                (retry)="refresh()"
+                                (cleared)="filter.clearAll()"></app-table-empty>
+                        }
+                    </div>
+                </div>
+                <div class="card-footer table-card-footer bg-white border-top page-title">
+                    <button
+                        type="button"
+                        class="btn btn-default"
+                        [attr.aria-label]="'Refresh' | localize"
+                        (click)="refresh()">
+                        <i class="fas fa-redo-alt" aria-hidden="true"></i>
+                    </button>
+                    <p-paginator
+                        [rows]="rows"
+                        [first]="first()"
+                        (onPageChange)="changePage($event)"
+                        [totalRecords]="primengTableHelper.totalRecordsCount"
+                        [rowsPerPageOptions]="primengTableHelper.predefinedRecordsCountPerPage"
+                        [showCurrentPageReport]="true"
+                        [currentPageReportTemplate]="
+                            'TotalRecordsCount' | localize: primengTableHelper.totalRecordsCount
+                        "></p-paginator>
+                </div>
+            </div>
+        </div>
+    </section>
+</div>

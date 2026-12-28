@@ -2,6 +2,7 @@ import { NgModule } from '@angular/core';
 import { RouterModule } from '@angular/router';
 import { AppRouteGuard } from '@shared/auth/auth-route-guard';
 import { AppComponent } from './app.component';
+import { CLINICS_PERMISSIONS } from './layout/app-menu';
 
 @NgModule({
     imports: [
@@ -31,6 +32,120 @@ import { AppComponent } from './app.component';
                         path: 'tenants',
                         loadChildren: () => import('./tenants/tenants.module').then((m) => m.TenantsModule),
                         data: { permission: 'Pages.Tenants' },
+                        canActivate: [AppRouteGuard],
+                    },
+                    {
+                        path: 'queue',
+                        loadComponent: () => import('./queue/queue.component').then((m) => m.QueueComponent),
+                        data: { permission: 'Clinic.Queue' },
+                        canActivate: [AppRouteGuard],
+                    },
+                    {
+                        path: 'appointments',
+                        loadComponent: () =>
+                            import('./appointments/appointments.component').then((m) => m.AppointmentsComponent),
+                        data: { permission: 'Clinic.Appointments.View' },
+                        canActivate: [AppRouteGuard],
+                    },
+                    {
+                        path: 'patients',
+                        loadComponent: () => import('./patients/patients.component').then((m) => m.PatientsComponent),
+                        data: { permission: 'Clinic.Patients.View' },
+                        canActivate: [AppRouteGuard],
+                    },
+                    {
+                        path: 'report',
+                        loadComponent: () =>
+                            import('./reports/monthly-report.component').then((m) => m.MonthlyReportComponent),
+                        data: { permission: 'Clinic.Reports' },
+                        canActivate: [AppRouteGuard],
+                    },
+                    {
+                        path: 'application',
+                        loadComponent: () =>
+                            import('./application/application.component').then((m) => m.ApplicationComponent),
+                        data: { forApplicant: true, permission: 'Clinic.Settings' },
+                        canActivate: [AppRouteGuard],
+                    },
+                    {
+                        path: 'setup/branches',
+                        loadComponent: () => import('./setup/branches.component').then((m) => m.BranchesComponent),
+                        data: { forApplicant: true, permission: 'Clinic.Branches' },
+                        canActivate: [AppRouteGuard],
+                    },
+                    {
+                        path: 'setup/services',
+                        loadComponent: () => import('./setup/services.component').then((m) => m.ServicesComponent),
+                        data: { forApplicant: true, permission: 'Clinic.Services' },
+                        canActivate: [AppRouteGuard],
+                    },
+                    {
+                        path: 'setup/hours',
+                        loadComponent: () => import('./setup/schedule.component').then((m) => m.ScheduleComponent),
+                        data: { forApplicant: true, permission: 'Clinic.Schedule' },
+                        canActivate: [AppRouteGuard],
+                    },
+                    {
+                        path: 'setup/page',
+                        loadComponent: () => import('./setup/doctor-page.component').then((m) => m.DoctorPageComponent),
+                        data: { forApplicant: true, permission: 'Clinic.Branches' },
+                        canActivate: [AppRouteGuard],
+                    },
+                    {
+                        path: 'setup/staff',
+                        loadComponent: () => import('./setup/staff.component').then((m) => m.StaffComponent),
+                        data: { permission: 'Clinic.Staff' },
+                        canActivate: [AppRouteGuard],
+                    },
+                    {
+                        path: 'setup/booking',
+                        loadComponent: () =>
+                            import('./setup/clinic-settings.component').then((m) => m.ClinicSettingsComponent),
+                        data: { permission: 'Clinic.Settings' },
+                        canActivate: [AppRouteGuard],
+                    },
+                    {
+                        path: 'setup/subscription',
+                        loadComponent: () =>
+                            import('./setup/subscription.component').then((m) => m.SubscriptionComponent),
+                        data: { permission: 'Clinic.Subscription' },
+                        canActivate: [AppRouteGuard],
+                    },
+                    {
+                        path: 'platform/reviews',
+                        loadComponent: () => import('./platform/reviews.component').then((m) => m.ReviewsComponent),
+                        data: { permission: 'Platform.Doctors.ReviewLicense' },
+                        canActivate: [AppRouteGuard],
+                    },
+                    {
+                        path: 'platform/reviews/:id',
+                        loadComponent: () => import('./platform/review.component').then((m) => m.ReviewComponent),
+                        data: { permission: 'Platform.Doctors.ReviewLicense' },
+                        canActivate: [AppRouteGuard],
+                    },
+                    {
+                        path: 'platform/clinics',
+                        loadComponent: () => import('./platform/clinics.component').then((m) => m.ClinicsComponent),
+                        data: { permission: CLINICS_PERMISSIONS },
+                        canActivate: [AppRouteGuard],
+                    },
+                    {
+                        path: 'platform/plans',
+                        loadComponent: () => import('./platform/plans.component').then((m) => m.PlansComponent),
+                        data: { permission: 'Platform.Plans' },
+                        canActivate: [AppRouteGuard],
+                    },
+                    {
+                        path: 'platform/specialties',
+                        loadComponent: () =>
+                            import('./platform/specialties.component').then((m) => m.SpecialtiesComponent),
+                        data: { permission: 'Platform.Specialties' },
+                        canActivate: [AppRouteGuard],
+                    },
+                    {
+                        path: 'platform/areas',
+                        loadComponent: () => import('./platform/areas.component').then((m) => m.AreasComponent),
+                        data: { permission: 'Platform.Geography' },
                         canActivate: [AppRouteGuard],
                     },
                     {

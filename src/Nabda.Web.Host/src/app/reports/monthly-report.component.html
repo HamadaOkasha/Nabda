@@ -1,0 +1,107 @@
+<div [@routerTransition]>
+    <section class="content-header">
+        <div class="container-fluid page-title">
+            <h1>{{ 'MonthlyReport' | localize }}</h1>
+            <div class="page-actions">
+                <button type="button" class="btn btn-default" (click)="month.set(month() - 1)">
+                    {{ 'PreviousMonth' | localize }}
+                </button>
+                <strong role="status">{{ title() }}</strong>
+                <button
+                    type="button"
+                    class="btn btn-default"
+                    [disabled]="month() >= thisMonth"
+                    (click)="month.set(month() + 1)">
+                    {{ 'NextMonth' | localize }}
+                </button>
+            </div>
+        </div>
+    </section>
+    <section class="content px-2 pb-3">
+        <div class="container-fluid">
+            @if (failed()) {
+                <div class="alert alert-warning" role="alert">
+                    {{ 'LoadFailed' | localize }}
+                    <button type="button" class="btn btn-default" (click)="retry()">{{ 'Retry' | localize }}</button>
+                </div>
+            } @else if (report()) {
+                @let r = report();
+                @if (isNearLimit()) {
+                    <p class="alert alert-warning" role="alert">
+                        {{ 'MessagesNearLimit' | localize: r.messagesSent : r.messageAllowance }}
+                    </p>
+                }
+                <div class="figures">
+                    <div class="card">
+                        <span>{{ 'ReportTotal' | localize }}</span>
+                        <strong>{{ r.total }}</strong>
+                    </div>
+                    <div class="card">
+                        <span>{{ 'ReportCompleted' | localize }}</span>
+                        <strong>{{ r.completed }}</strong>
+                    </div>
+                    <div class="card">
+                        <span>{{ 'ReportCompletedOnline' | localize }}</span>
+                        <strong>{{ r.completedOnline }}</strong>
+                    </div>
+                    <div class="card">
+                        <span>{{ 'ReportValue' | localize }}</span>
+                        <strong>{{ 'PriceInPounds' | localize: r.completedValue }}</strong>
+                    </div>
+                </div>
+                <div class="report-columns">
+                    <div class="card">
+                        <h2 class="card-header">{{ 'ReportSources' | localize }}</h2>
+                        <dl class="card-body facts">
+                            <div>
+                                <dt>{{ 'AppointmentSource_Online' | localize }}</dt>
+                                <dd>{{ r.online }}</dd>
+                            </div>
+                            <div>
+                                <dt>{{ 'AppointmentSource_Reception' | localize }}</dt>
+                                <dd>{{ r.reception }}</dd>
+                            </div>
+                            <div>
+                                <dt>{{ 'AppointmentSource_WalkIn' | localize }}</dt>
+                                <dd>{{ r.walkIn }}</dd>
+                            </div>
+                        </dl>
+                    </div>
+                    <div class="card">
+                        <h2 class="card-header">{{ 'ReportNotCompleted' | localize }}</h2>
+                        <dl class="card-body facts">
+                            <div>
+                                <dt>{{ 'AppointmentStatus_NoShow' | localize }}</dt>
+                                <dd>{{ r.missed }}</dd>
+                            </div>
+                            <div>
+                                <dt>{{ 'AppointmentStatus_CancelledByPatient' | localize }}</dt>
+                                <dd>{{ r.cancelledByPatient }}</dd>
+                            </div>
+                            <div>
+                                <dt>{{ 'AppointmentStatus_CancelledByDoctor' | localize }}</dt>
+                                <dd>{{ r.cancelledByClinic }}</dd>
+                            </div>
+                            <div>
+                                <dt>{{ 'ReportOpen' | localize }}</dt>
+                                <dd>{{ r.open }}</dd>
+                            </div>
+                        </dl>
+                    </div>
+                    <div class="card">
+                        <h2 class="card-header">{{ 'ReportMessages' | localize }}</h2>
+                        <div class="card-body">
+                            <p>{{ 'MessagesUsed' | localize: r.messagesSent : r.messageAllowance }}</p>
+                            <progress
+                                [value]="usedMessages()"
+                                max="1"
+                                [attr.aria-label]="'ReportMessages' | localize"></progress>
+                        </div>
+                    </div>
+                </div>
+            } @else {
+                <div class="text-center p-4"><app-pulse-loader></app-pulse-loader></div>
+            }
+        </div>
+    </section>
+</div>

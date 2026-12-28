@@ -10,35 +10,38 @@ import {
     RoleEditDto,
     FlatPermissionDto,
 } from '@shared/service-proxies/service-proxies';
-import { FormsModule } from '@angular/forms';
 import { AbpModalHeaderComponent } from '../../../shared/components/modal/abp-modal-header.component';
 import { TabsetComponent, TabDirective } from 'ngx-bootstrap/tabs';
-import { AbpValidationSummaryComponent } from '../../../shared/components/validation/abp-validation.summary.component';
 import { AbpModalFooterComponent } from '../../../shared/components/modal/abp-modal-footer.component';
 import { LocalizePipe } from '@shared/pipes/localize.pipe';
+import { PulseLoaderComponent } from '@shared/components/loader/pulse-loader.component';
+import { injectDialogLoad } from '@shared/components/loader/dialog-load';
+import { FORM_IMPORTS } from '@shared/forms/form-imports';
 
 @Component({
     templateUrl: 'edit-role-dialog.component.html',
     standalone: true,
     imports: [
-        FormsModule,
+        ...FORM_IMPORTS,
         AbpModalHeaderComponent,
         TabsetComponent,
         TabDirective,
-        AbpValidationSummaryComponent,
         AbpModalFooterComponent,
         LocalizePipe,
+        PulseLoaderComponent,
     ],
 })
 export class EditRoleDialogComponent extends AppComponentBase implements OnInit {
     @Output() onSave = new EventEmitter<any>();
 
     saving = false;
+    loading = true;
     id: number;
     role = new RoleEditDto();
     permissions: FlatPermissionDto[];
     grantedPermissionNames: string[];
     checkedPermissionsMap: { [key: string]: boolean } = {};
+    private load = injectDialogLoad();
 
     constructor(
         injector: Injector,
@@ -50,11 +53,12 @@ export class EditRoleDialogComponent extends AppComponentBase implements OnInit 
     }
 
     ngOnInit(): void {
-        this._roleService.getRoleForEdit(this.id).subscribe((result: GetRoleForEditOutput) => {
+        this.load(this._roleService.getRoleForEdit(this.id), (result: GetRoleForEditOutput) => {
             this.role = result.role;
             this.permissions = result.permissions;
             this.grantedPermissionNames = result.grantedPermissionNames;
             this.setInitialPermissionsStatus();
+            this.loading = false;
             this.cd.detectChanges();
         });
     }

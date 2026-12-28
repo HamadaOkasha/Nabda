@@ -1,0 +1,199 @@
+<div [@routerTransition]>
+    <section class="content-header">
+        <div class="container-fluid page-title setup-form">
+            <h1>{{ data()?.doctorName || ('Review' | localize) }}</h1>
+            <a class="btn btn-default" routerLink="/app/platform/reviews">{{ 'WaitingReviews' | localize }}</a>
+        </div>
+    </section>
+    <section class="content px-2 pb-3">
+        <div class="container-fluid setup-form" [attr.inert]="busy() ? '' : null">
+            <app-page-state [loaded]="!!data()" [failed]="failed()" (retry)="reload()"></app-page-state>
+            @if (data()) {
+                @let review = data();
+                @let isWaiting = review.status === ApplicationStatus.LicenseReview;
+                <section class="card">
+                    <h2 class="card-header">
+                        {{ 'ReviewStatus_' + ApplicationStatus[review.status] | localize }}
+                    </h2>
+                    <div class="card-body">
+                        <div class="photo-row">
+                            <app-stored-photo [fileId]="review.profileImageId"></app-stored-photo>
+                        </div>
+                        <dl class="facts">
+                            <dt>{{ 'Specialty' | localize }}</dt>
+                            <dd>{{ isArabic ? review.specialtyNameAr : review.specialtyNameEn }}</dd>
+                            <dt>{{ 'RequestedTitle' | localize }}</dt>
+                            <dd>
+                                {{
+                                    (review.requestedTitle
+                                        ? 'DoctorTitle_' + DoctorTitle[review.requestedTitle]
+                                        : 'NoTitle'
+                                    ) | localize
+                                }}
+                            </dd>
+                            @if (review.approvedTitle) {
+                                <dt>{{ 'ShownTitle' | localize }}</dt>
+                                <dd>{{ 'DoctorTitle_' + DoctorTitle[review.approvedTitle] | localize }}</dd>
+                            }
+                            @if (review.licenseNumber) {
+                                <dt>{{ 'LicenseNumber' | localize }}</dt>
+                                <dd>
+                                    <bdi>{{ review.licenseNumber }}</bdi>
+                                </dd>
+                            }
+                            @if (review.syndicateNumber) {
+                                <dt>{{ 'SyndicateNumber' | localize }}</dt>
+                                <dd>
+                                    <bdi>{{ review.syndicateNumber }}</bdi>
+                                </dd>
+                            }
+                            @if ((review.yearsOfExperience ?? null) !== null) {
+                                <dt>{{ 'YearsOfExperience' | localize }}</dt>
+                                <dd>{{ review.yearsOfExperience }}</dd>
+                            }
+                            @if (review.qualifications) {
+                                <dt>{{ 'Qualifications' | localize }}</dt>
+                                <dd>{{ review.qualifications }}</dd>
+                            }
+                            @if (review.bio) {
+                                <dt>{{ 'AboutDoctor' | localize }}</dt>
+                                <dd>{{ review.bio }}</dd>
+                            }
+                        </dl>
+                    </div>
+                </section>
+
+                @if (review.profileChange) {
+                    @let change = review.profileChange;
+                    <section class="card">
+                        <h2 class="card-header">{{ 'ReviewKind_ProfileChange' | localize }}</h2>
+                        <div class="card-body">
+                            <p>{{ 'WaitingSince' | localize: (change.creationTime | instant) }}</p>
+                            <dl class="facts">
+                                @if (change.newName) {
+                                    <dt>{{ 'Name' | localize }}</dt>
+                                    <dd>{{ change.newName }}</dd>
+                                }
+                                @if (change.newSpecialtyId) {
+                                    <dt>{{ 'Specialty' | localize }}</dt>
+                                    <dd>{{ isArabic ? change.newSpecialtyNameAr : change.newSpecialtyNameEn }}</dd>
+                                }
+                                @if (change.newTitle) {
+                                    <dt>{{ 'DoctorTitle' | localize }}</dt>
+                                    <dd>{{ 'DoctorTitle_' + DoctorTitle[change.newTitle] | localize }}</dd>
+                                }
+                                @if (change.newLicenseNumber) {
+                                    <dt>{{ 'LicenseNumber' | localize }}</dt>
+                                    <dd>
+                                        <bdi>{{ change.newLicenseNumber }}</bdi>
+                                    </dd>
+                                }
+                            </dl>
+                        </div>
+                        <div class="card-footer page-actions">
+                            <button type="button" class="btn btn-primary" (click)="acceptChange(change)">
+                                {{ 'Accept' | localize }}
+                            </button>
+                            <button type="button" class="btn btn-default text-danger" (click)="rejectChange(change)">
+                                {{ 'Refuse' | localize }}
+                            </button>
+                        </div>
+                    </section>
+                }
+
+                <section class="card">
+                    <h2 class="card-header">{{ 'Documents' | localize }}</h2>
+                    <ul class="setup-list">
+                        @for (document of review.documents; track document.id) {
+                            <li>
+                                <strong>{{ 'DocumentType_' + DocumentType[document.type] | localize }}</strong>
+                                <p class="badge-line">
+                                    <span class="badge" [class]="documentBadges[document.status]">
+                                        {{ 'DocumentStatus_' + DocumentStatus[document.status] | localize }}
+                                    </span>
+                                    @if (document.number) {
+                                        <bdi>{{ document.number }}</bdi>
+                                    }
+                                    @if (document.expiryDate) {
+                                        {{ 'ValidUntil' | localize: (document.expiryDate | day) }}
+                                    }
+                                </p>
+                                <p class="text-muted">
+                                    {{ 'UploadedAt' | localize: (document.creationTime | instant) }}
+                                </p>
+                                @if (document.rejectReason) {
+                                    <p class="text-danger">{{ document.rejectReason }}</p>
+                                }
+                                <div class="page-actions">
+                                    <button type="button" class="btn btn-default" (click)="download(document)">
+                                        <i class="fas fa-download" aria-hidden="true"></i>
+                                        {{ 'Download' | localize }}
+                                    </button>
+                                    @if (!isWaiting && document.status === DocumentStatus.Pending) {
+                                        <button
+                                            type="button"
+                                            class="btn btn-primary"
+                                            (click)="acceptDocument(document)">
+                                            {{ 'Accept' | localize }}
+                                        </button>
+                                        <button
+                                            type="button"
+                                            class="btn btn-default text-danger"
+                                            (click)="rejectDocument(document)">
+                                            {{ 'Refuse' | localize }}
+                                        </button>
+                                    }
+                                </div>
+                            </li>
+                        }
+                    </ul>
+                </section>
+
+                @if (isWaiting) {
+                    <section class="card">
+                        <h2 class="card-header">{{ 'Decision' | localize }}</h2>
+                        <div class="card-body">
+                            @if (review.missingRequirements.length) {
+                                <p>{{ 'CannotAcceptMissing' | localize }}</p>
+                                <ul class="missing-list">
+                                    @for (missing of review.missingRequirements; track missing.code) {
+                                        <li>{{ missing.text }}</li>
+                                    }
+                                </ul>
+                            } @else {
+                                <p>{{ 'AcceptApplicationHint' | localize }}</p>
+                            }
+                        </div>
+                        <div class="card-footer page-actions">
+                            <button
+                                type="button"
+                                class="btn btn-primary"
+                                [disabled]="review.missingRequirements.length > 0"
+                                (click)="accept()">
+                                {{ 'AcceptApplication' | localize }}
+                            </button>
+                            <button type="button" class="btn btn-default text-danger" (click)="reject()">
+                                {{ 'RejectApplication' | localize }}
+                            </button>
+                        </div>
+                    </section>
+                }
+
+                <section class="card">
+                    <h2 class="card-header">{{ 'History' | localize }}</h2>
+                    <ul class="setup-list">
+                        @for (step of review.history; track $index) {
+                            <li>
+                                <strong>{{ 'ReviewStatus_' + ApplicationStatus[step.toStatus] | localize }}</strong>
+                                <p class="text-muted">{{ step.creationTime | instant }}</p>
+                                @if (step.reason) {
+                                    <p>{{ step.reason }}</p>
+                                }
+                            </li>
+                        }
+                    </ul>
+                </section>
+            }
+        </div>
+    </section>
+</div>

@@ -1,4 +1,3 @@
-import { AbpMultiTenancyService } from 'abp-ng2-module';
 import { Injectable } from '@angular/core';
 import {
     ApplicationInfoDto,
@@ -6,6 +5,7 @@ import {
     SessionServiceProxy,
     TenantLoginInfoDto,
     UserLoginInfoDto,
+    UserType,
 } from '@shared/service-proxies/service-proxies';
 
 @Injectable()
@@ -14,10 +14,7 @@ export class AppSessionService {
     private _tenant: TenantLoginInfoDto;
     private _application: ApplicationInfoDto;
 
-    constructor(
-        private _sessionService: SessionServiceProxy,
-        private _abpMultiTenancyService: AbpMultiTenancyService
-    ) {}
+    constructor(private _sessionService: SessionServiceProxy) {}
 
     get application(): ApplicationInfoDto {
         return this._application;
@@ -39,13 +36,15 @@ export class AppSessionService {
         return this.tenant ? this.tenant.id : null;
     }
 
-    getShownLoginName(): string {
-        const userName = this._user.userName;
-        if (!this._abpMultiTenancyService.isEnabled) {
-            return userName;
-        }
+    /** A doctor before the clinic is opened. They have no permissions, but set up their clinic. */
+    get isApplicant(): boolean {
+        return this._user?.userType === UserType.Applicant;
+    }
 
-        return (this._tenant ? this._tenant.tenancyName : '.') + '\\' + userName;
+    /** The person's name. A surname that was not asked for is only a sign, such as a dash. */
+    getShownName(): string {
+        const { name, surname } = this._user;
+        return [name, surname].filter((part) => /\p{L}/u.test(part ?? '')).join(' ');
     }
 
     init(): Promise<boolean> {

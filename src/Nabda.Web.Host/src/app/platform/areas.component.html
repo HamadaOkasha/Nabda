@@ -1,0 +1,88 @@
+<div [@routerTransition]>
+    <section class="content-header">
+        <div class="container-fluid page-title setup-form">
+            <h1>{{ 'Areas' | localize }}</h1>
+            <button type="button" class="btn btn-primary" (click)="edit()">
+                <i class="fas fa-plus" aria-hidden="true"></i>
+                {{ 'NewArea' | localize }}
+            </button>
+        </div>
+    </section>
+    <section class="content px-2 pb-3">
+        <div class="container-fluid setup-form">
+            <nav class="page-actions area-path" [attr.aria-label]="'Areas' | localize">
+                <button type="button" class="btn btn-link" [disabled]="!path().length" (click)="show([])">
+                    {{ 'AllCountries' | localize }}
+                </button>
+                @for (unit of path(); track unit.id) {
+                    <span aria-hidden="true">/</span>
+                    <button
+                        type="button"
+                        class="btn btn-link"
+                        [disabled]="$last"
+                        (click)="show(path().slice(0, $index + 1))">
+                        {{ nameOf(unit) }}
+                    </button>
+                }
+            </nav>
+            <div class="card table-wrapper">
+                <div class="card-header">
+                    <app-table-filter
+                        [keyword]="keyword()"
+                        [status]="status()"
+                        [hasFilters]="!!keyword() || !!status()"
+                        [total]="data()?.totalCount ?? null"
+                        (filterChange)="setFilter($event)"
+                        (cleared)="clearFilters()"></app-table-filter>
+                </div>
+                <app-page-state [loaded]="!!data()" [failed]="failed()" (retry)="reload()"></app-page-state>
+                @if (data()) {
+                    <ul class="setup-list" [attr.inert]="busy() ? '' : null">
+                        @for (item of data().items; track item.id) {
+                            <li class="row-line">
+                                <div>
+                                    <strong>{{ nameOf(item) }}</strong>
+                                    <p class="badge-line">
+                                        {{ 'GeoLevel_' + GeoLevel[item.level] | localize }}
+                                        <bdi class="text-muted">{{ isArabic ? item.nameEn : item.nameAr }}</bdi>
+                                        @if (!item.isActive) {
+                                            <span class="badge badge-warning">{{ 'Inactive' | localize }}</span>
+                                        }
+                                    </p>
+                                </div>
+                                <div class="page-actions">
+                                    @if (canOpen(item)) {
+                                        <button type="button" class="btn btn-default" (click)="show([...path(), item])">
+                                            {{ 'ShowWhatIsInside' | localize }}
+                                        </button>
+                                    }
+                                    <button type="button" class="btn btn-default" (click)="edit(item)">
+                                        {{ 'Edit' | localize }}
+                                    </button>
+                                    <button
+                                        type="button"
+                                        class="btn btn-default"
+                                        (click)="setActive(item, !item.isActive)">
+                                        {{ (item.isActive ? 'Deactivate' : 'Activate') | localize }}
+                                    </button>
+                                    <button type="button" class="btn btn-default text-danger" (click)="remove(item)">
+                                        {{ 'Delete' | localize }}
+                                    </button>
+                                </div>
+                            </li>
+                        } @empty {
+                            <li>{{ 'NothingFound' | localize }}</li>
+                        }
+                    </ul>
+                    @if (data().totalCount > rows) {
+                        <p-paginator
+                            [rows]="rows"
+                            [first]="first()"
+                            [totalRecords]="data().totalCount"
+                            (onPageChange)="changePage($event.first)"></p-paginator>
+                    }
+                }
+            </div>
+        </div>
+    </section>
+</div>

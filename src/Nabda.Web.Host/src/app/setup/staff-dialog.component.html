@@ -1,0 +1,76 @@
+<form autocomplete="off" (validSubmit)="save()">
+    <abp-modal-header
+        [title]="(person ? 'EditStaff' : 'NewStaff') | localize"
+        (onCloseClick)="close()"></abp-modal-header>
+    <div class="modal-body" [attr.inert]="saving() ? '' : null">
+        <div class="form-group required">
+            <label for="name">{{ 'Name' | localize }}</label>
+            <input
+                type="text"
+                class="form-control"
+                id="name"
+                name="name"
+                required
+                maxChars="64"
+                [(ngModel)]="name"
+                #nameModel="ngModel"
+                #nameEl />
+            <abp-validation-summary [control]="nameModel" [controlEl]="nameEl"></abp-validation-summary>
+        </div>
+        @if (!person) {
+            <div class="form-row">
+                <div class="form-group required col-md-6">
+                    <label for="phoneNumber">{{ 'PhoneNumber' | localize }}</label>
+                    <input
+                        type="tel"
+                        class="form-control"
+                        id="phoneNumber"
+                        name="phoneNumber"
+                        dir="ltr"
+                        required
+                        maxChars="32"
+                        phoneFormat
+                        aria-describedby="phone-hint"
+                        [(ngModel)]="phoneNumber"
+                        #phoneModel="ngModel"
+                        #phoneEl />
+                    <small class="form-text text-muted" id="phone-hint">{{ 'StaffPhoneHint' | localize }}</small>
+                    <abp-validation-summary [control]="phoneModel" [controlEl]="phoneEl"></abp-validation-summary>
+                </div>
+                <div class="form-group required col-md-6">
+                    <label for="password">{{ 'Password' | localize }}</label>
+                    <input
+                        type="password"
+                        class="form-control"
+                        id="password"
+                        name="password"
+                        autocomplete="new-password"
+                        required
+                        minlength="8"
+                        maxChars="32"
+                        aria-describedby="password-hint"
+                        [(ngModel)]="password"
+                        #passwordModel="ngModel"
+                        #passwordEl />
+                    <small class="form-text text-muted" id="password-hint">{{ 'PasswordLengthHint' | localize }}</small>
+                    <abp-validation-summary [control]="passwordModel" [controlEl]="passwordEl"></abp-validation-summary>
+                </div>
+            </div>
+        }
+        <fieldset>
+            <legend class="field-title">{{ 'Permissions' | localize }}</legend>
+            @for (permission of grantable; track permission) {
+                <div class="custom-control custom-checkbox">
+                    <input
+                        type="checkbox"
+                        class="custom-control-input"
+                        [id]="permission"
+                        [checked]="permissions().has(permission)"
+                        (change)="toggle(permission)" />
+                    <label class="custom-control-label" [for]="permission">{{ permission | localize }}</label>
+                </div>
+            }
+        </fieldset>
+    </div>
+    <abp-modal-footer [saving]="saving()" (onCancelClick)="close()"></abp-modal-footer>
+</form>

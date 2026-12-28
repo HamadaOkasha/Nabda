@@ -1,0 +1,148 @@
+<div [@routerTransition]>
+    <section class="content-header">
+        <div class="container-fluid page-title">
+            <h1>{{ 'WorkingHours' | localize }}</h1>
+            <div class="page-actions">
+                @if (data()?.branches.length > 1) {
+                    <select
+                        class="custom-select"
+                        [attr.aria-label]="'Branch' | localize"
+                        (change)="branchId.set(+$any($event.target).value || undefined)">
+                        <option value="" [selected]="!branchId()">{{ 'AllBranches' | localize }}</option>
+                        @for (branch of data().branches; track branch.id) {
+                            <option [value]="branch.id" [selected]="branchId() === branch.id">{{ branch.name }}</option>
+                        }
+                    </select>
+                }
+                <button
+                    type="button"
+                    class="btn btn-primary"
+                    [disabled]="!data()?.branches.length"
+                    (click)="editSession()">
+                    <i class="fas fa-plus" aria-hidden="true"></i>
+                    {{ 'NewSession' | localize }}
+                </button>
+            </div>
+        </div>
+    </section>
+    <section class="content px-2 pb-3">
+        <div class="container-fluid" [attr.inert]="busy() ? '' : null">
+            <app-page-state [loaded]="!!data()" [failed]="failed()" (retry)="reload()"></app-page-state>
+            @if (data()) {
+                @if (!data().branches.length) {
+                    <p class="alert alert-warning">{{ 'AddBranchFirst' | localize }}</p>
+                } @else if (!days().length) {
+                    <p class="card card-body">{{ 'NoSessions' | localize }}</p>
+                }
+                <div class="setup-cards">
+                    @for (day of days(); track day.name) {
+                        <section class="card">
+                            <h2 class="card-header">{{ day.name }}</h2>
+                            <ul class="setup-list">
+                                @for (session of day.sessions; track session.id) {
+                                    <li>
+                                        <strong>
+                                            {{
+                                                'TimeRange'
+                                                    | localize: (session.startTime | clock) : (session.endTime | clock)
+                                            }}
+                                        </strong>
+                                        <p>{{ branchName(session.branchId) }}</p>
+                                        <p>
+                                            @if (session.mode !== ScheduleMode.DailyCapacity) {
+                                                {{ 'MinutesEachPatient' | localize: session.slotMinutes }}
+                                            }
+                                            @if (session.capacity) {
+                                                {{ 'PatientsAtMost' | localize: session.capacity }}
+                                            }
+                                        </p>
+                                        @if (session.validTo && session.validTo === session.validFrom) {
+                                            <p>{{ 'OnlyOnDay' | localize: (session.validFrom | day) }}</p>
+                                        } @else {
+                                            @if (session.validFrom > today) {
+                                                <p>{{ 'StartsOnDay' | localize: (session.validFrom | day) }}</p>
+                                            }
+                                            @if (session.validTo) {
+                                                <p>{{ 'EndsOnDay' | localize: (session.validTo | day) }}</p>
+                                            }
+                                        }
+                                        @if (!session.onlineBookingEnabled) {
+                                            <span class="badge badge-secondary">
+                                                {{ 'NotBookedOnline' | localize }}
+                                            </span>
+                                        }
+                                        <div class="page-actions">
+                                            <button
+                                                type="button"
+                                                class="btn btn-default"
+                                                (click)="editSession(session)">
+                                                {{ 'Edit' | localize }}
+                                            </button>
+                                            <button
+                                                type="button"
+                                                class="btn btn-default text-danger"
+                                                (click)="removeSession(session)">
+                                                {{ 'Delete' | localize }}
+                                            </button>
+                                        </div>
+                                    </li>
+                                }
+                            </ul>
+                        </section>
+                    }
+                </div>
+                <section class="card">
+                    <div class="card-header page-title">
+                        <h2>{{ 'LeavesAndClosures' | localize }}</h2>
+                        <button
+                            type="button"
+                            class="btn btn-default"
+                            [disabled]="!data().branches.length"
+                            (click)="addException()">
+                            <i class="fas fa-plus" aria-hidden="true"></i>
+                            {{ 'NewException' | localize }}
+                        </button>
+                    </div>
+                    @if (!data().exceptions.length) {
+                        <p class="card-body mb-0">{{ 'NoExceptions' | localize }}</p>
+                    }
+                    <ul class="setup-list">
+                        @for (exception of data().exceptions; track exception.id) {
+                            <li>
+                                <strong>
+                                    {{ 'ExceptionType_' + ScheduleExceptionType[exception.type] | localize }}:
+                                    @if (exception.fromDate === exception.toDate) {
+                                        {{ exception.fromDate | day }}
+                                    } @else {
+                                        {{
+                                            'TimeRange'
+                                                | localize: (exception.fromDate | day) : (exception.toDate | day)
+                                        }}
+                                    }
+                                </strong>
+                                @if (exception.startTime) {
+                                    <p>
+                                        {{
+                                            'TimeRange'
+                                                | localize: (exception.startTime | clock) : (exception.endTime | clock)
+                                        }}
+                                    </p>
+                                }
+                                <p>{{ branchName(exception.branchId) }}</p>
+                                @if (exception.reason) {
+                                    <p>{{ exception.reason }}</p>
+                                }
+                                <button
+                                    type="button"
+                                    class="btn btn-default text-danger"
+                                    (click)="removeException(exception)">
+                                    {{ 'Delete' | localize }}
+                                </button>
+                            </li>
+                        }
+                    </ul>
+                </section>
+            }
+        </div>
+    </section>
+</div>

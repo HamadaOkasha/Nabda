@@ -7,6 +7,7 @@ using Abp.Extensions;
 using Nabda.Authentication;
 using Nabda.Configuration;
 using Nabda.Identity;
+using Nabda.Validation;
 using Castle.Facilities.Logging;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
@@ -44,6 +45,7 @@ namespace Nabda.Web.Host.Startup
             services.AddControllersWithViews(options =>
             {
                 options.Filters.Add(new AbpAutoValidateAntiforgeryTokenAttribute());
+                options.ModelMetadataDetailsProviders.Add(new LocalizedValidationMetadataProvider());
             });
 
             IdentityRegistrar.Register(services);
@@ -170,6 +172,7 @@ namespace Nabda.Web.Host.Startup
                     }
                 });
                 options.DocInclusionPredicate((docName, description) => true);
+                ClientFriendlySchemas.Configure(options);
 
                 // Define the BearerAuth scheme that's in use
                 options.AddSecurityDefinition("bearerAuth", new OpenApiSecurityScheme()

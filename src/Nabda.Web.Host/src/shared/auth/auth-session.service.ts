@@ -77,12 +77,12 @@ export class AuthSessionService {
 
     /**
      * One tab at a time, for everything that sets the cookie, so that the last answer is the last action.
-     * Browsers without locks still have the retry on 409.
+     * Without locks two tabs may refresh together: the server gives each of them a new cookie.
      */
     exclusively<T>(work: () => Promise<T>): Promise<T> {
         return navigator.locks ? (navigator.locks.request('nabda-session', work) as Promise<T>) : work();
     }
-    private async requestRefresh(mayRetry = true): Promise<boolean> {
+    private async requestRefresh(): Promise<boolean> {
         try {
             const response = await this.post<{ result: LoginResultModel }>('Refresh');
 
@@ -99,12 +99,6 @@ export class AuthSessionService {
 
             if (status === 401) {
                 return false;
-            }
-
-            // Another request has just replaced the cookie: send again, with the new one
-            if (status === 409 && mayRetry) {
-                await new Promise((resolve) => setTimeout(resolve, 500));
-                return this.requestRefresh(false);
             }
 
             throw error;

@@ -60,6 +60,8 @@ public class ClinicDto
     /// <summary>Send it back to renew.</summary>
     public byte[] SubscriptionRowVersion { get; set; }
 
+    public int? PlanId { get; set; }
+
     public string PlanNameAr { get; set; }
 
     public string PlanNameEn { get; set; }

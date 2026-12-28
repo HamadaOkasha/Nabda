@@ -1,0 +1,45 @@
+<div [@routerTransition]>
+    <section class="content-header">
+        <div class="container-fluid page-title">
+            <h1>{{ 'Plans' | localize }}</h1>
+            <button type="button" class="btn btn-primary" (click)="edit()">
+                <i class="fas fa-plus" aria-hidden="true"></i>
+                {{ 'NewPlan' | localize }}
+            </button>
+        </div>
+    </section>
+    <section class="content px-2 pb-3">
+        <div class="container-fluid">
+            <app-page-state [loaded]="!!data()" [failed]="failed()" (retry)="reload()"></app-page-state>
+            @if (data() && !data().length) {
+                <p class="card card-body">{{ 'NoPlans' | localize }}</p>
+            }
+            <div class="setup-cards">
+                @for (plan of data(); track plan.id) {
+                    <article class="card">
+                        <div class="card-body">
+                            <h2>{{ isArabic ? plan.nameAr : plan.nameEn }}</h2>
+                            <p>
+                                {{ 'PriceInPounds' | localize: plan.monthlyPrice }}
+                                {{ 'PerMonth' | localize }}
+                            </p>
+                            <p>{{ 'MaxBranches' | localize }}: {{ plan.maxBranches }}</p>
+                            <p>{{ 'MaxReceptionists' | localize }}: {{ plan.maxReceptionists }}</p>
+                            <p>{{ 'MaxMonthlyMessages' | localize }}: {{ plan.maxMonthlyMessages }}</p>
+                            @if (!plan.isActive) {
+                                <p class="badges">
+                                    <span class="badge badge-warning">{{ 'NotOnSale' | localize }}</span>
+                                </p>
+                            }
+                        </div>
+                        <div class="card-footer page-actions">
+                            <button type="button" class="btn btn-default" (click)="edit(plan)">
+                                {{ 'Edit' | localize }}
+                            </button>
+                        </div>
+                    </article>
+                }
+            </div>
+        </div>
+    </section>
+</div>

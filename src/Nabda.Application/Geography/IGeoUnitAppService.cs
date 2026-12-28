@@ -20,4 +20,6 @@ public interface IGeoUnitAppService : IApplicationService
     Task DeleteAsync(EntityDto input);
 
     Task<ListResultDto<PublicGeoUnitDto>> GetActiveChildrenAsync(GetActiveChildrenInput input);
+
+    Task<ListResultDto<PublicGeoUnitDto>> GetActivePathAsync(EntityDto input);
 }

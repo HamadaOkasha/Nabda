@@ -1,0 +1,41 @@
+<form autocomplete="off" (validSubmit)="save()">
+    <abp-modal-header [title]="heading" (onCloseClick)="close()"></abp-modal-header>
+    <div class="modal-body" [attr.inert]="saving() ? '' : null">
+        <p>{{ hint }}</p>
+        @if (documents.length) {
+            <fieldset class="form-group">
+                <legend class="field-title">{{ 'DocumentsToUploadAgain' | localize }}</legend>
+                @for (document of documents; track document.id) {
+                    <div class="custom-control custom-checkbox">
+                        <input
+                            type="checkbox"
+                            class="custom-control-input"
+                            [id]="'document-' + document.id"
+                            (change)="toggle(document.id)" />
+                        <label class="custom-control-label" [for]="'document-' + document.id">
+                            {{ 'DocumentType_' + DocumentType[document.type] | localize }}
+                        </label>
+                    </div>
+                }
+            </fieldset>
+        }
+        <div class="form-group required">
+            <label for="reason">{{ 'Reason' | localize }}</label>
+            <textarea
+                class="form-control"
+                id="reason"
+                name="reason"
+                rows="3"
+                required
+                maxChars="500"
+                [(ngModel)]="reason"
+                #reasonModel="ngModel"
+                #reasonEl></textarea>
+            <abp-validation-summary [control]="reasonModel" [controlEl]="reasonEl"></abp-validation-summary>
+        </div>
+    </div>
+    <abp-modal-footer
+        [saving]="saving()"
+        [saveLabel]="'Confirm' | localize"
+        (onCancelClick)="close()"></abp-modal-footer>
+</form>

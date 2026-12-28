@@ -21,7 +21,10 @@ namespace Nabda.Authorization.Login;
 /// </summary>
 public class RefreshTokenManager : DomainService
 {
-    /// <summary>A replaced token used again this soon is taken for a repeated request, not a stolen token.</summary>
+    /// <summary>
+    /// A replaced token used again this soon is taken for a repeated request, not a stolen token: two tabs, or a page
+    /// that was closed or lost its connection before the answer with the new token came.
+    /// </summary>
     public static readonly TimeSpan RetryWindow = TimeSpan.FromSeconds(10);
 
     private readonly IRepository<RefreshToken, long> _tokenRepository;
@@ -77,18 +80,16 @@ public class RefreshTokenManager : DomainService
         var current = await (await _tokenRepository.GetAllAsync()).SingleAsync(t => t.TokenHash == hash);
         var now = Clock.Now;
 
-        if (current.RevokedAt != null)
+        var isRepeated = current.RevokedAt != null;
+        // Without a living token the session has ended, such as by signing out
+        if (isRepeated &&
+            (current.RevokeReason != RefreshTokenRevokeReason.Rotated || !await IsAliveAsync(current.FamilyId)))
         {
-            if (current.RevokeReason != RefreshTokenRevokeReason.Rotated)
-            {
-                return RefreshResult.Invalid();
-            }
+            return RefreshResult.Invalid();
+        }
 
-            if (now - current.RevokedAt.Value <= RetryWindow)
-            {
-                return RefreshResult.Retry();
-            }
-
+        if (isRepeated && now - current.RevokedAt.Value > RetryWindow)
+        {
             Logger.Warn($"A used refresh token was presented again. Revoking the session of user {current.UserId}.");
             await RevokeAsync(t => t.FamilyId == current.FamilyId, RefreshTokenRevokeReason.Reuse);
             return RefreshResult.Invalid();
@@ -118,10 +119,18 @@ public class RefreshTokenManager : DomainService
             DeviceName = current.DeviceName
         });
 
-        current.RevokedAt = now;
-        current.RevokeReason = RefreshTokenRevokeReason.Rotated;
-        current.ReplacedById = next.Id;
-        await CurrentUnitOfWork.SaveChangesAsync();
+        // A repeated request gets a token of its own, and does not make the window longer
+        if (isRepeated)
+        {
+            Logger.Info($"A refresh token of user {current.UserId} was used again within the time for retries.");
+        }
+        else
+        {
+            current.RevokedAt = now;
+            current.RevokeReason = RefreshTokenRevokeReason.Rotated;
+            current.ReplacedById = next.Id;
+            await CurrentUnitOfWork.SaveChangesAsync();
+        }
 
         return RefreshResult.Success(issued);
     }
@@ -161,6 +170,12 @@ public class RefreshTokenManager : DomainService
             .Where(t => t.TokenHash == hash && t.Client == client)
             .Select(t => (Guid?)t.FamilyId)
             .FirstOrDefaultAsync();
+    }
+
+    private async Task<bool> IsAliveAsync(Guid familyId)
+    {
+        return await (await _tokenRepository.GetAllAsync())
+            .AnyAsync(t => t.FamilyId == familyId && t.RevokedAt == null);
     }
 
     private Task LockFamilyAsync(Guid familyId)

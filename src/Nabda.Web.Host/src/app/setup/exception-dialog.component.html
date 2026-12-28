@@ -1,0 +1,127 @@
+<form autocomplete="off" (validSubmit)="save()">
+    <abp-modal-header [title]="'NewException' | localize" (onCloseClick)="close()"></abp-modal-header>
+    <div class="modal-body" [attr.inert]="saving() ? '' : null">
+        <div class="form-row">
+            <div class="form-group required col-md-6">
+                <label for="type">{{ 'ExceptionType' | localize }}</label>
+                <select
+                    class="custom-select"
+                    id="type"
+                    name="type"
+                    required
+                    [(ngModel)]="type"
+                    #typeModel="ngModel"
+                    #typeEl>
+                    @for (option of types; track option) {
+                        <option [ngValue]="option">
+                            {{ 'ExceptionType_' + ScheduleExceptionType[option] | localize }}
+                        </option>
+                    }
+                </select>
+                <abp-validation-summary [control]="typeModel" [controlEl]="typeEl"></abp-validation-summary>
+            </div>
+            <div class="form-group col-md-6">
+                <label for="branch">{{ 'Branch' | localize }}</label>
+                <select
+                    class="custom-select"
+                    id="branch"
+                    name="branchId"
+                    [(ngModel)]="branchId"
+                    #branchModel="ngModel"
+                    #branchEl>
+                    <option [ngValue]="undefined">{{ 'AllBranches' | localize }}</option>
+                    @for (branch of branches; track branch.id) {
+                        <option [ngValue]="branch.id">{{ branch.name }}</option>
+                    }
+                </select>
+                <abp-validation-summary [control]="branchModel" [controlEl]="branchEl"></abp-validation-summary>
+            </div>
+            <div class="form-group required col-sm-6">
+                <label for="fromDate">{{ 'FirstDay' | localize }}</label>
+                <input
+                    type="date"
+                    class="form-control"
+                    id="fromDate"
+                    name="fromDate"
+                    required
+                    [min]="today"
+                    [ngModel]="fromDate"
+                    (ngModelChange)="setFrom($event)"
+                    #fromModel="ngModel"
+                    #fromEl />
+                <abp-validation-summary [control]="fromModel" [controlEl]="fromEl"></abp-validation-summary>
+            </div>
+            <div class="form-group required col-sm-6">
+                <label for="toDate">{{ 'LastDay' | localize }}</label>
+                <input
+                    type="date"
+                    class="form-control"
+                    id="toDate"
+                    name="toDate"
+                    required
+                    [min]="fromDate"
+                    [(ngModel)]="toDate"
+                    #toModel="ngModel"
+                    #toEl />
+                <abp-validation-summary [control]="toModel" [controlEl]="toEl"></abp-validation-summary>
+            </div>
+        </div>
+        <div class="form-group">
+            <div class="custom-control custom-checkbox">
+                <input
+                    type="checkbox"
+                    class="custom-control-input"
+                    id="isWholeDay"
+                    name="isWholeDay"
+                    [(ngModel)]="isWholeDay" />
+                <label class="custom-control-label" for="isWholeDay">{{ 'WholeDay' | localize }}</label>
+            </div>
+        </div>
+        @if (!isWholeDay) {
+            <div class="form-row">
+                <div class="form-group required col-6">
+                    <label for="startTime">{{ 'StartsAt' | localize }}</label>
+                    <input
+                        type="time"
+                        class="form-control"
+                        id="startTime"
+                        name="startTime"
+                        required
+                        [(ngModel)]="startTime"
+                        #startModel="ngModel"
+                        #startEl />
+                    <abp-validation-summary [control]="startModel" [controlEl]="startEl"></abp-validation-summary>
+                </div>
+                <div class="form-group required col-6">
+                    <label for="endTime">{{ 'EndsAt' | localize }}</label>
+                    <input
+                        type="time"
+                        class="form-control"
+                        id="endTime"
+                        name="endTime"
+                        required
+                        [(ngModel)]="endTime"
+                        #endModel="ngModel"
+                        #endEl />
+                    <abp-validation-summary [control]="endModel" [controlEl]="endEl"></abp-validation-summary>
+                </div>
+            </div>
+        }
+        <div class="form-group">
+            <label for="reason">{{ 'Reason' | localize }}</label>
+            <input
+                type="text"
+                class="form-control"
+                id="reason"
+                name="reason"
+                maxChars="500"
+                aria-describedby="reason-hint"
+                [(ngModel)]="reason"
+                #reasonModel="ngModel"
+                #reasonEl />
+            <small class="form-text text-muted" id="reason-hint">{{ 'ExceptionReasonHint' | localize }}</small>
+            <abp-validation-summary [control]="reasonModel" [controlEl]="reasonEl"></abp-validation-summary>
+        </div>
+    </div>
+    <abp-modal-footer [saving]="saving()" (onCancelClick)="close()"></abp-modal-footer>
+</form>

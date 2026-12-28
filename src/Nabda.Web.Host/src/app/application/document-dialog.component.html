@@ -1,0 +1,55 @@
+<form autocomplete="off" (validSubmit)="save()">
+    <abp-modal-header [title]="title | localize" (onCloseClick)="close()"></abp-modal-header>
+    <div class="modal-body" [attr.inert]="saving() ? '' : null">
+        <div class="form-group required">
+            <label for="file">{{ 'DocumentFile' | localize }}</label>
+            <input
+                type="file"
+                class="form-control file-input"
+                id="file"
+                accept="image/jpeg,image/png,application/pdf"
+                aria-describedby="file-hint"
+                #fileInput
+                (change)="choose(fileInput)" />
+            <small class="form-text text-muted" id="file-hint">{{ 'DocumentFileHint' | localize }}</small>
+            @if (fileMissing()) {
+                <span class="invalid-feedback d-block" role="alert">{{ 'ThisFieldIsRequired' | localize }}</span>
+            }
+        </div>
+        <div class="form-row">
+            <div class="form-group col-md-6" [class.required]="needsNumber">
+                <label for="number">{{ 'DocumentNumber' | localize }}</label>
+                <input
+                    type="text"
+                    class="form-control"
+                    id="number"
+                    name="number"
+                    dir="ltr"
+                    maxChars="32"
+                    [required]="needsNumber"
+                    [(ngModel)]="number"
+                    #numberModel="ngModel"
+                    #numberEl />
+                <abp-validation-summary [control]="numberModel" [controlEl]="numberEl"></abp-validation-summary>
+            </div>
+            <div class="form-group col-md-6" [class.required]="needsNumber">
+                <label for="expiryDate">{{ 'DocumentExpiry' | localize }}</label>
+                <input
+                    type="date"
+                    class="form-control"
+                    id="expiryDate"
+                    name="expiryDate"
+                    [min]="today"
+                    [required]="needsNumber"
+                    [(ngModel)]="expiryDate"
+                    #expiryModel="ngModel"
+                    #expiryEl />
+                <abp-validation-summary [control]="expiryModel" [controlEl]="expiryEl"></abp-validation-summary>
+            </div>
+        </div>
+    </div>
+    <abp-modal-footer
+        [saving]="saving()"
+        [saveLabel]="'Upload' | localize"
+        (onCancelClick)="close()"></abp-modal-footer>
+</form>

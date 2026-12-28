@@ -1,8 +1,10 @@
 ﻿<?xml version="1.0" encoding="utf-8" ?>
 <localizationDictionary culture="en">
   <texts>
-    <text name="TenancyName" value="Tenancy name" />
+    <text name="TenancyName" value="Doctor's short name" />
+    <text name="TenancyNameHint" value="2 to 64 English letters, digits, - or _, starting with a letter" />
     <text name="Password" value="Password" />
+    <text name="PasswordLengthHint" value="8 to 32 characters" />
     <text name="ResetPassword" value="Reset Password" />
     <text name="UpdatePassword" value="Update Password" />
     <text name="RememberMe" value="Remember me" />
@@ -11,10 +13,12 @@
     <text name="Name" value="Name" />
     <text name="Surname" value="Surname" />
     <text name="EmailAddress" value="Email address" />
-    <text name="Tenants" value="Tenants" />
+    <text name="Tenants" value="Doctors" />
     <text name="SavedSuccessfully" value="Saved successfully" />
-    <text name="CreateNewTenant" value="Create new tenant" />
+    <text name="CreateNewTenant" value="Add new doctor" />
     <text name="AdminEmailAddress" value="Admin email address" />
+    <text name="AdminPhoneNumber" value="Admin mobile number" />
+    <text name="AdminPhoneNumberHint" value="Egyptian mobile number, for example 01012345678" />
     <text name="AdminPassword" value="Admin password" />
     <text name="Save" value="Save" />
     <text name="Cancel" value="Cancel" />
@@ -33,9 +37,10 @@
     <text name="RoleName">Role Name</text>
     <text name="Actions">Actions</text>
     <text name="EditRole">Edit role</text>
-    <text name="EditTenant">Edit tenant</text>
+    <text name="EditTenant">Edit doctor</text>
     <text name="EditUser">Edit user</text>
     <text name="ThisFieldIsRequired">This field is required</text>
+    <text name="CheckEnteredData" value="Please check the data you entered" />
     <text name="Permissions">Permissions</text>
     <text name="RoleDescription">Role description</text>
     <text name="Create">Create</text>
@@ -52,7 +57,7 @@
     <text name="TooManyRequestsRetryAfter" value="Too many requests. Please try again in {0} seconds." />
     <text name="UserDeleteWarningMessage">User {0} will be deleted.</text>
     <text name="RoleDeleteWarningMessage">Role {0} will be deleted and unassigned from all assigned users.</text>
-    <text name="TenantDeleteWarningMessage">Tenant {0} will be deleted.</text>
+    <text name="TenantDeleteWarningMessage">Doctor {0} will be deleted.</text>
     <text name="SearchWithThreeDot">Search...</text>
     <text name="PleaseEnterAtLeastNCharacter">Please enter at least {0} characters</text>
     <text name="PleaseEnterNoMoreThanNCharacter">Please enter no more than {0} characters</text>
@@ -62,7 +67,7 @@
     <text name="All">All</text>
     <text name="TotalRecordsCount">Total: {0}</text>
     <text name="Search">Search</text>
-    <text name="Clear">Clear</text>
+    <text name="Refresh">Refresh</text>
     <text name="ResetPasswordStepOneInfo">1. Enter your administrator password</text>
     <text name="ResetPasswordStepTwoInfo">2. Copy this random password so you can send it to the user</text>
     <text name="UsersActivation">Users activation</text>
@@ -71,11 +76,29 @@
     <text name="Dashboard" value="Dashboard" />
     <text name="Details" value="Details" />
     <text name="NoData" value="No data" />
+    <text name="Status" value="Status" />
+    <text name="Active" value="Active" />
+    <text name="Inactive" value="Inactive" />
+    <text name="AllRoles" value="All roles" />
+    <text name="ClearSearch" value="Clear search" />
+    <text name="ClearAll" value="Clear all" />
+    <text name="ResultCount" value="Results: {0}" />
+    <text name="NoMatches" value="No matches for these filters" />
+    <text name="Retry" value="Try again" />
     <text name="PasswordChangedSuccessfully" value="Password changed successfully" />
     <text name="PasswordReset" value="Password reset" />
     <text name="LogInToResetPassword" value="Please log in before attempting to reset password." />
     <text name="IncorrectAdminPassword" value="Your admin password did not match the one on record. Please try again." />
     <text name="OnlyAdminsCanResetPasswords" value="Only administrators may reset passwords." />
+    <text name="Favorites" value="Favorites" />
+    <text name="ValidationMaxLength" value="Please enter no more than {1} characters" />
+    <text name="ValidationMinLength" value="Please enter at least {1} characters" />
+    <text name="ValidationLength" value="Please enter between {2} and {1} characters" />
+    <text name="ValidationRange" value="Please enter a number from {1} to {2}" />
+    <text name="InvalidTenancyName" value="Use at least 2 English letters, digits, - or _, starting with a letter" />
+    <text name="InvalidSorting" value="The list cannot be sorted this way" />
+    <text name="Loading" value="Loading..." />
+    <text name="LoadFailed" value="Could not load. Check your connection and try again." />
     <text name="OtpMessage" value="Your Nabda code is {0}. Do not share it." />
     <text name="FileIsEmpty" value="The file is empty." />
     <text name="FileIsTooLarge{0}" value="The file is larger than {0} MB." />
@@ -128,7 +151,6 @@
     <text name="ServerNotAnswering" value="The server did not answer. Please try again." />
     <text name="LogoutFailed" value="Could not log out. Please try again." />
     <text name="Back" value="Back" />
-    <text name="AdminPhoneNumber" value="Admin mobile number" />
     <text name="ForgotPassword" value="Forgot password?" />
     <text name="SendCode" value="Send code" />
     <text name="PhoneNumber" value="Mobile number" />
@@ -383,5 +405,427 @@
     <text name="PublicMoveQuestion" value="You can move the appointment once. Choose the new time." />
     <text name="PublicCallToChange" value="The appointment can no longer be changed here. To change it, call the clinic." />
     <text name="PublicBackToBooking" value="Back to the booking" />
+    <text name="TodayQueue" value="Today&#x27;s queue" />
+    <text name="Appointments" value="Appointments" />
+    <text name="Patients" value="Patients" />
+    <text name="MonthlyReport" value="Monthly report" />
+    <text name="NewAppointment" value="New appointment" />
+    <text name="NewWalkIn" value="Patient without an appointment" />
+    <text name="WalkInHint" value="The patient is here now. They join today&#x27;s queue in" />
+    <text name="AddToQueue" value="Add to the queue" />
+    <text name="Book" value="Book" />
+    <text name="Branch" value="Branch" />
+    <text name="AllBranches" value="All branches" />
+    <text name="AllStatuses" value="All statuses" />
+    <text name="Service" value="Service" />
+    <text name="Choose" value="Choose" />
+    <text name="Patient" value="Patient" />
+    <text name="PatientName" value="Patient&#x27;s full name" />
+    <text name="PatientNumber" value="Patient number" />
+    <text name="MessageLanguage" value="Language of the messages to the patient" />
+    <text name="PatientAgreed" value="The patient agreed to the storage and use of their details" />
+    <text name="ReadConsent" value="Read what the patient agrees to" />
+    <text name="PriceInPounds" value="EGP {0}" />
+    <text name="Price" value="Price" />
+    <text name="Day" value="Day" />
+    <text name="Time" value="Time" />
+    <text name="FromDay" value="From" />
+    <text name="ToDay" value="To" />
+    <text name="AppointmentTime" value="Appointment time" />
+    <text name="CurrentTime" value="Current time" />
+    <text name="NewTime" value="New time" />
+    <text name="ChooseTime" value="Choose a time." />
+    <text name="ChooseBranchAndService" value="Choose the branch and the service to see the free times." />
+    <text name="NoFreeTimes" value="There are no free times in these days." />
+    <text name="WithoutFixedTime" value="By order of arrival" />
+    <text name="EarlierDays" value="Earlier days" />
+    <text name="LaterDays" value="Later days" />
+    <text name="NotBookableReason_1" value="The doctor&#x27;s account is not active." />
+    <text name="NotBookableReason_2" value="The doctor&#x27;s account is not approved yet." />
+    <text name="NotBookableReason_3" value="The doctor has to accept the new agreement first." />
+    <text name="NotBookableReason_4" value="A document of the doctor is missing or has expired." />
+    <text name="NotBookableReason_5" value="The subscription is not active. Renew it to take bookings." />
+    <text name="NotBookableReason_6" value="The doctor&#x27;s page is hidden." />
+    <text name="NotBookableReason_7" value="Bookings are paused in the clinic settings." />
+    <text name="AppointmentBooked" value="The appointment was booked." />
+    <text name="PatientAdded" value="The patient was added to the queue." />
+    <text name="AppointmentConfirmed" value="The appointment was confirmed." />
+    <text name="AppointmentMoved" value="The appointment was moved." />
+    <text name="AppointmentCancelled" value="The appointment was cancelled." />
+    <text name="AppointmentDetails" value="Appointment details" />
+    <text name="AppointmentHistory" value="What happened" />
+    <text name="ConfirmAppointment" value="Confirm the appointment" />
+    <text name="MoveAppointment" value="Move the appointment" />
+    <text name="Move" value="Move" />
+    <text name="CancelAppointment" value="Cancel the appointment" />
+    <text name="CancelAppointmentHint" value="The time becomes free for others, and the patient gets a message. This cannot be undone." />
+    <text name="WhoCancels" value="Who cancels?" />
+    <text name="PatientAskedToCancel" value="The patient asked for it" />
+    <text name="ClinicCancels" value="The clinic" />
+    <text name="Reason" value="Reason" />
+    <text name="CancelReasonHint" value="For the clinic only. It is not sent to the patient." />
+    <text name="BookingNumber" value="Booking number" />
+    <text name="BookedBy" value="How it was booked" />
+    <text name="DeletedBranch" value="Deleted branch" />
+    <text name="MovedFromTo" value="From {0} to {1}" />
+    <text name="OnlyThisPatient" value="All appointments of one patient." />
+    <text name="AppointmentStatus_Pending" value="Waiting for confirmation" />
+    <text name="AppointmentStatus_Confirmed" value="Confirmed" />
+    <text name="AppointmentStatus_ReschedulingPending" value="Waiting for a new time" />
+    <text name="AppointmentStatus_Completed" value="Completed" />
+    <text name="AppointmentStatus_CancelledByDoctor" value="Cancelled by the clinic" />
+    <text name="AppointmentStatus_CancelledByPatient" value="Cancelled by the patient" />
+    <text name="AppointmentStatus_NoShow" value="Did not come" />
+    <text name="AppointmentSource_Online" value="Online" />
+    <text name="AppointmentSource_Reception" value="By the clinic" />
+    <text name="AppointmentSource_WalkIn" value="Without an appointment" />
+    <text name="AppointmentAction_Created" value="Booked" />
+    <text name="AppointmentAction_StatusChanged" value="Status changed" />
+    <text name="AppointmentAction_Rescheduled" value="Moved" />
+    <text name="AppointmentActor_Patient" value="by the patient" />
+    <text name="AppointmentActor_Staff" value="by the clinic" />
+    <text name="AppointmentActor_System" value="automatically" />
+    <text name="QueueStatus_Waiting" value="Waiting" />
+    <text name="QueueStatus_Called" value="Called" />
+    <text name="QueueStatus_InConsultation" value="With the doctor" />
+    <text name="QueueStatus_Completed" value="Completed" />
+    <text name="QueueStatus_Skipped" value="Did not answer" />
+    <text name="QueueStatus_Left" value="Left" />
+    <text name="QueueNow" value="Now" />
+    <text name="QueueWaiting" value="Waiting" />
+    <text name="QueueSkipped" value="Did not answer the call" />
+    <text name="QueueExpected" value="Not here yet" />
+    <text name="QueueDone" value="Finished today" />
+    <text name="QueueNumber" value="Queue number" />
+    <text name="CallNext" value="Call the next patient" />
+    <text name="StartVisit" value="Start the visit" />
+    <text name="FinishVisit" value="Finish the visit" />
+    <text name="DidNotAnswer" value="Did not answer" />
+    <text name="PatientLeft" value="Left" />
+    <text name="ReturnToWaiting" value="Back to waiting" />
+    <text name="Arrived" value="Arrived" />
+    <text name="ArrivedAt" value="arrived at {0}" />
+    <text name="Urgent" value="Urgent" />
+    <text name="NotUrgent" value="Not urgent" />
+    <text name="UrgentHint" value="Urgent patients are called first. The reason is kept with the visit." />
+    <text name="NobodyWaiting" value="Nobody is waiting." />
+    <text name="NoSessionsToday" value="There are no sessions today." />
+    <text name="QueueNotUpdated" value="The queue could not be updated. What you see may be old." />
+    <text name="ConsultationElsewhere" value="Patient number {0} of another session is still with the doctor, {1}." />
+    <text name="LeaveQuestion" value="Did {0} leave before the visit?" />
+    <text name="CloseSession" value="End the session" />
+    <text name="CloseSessionQuestion" value="End the session of {0}? Patients who did not come are recorded as missed, and requests without an answer are cancelled." />
+    <text name="SessionClosed" value="The session has ended. Did not come: {0}. Left: {1}. Without an answer: {2}." />
+    <text name="PreviousMonth" value="Previous month" />
+    <text name="NextMonth" value="Next month" />
+    <text name="ReportTotal" value="Appointments" />
+    <text name="ReportCompleted" value="Completed visits" />
+    <text name="ReportCompletedOnline" value="Completed visits booked online" />
+    <text name="ReportValue" value="Value of completed visits" />
+    <text name="ReportSources" value="How they were booked" />
+    <text name="ReportNotCompleted" value="Not completed" />
+    <text name="ReportOpen" value="Still open" />
+    <text name="ReportMessages" value="Messages" />
+    <text name="MessagesUsed" value="{0} of {1} messages were sent." />
+    <text name="MessagesNearLimit" value="{0} of this month&#x27;s {1} messages were sent. Talk to us about a larger plan if you need more." />
+    <text name="AppointmentsAffectedQuestion" value="This affects {0} coming appointments. They stay booked until you move or cancel them. Save anyway?" />
+    <text name="DeleteQuestion" value="Delete {0}?" />
+    <text name="DeleteSessionQuestion" value="Delete these working hours of {0}?" />
+    <text name="DeleteExceptionQuestion" value="Delete this and open the times again?" />
+    <text name="DeactivateStaffQuestion" value="Stop {0} from signing in?" />
+    <text name="ValidationMin" value="Enter {0} or more" />
+    <text name="ValidationMax" value="Enter {0} or less" />
+    <text name="ValidationWhole" value="Enter a whole number" />
+    <text name="ClinicSetup" value="Clinic setup" />
+    <text name="Branches" value="Branches" />
+    <text name="NewBranch" value="New branch" />
+    <text name="EditBranch" value="Edit the branch" />
+    <text name="NoBranches" value="No branches yet. Add the place where you see patients." />
+    <text name="BranchPublished" value="Shown to patients" />
+    <text name="BranchNotPublished" value="Not shown to patients" />
+    <text name="BranchPaused" value="Paused" />
+    <text name="BranchPausedByPlan" value="Paused because your plan allows fewer branches." />
+    <text name="ShowToPatients" value="Show to patients" />
+    <text name="HideFromPatients" value="Hide from patients" />
+    <text name="Pause" value="Pause" />
+    <text name="Resume" value="Resume" />
+    <text name="Activate" value="Activate" />
+    <text name="Deactivate" value="Deactivate" />
+    <text name="BranchName" value="Name of the branch" />
+    <text name="BranchPhone" value="Phone of the branch" />
+    <text name="BranchArea" value="Area" />
+    <text name="BranchAddress" value="Address" />
+    <text name="BranchAddressHint" value="Street, building, floor and a known place nearby." />
+    <text name="AreaLevel_1" value="Country" />
+    <text name="AreaLevel_2" value="Governorate" />
+    <text name="AreaLevel_3" value="Markaz" />
+    <text name="AreaLevel_5" value="City or village" />
+    <text name="AreaLevel_6" value="Area in it" />
+    <text name="MapLocation" value="Place on the map" />
+    <text name="UseMyLocation" value="Use where I am now" />
+    <text name="UseMyLocationHint" value="Press it while you are at the branch, so that patients can open the way to it." />
+    <text name="LocationFailed" value="Your place could not be found. Allow it in the browser, or write the numbers." />
+    <text name="Latitude" value="Latitude" />
+    <text name="Longitude" value="Longitude" />
+    <text name="Services" value="Services" />
+    <text name="NewService" value="New service" />
+    <text name="EditService" value="Edit the service" />
+    <text name="NoServices" value="No services yet. Add what patients can book, such as a consultation." />
+    <text name="ServiceInNoBranch" value="Not offered in any branch" />
+    <text name="MinutesCount" value="{0} minutes" />
+    <text name="NotBookedOnline" value="Not booked online" />
+    <text name="NeedsApproval" value="Needs your approval" />
+    <text name="NameInArabic" value="Name in Arabic" />
+    <text name="NameInEnglish" value="Name in English" />
+    <text name="ServiceType" value="Type" />
+    <text name="ServiceType_Consultation" value="Consultation" />
+    <text name="ServiceType_MedicalService" value="Medical service" />
+    <text name="PriceAtClinic" value="Price in pounds, paid at the clinic" />
+    <text name="DurationMinutes" value="Length of the visit in minutes" />
+    <text name="BufferMinutes" value="Free minutes after the visit" />
+    <text name="ServiceDescription" value="Description for patients" />
+    <text name="ServiceBranches" value="Offered in" />
+    <text name="AddBranchFirst" value="Add a branch first." />
+    <text name="PatientsBookOnline" value="Patients can book it online" />
+    <text name="BookingsNeedApproval" value="Each booking waits for the clinic&#x27;s approval" />
+    <text name="WorkingHours" value="Working hours" />
+    <text name="NewSession" value="New working hours" />
+    <text name="EditSession" value="Edit the working hours" />
+    <text name="NoSessions" value="No working hours yet. Patients can book after you add them." />
+    <text name="TimeRange" value="{0} to {1}" />
+    <text name="MinutesEachPatient" value="{0} minutes for each patient." />
+    <text name="PatientsAtMost" value="At most {0} patients." />
+    <text name="OnlyOnDay" value="Only on {0}" />
+    <text name="StartsOnDay" value="Starts on {0}" />
+    <text name="EndsOnDay" value="Ends on {0}" />
+    <text name="Days" value="Days" />
+    <text name="ChooseDay" value="Choose a day." />
+    <text name="StartsAt" value="Starts at" />
+    <text name="EndsAt" value="Ends at" />
+    <text name="EndsNextDay" value="It ends on the next day." />
+    <text name="BookingWay" value="How patients book" />
+    <text name="ScheduleMode_Duration" value="Each patient has a time" />
+    <text name="ScheduleMode_DailyCapacity" value="By order of arrival, up to a number of patients" />
+    <text name="ScheduleMode_Hybrid" value="Each patient has a time, up to a number of patients" />
+    <text name="SlotMinutes" value="Minutes for each patient" />
+    <text name="MaxPatients" value="Number of patients" />
+    <text name="ReservedPlaces" value="Places kept for the clinic" />
+    <text name="ReservedPlacesHint" value="The last places. Only the clinic can book them." />
+    <text name="Breaks" value="Breaks" />
+    <text name="AddBreak" value="Add a break" />
+    <text name="RemoveBreak" value="Remove the break" />
+    <text name="SessionServices" value="Services in these hours" />
+    <text name="SessionServicesHint" value="Leave all empty to offer all services." />
+    <text name="FirstDay" value="First day" />
+    <text name="LastDay" value="Last day" />
+    <text name="LastDayHint" value="Leave it empty if it has no end. The same as the first day makes it for one day only." />
+    <text name="LeavesAndClosures" value="Leaves and closures" />
+    <text name="NewException" value="New leave or closure" />
+    <text name="NoExceptions" value="No coming leaves or closures." />
+    <text name="ExceptionType" value="Type" />
+    <text name="ExceptionType_Leave" value="Leave" />
+    <text name="ExceptionType_Closure" value="Closure" />
+    <text name="WholeDay" value="The whole day" />
+    <text name="ExceptionReasonHint" value="For the clinic only. Patients do not see it." />
+    <text name="Staff" value="Receptionists" />
+    <text name="NewStaff" value="New receptionist" />
+    <text name="EditStaff" value="Edit the receptionist" />
+    <text name="NoStaff" value="No receptionists yet." />
+    <text name="StaffCount" value="Active: {0} of {1} in your plan." />
+    <text name="StaffLocked" value="Locked after wrong passwords" />
+    <text name="PermissionCount" value="Permissions: {0}" />
+    <text name="StaffPhoneHint" value="They sign in with this number. It cannot be changed later." />
+    <text name="StaffPasswordHint" value="Give {0} the new password yourself." />
+    <text name="BookingSettings" value="Booking settings" />
+    <text name="PauseBookings" value="Stop new bookings for now" />
+    <text name="PauseBookingsHint" value="Booked appointments stay as they are." />
+    <text name="AutoConfirm" value="Confirm online bookings without asking me" />
+    <text name="AutoConfirmHint" value="Services that need approval, and numbers with many missed visits, still wait for you." />
+    <text name="MinNoticeMinutes" value="Earliest booking, in minutes from now" />
+    <text name="MaxDaysAhead" value="Furthest booking, in days from now" />
+    <text name="CancellationDeadlineHours" value="Patients can cancel until this many hours before" />
+    <text name="LateAfterMinutes" value="A patient is late after this many minutes" />
+    <text name="MyPage" value="My page" />
+    <text name="PageNotPublic" value="Patients cannot see your page yet. It opens after your request is accepted." />
+    <text name="PageLink" value="Link of the page" />
+    <text name="CopyLink" value="Copy the link" />
+    <text name="LinkCopied" value="The link was copied." />
+    <text name="LinkNotCopied" value="The link could not be copied. Select it and copy it." />
+    <text name="LinkName" value="Name in the link" />
+    <text name="LinkNameHint" value="Small English letters, digits and single hyphens, such as ahmed-ali." />
+    <text name="ChangeLink" value="Change the link" />
+    <text name="ChangeLinkQuestion" value="Change the link to {0}? Old links and printed codes keep working." />
+    <text name="PageCode" value="Code to print" />
+    <text name="PageCodeHint" value="Patients point the phone camera at it to open your page." />
+    <text name="Download" value="Download" />
+    <text name="Subscription" value="Subscription" />
+    <text name="Plan" value="Plan" />
+    <text name="MonthlyPrice" value="Price a month" />
+    <text name="PaidUntil" value="Paid until" />
+    <text name="RenewHint" value="Renew the subscription to keep taking bookings. Contact Nabda to pay." />
+    <text name="ClinicStage_WaitingForPayment" value="Waiting for payment" />
+    <text name="ClinicStage_WaitingForApproval" value="Waiting for approval" />
+    <text name="ClinicStage_Active" value="Active" />
+    <text name="ClinicStage_Expired" value="Ended" />
+    <text name="Welcome" value="Welcome, {0}" />
+    <text name="RegisterAsDoctor" value="Register as a doctor" />
+    <text name="RegisterHint" value="We will send a code to your mobile number to confirm that it is yours." />
+    <text name="CreateAccount" value="Create the account" />
+    <text name="DoctorFullName" value="Your full name" />
+    <text name="Specialty" value="Specialty" />
+    <text name="EmailOptional" value="Email (optional)" />
+    <text name="Optional" value="optional" />
+    <text name="ApplicationStatus_Draft" value="Your page is not published yet" />
+    <text name="ApplicationStatus_LicenseReview" value="We are reviewing your documents" />
+    <text name="ApplicationStatus_LicenseRejected" value="Your application needs changes" />
+    <text name="ApplicationStatus_Published" value="Your page is published" />
+    <text name="ApplicationStatus_PaymentUnderReview" value="We are checking your payment" />
+    <text name="ApplicationStatus_Provisioning" value="Your clinic is being prepared" />
+    <text name="ApplicationStatus_Completed" value="Your clinic is ready" />
+    <text name="ApplicationHint_Draft" value="Complete what is missing, then send the application." />
+    <text name="ApplicationHint_LicenseReview" value="You can change your details again after the review. We will send you a message." />
+    <text name="ApplicationHint_LicenseRejected" value="Correct what is written below, then send the application again." />
+    <text name="ApplicationHint_Published" value="Patients can see your page. To open bookings, contact Nabda to pay for the subscription." />
+    <text name="ApplicationHint_PaymentUnderReview" value="We will send you a message when it is confirmed." />
+    <text name="ApplicationHint_Provisioning" value="This takes a few minutes. We will send you a message." />
+    <text name="ApplicationHint_Completed" value="Keep your details and documents up to date." />
+    <text name="StillMissing" value="Still missing:" />
+    <text name="SendApplication" value="Send the application" />
+    <text name="ApplicationSent" value="Your request was sent." />
+    <text name="DoctorDetails" value="Your details" />
+    <text name="Photo" value="Photo" />
+    <text name="AddPhoto" value="Add a photo" />
+    <text name="ChangePhoto" value="Change the photo" />
+    <text name="PhotoHint" value="A clear photo of your face, for your page. JPG or PNG." />
+    <text name="DoctorTitle" value="Title" />
+    <text name="NoTitle" value="No title" />
+    <text name="DoctorTitle_Specialist" value="Specialist" />
+    <text name="DoctorTitle_Consultant" value="Consultant" />
+    <text name="YearsOfExperience" value="Years of experience" />
+    <text name="Qualifications" value="Qualifications" />
+    <text name="AboutMe" value="About you, for patients" />
+    <text name="Documents" value="Documents" />
+    <text name="DocumentStatus_Pending" value="Waiting for review" />
+    <text name="DocumentStatus_Accepted" value="Accepted" />
+    <text name="DocumentStatus_Rejected" value="Not accepted" />
+    <text name="DocumentStatus_Superseded" value="Replaced" />
+    <text name="ValidUntil" value="Valid until {0}" />
+    <text name="NotUploaded" value="Not uploaded yet" />
+    <text name="Upload" value="Upload" />
+    <text name="UploadNewer" value="Upload a newer one" />
+    <text name="DocumentFile" value="Photo or PDF of the document" />
+    <text name="DocumentFileHint" value="JPG, PNG or PDF. The writing must be clear." />
+    <text name="DocumentNumber" value="Number on the document" />
+    <text name="DocumentExpiry" value="Valid until" />
+    <text name="ReadAgreement" value="Read the agreement" />
+    <text name="AcceptAgreement" value="I accept the agreement" />
+    <text name="AgreementAccepted" value="You accepted it on {0}." />
+    <text name="ProfileChangeHint" value="A new name, specialty, title or licence number is reviewed before it shows on your page." />
+    <text name="ProfileChangeWaiting" value="Your change is waiting for review." />
+    <text name="ProfileChangeRefused" value="Your last change was not accepted." />
+    <text name="AskForChange" value="Ask for a change" />
+    <text name="AskForChangeHint" value="Your page stays as it is until the change is accepted." />
+    <text name="TakeBackRequest" value="Take the request back" />
+    <text name="NewDoctorTitle" value="New title" />
+    <text name="NewLicenseNumber" value="New licence number" />
+    <text name="NewLicenseNumberHint" value="Leave it empty if it did not change." />
+    <text name="NoChange" value="No change" />
+    <text name="DataAgreement" value="Data processing agreement" />
+    <text name="Platform" value="Platform" />
+    <text name="WaitingReviews" value="Waiting for review" />
+    <text name="Clinics" value="Clinics" />
+    <text name="Plans" value="Plans" />
+    <text name="Specialties" value="Specialties" />
+    <text name="Areas" value="Areas" />
+    <text name="ReviewKind_Application" value="New application" />
+    <text name="ReviewKind_Document" value="Document" />
+    <text name="ReviewKind_ProfileChange" value="Request to change details" />
+    <text name="WaitingSince" value="Waiting since {0}" />
+    <text name="Review" value="Review" />
+    <text name="NothingToReview" value="Nothing is waiting for review." />
+    <text name="DocumentsToUploadAgain" value="Documents to upload again" />
+    <text name="Confirm" value="Confirm" />
+    <text name="AcceptApplicationQuestion" value="Accept the application of {0} and show the page to patients?" />
+    <text name="AcceptApplicationHint" value="Accepting shows the doctor&#x27;s page to patients. Bookings open after payment and the final approval." />
+    <text name="AcceptApplication" value="Accept the application" />
+    <text name="RejectApplication" value="Send back for changes" />
+    <text name="RejectDocument" value="Refuse the document" />
+    <text name="RejectChange" value="Refuse the change" />
+    <text name="DoctorReadsReason" value="The doctor will read this reason." />
+    <text name="Accept" value="Accept" />
+    <text name="Refuse" value="Refuse" />
+    <text name="Approve" value="Approve" />
+    <text name="Decision" value="Decision" />
+    <text name="CannotAcceptMissing" value="It cannot be accepted yet, because this is missing:" />
+    <text name="History" value="History" />
+    <text name="UploadedAt" value="Uploaded {0}" />
+    <text name="RequestedTitle" value="Title asked for" />
+    <text name="ShownTitle" value="Title shown to patients" />
+    <text name="LicenseNumber" value="Practice licence number" />
+    <text name="SyndicateNumber" value="Syndicate number" />
+    <text name="AboutDoctor" value="About the doctor" />
+    <text name="ReviewStatus_Draft" value="Not sent yet" />
+    <text name="ReviewStatus_LicenseReview" value="Waiting for review" />
+    <text name="ReviewStatus_LicenseRejected" value="Sent back for changes" />
+    <text name="ReviewStatus_Published" value="Accepted, not paid yet" />
+    <text name="ReviewStatus_PaymentUnderReview" value="Payment under review" />
+    <text name="ReviewStatus_Provisioning" value="Clinic being prepared" />
+    <text name="ReviewStatus_Completed" value="Clinic opened" />
+    <text name="Suspended" value="Suspended" />
+    <text name="DocumentsNeedUpdate" value="Documents need an update" />
+    <text name="OpenClinic" value="Record payment and open the clinic" />
+    <text name="FinalApproval" value="Final approval" />
+    <text name="Renew" value="Renew" />
+    <text name="RenewSubscription" value="Renew the subscription" />
+    <text name="DetailsAndDocuments" value="Details and documents" />
+    <text name="Suspend" value="Suspend" />
+    <text name="Reactivate" value="Reactivate" />
+    <text name="SuspendDoctor" value="Suspend {0}" />
+    <text name="SuspendHint" value="New bookings stop at once. The clinic can still sign in and read its data, and will read this reason." />
+    <text name="ReactivateQuestion" value="Reactivate the account of {0}?" />
+    <text name="NoClinics" value="No clinics were found." />
+    <text name="OpenClinicHint" value="The clinic is made at once. The paid time starts later, with the final approval." />
+    <text name="RenewClinicHint" value="The time is added after the last paid day, or from today if it is over." />
+    <text name="NoPlansOnSale" value="No plan is on sale. Add one first." />
+    <text name="MonthsPaid" value="Months" />
+    <text name="PaymentMethod" value="Payment method" />
+    <text name="PlatformPaymentMethod_Cash" value="Cash" />
+    <text name="PlatformPaymentMethod_BankTransfer" value="Bank transfer" />
+    <text name="PlatformPaymentMethod_Wallet" value="Mobile wallet" />
+    <text name="PlatformPaymentMethod_InstaPay" value="InstaPay" />
+    <text name="PlatformPaymentMethod_Free" value="Free" />
+    <text name="PaidOn" value="Day of payment" />
+    <text name="TransferReference" value="Reference number of the transfer" />
+    <text name="AmountPaid" value="Amount paid, in pounds" />
+    <text name="AmountDue" value="Due: EGP {0}" />
+    <text name="PaymentNote" value="Note" />
+    <text name="RecordPayment" value="Record the payment" />
+    <text name="FinalApprovalHint" value="The paid time starts today and bookings open at once." />
+    <text name="ShownTitleHint" value="Choose only what the documents prove." />
+    <text name="NewPlan" value="New plan" />
+    <text name="EditPlan" value="Edit the plan" />
+    <text name="EditPlanHint" value="The limits change at once for the clinics that have this plan." />
+    <text name="NoPlans" value="There are no plans yet. A clinic cannot be opened without one." />
+    <text name="PerMonth" value="a month" />
+    <text name="NotOnSale" value="Not on sale" />
+    <text name="PlanOnSale" value="On sale for new clinics" />
+    <text name="SortOrder" value="Order in the list" />
+    <text name="NewSpecialty" value="New specialty" />
+    <text name="EditSpecialty" value="Edit the specialty" />
+    <text name="NewArea" value="New area" />
+    <text name="EditArea" value="Edit the area" />
+    <text name="AreaKind" value="Kind" />
+    <text name="GeoLevel_Country" value="Country" />
+    <text name="GeoLevel_Governorate" value="Governorate" />
+    <text name="GeoLevel_Markaz" value="Markaz" />
+    <text name="GeoLevel_City" value="City" />
+    <text name="GeoLevel_Village" value="Village" />
+    <text name="GeoLevel_Area" value="Area in it" />
+    <text name="AllCountries" value="All countries" />
+    <text name="ShowWhatIsInside" value="Show what is inside" />
+    <text name="NothingFound" value="Nothing was found." />
+    <text name="ValidationMoney" value="Use two decimals at most" />
+    <text name="ApplicationNotSent" value="The application was not sent, because something is missing. The page now shows what is needed." />
+    <text name="StartAgain" value="Start again with the phone number" />
   </texts>
 </localizationDictionary>

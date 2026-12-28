@@ -83,6 +83,7 @@ public class ClinicActivationAppService : NabdaAppServiceBase, IClinicActivation
             ApplicationRowVersion = r.application.RowVersion,
             SubscriptionId = r.subscription?.Id,
             SubscriptionRowVersion = r.subscription?.RowVersion,
+            PlanId = r.plan?.Id,
             PlanNameAr = r.plan?.NameAr,
             PlanNameEn = r.plan?.Name,
             PeriodEnd = r.subscription?.PeriodEnd

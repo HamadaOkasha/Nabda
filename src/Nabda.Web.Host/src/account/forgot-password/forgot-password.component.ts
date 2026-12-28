@@ -1,11 +1,12 @@
-import { ChangeDetectorRef, Component, Injector, OnDestroy } from '@angular/core';
-import { FormsModule } from '@angular/forms';
+import { ChangeDetectorRef, Component, Injector } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Observable } from 'rxjs';
 import { finalize } from 'rxjs/operators';
 import { accountModuleAnimation } from '@shared/animations/routerTransition';
 import { AppComponentBase } from '@shared/app-component-base';
 import { AppConsts } from '@shared/AppConsts';
+import { FORM_IMPORTS } from '@shared/forms/form-imports';
+import { Countdown } from '@shared/helpers/countdown';
 import { LocalizePipe } from '@shared/pipes/localize.pipe';
 import {
     PasswordResetServiceProxy,
@@ -14,33 +15,28 @@ import {
     VerifyResetCodeModel,
 } from '@shared/service-proxies/service-proxies';
 import { AbpValidationError } from '@shared/components/validation/abp-validation.api';
-import { AbpValidationSummaryComponent } from '../../shared/components/validation/abp-validation.summary.component';
-import { EqualValidator } from '../../shared/directives/equal-validator.directive';
 
 /** Three steps: the phone number, the code sent to it, the new password. */
 @Component({
     templateUrl: './forgot-password.component.html',
     animations: [accountModuleAnimation()],
     standalone: true,
-    imports: [FormsModule, RouterLink, AbpValidationSummaryComponent, EqualValidator, LocalizePipe],
+    imports: [...FORM_IMPORTS, RouterLink, LocalizePipe],
 })
-export class ForgotPasswordComponent extends AppComponentBase implements OnDestroy {
+export class ForgotPasswordComponent extends AppComponentBase {
     step: 'phone' | 'code' | 'password' = 'phone';
     submitting = false;
     phone = '';
     code = '';
     newPassword = '';
     confirmPassword = '';
-    secondsToResend = 0;
+    readonly resend = new Countdown();
 
-    // The server has the exact rule and answers with the same message
-    phoneErrors = [{ name: 'pattern', localizationKey: 'InvalidPhoneNumber', propertyKey: '' }];
     codeErrors = [{ name: 'pattern', localizationKey: 'EnterSixDigitCode', propertyKey: '' }];
     confirmErrors: Partial<AbpValidationError>[] = [{ name: 'validateEqual', localizationKey: 'PasswordsDoNotMatch' }];
 
     private reference: string;
     private proof: string;
-    private countdown: ReturnType<typeof setInterval>;
 
     constructor(
         injector: Injector,
@@ -50,10 +46,6 @@ export class ForgotPasswordComponent extends AppComponentBase implements OnDestr
         super(injector);
     }
 
-    ngOnDestroy(): void {
-        clearInterval(this.countdown);
-    }
-
     requestCode(): void {
         const model = new RequestResetCodeModel({ client: 'portal', phone: this.phone, captchaToken: undefined });
 
@@ -61,7 +53,7 @@ export class ForgotPasswordComponent extends AppComponentBase implements OnDestr
             this.reference = result.reference;
             this.code = '';
             this.step = 'code';
-            this.startCountdown(result.resendAfterSeconds);
+            this.resend.start(result.resendAfterSeconds);
         });
     }
 
@@ -95,7 +87,7 @@ export class ForgotPasswordComponent extends AppComponentBase implements OnDestr
     }
 
     restart(): void {
-        clearInterval(this.countdown);
+        this.resend.stop();
         this.step = 'phone';
         this.proof = this.reference = undefined;
         this.newPassword = this.confirmPassword = '';
@@ -112,21 +104,5 @@ export class ForgotPasswordComponent extends AppComponentBase implements OnDestr
                 })
             )
             .subscribe({ next: onSuccess, error: () => {} });
-    }
-
-    private startCountdown(seconds: number): void {
-        clearInterval(this.countdown);
-        const end = Date.now() + seconds * 1000;
-        const tick = () => {
-            this.secondsToResend = Math.max(Math.ceil((end - Date.now()) / 1000), 0);
-            if (this.secondsToResend === 0) {
-                clearInterval(this.countdown);
-            }
-
-            this.cd.markForCheck();
-        };
-
-        this.countdown = setInterval(tick, 1000);
-        tick();
     }
 }

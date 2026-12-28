@@ -1,0 +1,255 @@
+<form autocomplete="off" (validSubmit)="save()">
+    <abp-modal-header
+        [title]="(session ? 'EditSession' : 'NewSession') | localize"
+        (onCloseClick)="close()"></abp-modal-header>
+    <div class="modal-body" [attr.inert]="saving() ? '' : null">
+        <div class="form-group required">
+            <label for="branch">{{ 'Branch' | localize }}</label>
+            <select
+                class="custom-select"
+                id="branch"
+                name="branchId"
+                required
+                [disabled]="!!session"
+                [ngModel]="branch()"
+                (ngModelChange)="setBranch($event)"
+                #branchModel="ngModel"
+                #branchEl>
+                <option [ngValue]="undefined" disabled>{{ 'Choose' | localize }}</option>
+                @for (option of branches; track option.id) {
+                    <option [ngValue]="option.id">{{ option.name }}</option>
+                }
+            </select>
+            <abp-validation-summary [control]="branchModel" [controlEl]="branchEl"></abp-validation-summary>
+        </div>
+        <fieldset class="form-group required">
+            <legend class="field-title">{{ (session ? 'Day' : 'Days') | localize }}</legend>
+            <div class="slot-days">
+                @for (day of week; track day.id) {
+                    <button
+                        type="button"
+                        class="btn btn-default"
+                        [class.active]="days().has(day.id)"
+                        [attr.aria-pressed]="days().has(day.id)"
+                        (click)="toggleDay(day.id)">
+                        {{ day.name }}
+                    </button>
+                }
+            </div>
+            @if (dayMissing()) {
+                <span class="invalid-feedback d-block" role="alert">{{ 'ChooseDay' | localize }}</span>
+            }
+        </fieldset>
+        <div class="form-row">
+            <div class="form-group required col-6">
+                <label for="startTime">{{ 'StartsAt' | localize }}</label>
+                <input
+                    type="time"
+                    class="form-control"
+                    id="startTime"
+                    name="startTime"
+                    required
+                    [(ngModel)]="startTime"
+                    #startModel="ngModel"
+                    #startEl />
+                <abp-validation-summary [control]="startModel" [controlEl]="startEl"></abp-validation-summary>
+            </div>
+            <div class="form-group required col-6">
+                <label for="endTime">{{ 'EndsAt' | localize }}</label>
+                <input
+                    type="time"
+                    class="form-control"
+                    id="endTime"
+                    name="endTime"
+                    required
+                    [(ngModel)]="endTime"
+                    #endModel="ngModel"
+                    #endEl />
+                <abp-validation-summary [control]="endModel" [controlEl]="endEl"></abp-validation-summary>
+            </div>
+            @if (startTime && endTime && endTime < startTime) {
+                <p class="col-12 text-muted" role="status">{{ 'EndsNextDay' | localize }}</p>
+            }
+        </div>
+        <div class="form-group required">
+            <label for="mode">{{ 'BookingWay' | localize }}</label>
+            <select
+                class="custom-select"
+                id="mode"
+                name="mode"
+                required
+                [ngModel]="mode()"
+                (ngModelChange)="mode.set($event)"
+                #modeModel="ngModel"
+                #modeEl>
+                @for (option of modes; track option) {
+                    <option [ngValue]="option">{{ 'ScheduleMode_' + ScheduleMode[option] | localize }}</option>
+                }
+            </select>
+            <abp-validation-summary [control]="modeModel" [controlEl]="modeEl"></abp-validation-summary>
+        </div>
+        <div class="form-row">
+            @if (mode() !== ScheduleMode.DailyCapacity) {
+                <div class="form-group required col-md-4">
+                    <label for="slotMinutes">{{ 'SlotMinutes' | localize }}</label>
+                    <input
+                        type="number"
+                        class="form-control"
+                        id="slotMinutes"
+                        name="slotMinutes"
+                        dir="ltr"
+                        wholeNumber
+                        required
+                        min="5"
+                        max="240"
+                        [(ngModel)]="slotMinutes"
+                        #slotModel="ngModel"
+                        #slotEl />
+                    <abp-validation-summary [control]="slotModel" [controlEl]="slotEl"></abp-validation-summary>
+                </div>
+            }
+            @if (mode() !== ScheduleMode.Duration) {
+                <div class="form-group required col-md-4">
+                    <label for="capacity">{{ 'MaxPatients' | localize }}</label>
+                    <input
+                        type="number"
+                        class="form-control"
+                        id="capacity"
+                        name="capacity"
+                        dir="ltr"
+                        wholeNumber
+                        required
+                        min="1"
+                        max="1000"
+                        [(ngModel)]="capacity"
+                        #capacityModel="ngModel"
+                        #capacityEl />
+                    <abp-validation-summary [control]="capacityModel" [controlEl]="capacityEl"></abp-validation-summary>
+                </div>
+            }
+            <div class="form-group col-md-4">
+                <label for="clinicReservedSlots">{{ 'ReservedPlaces' | localize }}</label>
+                <input
+                    type="number"
+                    class="form-control"
+                    id="clinicReservedSlots"
+                    name="clinicReservedSlots"
+                    dir="ltr"
+                    wholeNumber
+                    min="0"
+                    max="1000"
+                    aria-describedby="reserved-hint"
+                    [(ngModel)]="clinicReservedSlots"
+                    #reservedModel="ngModel"
+                    #reservedEl />
+                <small class="form-text text-muted" id="reserved-hint">{{ 'ReservedPlacesHint' | localize }}</small>
+                <abp-validation-summary [control]="reservedModel" [controlEl]="reservedEl"></abp-validation-summary>
+            </div>
+        </div>
+        <fieldset class="form-group">
+            <legend class="field-title">{{ 'Breaks' | localize }}</legend>
+            @for (item of breaks(); track item) {
+                <div class="break-row">
+                    <div class="form-group required">
+                        <label [for]="'break-from-' + $index">{{ 'FromDay' | localize }}</label>
+                        <input
+                            type="time"
+                            class="form-control"
+                            [id]="'break-from-' + $index"
+                            [name]="'breaks.' + $index + '.startTime'"
+                            required
+                            [(ngModel)]="item.from"
+                            #fromModel="ngModel"
+                            #fromEl />
+                        <abp-validation-summary [control]="fromModel" [controlEl]="fromEl"></abp-validation-summary>
+                    </div>
+                    <div class="form-group required">
+                        <label [for]="'break-to-' + $index">{{ 'ToDay' | localize }}</label>
+                        <input
+                            type="time"
+                            class="form-control"
+                            [id]="'break-to-' + $index"
+                            [name]="'breaks.' + $index + '.endTime'"
+                            required
+                            [(ngModel)]="item.to"
+                            #toModel="ngModel"
+                            #toEl />
+                        <abp-validation-summary [control]="toModel" [controlEl]="toEl"></abp-validation-summary>
+                    </div>
+                    <button
+                        type="button"
+                        class="btn btn-default text-danger"
+                        [attr.aria-label]="'RemoveBreak' | localize"
+                        (click)="removeBreak($index)">
+                        <i class="fas fa-trash" aria-hidden="true"></i>
+                    </button>
+                </div>
+            }
+            @if (breaks().length < maxBreaks) {
+                <button type="button" class="btn btn-default" (click)="addBreak()">
+                    <i class="fas fa-plus" aria-hidden="true"></i>
+                    {{ 'AddBreak' | localize }}
+                </button>
+            }
+        </fieldset>
+        @if (branchServices().length > 1) {
+            <fieldset class="form-group">
+                <legend class="field-title">{{ 'SessionServices' | localize }}</legend>
+                <p class="text-muted">{{ 'SessionServicesHint' | localize }}</p>
+                @for (service of branchServices(); track service.id) {
+                    <div class="custom-control custom-checkbox">
+                        <input
+                            type="checkbox"
+                            class="custom-control-input"
+                            [id]="'service-' + service.id"
+                            [checked]="serviceIds().has(service.id)"
+                            (change)="toggleService(service.id)" />
+                        <label class="custom-control-label" [for]="'service-' + service.id">
+                            {{ isArabic ? service.nameAr : service.nameEn || service.nameAr }}
+                        </label>
+                    </div>
+                }
+            </fieldset>
+        }
+        <div class="form-row">
+            <div class="form-group required col-sm-6">
+                <label for="validFrom">{{ 'FirstDay' | localize }}</label>
+                <input
+                    type="date"
+                    class="form-control"
+                    id="validFrom"
+                    name="validFrom"
+                    required
+                    [(ngModel)]="validFrom"
+                    #validFromModel="ngModel"
+                    #validFromEl />
+                <abp-validation-summary [control]="validFromModel" [controlEl]="validFromEl"></abp-validation-summary>
+            </div>
+            <div class="form-group col-sm-6">
+                <label for="validTo">{{ 'LastDay' | localize }}</label>
+                <input
+                    type="date"
+                    class="form-control"
+                    id="validTo"
+                    name="validTo"
+                    aria-describedby="valid-to-hint"
+                    [min]="validFrom"
+                    [(ngModel)]="validTo"
+                    #validToModel="ngModel"
+                    #validToEl />
+                <small class="form-text text-muted" id="valid-to-hint">{{ 'LastDayHint' | localize }}</small>
+                <abp-validation-summary [control]="validToModel" [controlEl]="validToEl"></abp-validation-summary>
+            </div>
+        </div>
+        <div class="custom-control custom-checkbox">
+            <input
+                type="checkbox"
+                class="custom-control-input"
+                id="onlineBookingEnabled"
+                name="onlineBookingEnabled"
+                [(ngModel)]="onlineBookingEnabled" />
+            <label class="custom-control-label" for="onlineBookingEnabled">{{ 'PatientsBookOnline' | localize }}</label>
+        </div>
+    </div>
+    <abp-modal-footer [saving]="saving()" (onCancelClick)="close()"></abp-modal-footer>
+</form>

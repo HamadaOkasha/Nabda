@@ -18,103 +18,32 @@
         <div class="container-fluid">
             <div class="card table-wrapper">
                 <div class="card-header">
-                    <div class="row">
-                        <div class="col-md-6">
-                            <div class="input-group">
-                                <div class="input-group-prepend">
-                                    <button type="button" class="btn btn-primary" (click)="list()">
-                                        <i class="fas fa-search"></i>
-                                    </button>
-                                </div>
-                                <input
-                                    type="text"
-                                    class="form-control"
-                                    name="keyword"
-                                    [placeholder]="'SearchWithThreeDot' | localize"
-                                    [(ngModel)]="keyword"
-                                    (keyup.enter)="list()" />
-                                <div class="input-group-append">
-                                    <button
-                                        type="button"
-                                        class="btn btn-default"
-                                        (click)="advancedFiltersVisible = !advancedFiltersVisible">
-                                        <i
-                                            class="fas"
-                                            [class.fa-angle-up]="advancedFiltersVisible"
-                                            [class.fa-angle-down]="!advancedFiltersVisible"></i>
-                                    </button>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    @if (advancedFiltersVisible) {
-                        <div class="card mb-0 mt-1">
-                            <div class="card-body">
-                                <form class="form-horizontal">
-                                    <div class="row">
-                                        <div class="col-md-6">
-                                            <div class="form-group row mb-0">
-                                                <label class="col-md-3 col-form-label">
-                                                    {{ 'IsActive' | localize }}
-                                                </label>
-                                                <div class="col-md-9 pt-2">
-                                                    <div class="custom-control custom-radio d-inline">
-                                                        <input
-                                                            type="radio"
-                                                            class="custom-control-input"
-                                                            id="isActiveAll"
-                                                            name="isActive"
-                                                            [(ngModel)]="isActive"
-                                                            [value]="undefined"
-                                                            checked />
-                                                        <label class="custom-control-label" for="isActiveAll">
-                                                            {{ 'All' | localize }}
-                                                        </label>
-                                                    </div>
-                                                    <div class="custom-control custom-radio d-inline mx-3">
-                                                        <input
-                                                            type="radio"
-                                                            class="custom-control-input"
-                                                            id="isActiveActive"
-                                                            name="isActive"
-                                                            [(ngModel)]="isActive"
-                                                            [value]="true" />
-                                                        <label class="custom-control-label" for="isActiveActive">
-                                                            {{ 'Yes' | localize }}
-                                                        </label>
-                                                    </div>
-                                                    <div class="custom-control custom-radio d-inline">
-                                                        <input
-                                                            type="radio"
-                                                            class="custom-control-input"
-                                                            id="isActivePassive"
-                                                            name="isActive"
-                                                            [(ngModel)]="isActive"
-                                                            [value]="false" />
-                                                        <label class="custom-control-label" for="isActivePassive">
-                                                            {{ 'No' | localize }}
-                                                        </label>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </form>
-                            </div>
-                            <div class="card-footer">
-                                <button type="button" class="btn btn-primary" (click)="list()">
-                                    {{ 'Search' | localize }}
-                                </button>
-                                <button type="button" class="btn btn-default float-right" (click)="clearFilters()">
-                                    {{ 'Clear' | localize }}
-                                </button>
-                            </div>
-                        </div>
-                    }
+                    <app-table-filter
+                        #filter
+                        [keyword]="filters()['keyword'] ?? ''"
+                        [status]="filters()['active'] ?? ''"
+                        [hasFilters]="hasFilters()"
+                        [total]="primengTableHelper.records ? primengTableHelper.totalRecordsCount : null"
+                        (filterChange)="setFilter($event)"
+                        (cleared)="clearFilters()">
+                        <select
+                            class="custom-select"
+                            name="role"
+                            [attr.aria-label]="'Roles' | localize"
+                            (change)="setFilter({ role: $any($event.target).value })">
+                            <option value="" [selected]="!filters()['role']">{{ 'AllRoles' | localize }}</option>
+                            @for (role of roles() ?? []; track role.id) {
+                                <option [value]="role.id" [selected]="filters()['role'] === '' + role.id">
+                                    {{ role.displayName }}
+                                </option>
+                            }
+                        </select>
+                    </app-table-filter>
                 </div>
                 <div class="card-body table-responsive table-striped">
                     <!--<Primeng-TurboTable-Start>-->
                     <div class="primeng-datatable-container">
+                        <app-table-status [loading]="primengTableHelper.isLoading()"></app-table-status>
                         <p-table
                             #dataTable
                             sortMode="multiple"
@@ -123,48 +52,71 @@
                             rows="{{ primengTableHelper.defaultRecordsCountPerPage }}"
                             [paginator]="false"
                             [lazy]="true"
-                            [tableStyle]="{ 'min-width': '50rem' }">
+                            [lazyLoadOnInit]="false"
+                            [loading]="primengTableHelper.isLoading()"
+                            [showLoader]="!!primengTableHelper.records?.length">
+                            <ng-template pTemplate="loadingicon">
+                                <app-pulse-loader></app-pulse-loader>
+                            </ng-template>
+                            <ng-template pTemplate="loadingbody">
+                                @for (row of primengTableHelper.skeletonRows(rows); track row) {
+                                    <tr
+                                        appSkeletonRow
+                                        [narrow]="[3]"
+                                        [columns]="[
+                                            'UserName' | localize,
+                                            'FullName' | localize,
+                                            'EmailAddress' | localize,
+                                            'IsActive' | localize,
+                                        ]"
+                                        [actions]="[
+                                            'Edit' | localize,
+                                            'Delete' | localize,
+                                            'ResetPassword' | localize,
+                                        ]"></tr>
+                                }
+                            </ng-template>
                             <ng-template pTemplate="header">
-                                <tr>
-                                    <th style="min-width: 150px" pSortableColumn="userName">
+                                <tr role="row">
+                                    <th pSortableColumn="userName">
                                         {{ 'UserName' | localize }}
                                         <p-sortIcon field="userName"></p-sortIcon>
                                     </th>
-                                    <th style="min-width: 150px" pSortableColumn="name">
+                                    <th pSortableColumn="name">
                                         {{ 'FullName' | localize }}
                                         <p-sortIcon field="name"></p-sortIcon>
                                     </th>
-                                    <th style="min-width: 150px" pSortableColumn="emailAddress">
+                                    <th pSortableColumn="emailAddress">
                                         {{ 'EmailAddress' | localize }}
                                         <p-sortIcon field="emailAddress"></p-sortIcon>
                                     </th>
-                                    <th style="min-width: 150px">
+                                    <th role="columnheader">
                                         {{ 'IsActive' | localize }}
                                     </th>
-                                    <th style="min-width: 130px">
+                                    <th role="columnheader">
                                         {{ 'Actions' | localize }}
                                     </th>
                                 </tr>
                             </ng-template>
 
                             <ng-template pTemplate="body" let-record="$implicit">
-                                <tr>
-                                    <td>
+                                <tr role="row">
+                                    <td role="cell" [attr.data-label]="'UserName' | localize">
                                         <span dir="ltr">
                                             {{ record.userName }}
                                         </span>
                                     </td>
-                                    <td>
+                                    <td role="cell" [attr.data-label]="'FullName' | localize">
                                         <span>
                                             {{ record.fullName }}
                                         </span>
                                     </td>
-                                    <td>
+                                    <td role="cell" [attr.data-label]="'EmailAddress' | localize">
                                         <span dir="ltr">
                                             {{ record.emailAddress }}
                                         </span>
                                     </td>
-                                    <td>
+                                    <td role="cell" [attr.data-label]="'IsActive' | localize">
                                         <span
                                             class="badge"
                                             [class.badge-success]="record.isActive"
@@ -172,37 +124,49 @@
                                             {{ (record.isActive ? 'Yes' : 'No') | localize }}
                                         </span>
                                     </td>
-                                    <td>
-                                        <button type="button" class="btn btn-sm btn-row" (click)="editUser(record)">
-                                            <i class="fas fa-pencil-alt"></i>
-                                            {{ 'Edit' | localize }}
+                                    <td role="cell" class="row-actions">
+                                        <button
+                                            type="button"
+                                            class="btn btn-sm btn-row"
+                                            [title]="'Edit' | localize"
+                                            (click)="editUser(record)">
+                                            <i class="fas fa-pencil-alt" aria-hidden="true"></i>
+                                            <span class="btn-text">{{ 'Edit' | localize }}</span>
                                         </button>
                                         <button
                                             type="button"
-                                            class="btn btn-sm btn-row btn-row-danger mx-2"
+                                            class="btn btn-sm btn-row btn-row-danger"
+                                            [title]="'Delete' | localize"
                                             (click)="delete(record)">
-                                            <i class="fas fa-trash"></i>
-                                            {{ 'Delete' | localize }}
+                                            <i class="fas fa-trash" aria-hidden="true"></i>
+                                            <span class="btn-text">{{ 'Delete' | localize }}</span>
                                         </button>
                                         <button
                                             type="button"
                                             class="btn btn-sm btn-row"
+                                            [title]="'ResetPassword' | localize"
                                             (click)="resetPassword(record)">
-                                            <i class="fas fa-lock"></i>
-                                            {{ 'ResetPassword' | localize }}
+                                            <i class="fas fa-lock" aria-hidden="true"></i>
+                                            <span class="btn-text">{{ 'ResetPassword' | localize }}</span>
                                         </button>
-                                        <button type="button" class="btn btn-sm btn-row mx-2" (click)="unlock(record)">
-                                            <i class="fas fa-unlock"></i>
-                                            {{ 'Unlock' | localize }}
+                                        <button
+                                            type="button"
+                                            class="btn btn-sm btn-row"
+                                            [title]="'Unlock' | localize"
+                                            (click)="unlock(record)">
+                                            <i class="fas fa-unlock" aria-hidden="true"></i>
+                                            <span class="btn-text">{{ 'Unlock' | localize }}</span>
                                         </button>
                                     </td>
                                 </tr>
                             </ng-template>
                         </p-table>
-                        @if (primengTableHelper.totalRecordsCount == 0) {
-                            <div class="primeng-no-data">
-                                {{ 'NoData' | localize }}
-                            </div>
+                        @if (!primengTableHelper.isLoading() && primengTableHelper.totalRecordsCount == 0) {
+                            <app-table-empty
+                                [failed]="loadFailed() && !primengTableHelper.records?.length"
+                                [filtered]="hasFilters()"
+                                (retry)="refresh()"
+                                (cleared)="filter.clearAll()"></app-table-empty>
                         }
                         <div class="ui-table-footer"></div>
                     </div>
@@ -211,7 +175,10 @@
                 <div class="card-footer table-card-footer bg-white border-top">
                     <div class="row">
                         <div class="col-sm-4 col-12 text-sm-left text-center">
-                            <button class="btn btn-default" (click)="refresh()">
+                            <button
+                                class="btn btn-default"
+                                [attr.aria-label]="'Refresh' | localize"
+                                (click)="refresh()">
                                 <i class="fas fa-redo-alt"></i>
                             </button>
                         </div>
@@ -219,9 +186,9 @@
                             <div class="float-sm-right m-auto">
                                 <div class="primeng-paging-container">
                                     <p-paginator
-                                        [rows]="primengTableHelper.defaultRecordsCountPerPage"
-                                        #paginator
-                                        (onPageChange)="list($event)"
+                                        [rows]="rows"
+                                        [first]="first()"
+                                        (onPageChange)="changePage($event)"
                                         [totalRecords]="primengTableHelper.totalRecordsCount"
                                         [rowsPerPageOptions]="primengTableHelper.predefinedRecordsCountPerPage"
                                         [showCurrentPageReport]="true"

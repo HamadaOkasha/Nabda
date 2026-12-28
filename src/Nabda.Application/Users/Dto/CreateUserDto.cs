@@ -11,7 +11,7 @@ namespace Nabda.Users.Dto;
 public class CreateUserDto : IShouldNormalize
 {
     [Required]
-    [StringLength(AbpUserBase.MaxUserNameLength)]
+    [StringLength(AbpUserBase.MaxUserNameLength, MinimumLength = 2)]
     public string UserName { get; set; }
 
     [Required]

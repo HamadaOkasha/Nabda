@@ -1,0 +1,121 @@
+<div [@routerTransition]>
+    <section class="content-header">
+        <div class="container-fluid">
+            <h1>{{ 'Clinics' | localize }}</h1>
+        </div>
+    </section>
+    <section class="content px-2 pb-3">
+        <div class="container-fluid">
+            <div class="card table-wrapper">
+                <div class="card-header">
+                    <app-table-filter
+                        [keyword]="keyword()"
+                        [showStatus]="false"
+                        [hasFilters]="!!keyword() || stage() !== null"
+                        [total]="data()?.totalCount ?? null"
+                        (filterChange)="search($event.keyword)"
+                        (cleared)="clear()">
+                        <select
+                            #stageBox
+                            class="custom-select"
+                            [attr.aria-label]="'Status' | localize"
+                            (change)="setStage(+stageBox.value || null)">
+                            <option value="" [selected]="!stage()">{{ 'AllStatuses' | localize }}</option>
+                            @for (option of stages; track option) {
+                                <option [value]="option" [selected]="stage() === option">
+                                    {{ 'ClinicStage_' + ClinicStage[option] | localize }}
+                                </option>
+                            }
+                        </select>
+                    </app-table-filter>
+                </div>
+                <app-page-state [loaded]="!!data()" [failed]="failed()" (retry)="reload()"></app-page-state>
+                @if (data()) {
+                    <ul class="setup-list" [attr.inert]="busy() ? '' : null">
+                        @for (clinic of data().items; track clinic.doctorId) {
+                            <li class="row-line">
+                                <div>
+                                    <strong>{{ clinic.doctorName }}</strong>
+                                    <p class="badge-line">
+                                        <span class="badge" [class]="stageBadges[clinic.stage]">
+                                            {{ 'ClinicStage_' + ClinicStage[clinic.stage] | localize }}
+                                        </span>
+                                        @if (clinic.accountStatus !== AccountStatus.Active) {
+                                            <span class="badge badge-danger">{{ 'Suspended' | localize }}</span>
+                                        }
+                                        @if (clinic.verificationStatus === VerificationStatus.RequiresUpdate) {
+                                            <span class="badge badge-warning">
+                                                {{ 'DocumentsNeedUpdate' | localize }}
+                                            </span>
+                                        }
+                                        @if (clinic.planId) {
+                                            {{ isArabic ? clinic.planNameAr : clinic.planNameEn }}
+                                        }
+                                        @if (clinic.periodEnd) {
+                                            {{ 'ValidUntil' | localize: (clinic.periodEnd | day) }}
+                                        }
+                                    </p>
+                                    @if (clinic.accountStatus !== AccountStatus.Active && clinic.accountStatusReason) {
+                                        <p class="text-danger">{{ clinic.accountStatusReason }}</p>
+                                    }
+                                </div>
+                                <div class="page-actions">
+                                    @if (clinic.accountStatus === AccountStatus.Active) {
+                                        @if (canPay && clinic.stage === ClinicStage.WaitingForPayment) {
+                                            <button type="button" class="btn btn-primary" (click)="pay(clinic)">
+                                                {{ 'OpenClinic' | localize }}
+                                            </button>
+                                        }
+                                        @if (canApprove && clinic.stage === ClinicStage.WaitingForApproval) {
+                                            <button type="button" class="btn btn-primary" (click)="approve(clinic)">
+                                                {{ 'FinalApproval' | localize }}
+                                            </button>
+                                        }
+                                    }
+                                    @if (
+                                        canPay &&
+                                        (clinic.stage === ClinicStage.Active || clinic.stage === ClinicStage.Expired)
+                                    ) {
+                                        <button type="button" class="btn btn-default" (click)="pay(clinic)">
+                                            {{ 'Renew' | localize }}
+                                        </button>
+                                    }
+                                    @if (canReview) {
+                                        <a
+                                            class="btn btn-default"
+                                            [routerLink]="['/app/platform/reviews', clinic.applicationId]">
+                                            {{ 'DetailsAndDocuments' | localize }}
+                                        </a>
+                                    }
+                                    @if (canSuspend) {
+                                        @if (clinic.accountStatus === AccountStatus.Active) {
+                                            <button
+                                                type="button"
+                                                class="btn btn-default text-danger"
+                                                (click)="suspend(clinic)">
+                                                {{ 'Suspend' | localize }}
+                                            </button>
+                                        } @else {
+                                            <button type="button" class="btn btn-default" (click)="reactivate(clinic)">
+                                                {{ 'Reactivate' | localize }}
+                                            </button>
+                                        }
+                                    }
+                                </div>
+                            </li>
+                        } @empty {
+                            <li>{{ 'NoClinics' | localize }}</li>
+                        }
+                    </ul>
+                    @if (data().totalCount > rows) {
+                        <p-paginator
+                            [rows]="rows"
+                            [first]="first()"
+                            [totalRecords]="data().totalCount"
+                            (onPageChange)="changePage($event.first)"></p-paginator>
+                    }
+                }
+            </div>
+        </div>
+    </section>
+</div>

@@ -91,7 +91,8 @@ public class BranchAppService : NabdaAppServiceBase, IBranchAppService
     {
         return _doctorAccess.CheckAsync(
             PermissionNames.Clinic_Branches, PermissionNames.Clinic_Appointments_View,
-            PermissionNames.Clinic_Appointments_Create, PermissionNames.Clinic_Appointments_Edit);
+            PermissionNames.Clinic_Appointments_Create, PermissionNames.Clinic_Appointments_Edit,
+            PermissionNames.Clinic_Queue);
     }
 
     private Task<int> CheckChangeAsync()

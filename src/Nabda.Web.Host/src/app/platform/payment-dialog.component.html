@@ -1,0 +1,153 @@
+<form autocomplete="off" (validSubmit)="save()">
+    <abp-modal-header
+        [title]="(isFirst ? 'OpenClinic' : 'RenewSubscription') | localize"
+        (onCloseClick)="close()"></abp-modal-header>
+    <div class="modal-body" [attr.inert]="saving() ? '' : null">
+        <p>
+            <strong>{{ clinic.doctorName }}</strong>
+        </p>
+        <p>{{ (isFirst ? 'OpenClinicHint' : 'RenewClinicHint') | localize }}</p>
+        @if (plans() && !plans().length) {
+            <p class="alert alert-warning">{{ 'NoPlansOnSale' | localize }}</p>
+        }
+        <div class="form-row">
+            <div class="form-group required col-md-6">
+                <label for="planId">{{ 'Plan' | localize }}</label>
+                <select
+                    class="custom-select"
+                    id="planId"
+                    name="planId"
+                    required
+                    [disabled]="!isFirst"
+                    [ngModel]="planId()"
+                    (ngModelChange)="setPlan($event)"
+                    #planModel="ngModel"
+                    #planEl>
+                    @for (plan of plans(); track plan.id) {
+                        <option [ngValue]="plan.id">
+                            {{ nameOf(plan) }} - {{ 'PriceInPounds' | localize: plan.monthlyPrice }}
+                        </option>
+                    }
+                </select>
+                <abp-validation-summary [control]="planModel" [controlEl]="planEl"></abp-validation-summary>
+            </div>
+            <div class="form-group required col-md-6">
+                <label for="months">{{ 'MonthsPaid' | localize }}</label>
+                <input
+                    type="number"
+                    class="form-control"
+                    id="months"
+                    name="months"
+                    dir="ltr"
+                    wholeNumber
+                    required
+                    min="1"
+                    max="12"
+                    [ngModel]="months()"
+                    (ngModelChange)="setMonths($event)"
+                    #monthsModel="ngModel"
+                    #monthsEl />
+                <abp-validation-summary [control]="monthsModel" [controlEl]="monthsEl"></abp-validation-summary>
+            </div>
+            <div class="form-group required col-md-6">
+                <label for="method">{{ 'PaymentMethod' | localize }}</label>
+                <select
+                    class="custom-select"
+                    id="method"
+                    name="method"
+                    required
+                    [ngModel]="method()"
+                    (ngModelChange)="method.set($event)"
+                    #methodModel="ngModel"
+                    #methodEl>
+                    @for (option of methods; track option) {
+                        <option [ngValue]="option">
+                            {{ 'PlatformPaymentMethod_' + PlatformPaymentMethod[option] | localize }}
+                        </option>
+                    }
+                </select>
+                <abp-validation-summary [control]="methodModel" [controlEl]="methodEl"></abp-validation-summary>
+            </div>
+            <div class="form-group required col-md-6">
+                <label for="paidOn">{{ 'PaidOn' | localize }}</label>
+                <input
+                    type="date"
+                    class="form-control"
+                    id="paidOn"
+                    name="paidOn"
+                    required
+                    [max]="today"
+                    [(ngModel)]="paidOn"
+                    #paidOnModel="ngModel"
+                    #paidOnEl />
+                <abp-validation-summary [control]="paidOnModel" [controlEl]="paidOnEl"></abp-validation-summary>
+            </div>
+            @if (needsReference()) {
+                <div class="form-group required col-md-6">
+                    <label for="referenceNumber">{{ 'TransferReference' | localize }}</label>
+                    <input
+                        type="text"
+                        class="form-control"
+                        id="referenceNumber"
+                        name="referenceNumber"
+                        dir="ltr"
+                        required
+                        maxChars="64"
+                        [(ngModel)]="referenceNumber"
+                        #referenceModel="ngModel"
+                        #referenceEl />
+                    <abp-validation-summary
+                        [control]="referenceModel"
+                        [controlEl]="referenceEl"></abp-validation-summary>
+                </div>
+            }
+            @if (!isFree()) {
+                <div class="form-group required col-md-6">
+                    <label for="amount">{{ 'AmountPaid' | localize }}</label>
+                    <input
+                        type="number"
+                        class="form-control"
+                        id="amount"
+                        name="amount"
+                        dir="ltr"
+                        step="any"
+                        money
+                        required
+                        min="0.01"
+                        max="1200000"
+                        [ngModel]="amount()"
+                        (ngModelChange)="amount.set($event)"
+                        #amountModel="ngModel"
+                        #amountEl />
+                    @if (expected() !== null) {
+                        <small class="form-text text-muted">
+                            {{ 'AmountDue' | localize: expected() }}
+                        </small>
+                    }
+                    <abp-validation-summary [control]="amountModel" [controlEl]="amountEl"></abp-validation-summary>
+                </div>
+            }
+        </div>
+        <div class="form-group" [class.required]="needsNote()">
+            <label for="note">{{ 'PaymentNote' | localize }}</label>
+            <textarea
+                class="form-control"
+                id="note"
+                name="note"
+                rows="2"
+                [required]="needsNote()"
+                maxChars="500"
+                [(ngModel)]="note"
+                #noteModel="ngModel"
+                #noteEl></textarea>
+            @if (needsNote()) {
+                <small class="form-text text-muted">{{ 'PaymentNoteRequired' | localize }}</small>
+            }
+            <abp-validation-summary [control]="noteModel" [controlEl]="noteEl"></abp-validation-summary>
+        </div>
+    </div>
+    <abp-modal-footer
+        [saving]="saving()"
+        [saveLabel]="'RecordPayment' | localize"
+        (onCancelClick)="close()"></abp-modal-footer>
+</form>

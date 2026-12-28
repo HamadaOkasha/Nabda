@@ -278,10 +278,10 @@ public class Login_Tests : ApiTestBase
         var next = Cookie(refreshed);
         next.ShouldNotBe(login);
 
-        // At once, the old token is a repeated request: nothing is revoked and the cookie stays
+        // At once, the old token is a repeated request: the first answer may have been lost with a closed page
         using var repeated = await RefreshAsync(login);
-        repeated.StatusCode.ShouldBe(HttpStatusCode.Conflict);
-        SetCookie(repeated).ShouldBeNull();
+        repeated.StatusCode.ShouldBe(HttpStatusCode.OK);
+        Cookie(repeated).ShouldNotBe(next);
 
         await AgeRevocationsAsync(user);
         using var reused = await RefreshAsync(login);
@@ -297,9 +297,13 @@ public class Login_Tests : ApiTestBase
 
         var responses = await Task.WhenAll(RefreshAsync(login), RefreshAsync(login));
 
-        responses.Select(r => r.StatusCode).ShouldBe(new[] { HttpStatusCode.OK, HttpStatusCode.Conflict }, ignoreOrder: true);
-        using var after = await RefreshAsync(Cookie(responses.Single(r => r.IsSuccessStatusCode)));
-        after.StatusCode.ShouldBe(HttpStatusCode.OK);
+        // The browser keeps the cookie of the answer that came last, whichever it was
+        foreach (var response in responses)
+        {
+            response.StatusCode.ShouldBe(HttpStatusCode.OK);
+            using var after = await RefreshAsync(Cookie(response));
+            after.StatusCode.ShouldBe(HttpStatusCode.OK);
+        }
     }
 
     [Fact]
@@ -512,7 +516,8 @@ public class Login_Tests : ApiTestBase
         {
             var body = await refused.Content.ReadFromJsonAsync<JsonElement>();
             // Arabic is the default language
-            body.GetProperty("error").GetProperty("message").GetString().ShouldBe("أدخل رقم موبايل مصري صحيح.");
+            body.GetProperty("error").GetProperty("validationErrors")[0].GetProperty("message").GetString()
+                .ShouldBe("أدخل رقم موبايل مصري صحيح.");
         }
 
         using var created = await CreateAsync(phone);

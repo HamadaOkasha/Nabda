@@ -22,6 +22,10 @@ export class AuthInterceptor implements HttpInterceptor {
 
         return next.handle(request).pipe(
             catchError((error: HttpErrorResponse) => {
+                // A page says itself that it could not load
+                if (error.status === 0 && request.method !== 'GET') {
+                    return this.explain(error);
+                }
                 if (error.status !== 401 || !sentToken) {
                     return throwError(() => error);
                 }

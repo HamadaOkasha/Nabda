@@ -67,7 +67,7 @@ public class RefreshToken_Tests : LoginSqlTestBase
     }
 
     [Fact]
-    public async Task Used_Token_Within_The_Window_Should_Ask_To_Retry()
+    public async Task Used_Token_Within_The_Window_Should_Get_Another_Token()
     {
         var user = await CreateUserAsync(await CreateTenantAsync());
         var first = await IssueAsync(user);
@@ -76,10 +76,29 @@ public class RefreshToken_Tests : LoginSqlTestBase
         Time.Offset = RefreshTokenManager.RetryWindow - TimeSpan.FromSeconds(2);
         var repeated = await RotateAsync(first.Token);
 
-        repeated.Status.ShouldBe(RefreshStatus.Retry);
-        repeated.Token.ShouldBeNull();
-        (await TokensOfAsync(user)).Count.ShouldBe(2);
+        repeated.Status.ShouldBe(RefreshStatus.Success);
+        repeated.Token.Token.ShouldNotBe(second.Token);
+        (await TokensOfAsync(user)).Count.ShouldBe(3);
         (await RotateAsync(second.Token)).Status.ShouldBe(RefreshStatus.Success);
+        (await RotateAsync(repeated.Token.Token)).Status.ShouldBe(RefreshStatus.Success);
+
+        // The repeated request did not make the window longer
+        Time.Offset = AfterRetryWindow;
+        (await RotateAsync(first.Token)).Status.ShouldBe(RefreshStatus.Invalid);
+        (await TokensOfAsync(user)).ShouldAllBe(t => t.RevokedAt != null);
+    }
+
+    [Fact]
+    public async Task Used_Token_Should_Not_Bring_Back_A_Session_That_Was_Ended()
+    {
+        var user = await CreateUserAsync(await CreateTenantAsync());
+        var first = await IssueAsync(user);
+        var second = (await RotateAsync(first.Token)).Token;
+
+        await InUnitOfWorkAsync(() => _manager.RevokeFamilyAsync(second.Token, LoginClient.Portal));
+
+        (await RotateAsync(first.Token)).Status.ShouldBe(RefreshStatus.Invalid);
+        (await TokensOfAsync(user)).Count.ShouldBe(2);
     }
 
     [Fact]
@@ -101,7 +120,7 @@ public class RefreshToken_Tests : LoginSqlTestBase
     }
 
     [Fact]
-    public async Task Parallel_Refreshes_Should_Give_Exactly_One_New_Token()
+    public async Task Parallel_Refreshes_Should_Each_Get_A_Token()
     {
         var user = await CreateUserAsync(await CreateTenantAsync());
         var first = await IssueAsync(user);
@@ -121,10 +140,11 @@ public class RefreshToken_Tests : LoginSqlTestBase
 
         var results = await Task.WhenAll(refreshes).WaitAsync(Deadline);
 
-        results.Select(r => r.Status).OrderBy(s => s).ShouldBe(new[] { RefreshStatus.Success, RefreshStatus.Retry });
+        results.ShouldAllBe(r => r.Status == RefreshStatus.Success);
+        results[0].Token.Token.ShouldNotBe(results[1].Token.Token);
         var rows = await TokensOfAsync(user);
-        rows.Count.ShouldBe(2);
-        rows.Count(r => r.RevokedAt == null).ShouldBe(1);
+        rows.Count.ShouldBe(3);
+        rows.Count(r => r.RevokedAt == null).ShouldBe(2);
     }
 
     [Fact]

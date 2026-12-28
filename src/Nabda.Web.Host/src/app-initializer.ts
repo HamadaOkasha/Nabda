@@ -21,13 +21,11 @@ export class AppInitializer {
 
     init(): () => Promise<boolean> {
         return () => {
-            abp.ui.setBusy();
             return new Promise<boolean>((resolve, reject) => {
                 AppConsts.appBaseHref = this.getBaseHref();
                 const appBaseUrl = this.getDocumentOrigin() + AppConsts.appBaseHref;
                 // Without an answer (429, server down) say so and offer a retry, instead of an endless spinner
                 const fail = (error: unknown) => {
-                    abp.ui.clearBusy();
                     this.showStartupError();
                     reject(error);
                 };
@@ -37,20 +35,25 @@ export class AppInitializer {
                         abp.event.trigger('abp.dynamicScriptsInitialized');
                         // do not use constructor injection for AppSessionService
                         const appSessionService = this._injector.get(AppSessionService);
-                        appSessionService.init().then((result) => {
-                            abp.ui.clearBusy();
-                            if (this.shouldLoadLocale()) {
-                                const angularLocale = this.convertAbpLocaleToAngularLocale(
-                                    abp.localization.currentLanguage.name
-                                );
-                                import(`../node_modules/@angular/common/locales/${angularLocale}.js`).then((module) => {
-                                    registerLocaleData(module.default);
+                        // catch, not a second argument: a throw inside then must reach fail too
+                        appSessionService
+                            .init()
+                            .then((result) => {
+                                if (this.shouldLoadLocale()) {
+                                    const angularLocale = this.convertAbpLocaleToAngularLocale(
+                                        abp.localization.currentLanguage.name
+                                    );
+                                    import(`../node_modules/@angular/common/locales/${angularLocale}.js`)
+                                        .then((module) => {
+                                            registerLocaleData(module.default);
+                                            resolve(result);
+                                        })
+                                        .catch(fail);
+                                } else {
                                     resolve(result);
-                                }, reject);
-                            } else {
-                                resolve(result);
-                            }
-                        }, fail);
+                                }
+                            })
+                            .catch(fail);
                     });
 
                 this.getApplicationConfig(appBaseUrl, fail, () => this.restoreSession(fail, loadUser));
@@ -76,6 +79,8 @@ export class AppInitializer {
         box.className = 'startup-error text-center p-5';
         box.setAttribute('role', 'alert');
         box.append(message, retry);
+        // Takes the splash away
+        document.querySelector('.app-splash')?.remove();
         document.body.append(box);
     }
 

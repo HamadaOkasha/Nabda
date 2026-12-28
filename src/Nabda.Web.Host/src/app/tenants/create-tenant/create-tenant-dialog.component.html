@@ -1,4 +1,4 @@
-<form class="form-horizontal" autocomplete="off" #createTenantForm="ngForm" (ngSubmit)="save()">
+<form class="form-horizontal" autocomplete="off" (validSubmit)="save()">
     <abp-modal-header [title]="'CreateNewTenant' | localize" (onCloseClick)="bsModalRef.hide()"></abp-modal-header>
     <div class="modal-body">
         <div class="form-group row required">
@@ -11,15 +11,18 @@
                     class="form-control"
                     name="tenancyName"
                     id="tenancyName"
-                    minlength="2"
-                    maxlength="64"
+                    maxChars="64"
+                    pattern="[a-zA-Z][a-zA-Z0-9_\-]+"
                     required
+                    aria-describedby="tenancyNameHint"
                     [(ngModel)]="tenant.tenancyName"
                     #tenancyNameModel="ngModel"
                     #tenancyNameEl />
                 <abp-validation-summary
                     [control]="tenancyNameModel"
-                    [controlEl]="tenancyNameEl"></abp-validation-summary>
+                    [controlEl]="tenancyNameEl"
+                    [customValidationErrors]="tenancyNameValidationErrors"></abp-validation-summary>
+                <small id="tenancyNameHint" class="form-text text-muted">{{ 'TenancyNameHint' | localize }}</small>
             </div>
         </div>
         <div class="form-group row required">
@@ -32,7 +35,7 @@
                     class="form-control"
                     name="name"
                     id="name"
-                    maxlength="128"
+                    maxChars="128"
                     required
                     [(ngModel)]="tenant.name"
                     #nameModel="ngModel"
@@ -50,8 +53,8 @@
                     class="form-control"
                     name="adminEmailAddress"
                     id="adminEmailAddress"
-                    pattern="^\w+([\.-]?\w+)*@\w+([\.-]?\w+)*(\.\w{1,})+$"
-                    maxlength="256"
+                    emailFormat
+                    maxChars="256"
                     required
                     [(ngModel)]="tenant.adminEmailAddress"
                     #adminEmailAddressModel="ngModel"
@@ -72,16 +75,20 @@
                     name="adminPhoneNumber"
                     id="adminPhoneNumber"
                     dir="ltr"
-                    pattern="[+]?(\s*[0-9٠-٩۰-۹]){11,14}\s*"
-                    maxlength="32"
+                    autocomplete="off"
+                    phoneFormat
+                    maxChars="32"
                     required
+                    aria-describedby="adminPhoneNumberHint"
                     [(ngModel)]="tenant.adminPhoneNumber"
                     #adminPhoneNumberModel="ngModel"
                     #adminPhoneNumberEl />
                 <abp-validation-summary
                     [control]="adminPhoneNumberModel"
-                    [controlEl]="adminPhoneNumberEl"
-                    [customValidationErrors]="phoneNumberErrors"></abp-validation-summary>
+                    [controlEl]="adminPhoneNumberEl"></abp-validation-summary>
+                <small id="adminPhoneNumberHint" class="form-text text-muted">{{
+                    'AdminPhoneNumberHint' | localize
+                }}</small>
             </div>
         </div>
         <div class="form-group row required">
@@ -96,18 +103,20 @@
                     id="adminPassword"
                     autocomplete="new-password"
                     minlength="8"
-                    maxlength="32"
+                    maxChars="32"
                     required
+                    aria-describedby="adminPasswordHint"
                     [(ngModel)]="tenant.adminPassword"
                     #adminPasswordModel="ngModel"
                     #adminPasswordEl />
                 <abp-validation-summary
                     [control]="adminPasswordModel"
                     [controlEl]="adminPasswordEl"></abp-validation-summary>
+                <small id="adminPasswordHint" class="form-text text-muted">{{ 'PasswordLengthHint' | localize }}</small>
             </div>
         </div>
         <div class="form-group row mb-0">
-            <label class="col-md-3 col-form-label">
+            <label class="col-md-3 col-form-label" for="isActive">
                 {{ 'IsActive' | localize }}
             </label>
             <div class="col-md-9">
@@ -118,13 +127,13 @@
                         name="isActive"
                         id="isActive"
                         [(ngModel)]="tenant.isActive" />
-                    <label class="custom-control-label mt-2" for="isActive"></label>
+                    <label class="custom-control-label" for="isActive"></label>
                 </div>
             </div>
         </div>
     </div>
     <abp-modal-footer
         [cancelDisabled]="saving"
-        [saveDisabled]="!createTenantForm.form.valid || saving"
+        [saving]="saving"
         (onCancelClick)="bsModalRef.hide()"></abp-modal-footer>
 </form>

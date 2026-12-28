@@ -1,0 +1,76 @@
+<form autocomplete="off" (validSubmit)="save()">
+    <abp-modal-header [title]="'AskForChange' | localize" (onCloseClick)="close()"></abp-modal-header>
+    <div class="modal-body" [attr.inert]="saving() ? '' : null">
+        <p>{{ 'AskForChangeHint' | localize }}</p>
+        <div class="form-group required">
+            <label for="fullName">{{ 'DoctorFullName' | localize }}</label>
+            <input
+                type="text"
+                class="form-control"
+                id="fullName"
+                name="fullName"
+                required
+                maxChars="128"
+                [(ngModel)]="fullName"
+                #nameModel="ngModel"
+                #nameEl />
+            <abp-validation-summary [control]="nameModel" [controlEl]="nameEl"></abp-validation-summary>
+        </div>
+        <div class="form-group required">
+            <label for="specialtyId">{{ 'Specialty' | localize }}</label>
+            <select
+                class="custom-select"
+                id="specialtyId"
+                name="specialtyId"
+                required
+                [(ngModel)]="specialtyId"
+                #specialtyModel="ngModel"
+                #specialtyEl>
+                @for (specialty of specialties; track specialty.id) {
+                    <option [ngValue]="specialty.id">
+                        {{ isArabic ? specialty.nameAr : specialty.nameEn || specialty.nameAr }}
+                    </option>
+                }
+            </select>
+            <abp-validation-summary [control]="specialtyModel" [controlEl]="specialtyEl"></abp-validation-summary>
+        </div>
+        <div class="form-row">
+            <div class="form-group col-md-6">
+                <label for="title">{{ 'NewDoctorTitle' | localize }}</label>
+                <select
+                    class="custom-select"
+                    id="title"
+                    name="title"
+                    [(ngModel)]="doctorTitle"
+                    #titleModel="ngModel"
+                    #titleEl>
+                    <option [ngValue]="undefined">{{ 'NoChange' | localize }}</option>
+                    @for (title of titles; track title) {
+                        <option [ngValue]="title">{{ 'DoctorTitle_' + DoctorTitle[title] | localize }}</option>
+                    }
+                </select>
+                <abp-validation-summary [control]="titleModel" [controlEl]="titleEl"></abp-validation-summary>
+            </div>
+            <div class="form-group col-md-6">
+                <label for="licenseNumber">{{ 'NewLicenseNumber' | localize }}</label>
+                <input
+                    type="text"
+                    class="form-control"
+                    id="licenseNumber"
+                    name="licenseNumber"
+                    dir="ltr"
+                    maxChars="32"
+                    aria-describedby="license-hint"
+                    [(ngModel)]="licenseNumber"
+                    #licenseModel="ngModel"
+                    #licenseEl />
+                <small class="form-text text-muted" id="license-hint">{{ 'NewLicenseNumberHint' | localize }}</small>
+                <abp-validation-summary [control]="licenseModel" [controlEl]="licenseEl"></abp-validation-summary>
+            </div>
+        </div>
+    </div>
+    <abp-modal-footer
+        [saving]="saving()"
+        [saveLabel]="'SendApplication' | localize"
+        (onCancelClick)="close()"></abp-modal-footer>
+</form>

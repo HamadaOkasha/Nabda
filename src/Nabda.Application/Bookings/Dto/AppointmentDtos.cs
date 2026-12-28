@@ -151,6 +151,7 @@ public class CreateAppointmentDto
 
     /// <summary>For the messages to the patient.</summary>
     [Required]
+    [StringLength(2)]
     [RegularExpression("^(ar|en)$")]
     public string Language { get; set; } = "ar";
 }

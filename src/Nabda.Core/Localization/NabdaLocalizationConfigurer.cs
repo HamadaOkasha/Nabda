@@ -19,7 +19,7 @@ public static class NabdaLocalizationConfigurer
             )
         );
 
-        // Texts of ASP.NET Boilerplate that it does not ship in Arabic
+        // Texts of ASP.NET Boilerplate that it does not ship in Arabic, or that say "tenant" where users expect "doctor"
         localizationConfiguration.Sources.Extensions.Add(
             new LocalizationSourceExtensionInfo("AbpZero",
                 new XmlEmbeddedFileLocalizationDictionaryProvider(

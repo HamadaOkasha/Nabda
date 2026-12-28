@@ -1,0 +1,137 @@
+<form autocomplete="off" (validSubmit)="save()">
+    <abp-modal-header [title]="(plan ? 'EditPlan' : 'NewPlan') | localize" (onCloseClick)="close()"></abp-modal-header>
+    <div class="modal-body" [attr.inert]="saving() ? '' : null">
+        @if (plan) {
+            <p class="alert alert-info">{{ 'EditPlanHint' | localize }}</p>
+        }
+        <div class="form-row">
+            <div class="form-group required col-md-6">
+                <label for="nameAr">{{ 'NameInArabic' | localize }}</label>
+                <input
+                    type="text"
+                    class="form-control"
+                    id="nameAr"
+                    name="nameAr"
+                    dir="rtl"
+                    required
+                    maxChars="32"
+                    [(ngModel)]="input.nameAr"
+                    #nameArModel="ngModel"
+                    #nameArEl />
+                <abp-validation-summary [control]="nameArModel" [controlEl]="nameArEl"></abp-validation-summary>
+            </div>
+            <div class="form-group required col-md-6">
+                <label for="nameEn">{{ 'NameInEnglish' | localize }}</label>
+                <input
+                    type="text"
+                    class="form-control"
+                    id="nameEn"
+                    name="nameEn"
+                    dir="ltr"
+                    required
+                    maxChars="32"
+                    [(ngModel)]="input.nameEn"
+                    #nameEnModel="ngModel"
+                    #nameEnEl />
+                <abp-validation-summary [control]="nameEnModel" [controlEl]="nameEnEl"></abp-validation-summary>
+            </div>
+            <div class="form-group required col-md-6">
+                <label for="monthlyPrice">{{ 'MonthlyPrice' | localize }}</label>
+                <input
+                    type="number"
+                    class="form-control"
+                    id="monthlyPrice"
+                    name="monthlyPrice"
+                    dir="ltr"
+                    step="any"
+                    money
+                    required
+                    min="0"
+                    max="100000"
+                    [(ngModel)]="input.monthlyPrice"
+                    #priceModel="ngModel"
+                    #priceEl />
+                <abp-validation-summary [control]="priceModel" [controlEl]="priceEl"></abp-validation-summary>
+            </div>
+            <div class="form-group required col-md-6">
+                <label for="maxBranches">{{ 'MaxBranches' | localize }}</label>
+                <input
+                    type="number"
+                    class="form-control"
+                    id="maxBranches"
+                    name="maxBranches"
+                    dir="ltr"
+                    wholeNumber
+                    required
+                    min="1"
+                    max="20"
+                    [(ngModel)]="input.maxBranches"
+                    #branchesModel="ngModel"
+                    #branchesEl />
+                <abp-validation-summary [control]="branchesModel" [controlEl]="branchesEl"></abp-validation-summary>
+            </div>
+            <div class="form-group required col-md-6">
+                <label for="maxReceptionists">{{ 'MaxReceptionists' | localize }}</label>
+                <input
+                    type="number"
+                    class="form-control"
+                    id="maxReceptionists"
+                    name="maxReceptionists"
+                    dir="ltr"
+                    wholeNumber
+                    required
+                    min="0"
+                    max="50"
+                    [(ngModel)]="input.maxReceptionists"
+                    #receptionistsModel="ngModel"
+                    #receptionistsEl />
+                <abp-validation-summary
+                    [control]="receptionistsModel"
+                    [controlEl]="receptionistsEl"></abp-validation-summary>
+            </div>
+            <div class="form-group required col-md-6">
+                <label for="maxMonthlyMessages">{{ 'MaxMonthlyMessages' | localize }}</label>
+                <input
+                    type="number"
+                    class="form-control"
+                    id="maxMonthlyMessages"
+                    name="maxMonthlyMessages"
+                    dir="ltr"
+                    wholeNumber
+                    required
+                    min="0"
+                    max="100000"
+                    [(ngModel)]="input.maxMonthlyMessages"
+                    #messagesModel="ngModel"
+                    #messagesEl />
+                <abp-validation-summary [control]="messagesModel" [controlEl]="messagesEl"></abp-validation-summary>
+            </div>
+            <div class="form-group col-md-6">
+                <label for="sortOrder">{{ 'SortOrder' | localize }}</label>
+                <input
+                    type="number"
+                    class="form-control"
+                    id="sortOrder"
+                    name="sortOrder"
+                    dir="ltr"
+                    wholeNumber
+                    min="0"
+                    max="1000"
+                    [(ngModel)]="input.sortOrder"
+                    #orderModel="ngModel"
+                    #orderEl />
+                <abp-validation-summary [control]="orderModel" [controlEl]="orderEl"></abp-validation-summary>
+            </div>
+        </div>
+        <div class="custom-control custom-checkbox">
+            <input
+                type="checkbox"
+                class="custom-control-input"
+                id="isActive"
+                name="isActive"
+                [(ngModel)]="input.isActive" />
+            <label class="custom-control-label" for="isActive">{{ 'PlanOnSale' | localize }}</label>
+        </div>
+    </div>
+    <abp-modal-footer [saving]="saving()" (onCancelClick)="close()"></abp-modal-footer>
+</form>

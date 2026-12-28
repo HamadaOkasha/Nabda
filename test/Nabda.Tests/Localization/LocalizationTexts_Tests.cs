@@ -54,7 +54,7 @@ public class LocalizationTexts_Tests : NabdaTestBase
             @"'([\w{}]+)'\s*\|\s*localize",
             @"\?\s*'(\w+)'\s*:\s*'\w+'\s*\)\s*\|\s*localize",
             @"\?\s*'\w+'\s*:\s*'(\w+)'\s*\)\s*\|\s*localize",
-            @"\b[lL]\(\s*['""]([\w{}]+)['""]",
+            @"\b[lL]\(\s*['""]([\w{}]+)['""]\s*[,)]", // Not l('Prefix_' + value)
             @"localizationKey:\s*'([\w{}]+)'",
             @"\blocalize\(\s*'([\w{}]+)'"
         };
@@ -82,6 +82,21 @@ public class LocalizationTexts_Tests : NabdaTestBase
         var arabic = source.GetAllStrings(new CultureInfo("ar"), false).Select(s => s.Name);
 
         source.GetAllStrings(new CultureInfo("en"), false).Select(s => s.Name).Except(arabic).ShouldBeEmpty();
+    }
+
+    /// <summary>A tenant is a doctor. "Tenant" is a technical word that users should never see.</summary>
+    [Fact]
+    public void Texts_Should_Say_Doctor_Instead_Of_Tenant()
+    {
+        var framework = Resolve<ILocalizationManager>().GetSource("AbpZero");
+        var frameworkTexts = new[] { "en", "ar" }
+            .SelectMany(c => framework.GetAllStrings(new CultureInfo(c), false))
+            .Select(s => (s.Name, s.Value));
+
+        English.Concat(Arabic).Concat(frameworkTexts)
+            .Where(t => Regex.IsMatch(t.Value, "tenan(t|cy)|مستأجر|الإيجار", RegexOptions.IgnoreCase))
+            .Select(t => t.Name)
+            .ShouldBeEmpty();
     }
 
     private static string Placeholders(string value)

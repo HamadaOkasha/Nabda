@@ -26,6 +26,11 @@ export class AppRouteGuard {
             return true;
         }
 
+        // The pages that prepare a clinic are for a doctor whose clinic is not open yet too
+        if (route.data['forApplicant'] && this._sessionService.isApplicant) {
+            return true;
+        }
+
         this._router.navigate([this.selectBestRoute()]);
         return false;
     }
@@ -37,10 +42,6 @@ export class AppRouteGuard {
     selectBestRoute(): string {
         if (!this._sessionService.user) {
             return '/account/login';
-        }
-
-        if (this._permissionChecker.isGranted('Pages.Users')) {
-            return '/app/admin/users';
         }
 
         return '/app/home';

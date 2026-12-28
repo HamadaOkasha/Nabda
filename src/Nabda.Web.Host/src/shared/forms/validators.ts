@@ -86,18 +86,41 @@ export class EmailFormatValidator implements Validator {
     }
 }
 
-/** Egyptian mobile numbers. Accepts what PhoneNumbers.TryNormalize on the server accepts: keep them in step. */
+/**
+ * Egyptian mobile numbers, and with phoneFormat="any" landlines with their area code too.
+ * Accepts what PhoneNumbers on the server accepts: keep them in step.
+ */
 @Directive({
     selector: '[phoneFormat][ngModel], [phoneFormat][formControlName], [phoneFormat][formControl]',
     providers: [provideValidator(() => PhoneFormatValidator)],
     standalone: true,
 })
 export class PhoneFormatValidator implements Validator {
+    readonly phoneFormat = input('');
+
     validate({ value }: AbstractControl): ValidationErrors | null {
         // Spaces are allowed anywhere, and Arabic or Persian digits are accepted
         const text = String(value ?? '')
             .replace(/\s/g, '')
             .replace(/[\u0660-\u0669\u06F0-\u06F9]/g, (digit) => String(digit.charCodeAt(0) % 16));
-        return text && !/^(\+20|0020|0)1[0125][0-9]{8}$/.test(text) ? { phone: true } : null;
+        if (!text || /^(\+20|0020|0)1[0125][0-9]{8}$/.test(text)) {
+            return null;
+        }
+        if (this.phoneFormat() !== 'any') {
+            return { phone: true };
+        }
+        return /^(\+20|0020|0)([2-9][0-9]{7,8}|13[0-9]{7})$/.test(text) ? null : { anyPhone: true };
+    }
+}
+
+/** For numbers that the server keeps without a fraction. */
+@Directive({
+    selector: '[wholeNumber][ngModel], [wholeNumber][formControlName], [wholeNumber][formControl]',
+    providers: [provideValidator(() => WholeNumberValidator)],
+    standalone: true,
+})
+export class WholeNumberValidator implements Validator {
+    validate({ value }: AbstractControl): ValidationErrors | null {
+        return value == null || value === '' || Number.isInteger(value) ? null : { whole: true };
     }
 }

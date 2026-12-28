@@ -84,12 +84,35 @@ public class GeoUnitAppService : NabdaAppServiceBase, IGeoUnitAppService
     [DisableAuditing]
     public async Task<ListResultDto<PublicGeoUnitDto>> GetActiveChildrenAsync(GetActiveChildrenInput input)
     {
-        var children = await _cacheManager
-            .GetCache<string, Dictionary<int, List<PublicGeoUnitDto>>>(GeoUnitCacheInvalidator.CacheName)
-            .GetAsync("Visible", _ => GetVisibleByParentAsync());
+        var children = await GetVisibleAsync();
 
         return new ListResultDto<PublicGeoUnitDto>(
             children.TryGetValue(input.ParentId ?? 0, out var items) ? items : new List<PublicGeoUnitDto>());
+    }
+
+    /// <summary>The unit and all that it is in, the largest first. Empty if patients cannot see it now.</summary>
+    [AbpAllowAnonymous]
+    [DisableAuditing]
+    public async Task<ListResultDto<PublicGeoUnitDto>> GetActivePathAsync(EntityDto input)
+    {
+        var children = await GetVisibleAsync();
+        var parents = children
+            .SelectMany(p => p.Value.Select(unit => (ParentId: p.Key, Unit: unit)))
+            .ToDictionary(p => p.Unit.Id);
+        var path = new List<PublicGeoUnitDto>();
+        for (var id = input.Id; parents.TryGetValue(id, out var found); id = found.ParentId)
+        {
+            path.Insert(0, found.Unit);
+        }
+
+        return new ListResultDto<PublicGeoUnitDto>(path);
+    }
+
+    private Task<Dictionary<int, List<PublicGeoUnitDto>>> GetVisibleAsync()
+    {
+        return _cacheManager
+            .GetCache<string, Dictionary<int, List<PublicGeoUnitDto>>>(GeoUnitCacheInvalidator.CacheName)
+            .GetAsync("Visible", _ => GetVisibleByParentAsync());
     }
 
     /// <summary>

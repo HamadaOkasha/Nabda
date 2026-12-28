@@ -1,0 +1,62 @@
+<div [@routerTransition]>
+    <section class="content-header">
+        <div class="container-fluid page-title">
+            <h1>{{ 'Branches' | localize }}</h1>
+            <button type="button" class="btn btn-primary" (click)="edit()">
+                <i class="fas fa-plus" aria-hidden="true"></i>
+                {{ 'NewBranch' | localize }}
+            </button>
+        </div>
+    </section>
+    <section class="content px-2 pb-3">
+        <div class="container-fluid">
+            <app-page-state [loaded]="!!data()" [failed]="failed()" (retry)="reload()"></app-page-state>
+            @if (data() && !data().length) {
+                <p class="card card-body">{{ 'NoBranches' | localize }}</p>
+            }
+            <div class="setup-cards" [attr.inert]="busy() ? '' : null">
+                @for (branch of data(); track branch.id) {
+                    <article class="card">
+                        <div class="card-body">
+                            <h2>{{ branch.name }}</h2>
+                            <p dir="auto" class="own-side">{{ branch.address }}</p>
+                            @if (branch.phone) {
+                                <p>
+                                    <bdi dir="ltr">{{ branch.phone }}</bdi>
+                                </p>
+                            }
+                            <p class="badges">
+                                <span class="badge" [class]="branch.isPublished ? 'badge-success' : 'badge-secondary'">
+                                    {{ (branch.isPublished ? 'BranchPublished' : 'BranchNotPublished') | localize }}
+                                </span>
+                                @if (!branch.isActive) {
+                                    <span class="badge badge-warning">{{ 'BranchPaused' | localize }}</span>
+                                }
+                            </p>
+                            @if (!branch.isActive && branch.inactiveReason === BranchInactiveReason.PlanLimit) {
+                                <p class="text-muted">{{ 'BranchPausedByPlan' | localize }}</p>
+                            }
+                        </div>
+                        <div class="card-footer page-actions">
+                            <button type="button" class="btn btn-default" (click)="edit(branch)">
+                                {{ 'Edit' | localize }}
+                            </button>
+                            <button
+                                type="button"
+                                class="btn btn-default"
+                                (click)="setPublished(branch, !branch.isPublished)">
+                                {{ (branch.isPublished ? 'HideFromPatients' : 'ShowToPatients') | localize }}
+                            </button>
+                            <button type="button" class="btn btn-default" (click)="setActive(branch, !branch.isActive)">
+                                {{ (branch.isActive ? 'Pause' : 'Resume') | localize }}
+                            </button>
+                            <button type="button" class="btn btn-default text-danger" (click)="remove(branch)">
+                                {{ 'Delete' | localize }}
+                            </button>
+                        </div>
+                    </article>
+                }
+            </div>
+        </div>
+    </section>
+</div>

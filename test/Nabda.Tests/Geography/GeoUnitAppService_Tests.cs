@@ -150,6 +150,19 @@ public class GeoUnitAppService_Tests : NabdaTestBase
     }
 
     [Fact]
+    public async Task Path_Should_Lead_From_The_Country_To_The_Unit_Unless_It_Is_Hidden()
+    {
+        var (_, governorate, markaz, village) = await CreateTreeAsync();
+
+        (await PathAsync(village)).ShouldBe(new[] { "Testland", "Gov", "Markaz", "Village" });
+        (await PathAsync(markaz)).ShouldBe(new[] { "Testland", "Gov", "Markaz" });
+        (await PathAsync(int.MaxValue)).ShouldBeEmpty();
+
+        await _service.DeactivateAsync(new EntityDto(governorate));
+        (await PathAsync(village)).ShouldBeEmpty();
+    }
+
+    [Fact]
     public async Task Admin_List_Should_Search_In_Arabic()
     {
         var page = await _service.GetAllAsync(
@@ -171,6 +184,11 @@ public class GeoUnitAppService_Tests : NabdaTestBase
     {
         return (await _service.CreateAsync(
             new CreateGeoUnitDto { Level = level, ParentId = parentId, NameAr = nameAr, NameEn = nameEn })).Id;
+    }
+
+    private async Task<string[]> PathAsync(int id)
+    {
+        return (await _service.GetActivePathAsync(new EntityDto(id))).Items.Select(u => u.NameEn).ToArray();
     }
 
     private async Task<string[]> ChildrenAsync(int? parentId)

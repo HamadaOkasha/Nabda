@@ -1,0 +1,69 @@
+<div [@routerTransition]>
+    <section class="content-header">
+        <div class="container-fluid page-title">
+            <h1>{{ 'Staff' | localize }}</h1>
+            <button type="button" class="btn btn-primary" [disabled]="!data()" (click)="edit()">
+                <i class="fas fa-user-plus" aria-hidden="true"></i>
+                {{ 'NewStaff' | localize }}
+            </button>
+        </div>
+    </section>
+    <section class="content px-2 pb-3">
+        <div class="container-fluid">
+            <app-page-state [loaded]="!!data()" [failed]="failed()" (retry)="reload()"></app-page-state>
+            @if (data()) {
+                <p>{{ 'StaffCount' | localize: active() : data().maxActive }}</p>
+                @if (!data().items.length) {
+                    <p class="card card-body">{{ 'NoStaff' | localize }}</p>
+                }
+            }
+            <div class="setup-cards" [attr.inert]="busy() ? '' : null">
+                @for (person of data()?.items; track person.id) {
+                    <article class="card">
+                        <div class="card-body">
+                            <h2>{{ person.name }}</h2>
+                            <p>
+                                <bdi dir="ltr">{{ person.phoneNumber }}</bdi>
+                            </p>
+                            <p class="badges">
+                                @if (!person.isActive) {
+                                    <span class="badge badge-warning">{{ 'Inactive' | localize }}</span>
+                                }
+                                @if (person.isLocked) {
+                                    <span class="badge badge-danger">{{ 'StaffLocked' | localize }}</span>
+                                }
+                            </p>
+                            <details>
+                                <summary>{{ 'PermissionCount' | localize: person.permissions.length }}</summary>
+                                <ul>
+                                    @for (permission of person.permissions; track permission) {
+                                        <li>{{ permission | localize }}</li>
+                                    }
+                                </ul>
+                            </details>
+                        </div>
+                        <div class="card-footer page-actions">
+                            <button type="button" class="btn btn-default" (click)="edit(person)">
+                                {{ 'Edit' | localize }}
+                            </button>
+                            <button type="button" class="btn btn-default" (click)="setPassword(person)">
+                                {{ 'NewPassword' | localize }}
+                            </button>
+                            @if (person.isLocked) {
+                                <button type="button" class="btn btn-default" (click)="unlock(person)">
+                                    {{ 'Unlock' | localize }}
+                                </button>
+                            }
+                            <button type="button" class="btn btn-default" (click)="setActive(person, !person.isActive)">
+                                {{ (person.isActive ? 'Deactivate' : 'Activate') | localize }}
+                            </button>
+                            <button type="button" class="btn btn-default text-danger" (click)="remove(person)">
+                                {{ 'Delete' | localize }}
+                            </button>
+                        </div>
+                    </article>
+                }
+            </div>
+        </div>
+    </section>
+</div>

@@ -1,0 +1,138 @@
+<div [@routerTransition]>
+    <section class="content-header">
+        <div class="container-fluid">
+            <h1>{{ 'BookingSettings' | localize }}</h1>
+        </div>
+    </section>
+    <section class="content px-2 pb-3">
+        <div class="container-fluid">
+            <app-page-state [loaded]="!!data()" [failed]="failed()" (retry)="reload()"></app-page-state>
+            @if (data()) {
+                @let settings = data();
+                <form class="card setup-form" autocomplete="off" (validSubmit)="save()">
+                    <div class="card-body" [attr.inert]="busy() ? '' : null">
+                        <div class="form-group">
+                            <div class="custom-control custom-checkbox">
+                                <input
+                                    type="checkbox"
+                                    class="custom-control-input"
+                                    id="bookingPaused"
+                                    name="bookingPaused"
+                                    aria-describedby="paused-hint"
+                                    [(ngModel)]="settings.bookingPaused" />
+                                <label class="custom-control-label" for="bookingPaused">
+                                    {{ 'PauseBookings' | localize }}
+                                </label>
+                            </div>
+                            <small class="form-text text-muted" id="paused-hint">
+                                {{ 'PauseBookingsHint' | localize }}
+                            </small>
+                        </div>
+                        <div class="form-group">
+                            <div class="custom-control custom-checkbox">
+                                <input
+                                    type="checkbox"
+                                    class="custom-control-input"
+                                    id="autoConfirm"
+                                    name="autoConfirm"
+                                    aria-describedby="confirm-hint"
+                                    [(ngModel)]="settings.autoConfirm" />
+                                <label class="custom-control-label" for="autoConfirm">
+                                    {{ 'AutoConfirm' | localize }}
+                                </label>
+                            </div>
+                            <small class="form-text text-muted" id="confirm-hint">
+                                {{ 'AutoConfirmHint' | localize }}
+                            </small>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group required col-md-6">
+                                <label for="minNoticeMinutes">{{ 'MinNoticeMinutes' | localize }}</label>
+                                <input
+                                    type="number"
+                                    class="form-control"
+                                    id="minNoticeMinutes"
+                                    name="minNoticeMinutes"
+                                    dir="ltr"
+                                    wholeNumber
+                                    required
+                                    min="0"
+                                    max="100000"
+                                    [(ngModel)]="settings.minNoticeMinutes"
+                                    #noticeModel="ngModel"
+                                    #noticeEl />
+                                <abp-validation-summary
+                                    [control]="noticeModel"
+                                    [controlEl]="noticeEl"></abp-validation-summary>
+                            </div>
+                            <div class="form-group required col-md-6">
+                                <label for="maxDaysAhead">{{ 'MaxDaysAhead' | localize }}</label>
+                                <input
+                                    type="number"
+                                    class="form-control"
+                                    id="maxDaysAhead"
+                                    name="maxDaysAhead"
+                                    dir="ltr"
+                                    wholeNumber
+                                    required
+                                    min="0"
+                                    max="1000"
+                                    [(ngModel)]="settings.maxDaysAhead"
+                                    #daysModel="ngModel"
+                                    #daysEl />
+                                <abp-validation-summary
+                                    [control]="daysModel"
+                                    [controlEl]="daysEl"></abp-validation-summary>
+                            </div>
+                            <div class="form-group required col-md-6">
+                                <label for="cancellationDeadlineHours">
+                                    {{ 'CancellationDeadlineHours' | localize }}
+                                </label>
+                                <input
+                                    type="number"
+                                    class="form-control"
+                                    id="cancellationDeadlineHours"
+                                    name="cancellationDeadlineHours"
+                                    dir="ltr"
+                                    wholeNumber
+                                    required
+                                    min="0"
+                                    max="48"
+                                    [(ngModel)]="settings.cancellationDeadlineHours"
+                                    #deadlineModel="ngModel"
+                                    #deadlineEl />
+                                <abp-validation-summary
+                                    [control]="deadlineModel"
+                                    [controlEl]="deadlineEl"></abp-validation-summary>
+                            </div>
+                            <div class="form-group required col-md-6">
+                                <label for="lateAfterMinutes">{{ 'LateAfterMinutes' | localize }}</label>
+                                <input
+                                    type="number"
+                                    class="form-control"
+                                    id="lateAfterMinutes"
+                                    name="lateAfterMinutes"
+                                    dir="ltr"
+                                    wholeNumber
+                                    required
+                                    min="0"
+                                    max="1000"
+                                    [(ngModel)]="settings.lateAfterMinutes"
+                                    #lateModel="ngModel"
+                                    #lateEl />
+                                <abp-validation-summary
+                                    [control]="lateModel"
+                                    [controlEl]="lateEl"></abp-validation-summary>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-footer">
+                        <button type="submit" class="btn btn-primary" [disabled]="busy()">
+                            {{ 'Save' | localize }}
+                        </button>
+                    </div>
+                </form>
+            }
+        </div>
+    </section>
+</div>

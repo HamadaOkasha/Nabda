@@ -14,4 +14,6 @@ public class UserLoginInfoDto : EntityDto<long>
     public string UserName { get; set; }
 
     public string EmailAddress { get; set; }
+
+    public UserType UserType { get; set; }
 }

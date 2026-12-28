@@ -1,0 +1,62 @@
+<div [@routerTransition]>
+    <section class="content-header">
+        <div class="container-fluid page-title">
+            <h1>{{ 'Services' | localize }}</h1>
+            <button type="button" class="btn btn-primary" [disabled]="!data()" (click)="edit()">
+                <i class="fas fa-plus" aria-hidden="true"></i>
+                {{ 'NewService' | localize }}
+            </button>
+        </div>
+    </section>
+    <section class="content px-2 pb-3">
+        <div class="container-fluid">
+            <app-page-state [loaded]="!!data()" [failed]="failed()" (retry)="reload()"></app-page-state>
+            @if (data() && !data().services.length) {
+                <p class="card card-body">{{ 'NoServices' | localize }}</p>
+            }
+            <div class="setup-cards" [attr.inert]="busy() ? '' : null">
+                @for (service of data()?.services; track service.id) {
+                    <article class="card">
+                        <div class="card-body">
+                            <h2>{{ nameOf(service) }}</h2>
+                            <p>
+                                {{ 'PriceInPounds' | localize: service.price }} -
+                                {{ 'MinutesCount' | localize: service.durationMinutes }}
+                            </p>
+                            @if (service.branchIds.length) {
+                                <p>{{ branchesOf(service) }}</p>
+                            } @else {
+                                <p class="text-danger">{{ 'ServiceInNoBranch' | localize }}</p>
+                            }
+                            <p class="badges">
+                                @if (!service.isActive) {
+                                    <span class="badge badge-warning">{{ 'Inactive' | localize }}</span>
+                                }
+                                @if (!service.bookingEnabled) {
+                                    <span class="badge badge-secondary">{{ 'NotBookedOnline' | localize }}</span>
+                                }
+                                @if (service.needsApproval) {
+                                    <span class="badge badge-info">{{ 'NeedsApproval' | localize }}</span>
+                                }
+                            </p>
+                        </div>
+                        <div class="card-footer page-actions">
+                            <button type="button" class="btn btn-default" (click)="edit(service)">
+                                {{ 'Edit' | localize }}
+                            </button>
+                            <button
+                                type="button"
+                                class="btn btn-default"
+                                (click)="setActive(service, !service.isActive)">
+                                {{ (service.isActive ? 'Deactivate' : 'Activate') | localize }}
+                            </button>
+                            <button type="button" class="btn btn-default text-danger" (click)="remove(service)">
+                                {{ 'Delete' | localize }}
+                            </button>
+                        </div>
+                    </article>
+                }
+            </div>
+        </div>
+    </section>
+</div>

@@ -1,0 +1,70 @@
+<div [@routerTransition]>
+    <section class="content-header">
+        <div class="container-fluid">
+            <h1>{{ 'MyPage' | localize }}</h1>
+        </div>
+    </section>
+    <section class="content px-2 pb-3">
+        <div class="container-fluid">
+            <app-page-state [loaded]="!!data()" [failed]="failed()" (retry)="reload()"></app-page-state>
+            @if (data()) {
+                @if (!data().isPublic) {
+                    <p class="alert alert-info">{{ 'PageNotPublic' | localize }}</p>
+                }
+                <div class="setup-cards" [attr.inert]="busy() ? '' : null">
+                    <section class="card">
+                        <h2 class="card-header">{{ 'PageLink' | localize }}</h2>
+                        <div class="card-body">
+                            <p>
+                                <a [href]="data().url" target="_blank" rel="noopener" dir="ltr">{{ data().url }}</a>
+                            </p>
+                            <button type="button" class="btn btn-default" (click)="copy()">
+                                <i class="fas fa-copy" aria-hidden="true"></i>
+                                {{ 'CopyLink' | localize }}
+                            </button>
+                            <form class="mt-4" autocomplete="off" (validSubmit)="save()">
+                                <div class="form-group required">
+                                    <label for="slug">{{ 'LinkName' | localize }}</label>
+                                    <input
+                                        type="text"
+                                        class="form-control"
+                                        id="slug"
+                                        name="slug"
+                                        dir="ltr"
+                                        required
+                                        minlength="3"
+                                        maxChars="64"
+                                        pattern="[A-Za-z0-9]+(-[A-Za-z0-9]+)*"
+                                        aria-describedby="slug-hint"
+                                        [(ngModel)]="slug"
+                                        #slugModel="ngModel"
+                                        #slugEl />
+                                    <small class="form-text text-muted" id="slug-hint">
+                                        {{ 'LinkNameHint' | localize }}
+                                    </small>
+                                    <abp-validation-summary
+                                        [control]="slugModel"
+                                        [controlEl]="slugEl"></abp-validation-summary>
+                                </div>
+                                <button type="submit" class="btn btn-default" [disabled]="busy()">
+                                    {{ 'ChangeLink' | localize }}
+                                </button>
+                            </form>
+                        </div>
+                    </section>
+                    <section class="card">
+                        <h2 class="card-header">{{ 'PageCode' | localize }}</h2>
+                        <div class="card-body">
+                            <p>{{ 'PageCodeHint' | localize }}</p>
+                            <img class="qr-code" [src]="qrCode()" [alt]="'PageCode' | localize" />
+                            <a class="btn btn-default" [href]="qrCode()" [download]="data().slug + '.png'">
+                                <i class="fas fa-download" aria-hidden="true"></i>
+                                {{ 'Download' | localize }}
+                            </a>
+                        </div>
+                    </section>
+                </div>
+            }
+        </div>
+    </section>
+</div>

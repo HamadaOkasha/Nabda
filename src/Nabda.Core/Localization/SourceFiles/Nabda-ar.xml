@@ -528,5 +528,144 @@
     <text name="ReportMessages" value="الرسائل" />
     <text name="MessagesUsed" value="تم إرسال {0} من {1} رسالة." />
     <text name="MessagesNearLimit" value="تم إرسال {0} من {1} رسالة لهذا الشهر. تواصل معنا إذا احتجت إلى باقة أكبر." />
+    <text name="AppointmentsAffectedQuestion" value="هذا التغيير يمس {0} من المواعيد القادمة، وستبقى محجوزة حتى تنقلها أو تلغيها. هل تريد الحفظ؟" />
+    <text name="DeleteQuestion" value="هل تريد حذف {0}؟" />
+    <text name="DeleteSessionQuestion" value="هل تريد حذف مواعيد العمل هذه من يوم {0}؟" />
+    <text name="DeleteExceptionQuestion" value="هل تريد حذفها وإتاحة الأوقات مرة أخرى؟" />
+    <text name="DeactivateStaffQuestion" value="هل تريد منع {0} من تسجيل الدخول؟" />
+    <text name="ValidationMin" value="أدخل {0} أو أكثر" />
+    <text name="ValidationMax" value="أدخل {0} أو أقل" />
+    <text name="ValidationWhole" value="أدخل رقمًا صحيحًا بدون كسور" />
+    <text name="ClinicSetup" value="إعداد العيادة" />
+    <text name="Branches" value="الفروع" />
+    <text name="NewBranch" value="فرع جديد" />
+    <text name="EditBranch" value="تعديل الفرع" />
+    <text name="NoBranches" value="لا توجد فروع بعد. أضف المكان الذي تستقبل فيه المرضى." />
+    <text name="BranchPublished" value="ظاهر للمرضى" />
+    <text name="BranchNotPublished" value="غير ظاهر للمرضى" />
+    <text name="BranchPaused" value="متوقف مؤقتًا" />
+    <text name="BranchPausedByPlan" value="متوقف لأن باقتك تسمح بعدد أقل من الفروع." />
+    <text name="ShowToPatients" value="إظهار للمرضى" />
+    <text name="HideFromPatients" value="إخفاء عن المرضى" />
+    <text name="Pause" value="إيقاف مؤقت" />
+    <text name="Resume" value="تشغيل" />
+    <text name="Activate" value="تفعيل" />
+    <text name="Deactivate" value="تعطيل" />
+    <text name="BranchName" value="اسم الفرع" />
+    <text name="BranchPhone" value="هاتف الفرع" />
+    <text name="BranchArea" value="المنطقة" />
+    <text name="BranchAddress" value="العنوان" />
+    <text name="BranchAddressHint" value="الشارع ورقم المبنى والدور وعلامة مميزة قريبة." />
+    <text name="AreaLevel_1" value="الدولة" />
+    <text name="AreaLevel_2" value="المحافظة" />
+    <text name="AreaLevel_3" value="المركز" />
+    <text name="AreaLevel_5" value="المدينة أو القرية" />
+    <text name="AreaLevel_6" value="المنطقة داخلها" />
+    <text name="MapLocation" value="الموقع على الخريطة" />
+    <text name="UseMyLocation" value="استخدم مكاني الحالي" />
+    <text name="UseMyLocationHint" value="اضغط عليه وأنت في الفرع، ليتمكن المرضى من فتح الطريق إليه." />
+    <text name="LocationFailed" value="تعذر تحديد مكانك. اسمح بذلك في المتصفح أو اكتب الأرقام." />
+    <text name="Latitude" value="خط العرض" />
+    <text name="Longitude" value="خط الطول" />
+    <text name="Services" value="الخدمات" />
+    <text name="NewService" value="خدمة جديدة" />
+    <text name="EditService" value="تعديل الخدمة" />
+    <text name="NoServices" value="لا توجد خدمات بعد. أضف ما يمكن للمرضى حجزه، مثل الكشف." />
+    <text name="ServiceInNoBranch" value="غير متاحة في أي فرع" />
+    <text name="MinutesCount" value="{0} دقيقة" />
+    <text name="NotBookedOnline" value="لا تُحجز عبر الإنترنت" />
+    <text name="NeedsApproval" value="تحتاج إلى موافقتك" />
+    <text name="NameInArabic" value="الاسم بالعربية" />
+    <text name="NameInEnglish" value="الاسم بالإنجليزية" />
+    <text name="ServiceType" value="النوع" />
+    <text name="ServiceType_Consultation" value="كشف" />
+    <text name="ServiceType_MedicalService" value="خدمة طبية" />
+    <text name="PriceAtClinic" value="السعر بالجنيه، ويُدفع في العيادة" />
+    <text name="DurationMinutes" value="مدة الزيارة بالدقائق" />
+    <text name="BufferMinutes" value="دقائق فارغة بعد الزيارة" />
+    <text name="ServiceDescription" value="وصف للمرضى" />
+    <text name="ServiceBranches" value="متاحة في" />
+    <text name="AddBranchFirst" value="أضف فرعًا أولًا." />
+    <text name="PatientsBookOnline" value="يمكن للمرضى حجزها عبر الإنترنت" />
+    <text name="BookingsNeedApproval" value="كل حجز ينتظر موافقة العيادة" />
+    <text name="WorkingHours" value="مواعيد العمل" />
+    <text name="NewSession" value="مواعيد عمل جديدة" />
+    <text name="EditSession" value="تعديل مواعيد العمل" />
+    <text name="NoSessions" value="لا توجد مواعيد عمل بعد. يمكن للمرضى الحجز بعد إضافتها." />
+    <text name="TimeRange" value="{0} إلى {1}" />
+    <text name="MinutesEachPatient" value="{0} دقيقة لكل مريض." />
+    <text name="PatientsAtMost" value="{0} مريض بحد أقصى." />
+    <text name="OnlyOnDay" value="يوم {0} فقط" />
+    <text name="StartsOnDay" value="تبدأ يوم {0}" />
+    <text name="EndsOnDay" value="تنتهي يوم {0}" />
+    <text name="Days" value="الأيام" />
+    <text name="ChooseDay" value="اختر يومًا." />
+    <text name="StartsAt" value="تبدأ الساعة" />
+    <text name="EndsAt" value="تنتهي الساعة" />
+    <text name="EndsNextDay" value="تنتهي في اليوم التالي." />
+    <text name="BookingWay" value="طريقة الحجز" />
+    <text name="ScheduleMode_Duration" value="لكل مريض وقت محدد" />
+    <text name="ScheduleMode_DailyCapacity" value="بأسبقية الحضور، حتى عدد محدد من المرضى" />
+    <text name="ScheduleMode_Hybrid" value="لكل مريض وقت محدد، حتى عدد محدد من المرضى" />
+    <text name="SlotMinutes" value="دقائق كل مريض" />
+    <text name="MaxPatients" value="عدد المرضى" />
+    <text name="ReservedPlaces" value="أماكن محجوزة للعيادة" />
+    <text name="ReservedPlacesHint" value="آخر الأماكن، ولا يحجزها إلا العيادة." />
+    <text name="Breaks" value="فترات الراحة" />
+    <text name="AddBreak" value="إضافة فترة راحة" />
+    <text name="RemoveBreak" value="حذف فترة الراحة" />
+    <text name="SessionServices" value="الخدمات في هذه المواعيد" />
+    <text name="SessionServicesHint" value="اتركها كلها فارغة لإتاحة كل الخدمات." />
+    <text name="FirstDay" value="أول يوم" />
+    <text name="LastDay" value="آخر يوم" />
+    <text name="LastDayHint" value="اتركه فارغًا إذا لم تكن هناك نهاية. وإذا كان نفس أول يوم فالمواعيد ليوم واحد فقط." />
+    <text name="LeavesAndClosures" value="الإجازات والإغلاق" />
+    <text name="NewException" value="إجازة أو إغلاق جديد" />
+    <text name="NoExceptions" value="لا توجد إجازات أو إغلاق قادم." />
+    <text name="ExceptionType" value="النوع" />
+    <text name="ExceptionType_Leave" value="إجازة" />
+    <text name="ExceptionType_Closure" value="إغلاق" />
+    <text name="WholeDay" value="اليوم كله" />
+    <text name="ExceptionReasonHint" value="للعيادة فقط ولا يراه المرضى." />
+    <text name="Staff" value="موظفو الاستقبال" />
+    <text name="NewStaff" value="موظف استقبال جديد" />
+    <text name="EditStaff" value="تعديل موظف الاستقبال" />
+    <text name="NoStaff" value="لا يوجد موظفو استقبال بعد." />
+    <text name="StaffCount" value="النشطون: {0} من {1} في باقتك." />
+    <text name="StaffLocked" value="مقفل بعد كلمات مرور خاطئة" />
+    <text name="PermissionCount" value="الصلاحيات: {0}" />
+    <text name="StaffPhoneHint" value="يسجل الدخول بهذا الرقم، ولا يمكن تغييره لاحقًا." />
+    <text name="StaffPasswordHint" value="سلّم كلمة المرور الجديدة إلى {0} بنفسك." />
+    <text name="BookingSettings" value="إعدادات الحجز" />
+    <text name="PauseBookings" value="إيقاف الحجوزات الجديدة مؤقتًا" />
+    <text name="PauseBookingsHint" value="المواعيد المحجوزة تبقى كما هي." />
+    <text name="AutoConfirm" value="تأكيد حجوزات الإنترنت دون الرجوع إليّ" />
+    <text name="AutoConfirmHint" value="الخدمات التي تحتاج إلى موافقة، والأرقام التي تكرر غيابها، تظل في انتظارك." />
+    <text name="MinNoticeMinutes" value="أقرب حجز، بالدقائق من الآن" />
+    <text name="MaxDaysAhead" value="أبعد حجز، بالأيام من الآن" />
+    <text name="CancellationDeadlineHours" value="يمكن للمريض الإلغاء حتى هذا العدد من الساعات قبل الموعد" />
+    <text name="LateAfterMinutes" value="يُعد المريض متأخرًا بعد هذا العدد من الدقائق" />
+    <text name="MyPage" value="صفحتي" />
+    <text name="PageNotPublic" value="لا يرى المرضى صفحتك بعد. تُفتح بعد قبول طلبك." />
+    <text name="PageLink" value="رابط الصفحة" />
+    <text name="CopyLink" value="نسخ الرابط" />
+    <text name="LinkCopied" value="تم نسخ الرابط." />
+    <text name="LinkNotCopied" value="تعذر نسخ الرابط. حدده وانسخه." />
+    <text name="LinkName" value="الاسم في الرابط" />
+    <text name="LinkNameHint" value="حروف إنجليزية صغيرة وأرقام وشرطات مفردة، مثل ahmed-ali." />
+    <text name="ChangeLink" value="تغيير الرابط" />
+    <text name="ChangeLinkQuestion" value="هل تريد تغيير الرابط إلى {0}؟ ستظل الروابط القديمة والأكواد المطبوعة تعمل." />
+    <text name="PageCode" value="كود للطباعة" />
+    <text name="PageCodeHint" value="يوجه المريض كاميرا الهاتف إليه لفتح صفحتك." />
+    <text name="Download" value="تنزيل" />
+    <text name="Subscription" value="الاشتراك" />
+    <text name="Plan" value="الباقة" />
+    <text name="MonthlyPrice" value="السعر الشهري" />
+    <text name="PaidUntil" value="مدفوع حتى" />
+    <text name="RenewHint" value="جدد الاشتراك لتستمر في استقبال الحجوزات. تواصل مع نبضة للدفع." />
+    <text name="ClinicStage_WaitingForPayment" value="في انتظار الدفع" />
+    <text name="ClinicStage_WaitingForApproval" value="في انتظار الموافقة" />
+    <text name="ClinicStage_Active" value="نشط" />
+    <text name="ClinicStage_Expired" value="منتهٍ" />
   </texts>
 </localizationDictionary>

@@ -84,6 +84,34 @@ export class SidebarMenuComponent extends AppComponentBase implements OnInit {
             ),
             new MenuItem(this.l('Patients'), '/app/patients', 'fas fa-user-injured', 'Clinic.Patients.View'),
             new MenuItem(this.l('MonthlyReport'), '/app/report', 'fas fa-chart-bar', 'Clinic.Reports'),
+            new MenuItem(this.l('ClinicSetup'), '', 'fas fa-cog', null, [
+                new MenuItem(
+                    this.l('Branches'),
+                    '/app/setup/branches',
+                    'fas fa-map-marker-alt',
+                    'Clinic.Branches',
+                    null,
+                    true
+                ),
+                new MenuItem(
+                    this.l('Services'),
+                    '/app/setup/services',
+                    'fas fa-stethoscope',
+                    'Clinic.Services',
+                    null,
+                    true
+                ),
+                new MenuItem(this.l('WorkingHours'), '/app/setup/hours', 'fas fa-clock', 'Clinic.Schedule', null, true),
+                new MenuItem(this.l('MyPage'), '/app/setup/page', 'fas fa-qrcode', 'Clinic.Branches', null, true),
+                new MenuItem(this.l('Staff'), '/app/setup/staff', 'fas fa-user-friends', 'Clinic.Staff'),
+                new MenuItem(this.l('BookingSettings'), '/app/setup/booking', 'fas fa-sliders-h', 'Clinic.Settings'),
+                new MenuItem(
+                    this.l('Subscription'),
+                    '/app/setup/subscription',
+                    'fas fa-credit-card',
+                    'Clinic.Subscription'
+                ),
+            ]),
             new MenuItem(this.l('Roles'), '/app/roles', 'fas fa-theater-masks', 'Pages.Roles'),
             new MenuItem(this.l('Tenants'), '/app/tenants', 'fas fa-user-md', 'Pages.Tenants'),
             new MenuItem(this.l('Users'), '/app/users', 'fas fa-users', 'Pages.Users'),
@@ -147,6 +175,12 @@ export class SidebarMenuComponent extends AppComponentBase implements OnInit {
     }
 
     isMenuItemVisible(item: MenuItem): boolean {
+        if (item.children) {
+            return item.children.some((child) => this.isMenuItemVisible(child));
+        }
+        if (item.forApplicant && this.appSession.isApplicant) {
+            return true;
+        }
         if (!item.permissionName) {
             return true;
         }

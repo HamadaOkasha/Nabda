@@ -123,8 +123,7 @@ namespace Nabda.Controllers
         }
 
         /// <summary>
-        /// Trades the refresh cookie for a new one and an access token. 409 means another request of the same
-        /// browser has just done it: send the request again, and it carries the new cookie.
+        /// Trades the refresh cookie for a new one and an access token.
         /// </summary>
         [HttpPost]
         [UnitOfWork(IsDisabled = true)]
@@ -153,15 +152,12 @@ namespace Nabda.Controllers
             var result = await _refreshTokenManager.RotateAsync(token, client);
 
             // The cookie is left alone on failure: a late answer must not remove the newer one of another tab.
-            switch (result.Status)
+            if (result.Status != RefreshStatus.Success)
             {
-                case RefreshStatus.Success:
-                    return await _sessions.CreateAsync(result.Token, client);
-                case RefreshStatus.Retry:
-                    return StatusCode(StatusCodes.Status409Conflict);
-                default:
-                    return Unauthorized();
+                return Unauthorized();
             }
+
+            return await _sessions.CreateAsync(result.Token, client);
         }
 
         [HttpPost]

@@ -3338,6 +3338,62 @@ export class GeoUnitServiceProxy {
         }
         return _observableOf(null as any);
     }
+
+    /**
+     * @param id (optional) 
+     * @return OK
+     */
+    getActivePath(id: number | undefined): Observable<PublicGeoUnitDtoListResultDto> {
+        let url_ = this.baseUrl + "/api/services/app/GeoUnit/GetActivePath?";
+        if (id === null)
+            throw new Error("The parameter 'id' cannot be null.");
+        else if (id !== undefined)
+            url_ += "Id=" + encodeURIComponent("" + id) + "&";
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_ : any = {
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Accept": "text/plain"
+            })
+        };
+
+        return this.http.request("get", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processGetActivePath(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processGetActivePath(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<PublicGeoUnitDtoListResultDto>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<PublicGeoUnitDtoListResultDto>;
+        }));
+    }
+
+    protected processGetActivePath(response: HttpResponseBase): Observable<PublicGeoUnitDtoListResultDto> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result200 = PublicGeoUnitDtoListResultDto.fromJS(resultData200);
+            return _observableOf(result200);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
 }
 
 @Injectable()
@@ -16667,6 +16723,7 @@ export class UserLoginInfoDto implements IUserLoginInfoDto {
     surname: string | undefined;
     userName: string | undefined;
     emailAddress: string | undefined;
+    userType: UserType;
 
     constructor(data?: IUserLoginInfoDto) {
         if (data) {
@@ -16684,6 +16741,7 @@ export class UserLoginInfoDto implements IUserLoginInfoDto {
             this.surname = _data["surname"];
             this.userName = _data["userName"];
             this.emailAddress = _data["emailAddress"];
+            this.userType = _data["userType"];
         }
     }
 
@@ -16701,6 +16759,7 @@ export class UserLoginInfoDto implements IUserLoginInfoDto {
         data["surname"] = this.surname;
         data["userName"] = this.userName;
         data["emailAddress"] = this.emailAddress;
+        data["userType"] = this.userType;
         return data;
     }
 
@@ -16718,6 +16777,15 @@ export interface IUserLoginInfoDto {
     surname: string | undefined;
     userName: string | undefined;
     emailAddress: string | undefined;
+    userType: UserType;
+}
+
+export enum UserType {
+    PlatformStaff = 1,
+    Applicant = 2,
+    Patient = 3,
+    Doctor = 4,
+    Receptionist = 5,
 }
 
 export enum VerificationStatus {

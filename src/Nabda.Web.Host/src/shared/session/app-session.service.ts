@@ -5,6 +5,7 @@ import {
     SessionServiceProxy,
     TenantLoginInfoDto,
     UserLoginInfoDto,
+    UserType,
 } from '@shared/service-proxies/service-proxies';
 
 @Injectable()
@@ -33,6 +34,11 @@ export class AppSessionService {
 
     get tenantId(): number {
         return this.tenant ? this.tenant.id : null;
+    }
+
+    /** A doctor before the clinic is opened. They have no permissions, but set up their clinic. */
+    get isApplicant(): boolean {
+        return this._user?.userType === UserType.Applicant;
     }
 
     /** The person's name. A surname that was not asked for is only a sign, such as a dash. */

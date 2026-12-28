@@ -1,0 +1,118 @@
+<form autocomplete="off" (validSubmit)="save()">
+    <abp-modal-header
+        [title]="(branch ? 'EditBranch' : 'NewBranch') | localize"
+        (onCloseClick)="close()"></abp-modal-header>
+    <div class="modal-body" [attr.inert]="saving() ? '' : null">
+        <div class="form-row">
+            <div class="form-group required col-md-6">
+                <label for="name">{{ 'BranchName' | localize }}</label>
+                <input
+                    type="text"
+                    class="form-control"
+                    id="name"
+                    name="name"
+                    required
+                    maxChars="128"
+                    [(ngModel)]="name"
+                    #nameModel="ngModel"
+                    #nameEl />
+                <abp-validation-summary [control]="nameModel" [controlEl]="nameEl"></abp-validation-summary>
+            </div>
+            <div class="form-group col-md-6">
+                <label for="phone">{{ 'BranchPhone' | localize }}</label>
+                <input
+                    type="tel"
+                    class="form-control"
+                    id="phone"
+                    name="phone"
+                    dir="ltr"
+                    maxChars="20"
+                    phoneFormat="any"
+                    [(ngModel)]="phone"
+                    #phoneModel="ngModel"
+                    #phoneEl />
+                <abp-validation-summary [control]="phoneModel" [controlEl]="phoneEl"></abp-validation-summary>
+            </div>
+        </div>
+        <fieldset class="form-group required">
+            <legend class="field-title">{{ 'BranchArea' | localize }}</legend>
+            <app-area-picker
+                name="geoUnitId"
+                required
+                [(ngModel)]="geoUnitId"
+                #areaModel="ngModel"
+                #areaEl></app-area-picker>
+            <abp-validation-summary [control]="areaModel" [controlEl]="areaEl"></abp-validation-summary>
+        </fieldset>
+        <div class="form-group required">
+            <label for="address">{{ 'BranchAddress' | localize }}</label>
+            <textarea
+                class="form-control"
+                id="address"
+                name="address"
+                rows="2"
+                required
+                maxChars="500"
+                aria-describedby="address-hint"
+                [(ngModel)]="address"
+                #addressModel="ngModel"
+                #addressEl></textarea>
+            <small class="form-text text-muted" id="address-hint">{{ 'BranchAddressHint' | localize }}</small>
+            <abp-validation-summary [control]="addressModel" [controlEl]="addressEl"></abp-validation-summary>
+        </div>
+        <fieldset>
+            <legend class="field-title">{{ 'MapLocation' | localize }}</legend>
+            @if (canLocate) {
+                <button type="button" class="btn btn-default mb-2" [disabled]="locating()" (click)="locate()">
+                    <i class="fas fa-map-marker-alt" aria-hidden="true"></i>
+                    {{ (locating() ? 'Loading' : 'UseMyLocation') | localize }}
+                </button>
+                <p class="text-muted">{{ 'UseMyLocationHint' | localize }}</p>
+            }
+            @if (locationFailed()) {
+                <p class="text-danger" role="alert">{{ 'LocationFailed' | localize }}</p>
+            }
+            <div class="form-row">
+                <div class="form-group col-6" [class.required]="longitude() !== null">
+                    <label for="latitude">{{ 'Latitude' | localize }}</label>
+                    <input
+                        type="number"
+                        class="form-control"
+                        id="latitude"
+                        name="latitude"
+                        dir="ltr"
+                        step="any"
+                        min="-90"
+                        max="90"
+                        [required]="longitude() !== null"
+                        [ngModel]="latitude()"
+                        (ngModelChange)="latitude.set($event)"
+                        #latitudeModel="ngModel"
+                        #latitudeEl />
+                    <abp-validation-summary [control]="latitudeModel" [controlEl]="latitudeEl"></abp-validation-summary>
+                </div>
+                <div class="form-group col-6" [class.required]="latitude() !== null">
+                    <label for="longitude">{{ 'Longitude' | localize }}</label>
+                    <input
+                        type="number"
+                        class="form-control"
+                        id="longitude"
+                        name="longitude"
+                        dir="ltr"
+                        step="any"
+                        min="-180"
+                        max="180"
+                        [required]="latitude() !== null"
+                        [ngModel]="longitude()"
+                        (ngModelChange)="longitude.set($event)"
+                        #longitudeModel="ngModel"
+                        #longitudeEl />
+                    <abp-validation-summary
+                        [control]="longitudeModel"
+                        [controlEl]="longitudeEl"></abp-validation-summary>
+                </div>
+            </div>
+        </fieldset>
+    </div>
+    <abp-modal-footer [saving]="saving()" (onCancelClick)="close()"></abp-modal-footer>
+</form>

@@ -528,5 +528,144 @@
     <text name="ReportMessages" value="Messages" />
     <text name="MessagesUsed" value="{0} of {1} messages were sent." />
     <text name="MessagesNearLimit" value="{0} of this month&#x27;s {1} messages were sent. Talk to us about a larger plan if you need more." />
+    <text name="AppointmentsAffectedQuestion" value="This affects {0} coming appointments. They stay booked until you move or cancel them. Save anyway?" />
+    <text name="DeleteQuestion" value="Delete {0}?" />
+    <text name="DeleteSessionQuestion" value="Delete these working hours of {0}?" />
+    <text name="DeleteExceptionQuestion" value="Delete this and open the times again?" />
+    <text name="DeactivateStaffQuestion" value="Stop {0} from signing in?" />
+    <text name="ValidationMin" value="Enter {0} or more" />
+    <text name="ValidationMax" value="Enter {0} or less" />
+    <text name="ValidationWhole" value="Enter a whole number" />
+    <text name="ClinicSetup" value="Clinic setup" />
+    <text name="Branches" value="Branches" />
+    <text name="NewBranch" value="New branch" />
+    <text name="EditBranch" value="Edit the branch" />
+    <text name="NoBranches" value="No branches yet. Add the place where you see patients." />
+    <text name="BranchPublished" value="Shown to patients" />
+    <text name="BranchNotPublished" value="Not shown to patients" />
+    <text name="BranchPaused" value="Paused" />
+    <text name="BranchPausedByPlan" value="Paused because your plan allows fewer branches." />
+    <text name="ShowToPatients" value="Show to patients" />
+    <text name="HideFromPatients" value="Hide from patients" />
+    <text name="Pause" value="Pause" />
+    <text name="Resume" value="Resume" />
+    <text name="Activate" value="Activate" />
+    <text name="Deactivate" value="Deactivate" />
+    <text name="BranchName" value="Name of the branch" />
+    <text name="BranchPhone" value="Phone of the branch" />
+    <text name="BranchArea" value="Area" />
+    <text name="BranchAddress" value="Address" />
+    <text name="BranchAddressHint" value="Street, building, floor and a known place nearby." />
+    <text name="AreaLevel_1" value="Country" />
+    <text name="AreaLevel_2" value="Governorate" />
+    <text name="AreaLevel_3" value="Markaz" />
+    <text name="AreaLevel_5" value="City or village" />
+    <text name="AreaLevel_6" value="Area in it" />
+    <text name="MapLocation" value="Place on the map" />
+    <text name="UseMyLocation" value="Use where I am now" />
+    <text name="UseMyLocationHint" value="Press it while you are at the branch, so that patients can open the way to it." />
+    <text name="LocationFailed" value="Your place could not be found. Allow it in the browser, or write the numbers." />
+    <text name="Latitude" value="Latitude" />
+    <text name="Longitude" value="Longitude" />
+    <text name="Services" value="Services" />
+    <text name="NewService" value="New service" />
+    <text name="EditService" value="Edit the service" />
+    <text name="NoServices" value="No services yet. Add what patients can book, such as a consultation." />
+    <text name="ServiceInNoBranch" value="Not offered in any branch" />
+    <text name="MinutesCount" value="{0} minutes" />
+    <text name="NotBookedOnline" value="Not booked online" />
+    <text name="NeedsApproval" value="Needs your approval" />
+    <text name="NameInArabic" value="Name in Arabic" />
+    <text name="NameInEnglish" value="Name in English" />
+    <text name="ServiceType" value="Type" />
+    <text name="ServiceType_Consultation" value="Consultation" />
+    <text name="ServiceType_MedicalService" value="Medical service" />
+    <text name="PriceAtClinic" value="Price in pounds, paid at the clinic" />
+    <text name="DurationMinutes" value="Length of the visit in minutes" />
+    <text name="BufferMinutes" value="Free minutes after the visit" />
+    <text name="ServiceDescription" value="Description for patients" />
+    <text name="ServiceBranches" value="Offered in" />
+    <text name="AddBranchFirst" value="Add a branch first." />
+    <text name="PatientsBookOnline" value="Patients can book it online" />
+    <text name="BookingsNeedApproval" value="Each booking waits for the clinic&#x27;s approval" />
+    <text name="WorkingHours" value="Working hours" />
+    <text name="NewSession" value="New working hours" />
+    <text name="EditSession" value="Edit the working hours" />
+    <text name="NoSessions" value="No working hours yet. Patients can book after you add them." />
+    <text name="TimeRange" value="{0} to {1}" />
+    <text name="MinutesEachPatient" value="{0} minutes for each patient." />
+    <text name="PatientsAtMost" value="At most {0} patients." />
+    <text name="OnlyOnDay" value="Only on {0}" />
+    <text name="StartsOnDay" value="Starts on {0}" />
+    <text name="EndsOnDay" value="Ends on {0}" />
+    <text name="Days" value="Days" />
+    <text name="ChooseDay" value="Choose a day." />
+    <text name="StartsAt" value="Starts at" />
+    <text name="EndsAt" value="Ends at" />
+    <text name="EndsNextDay" value="It ends on the next day." />
+    <text name="BookingWay" value="How patients book" />
+    <text name="ScheduleMode_Duration" value="Each patient has a time" />
+    <text name="ScheduleMode_DailyCapacity" value="By order of arrival, up to a number of patients" />
+    <text name="ScheduleMode_Hybrid" value="Each patient has a time, up to a number of patients" />
+    <text name="SlotMinutes" value="Minutes for each patient" />
+    <text name="MaxPatients" value="Number of patients" />
+    <text name="ReservedPlaces" value="Places kept for the clinic" />
+    <text name="ReservedPlacesHint" value="The last places. Only the clinic can book them." />
+    <text name="Breaks" value="Breaks" />
+    <text name="AddBreak" value="Add a break" />
+    <text name="RemoveBreak" value="Remove the break" />
+    <text name="SessionServices" value="Services in these hours" />
+    <text name="SessionServicesHint" value="Leave all empty to offer all services." />
+    <text name="FirstDay" value="First day" />
+    <text name="LastDay" value="Last day" />
+    <text name="LastDayHint" value="Leave it empty if it has no end. The same as the first day makes it for one day only." />
+    <text name="LeavesAndClosures" value="Leaves and closures" />
+    <text name="NewException" value="New leave or closure" />
+    <text name="NoExceptions" value="No coming leaves or closures." />
+    <text name="ExceptionType" value="Type" />
+    <text name="ExceptionType_Leave" value="Leave" />
+    <text name="ExceptionType_Closure" value="Closure" />
+    <text name="WholeDay" value="The whole day" />
+    <text name="ExceptionReasonHint" value="For the clinic only. Patients do not see it." />
+    <text name="Staff" value="Receptionists" />
+    <text name="NewStaff" value="New receptionist" />
+    <text name="EditStaff" value="Edit the receptionist" />
+    <text name="NoStaff" value="No receptionists yet." />
+    <text name="StaffCount" value="Active: {0} of {1} in your plan." />
+    <text name="StaffLocked" value="Locked after wrong passwords" />
+    <text name="PermissionCount" value="Permissions: {0}" />
+    <text name="StaffPhoneHint" value="They sign in with this number. It cannot be changed later." />
+    <text name="StaffPasswordHint" value="Give {0} the new password yourself." />
+    <text name="BookingSettings" value="Booking settings" />
+    <text name="PauseBookings" value="Stop new bookings for now" />
+    <text name="PauseBookingsHint" value="Booked appointments stay as they are." />
+    <text name="AutoConfirm" value="Confirm online bookings without asking me" />
+    <text name="AutoConfirmHint" value="Services that need approval, and numbers with many missed visits, still wait for you." />
+    <text name="MinNoticeMinutes" value="Earliest booking, in minutes from now" />
+    <text name="MaxDaysAhead" value="Furthest booking, in days from now" />
+    <text name="CancellationDeadlineHours" value="Patients can cancel until this many hours before" />
+    <text name="LateAfterMinutes" value="A patient is late after this many minutes" />
+    <text name="MyPage" value="My page" />
+    <text name="PageNotPublic" value="Patients cannot see your page yet. It opens after your request is accepted." />
+    <text name="PageLink" value="Link of the page" />
+    <text name="CopyLink" value="Copy the link" />
+    <text name="LinkCopied" value="The link was copied." />
+    <text name="LinkNotCopied" value="The link could not be copied. Select it and copy it." />
+    <text name="LinkName" value="Name in the link" />
+    <text name="LinkNameHint" value="Small English letters, digits and single hyphens, such as ahmed-ali." />
+    <text name="ChangeLink" value="Change the link" />
+    <text name="ChangeLinkQuestion" value="Change the link to {0}? Old links and printed codes keep working." />
+    <text name="PageCode" value="Code to print" />
+    <text name="PageCodeHint" value="Patients point the phone camera at it to open your page." />
+    <text name="Download" value="Download" />
+    <text name="Subscription" value="Subscription" />
+    <text name="Plan" value="Plan" />
+    <text name="MonthlyPrice" value="Price a month" />
+    <text name="PaidUntil" value="Paid until" />
+    <text name="RenewHint" value="Renew the subscription to keep taking bookings. Contact Nabda to pay." />
+    <text name="ClinicStage_WaitingForPayment" value="Waiting for payment" />
+    <text name="ClinicStage_WaitingForApproval" value="Waiting for approval" />
+    <text name="ClinicStage_Active" value="Active" />
+    <text name="ClinicStage_Expired" value="Ended" />
   </texts>
 </localizationDictionary>

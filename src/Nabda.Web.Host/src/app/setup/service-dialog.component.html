@@ -1,0 +1,154 @@
+<form autocomplete="off" (validSubmit)="save()">
+    <abp-modal-header
+        [title]="(service ? 'EditService' : 'NewService') | localize"
+        (onCloseClick)="close()"></abp-modal-header>
+    <div class="modal-body" [attr.inert]="saving() ? '' : null">
+        <div class="form-row">
+            <div class="form-group required col-md-6">
+                <label for="nameAr">{{ 'NameInArabic' | localize }}</label>
+                <input
+                    type="text"
+                    class="form-control"
+                    id="nameAr"
+                    name="nameAr"
+                    dir="rtl"
+                    required
+                    maxChars="128"
+                    [(ngModel)]="nameAr"
+                    #nameArModel="ngModel"
+                    #nameArEl />
+                <abp-validation-summary [control]="nameArModel" [controlEl]="nameArEl"></abp-validation-summary>
+            </div>
+            <div class="form-group col-md-6">
+                <label for="nameEn">{{ 'NameInEnglish' | localize }}</label>
+                <input
+                    type="text"
+                    class="form-control"
+                    id="nameEn"
+                    name="nameEn"
+                    dir="ltr"
+                    maxChars="128"
+                    [(ngModel)]="nameEn"
+                    #nameEnModel="ngModel"
+                    #nameEnEl />
+                <abp-validation-summary [control]="nameEnModel" [controlEl]="nameEnEl"></abp-validation-summary>
+            </div>
+            <div class="form-group required col-md-6">
+                <label for="type">{{ 'ServiceType' | localize }}</label>
+                <select
+                    class="custom-select"
+                    id="type"
+                    name="type"
+                    required
+                    [(ngModel)]="type"
+                    #typeModel="ngModel"
+                    #typeEl>
+                    @for (option of types; track option) {
+                        <option [ngValue]="option">{{ 'ServiceType_' + ServiceType[option] | localize }}</option>
+                    }
+                </select>
+                <abp-validation-summary [control]="typeModel" [controlEl]="typeEl"></abp-validation-summary>
+            </div>
+            <div class="form-group required col-md-6">
+                <label for="price">{{ 'PriceAtClinic' | localize }}</label>
+                <input
+                    type="number"
+                    class="form-control"
+                    id="price"
+                    name="price"
+                    dir="ltr"
+                    step="any"
+                    required
+                    min="0"
+                    max="1000000"
+                    [(ngModel)]="price"
+                    #priceModel="ngModel"
+                    #priceEl />
+                <abp-validation-summary [control]="priceModel" [controlEl]="priceEl"></abp-validation-summary>
+            </div>
+            <div class="form-group required col-md-6">
+                <label for="durationMinutes">{{ 'DurationMinutes' | localize }}</label>
+                <input
+                    type="number"
+                    class="form-control"
+                    id="durationMinutes"
+                    name="durationMinutes"
+                    dir="ltr"
+                    wholeNumber
+                    required
+                    min="5"
+                    max="480"
+                    [(ngModel)]="durationMinutes"
+                    #durationModel="ngModel"
+                    #durationEl />
+                <abp-validation-summary [control]="durationModel" [controlEl]="durationEl"></abp-validation-summary>
+            </div>
+            <div class="form-group col-md-6">
+                <label for="bufferMinutes">{{ 'BufferMinutes' | localize }}</label>
+                <input
+                    type="number"
+                    class="form-control"
+                    id="bufferMinutes"
+                    name="bufferMinutes"
+                    dir="ltr"
+                    wholeNumber
+                    min="0"
+                    max="120"
+                    [(ngModel)]="bufferMinutes"
+                    #bufferModel="ngModel"
+                    #bufferEl />
+                <abp-validation-summary [control]="bufferModel" [controlEl]="bufferEl"></abp-validation-summary>
+            </div>
+        </div>
+        <div class="form-group">
+            <label for="description">{{ 'ServiceDescription' | localize }}</label>
+            <textarea
+                class="form-control"
+                id="description"
+                name="description"
+                rows="2"
+                maxChars="2000"
+                [(ngModel)]="description"
+                #descriptionModel="ngModel"
+                #descriptionEl></textarea>
+            <abp-validation-summary [control]="descriptionModel" [controlEl]="descriptionEl"></abp-validation-summary>
+        </div>
+        @if (branches.length) {
+            <fieldset class="form-group">
+                <legend class="field-title">{{ 'ServiceBranches' | localize }}</legend>
+                @for (branch of branches; track branch.id) {
+                    <div class="custom-control custom-checkbox">
+                        <input
+                            type="checkbox"
+                            class="custom-control-input"
+                            [id]="'branch-' + branch.id"
+                            [checked]="branchIds().has(branch.id)"
+                            (change)="toggleBranch(branch.id)" />
+                        <label class="custom-control-label" [for]="'branch-' + branch.id">{{ branch.name }}</label>
+                    </div>
+                }
+            </fieldset>
+        } @else {
+            <p class="alert alert-warning">{{ 'AddBranchFirst' | localize }}</p>
+        }
+        <div class="custom-control custom-checkbox">
+            <input
+                type="checkbox"
+                class="custom-control-input"
+                id="bookingEnabled"
+                name="bookingEnabled"
+                [(ngModel)]="bookingEnabled" />
+            <label class="custom-control-label" for="bookingEnabled">{{ 'PatientsBookOnline' | localize }}</label>
+        </div>
+        <div class="custom-control custom-checkbox">
+            <input
+                type="checkbox"
+                class="custom-control-input"
+                id="needsApproval"
+                name="needsApproval"
+                [(ngModel)]="needsApproval" />
+            <label class="custom-control-label" for="needsApproval">{{ 'BookingsNeedApproval' | localize }}</label>
+        </div>
+    </div>
+    <abp-modal-footer [saving]="saving()" (onCancelClick)="close()"></abp-modal-footer>
+</form>

@@ -60,6 +60,50 @@ import { AppComponent } from './app.component';
                         canActivate: [AppRouteGuard],
                     },
                     {
+                        path: 'setup/branches',
+                        loadComponent: () => import('./setup/branches.component').then((m) => m.BranchesComponent),
+                        data: { forApplicant: true, permission: 'Clinic.Branches' },
+                        canActivate: [AppRouteGuard],
+                    },
+                    {
+                        path: 'setup/services',
+                        loadComponent: () => import('./setup/services.component').then((m) => m.ServicesComponent),
+                        data: { forApplicant: true, permission: 'Clinic.Services' },
+                        canActivate: [AppRouteGuard],
+                    },
+                    {
+                        path: 'setup/hours',
+                        loadComponent: () => import('./setup/schedule.component').then((m) => m.ScheduleComponent),
+                        data: { forApplicant: true, permission: 'Clinic.Schedule' },
+                        canActivate: [AppRouteGuard],
+                    },
+                    {
+                        path: 'setup/page',
+                        loadComponent: () => import('./setup/doctor-page.component').then((m) => m.DoctorPageComponent),
+                        data: { forApplicant: true, permission: 'Clinic.Branches' },
+                        canActivate: [AppRouteGuard],
+                    },
+                    {
+                        path: 'setup/staff',
+                        loadComponent: () => import('./setup/staff.component').then((m) => m.StaffComponent),
+                        data: { permission: 'Clinic.Staff' },
+                        canActivate: [AppRouteGuard],
+                    },
+                    {
+                        path: 'setup/booking',
+                        loadComponent: () =>
+                            import('./setup/clinic-settings.component').then((m) => m.ClinicSettingsComponent),
+                        data: { permission: 'Clinic.Settings' },
+                        canActivate: [AppRouteGuard],
+                    },
+                    {
+                        path: 'setup/subscription',
+                        loadComponent: () =>
+                            import('./setup/subscription.component').then((m) => m.SubscriptionComponent),
+                        data: { permission: 'Clinic.Subscription' },
+                        canActivate: [AppRouteGuard],
+                    },
+                    {
                         path: 'update-password',
                         loadComponent: () =>
                             import('./users/change-password/change-password.component').then(

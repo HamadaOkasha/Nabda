@@ -51,6 +51,24 @@ export class AbpValidationSummaryComponent extends AppComponentBase implements O
             localizationKey: 'InvalidPhoneNumber',
         },
         {
+            name: 'anyPhone',
+            localizationKey: 'BranchPhoneInvalid',
+        },
+        {
+            name: 'whole',
+            localizationKey: 'ValidationWhole',
+        },
+        {
+            name: 'min',
+            localizationKey: 'ValidationMin',
+            propertyKey: 'min',
+        },
+        {
+            name: 'max',
+            localizationKey: 'ValidationMax',
+            propertyKey: 'max',
+        },
+        {
             name: 'pattern',
             localizationKey: 'InvalidPattern',
             propertyKey: 'requiredPattern',
@@ -146,6 +164,6 @@ export class AbpValidationSummaryComponent extends AppComponentBase implements O
         }
 
         const propertyValue = errors[error.name][error.propertyKey];
-        return propertyValue ? this.l(error.localizationKey, propertyValue) : this.l(error.localizationKey);
+        return propertyValue != null ? this.l(error.localizationKey, propertyValue) : this.l(error.localizationKey);
     }
 }

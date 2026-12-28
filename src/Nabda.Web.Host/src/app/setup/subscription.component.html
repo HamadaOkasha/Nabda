@@ -1,0 +1,52 @@
+<div [@routerTransition]>
+    <section class="content-header">
+        <div class="container-fluid">
+            <h1>{{ 'Subscription' | localize }}</h1>
+        </div>
+    </section>
+    <section class="content px-2 pb-3">
+        <div class="container-fluid">
+            <app-page-state [loaded]="!!data()" [failed]="failed()" (retry)="reload()"></app-page-state>
+            @if (data()) {
+                @let s = data();
+                @if (endsSoon(s) || s.stage === ClinicStage.Expired) {
+                    <p class="alert alert-warning" role="alert">{{ 'RenewHint' | localize }}</p>
+                }
+                <div class="card setup-form">
+                    <dl class="card-body facts">
+                        <div>
+                            <dt>{{ 'Plan' | localize }}</dt>
+                            <dd>{{ isArabic ? s.planNameAr : s.planNameEn || s.planNameAr }}</dd>
+                        </div>
+                        <div>
+                            <dt>{{ 'Status' | localize }}</dt>
+                            <dd>{{ 'ClinicStage_' + ClinicStage[s.stage] | localize }}</dd>
+                        </div>
+                        <div>
+                            <dt>{{ 'MonthlyPrice' | localize }}</dt>
+                            <dd>{{ 'PriceInPounds' | localize: s.monthlyPrice }}</dd>
+                        </div>
+                        @if (s.periodEnd) {
+                            <div>
+                                <dt>{{ 'PaidUntil' | localize }}</dt>
+                                <dd>{{ s.periodEnd | day }}</dd>
+                            </div>
+                        }
+                        <div>
+                            <dt>{{ 'MaxBranches' | localize }}</dt>
+                            <dd>{{ s.maxBranches }}</dd>
+                        </div>
+                        <div>
+                            <dt>{{ 'MaxReceptionists' | localize }}</dt>
+                            <dd>{{ s.maxReceptionists }}</dd>
+                        </div>
+                        <div>
+                            <dt>{{ 'MaxMonthlyMessages' | localize }}</dt>
+                            <dd>{{ s.maxMonthlyMessages }}</dd>
+                        </div>
+                    </dl>
+                </div>
+            }
+        </div>
+    </section>
+</div>

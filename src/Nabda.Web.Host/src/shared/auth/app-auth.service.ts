@@ -4,8 +4,11 @@ import { tap } from 'rxjs/operators';
 import { AppConsts } from '@shared/AppConsts';
 import { UrlHelper } from '@shared/helpers/UrlHelper';
 import {
+    DoctorRegistrationServiceProxy,
     LoginResultModel,
     PortalLoginModel,
+    RegisterDoctorInput,
+    RegisterDoctorOutput,
     SelectClinicModel,
     TokenAuthServiceProxy,
 } from '@shared/service-proxies/service-proxies';
@@ -15,6 +18,7 @@ import { AuthSessionService } from './auth-session.service';
 export class AppAuthService {
     constructor(
         private _tokenAuthService: TokenAuthServiceProxy,
+        private _registrationService: DoctorRegistrationServiceProxy,
         private _session: AuthSessionService
     ) {}
 
@@ -25,6 +29,14 @@ export class AppAuthService {
 
     selectClinic(model: SelectClinicModel): Observable<LoginResultModel> {
         return this.signIn(() => this._tokenAuthService.selectClinic(model));
+    }
+
+    /** The new account is signed in at once. If that failed it still exists, and signs in as usual. */
+    register(input: RegisterDoctorInput): Observable<RegisterDoctorOutput> {
+        const request = () => firstValueFrom(this._registrationService.register(input));
+        return from(this._session.exclusively(request)).pipe(
+            tap(({ session }) => (location.href = session ? AppConsts.homeUrl : AppConsts.loginUrl))
+        );
     }
 
     logout(): void {

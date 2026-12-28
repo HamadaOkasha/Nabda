@@ -5,6 +5,7 @@ import { LayoutStoreService } from '@shared/layout/layout-store.service';
 import { Router, RouterEvent, NavigationEnd, PRIMARY_OUTLET, RouterLink } from '@angular/router';
 import { BehaviorSubject, fromEvent } from 'rxjs';
 import { filter } from 'rxjs/operators';
+import { AppMenu } from './app-menu';
 import { MenuItem } from '@shared/layout/menu-item';
 import { NgTemplateOutlet } from '@angular/common';
 import { CollapseDirective } from 'ngx-bootstrap/collapse';
@@ -30,7 +31,8 @@ export class SidebarMenuComponent extends AppComponentBase implements OnInit {
         private router: Router,
         private cd: ChangeDetectorRef,
         private destroyRef: DestroyRef,
-        private layoutStore: LayoutStoreService
+        private layoutStore: LayoutStoreService,
+        public menu: AppMenu
     ) {
         super(injector);
     }
@@ -40,9 +42,9 @@ export class SidebarMenuComponent extends AppComponentBase implements OnInit {
     }
 
     ngOnInit(): void {
-        this.menuItems = this.getMenuItems();
+        this.menuItems = this.menu.getItems();
         this.patchMenuItems(this.menuItems);
-        this.links = this.getVisibleLinks(this.menuItems);
+        this.links = this.menu.getLinks(this.menuItems);
         this.favoriteRoutes.set(this.readFavorites());
         // Another tab changed the favorites (a null key means storage was cleared)
         fromEvent<StorageEvent>(window, 'storage')
@@ -70,52 +72,6 @@ export class SidebarMenuComponent extends AppComponentBase implements OnInit {
         if (primaryUrlSegmentGroup) {
             this.activateMenuItems('/' + primaryUrlSegmentGroup.toString());
         }
-    }
-
-    getMenuItems(): MenuItem[] {
-        return [
-            new MenuItem(this.l('Dashboard'), '/app/home', 'fas fa-home'),
-            new MenuItem(this.l('TodayQueue'), '/app/queue', 'fas fa-list-ol', 'Clinic.Queue'),
-            new MenuItem(
-                this.l('Appointments'),
-                '/app/appointments',
-                'fas fa-calendar-alt',
-                'Clinic.Appointments.View'
-            ),
-            new MenuItem(this.l('Patients'), '/app/patients', 'fas fa-user-injured', 'Clinic.Patients.View'),
-            new MenuItem(this.l('MonthlyReport'), '/app/report', 'fas fa-chart-bar', 'Clinic.Reports'),
-            new MenuItem(this.l('ClinicSetup'), '', 'fas fa-cog', null, [
-                new MenuItem(
-                    this.l('Branches'),
-                    '/app/setup/branches',
-                    'fas fa-map-marker-alt',
-                    'Clinic.Branches',
-                    null,
-                    true
-                ),
-                new MenuItem(
-                    this.l('Services'),
-                    '/app/setup/services',
-                    'fas fa-stethoscope',
-                    'Clinic.Services',
-                    null,
-                    true
-                ),
-                new MenuItem(this.l('WorkingHours'), '/app/setup/hours', 'fas fa-clock', 'Clinic.Schedule', null, true),
-                new MenuItem(this.l('MyPage'), '/app/setup/page', 'fas fa-qrcode', 'Clinic.Branches', null, true),
-                new MenuItem(this.l('Staff'), '/app/setup/staff', 'fas fa-user-friends', 'Clinic.Staff'),
-                new MenuItem(this.l('BookingSettings'), '/app/setup/booking', 'fas fa-sliders-h', 'Clinic.Settings'),
-                new MenuItem(
-                    this.l('Subscription'),
-                    '/app/setup/subscription',
-                    'fas fa-credit-card',
-                    'Clinic.Subscription'
-                ),
-            ]),
-            new MenuItem(this.l('Roles'), '/app/roles', 'fas fa-theater-masks', 'Pages.Roles'),
-            new MenuItem(this.l('Tenants'), '/app/tenants', 'fas fa-user-md', 'Pages.Tenants'),
-            new MenuItem(this.l('Users'), '/app/users', 'fas fa-users', 'Pages.Users'),
-        ];
     }
 
     patchMenuItems(items: MenuItem[], parentId?: number): void {
@@ -174,19 +130,6 @@ export class SidebarMenuComponent extends AppComponentBase implements OnInit {
         }
     }
 
-    isMenuItemVisible(item: MenuItem): boolean {
-        if (item.children) {
-            return item.children.some((child) => this.isMenuItemVisible(child));
-        }
-        if (item.forApplicant && this.appSession.isApplicant) {
-            return true;
-        }
-        if (!item.permissionName) {
-            return true;
-        }
-        return this.permission.isGranted(item.permissionName);
-    }
-
     toggleFavorite(item: MenuItem): void {
         const routes = new Set(this.favoriteRoutes());
         if (!routes.delete(item.route)) {
@@ -207,18 +150,5 @@ export class SidebarMenuComponent extends AppComponentBase implements OnInit {
         } catch {
             return new Set<string>();
         }
-    }
-
-    private getVisibleLinks(items: MenuItem[], links: MenuItem[] = []): MenuItem[] {
-        items
-            .filter((item) => this.isMenuItemVisible(item))
-            .forEach((item) => {
-                if (item.children) {
-                    this.getVisibleLinks(item.children, links);
-                } else if (item.route) {
-                    links.push(item);
-                }
-            });
-        return links;
     }
 }

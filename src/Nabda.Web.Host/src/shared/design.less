@@ -1423,6 +1423,7 @@ label:not(.form-check-label):not(.custom-file-label) {
 }
 .setup-form {
     max-width: 48rem;
+    margin-inline: 0 auto;
 }
 .break-row {
     display: grid;
@@ -1450,4 +1451,63 @@ label:not(.form-check-label):not(.custom-file-label) {
 }
 .sidebar-dark-primary .nav-treeview .nav-link.active + .favorite-toggle {
     color: @muted;
+}
+
+// Home page
+.home-tiles {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 9rem), 1fr));
+    gap: 1rem;
+    a {
+        align-items: center;
+        color: @ink;
+        font-weight: 500;
+        gap: 0.75rem;
+        justify-content: center;
+        margin: 0;
+        min-height: 7.5rem;
+        padding: 1rem;
+        text-align: center;
+        &:hover,
+        &:focus-visible {
+            border-color: @nabda-primary;
+        }
+        i {
+            color: @nabda-primary;
+            font-size: 1.6rem;
+        }
+    }
+}
+
+// The doctor's application
+.badge-line {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem 0.5rem;
+}
+.missing-list {
+    padding-inline-start: 1.25rem;
+    .btn-link {
+        padding-inline: 0;
+        text-align: start;
+        white-space: normal;
+    }
+}
+.photo-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 1.25rem;
+    img {
+        width: 6rem;
+        height: 6rem;
+        border-radius: 50%;
+        object-fit: cover;
+    }
+}
+.file-input {
+    height: auto;
+    min-height: 44px;
 }

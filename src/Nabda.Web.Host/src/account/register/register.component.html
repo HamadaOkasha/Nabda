@@ -1,0 +1,185 @@
+<div [@routerTransition]>
+    <h4 class="auth-title">{{ 'RegisterAsDoctor' | localize }}</h4>
+    @if (step() === 'phone') {
+        <p>{{ 'RegisterHint' | localize }}</p>
+        <form novalidate (validSubmit)="sendCode()">
+            <div class="form-group required">
+                <label class="col-form-label p-0" for="phoneNumber">{{ 'PhoneNumber' | localize }}</label>
+                <input
+                    type="tel"
+                    class="form-control"
+                    id="phoneNumber"
+                    name="phoneNumber"
+                    dir="ltr"
+                    autocomplete="tel"
+                    phoneFormat
+                    maxChars="32"
+                    required
+                    [(ngModel)]="phoneNumber"
+                    #phoneModel="ngModel"
+                    #phoneEl />
+                <abp-validation-summary [control]="phoneModel" [controlEl]="phoneEl"></abp-validation-summary>
+            </div>
+            <div class="form-group">
+                <button
+                    type="submit"
+                    class="btn btn-primary btn-block"
+                    [disabled]="submitting()"
+                    [attr.aria-busy]="submitting()">
+                    {{ 'SendCode' | localize }}
+                </button>
+            </div>
+        </form>
+    } @else if (step() === 'code') {
+        <p>
+            {{ 'EnterCodeSentTo' | localize }}
+            <bdi dir="ltr">{{ phoneNumber }}</bdi>
+        </p>
+        <form novalidate (validSubmit)="verifyCode()">
+            <div class="form-group required">
+                <label class="col-form-label p-0" for="code">{{ 'VerificationCode' | localize }}</label>
+                <input
+                    type="text"
+                    class="form-control"
+                    id="code"
+                    name="code"
+                    dir="ltr"
+                    inputmode="numeric"
+                    autocomplete="one-time-code"
+                    pattern="\s*[0-9٠-٩۰-۹]{6}\s*"
+                    maxChars="16"
+                    required
+                    [(ngModel)]="code"
+                    #codeModel="ngModel"
+                    #codeEl />
+                <abp-validation-summary
+                    [control]="codeModel"
+                    [controlEl]="codeEl"
+                    [customValidationErrors]="codeErrors"></abp-validation-summary>
+            </div>
+            <div class="form-group">
+                <button
+                    type="submit"
+                    class="btn btn-primary btn-block"
+                    [disabled]="submitting()"
+                    [attr.aria-busy]="submitting()">
+                    {{ 'Verify' | localize }}
+                </button>
+            </div>
+            <button
+                type="button"
+                class="btn btn-default btn-block"
+                [disabled]="resend.seconds() > 0 || submitting()"
+                (click)="sendCode()">
+                @if (resend.seconds() > 0) {
+                    {{ 'ResendCodeIn' | localize: resend.seconds() }}
+                } @else {
+                    {{ 'ResendCode' | localize }}
+                }
+            </button>
+            <button type="button" class="btn btn-link btn-block" (click)="restart()">
+                {{ 'Back' | localize }}
+            </button>
+        </form>
+    } @else {
+        <form novalidate (validSubmit)="register()">
+            <div class="form-group required">
+                <label class="col-form-label p-0" for="fullName">{{ 'DoctorFullName' | localize }}</label>
+                <input
+                    type="text"
+                    class="form-control"
+                    id="fullName"
+                    name="fullName"
+                    autocomplete="name"
+                    maxChars="128"
+                    required
+                    [(ngModel)]="fullName"
+                    #fullNameModel="ngModel"
+                    #fullNameEl />
+                <abp-validation-summary [control]="fullNameModel" [controlEl]="fullNameEl"></abp-validation-summary>
+            </div>
+            <div class="form-group required">
+                <label class="col-form-label p-0" for="specialtyId">{{ 'Specialty' | localize }}</label>
+                <select
+                    class="custom-select"
+                    id="specialtyId"
+                    name="specialtyId"
+                    required
+                    [(ngModel)]="specialtyId"
+                    #specialtyModel="ngModel"
+                    #specialtyEl>
+                    <option [ngValue]="null" disabled>{{ 'Choose' | localize }}</option>
+                    @for (specialty of specialties(); track specialty.id) {
+                        <option [ngValue]="specialty.id">
+                            {{ isArabic ? specialty.nameAr : specialty.nameEn || specialty.nameAr }}
+                        </option>
+                    }
+                </select>
+                <abp-validation-summary [control]="specialtyModel" [controlEl]="specialtyEl"></abp-validation-summary>
+            </div>
+            <div class="form-group">
+                <label class="col-form-label p-0" for="contactEmail">{{ 'EmailOptional' | localize }}</label>
+                <input
+                    type="email"
+                    class="form-control"
+                    id="contactEmail"
+                    name="contactEmail"
+                    dir="ltr"
+                    autocomplete="email"
+                    emailFormat
+                    maxChars="256"
+                    [(ngModel)]="contactEmail"
+                    #contactEmailModel="ngModel"
+                    #contactEmailEl />
+                <abp-validation-summary
+                    [control]="contactEmailModel"
+                    [controlEl]="contactEmailEl"></abp-validation-summary>
+            </div>
+            <div class="form-group required">
+                <label class="col-form-label p-0" for="password">{{ 'Password' | localize }}</label>
+                <input
+                    type="password"
+                    class="form-control"
+                    id="password"
+                    name="password"
+                    autocomplete="new-password"
+                    minlength="8"
+                    maxChars="32"
+                    required
+                    [(ngModel)]="password"
+                    #passwordModel="ngModel"
+                    #passwordEl />
+                <abp-validation-summary [control]="passwordModel" [controlEl]="passwordEl"></abp-validation-summary>
+            </div>
+            <div class="form-group required">
+                <label class="col-form-label p-0" for="confirmPassword">{{ 'ConfirmPassword' | localize }}</label>
+                <input
+                    type="password"
+                    class="form-control"
+                    id="confirmPassword"
+                    name="confirmPassword"
+                    autocomplete="new-password"
+                    maxChars="32"
+                    validateEqual="password"
+                    required
+                    [(ngModel)]="confirmPassword"
+                    #confirmPasswordModel="ngModel"
+                    #confirmPasswordEl />
+                <abp-validation-summary
+                    [control]="confirmPasswordModel"
+                    [controlEl]="confirmPasswordEl"
+                    [customValidationErrors]="confirmErrors"></abp-validation-summary>
+            </div>
+            <div class="form-group">
+                <button
+                    type="submit"
+                    class="btn btn-primary btn-block"
+                    [disabled]="submitting()"
+                    [attr.aria-busy]="submitting()">
+                    {{ 'CreateAccount' | localize }}
+                </button>
+            </div>
+        </form>
+    }
+    <a class="btn btn-link btn-block" routerLink="/account/login">{{ 'BackToLogin' | localize }}</a>
+</div>

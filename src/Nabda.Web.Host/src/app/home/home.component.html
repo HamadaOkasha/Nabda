@@ -1,7 +1,19 @@
-﻿<div [@routerTransition]>
+<div [@routerTransition]>
     <section class="content-header">
         <div class="container-fluid">
-            <h1>{{ 'Dashboard' | localize }}</h1>
+            <h1>{{ 'Welcome' | localize: appSession.getShownName() }}</h1>
+        </div>
+    </section>
+    <section class="content px-2 pb-3">
+        <div class="container-fluid">
+            <nav class="home-tiles" [attr.aria-label]="'Dashboard' | localize">
+                @for (link of links; track link.route) {
+                    <a class="card" [routerLink]="link.route">
+                        <i [class]="link.icon" aria-hidden="true"></i>
+                        {{ link.label }}
+                    </a>
+                }
+            </nav>
         </div>
     </section>
 </div>

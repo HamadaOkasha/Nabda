@@ -1,0 +1,105 @@
+import { inject, Injectable } from '@angular/core';
+import { LocalizationService, PermissionCheckerService } from 'abp-ng2-module';
+import { AppConsts } from '@shared/AppConsts';
+import { MenuItem } from '@shared/layout/menu-item';
+import { AppSessionService } from '@shared/session/app-session.service';
+
+/** The pages of the portal, for the side menu and the home page. */
+@Injectable({ providedIn: 'root' })
+export class AppMenu {
+    private readonly permission = inject(PermissionCheckerService);
+    private readonly localization = inject(LocalizationService);
+    private readonly session = inject(AppSessionService);
+
+    getItems(): MenuItem[] {
+        return [
+            new MenuItem(this.text('Dashboard'), '/app/home', 'fas fa-home'),
+            new MenuItem(this.text('TodayQueue'), '/app/queue', 'fas fa-list-ol', 'Clinic.Queue'),
+            new MenuItem(
+                this.text('Appointments'),
+                '/app/appointments',
+                'fas fa-calendar-alt',
+                'Clinic.Appointments.View'
+            ),
+            new MenuItem(this.text('Patients'), '/app/patients', 'fas fa-user-injured', 'Clinic.Patients.View'),
+            new MenuItem(this.text('MonthlyReport'), '/app/report', 'fas fa-chart-bar', 'Clinic.Reports'),
+            new MenuItem(
+                this.text('MyApplication'),
+                '/app/application',
+                'fas fa-id-card',
+                'Clinic.Settings',
+                null,
+                true
+            ),
+            new MenuItem(this.text('ClinicSetup'), '', 'fas fa-cog', null, [
+                new MenuItem(
+                    this.text('Branches'),
+                    '/app/setup/branches',
+                    'fas fa-map-marker-alt',
+                    'Clinic.Branches',
+                    null,
+                    true
+                ),
+                new MenuItem(
+                    this.text('Services'),
+                    '/app/setup/services',
+                    'fas fa-stethoscope',
+                    'Clinic.Services',
+                    null,
+                    true
+                ),
+                new MenuItem(
+                    this.text('WorkingHours'),
+                    '/app/setup/hours',
+                    'fas fa-clock',
+                    'Clinic.Schedule',
+                    null,
+                    true
+                ),
+                new MenuItem(this.text('MyPage'), '/app/setup/page', 'fas fa-qrcode', 'Clinic.Branches', null, true),
+                new MenuItem(this.text('Staff'), '/app/setup/staff', 'fas fa-user-friends', 'Clinic.Staff'),
+                new MenuItem(this.text('BookingSettings'), '/app/setup/booking', 'fas fa-sliders-h', 'Clinic.Settings'),
+                new MenuItem(
+                    this.text('Subscription'),
+                    '/app/setup/subscription',
+                    'fas fa-credit-card',
+                    'Clinic.Subscription'
+                ),
+            ]),
+            new MenuItem(this.text('Roles'), '/app/roles', 'fas fa-theater-masks', 'Pages.Roles'),
+            new MenuItem(this.text('Tenants'), '/app/tenants', 'fas fa-user-md', 'Pages.Tenants'),
+            new MenuItem(this.text('Users'), '/app/users', 'fas fa-users', 'Pages.Users'),
+        ];
+    }
+
+    isVisible(item: MenuItem): boolean {
+        if (item.children) {
+            return item.children.some((child) => this.isVisible(child));
+        }
+        if (item.forApplicant && this.session.isApplicant) {
+            return true;
+        }
+        if (!item.permissionName) {
+            return true;
+        }
+        return this.permission.isGranted(item.permissionName);
+    }
+
+    /** The pages that this user can open, without the groups they are in. */
+    getLinks(items: MenuItem[] = this.getItems(), links: MenuItem[] = []): MenuItem[] {
+        items
+            .filter((item) => this.isVisible(item))
+            .forEach((item) => {
+                if (item.children) {
+                    this.getLinks(item.children, links);
+                } else if (item.route) {
+                    links.push(item);
+                }
+            });
+        return links;
+    }
+
+    private text(key: string): string {
+        return this.localization.localize(key, AppConsts.localization.defaultLocalizationSourceName);
+    }
+}

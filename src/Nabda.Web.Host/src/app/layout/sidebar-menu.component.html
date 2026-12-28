@@ -17,7 +17,7 @@
 </nav>
 
 <ng-template #sidebarInner let-item="item">
-    @if (isMenuItemVisible(item)) {
+    @if (menu.isVisible(item)) {
         <li
             class="nav-item"
             [class.menu-open]="!item.isCollapsed"

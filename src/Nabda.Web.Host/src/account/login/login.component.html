@@ -35,9 +35,7 @@
                         </div>
                     </div>
                 </div>
-                <abp-validation-summary
-                    [control]="loginModel"
-                    [controlEl]="loginEl"></abp-validation-summary>
+                <abp-validation-summary [control]="loginModel" [controlEl]="loginEl"></abp-validation-summary>
             </div>
             <div class="form-group required">
                 <div class="input-group">
@@ -73,7 +71,11 @@
                 </div>
             </div>
             <div class="form-group">
-                <button type="submit" class="btn btn-primary btn-block" [disabled]="submitting" [attr.aria-busy]="submitting">
+                <button
+                    type="submit"
+                    class="btn btn-primary btn-block"
+                    [disabled]="submitting"
+                    [attr.aria-busy]="submitting">
                     @if (submitting) {
                         <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
                     }
@@ -82,6 +84,9 @@
             </div>
             <a class="btn btn-link btn-block" routerLink="/account/forgot-password">
                 {{ 'ForgotPassword' | localize }}
+            </a>
+            <a class="btn btn-default btn-block" routerLink="/account/register">
+                {{ 'RegisterAsDoctor' | localize }}
             </a>
         </form>
     }

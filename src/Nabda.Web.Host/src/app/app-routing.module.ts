@@ -60,6 +60,13 @@ import { AppComponent } from './app.component';
                         canActivate: [AppRouteGuard],
                     },
                     {
+                        path: 'application',
+                        loadComponent: () =>
+                            import('./application/application.component').then((m) => m.ApplicationComponent),
+                        data: { forApplicant: true, permission: 'Clinic.Settings' },
+                        canActivate: [AppRouteGuard],
+                    },
+                    {
                         path: 'setup/branches',
                         loadComponent: () => import('./setup/branches.component').then((m) => m.BranchesComponent),
                         data: { forApplicant: true, permission: 'Clinic.Branches' },

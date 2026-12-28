@@ -667,5 +667,69 @@
     <text name="ClinicStage_WaitingForApproval" value="في انتظار الموافقة" />
     <text name="ClinicStage_Active" value="نشط" />
     <text name="ClinicStage_Expired" value="منتهٍ" />
+    <text name="Welcome" value="أهلًا {0}" />
+    <text name="RegisterAsDoctor" value="تسجيل طبيب جديد" />
+    <text name="RegisterHint" value="سنرسل رمزًا إلى رقم موبايلك للتأكد من أنه رقمك." />
+    <text name="CreateAccount" value="إنشاء الحساب" />
+    <text name="DoctorFullName" value="اسمك بالكامل" />
+    <text name="Specialty" value="التخصص" />
+    <text name="EmailOptional" value="البريد الإلكتروني (اختياري)" />
+    <text name="Optional" value="اختياري" />
+    <text name="ApplicationStatus_Draft" value="صفحتك لم تُنشر بعد" />
+    <text name="ApplicationStatus_LicenseReview" value="نراجع مستنداتك الآن" />
+    <text name="ApplicationStatus_LicenseRejected" value="طلبك يحتاج إلى تعديل" />
+    <text name="ApplicationStatus_Published" value="صفحتك منشورة" />
+    <text name="ApplicationStatus_PaymentUnderReview" value="نراجع عملية الدفع" />
+    <text name="ApplicationStatus_Provisioning" value="نجهز عيادتك الآن" />
+    <text name="ApplicationStatus_Completed" value="عيادتك جاهزة" />
+    <text name="ApplicationHint_Draft" value="أكمل البيانات الناقصة ثم أرسل الطلب." />
+    <text name="ApplicationHint_LicenseReview" value="يمكنك تعديل بياناتك بعد انتهاء المراجعة، وسنرسل لك رسالة." />
+    <text name="ApplicationHint_LicenseRejected" value="صحح المكتوب بالأسفل ثم أرسل الطلب مرة أخرى." />
+    <text name="ApplicationHint_Published" value="يمكن للمرضى رؤية صفحتك. لفتح الحجوزات، تواصل مع نبضة لدفع الاشتراك." />
+    <text name="ApplicationHint_PaymentUnderReview" value="سنرسل لك رسالة عند تأكيدها." />
+    <text name="ApplicationHint_Provisioning" value="يستغرق ذلك دقائق قليلة، وسنرسل لك رسالة." />
+    <text name="ApplicationHint_Completed" value="حافظ على تحديث بياناتك ومستنداتك." />
+    <text name="StillMissing" value="الناقص:" />
+    <text name="SendApplication" value="إرسال الطلب" />
+    <text name="ApplicationSent" value="تم إرسال طلبك." />
+    <text name="DoctorDetails" value="بياناتك" />
+    <text name="Photo" value="الصورة" />
+    <text name="AddPhoto" value="إضافة صورة" />
+    <text name="ChangePhoto" value="تغيير الصورة" />
+    <text name="PhotoHint" value="صورة واضحة لوجهك تظهر في صفحتك، بصيغة JPG أو PNG." />
+    <text name="DoctorTitle" value="الدرجة" />
+    <text name="NoTitle" value="بدون درجة" />
+    <text name="DoctorTitle_Specialist" value="أخصائي" />
+    <text name="DoctorTitle_Consultant" value="استشاري" />
+    <text name="YearsOfExperience" value="سنوات الخبرة" />
+    <text name="Qualifications" value="المؤهلات" />
+    <text name="AboutMe" value="نبذة عنك للمرضى" />
+    <text name="Documents" value="المستندات" />
+    <text name="DocumentStatus_Pending" value="في انتظار المراجعة" />
+    <text name="DocumentStatus_Accepted" value="مقبول" />
+    <text name="DocumentStatus_Rejected" value="غير مقبول" />
+    <text name="DocumentStatus_Superseded" value="تم استبداله" />
+    <text name="ValidUntil" value="صالح حتى {0}" />
+    <text name="NotUploaded" value="لم يُرفع بعد" />
+    <text name="Upload" value="رفع" />
+    <text name="UploadNewer" value="رفع نسخة أحدث" />
+    <text name="DocumentFile" value="صورة أو ملف PDF للمستند" />
+    <text name="DocumentFileHint" value="بصيغة JPG أو PNG أو PDF، ويجب أن تكون الكتابة واضحة." />
+    <text name="DocumentNumber" value="الرقم المكتوب على المستند" />
+    <text name="DocumentExpiry" value="صالح حتى تاريخ" />
+    <text name="ReadAgreement" value="قراءة الاتفاقية" />
+    <text name="AcceptAgreement" value="أوافق على الاتفاقية" />
+    <text name="AgreementAccepted" value="وافقت عليها في {0}." />
+    <text name="ProfileChangeHint" value="تغيير الاسم أو التخصص أو الدرجة أو رقم الترخيص يخضع للمراجعة قبل ظهوره في صفحتك." />
+    <text name="ProfileChangeWaiting" value="طلب التغيير في انتظار المراجعة." />
+    <text name="ProfileChangeRefused" value="لم يُقبل طلب التغيير الأخير." />
+    <text name="AskForChange" value="طلب تغيير" />
+    <text name="AskForChangeHint" value="تبقى صفحتك كما هي حتى قبول التغيير." />
+    <text name="TakeBackRequest" value="سحب الطلب" />
+    <text name="NewDoctorTitle" value="الدرجة الجديدة" />
+    <text name="NewLicenseNumber" value="رقم الترخيص الجديد" />
+    <text name="NewLicenseNumberHint" value="اتركه فارغًا إذا لم يتغير." />
+    <text name="NoChange" value="بدون تغيير" />
+    <text name="DataAgreement" value="اتفاقية معالجة البيانات" />
   </texts>
 </localizationDictionary>

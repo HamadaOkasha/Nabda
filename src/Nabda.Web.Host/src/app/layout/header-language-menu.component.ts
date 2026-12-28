@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { LanguageSwitchComponent } from '@shared/components/language-switch/language-switch.component';
-import { rememberLanguage } from '@shared/helpers/LanguageDirection';
+import { forgetChoiceBeforeSignIn, rememberLanguage } from '@shared/helpers/LanguageDirection';
 import { ChangeUserLanguageDto, ProfileServiceProxy } from '@shared/service-proxies/service-proxies';
 
 @Component({
@@ -18,6 +18,7 @@ export class HeaderLanguageMenuComponent {
         this.changingTo.set(languageName);
         this.profile.changeLanguage(new ChangeUserLanguageDto({ languageName })).subscribe({
             next: () => {
+                forgetChoiceBeforeSignIn();
                 rememberLanguage(languageName);
                 window.location.reload();
             },

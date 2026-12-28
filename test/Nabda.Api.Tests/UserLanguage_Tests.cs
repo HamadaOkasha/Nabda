@@ -41,8 +41,10 @@ public class UserLanguage_Tests : ApiTestBase
 
     private async Task ChooseAsync(string token, string language)
     {
+        // At its start the portal sends the token only, also when the browser holds an anti-forgery cookie
         using var response = await PostAsync(
-            "/api/services/app/Profile/ChangeLanguage", new { languageName = language }, accessToken: token);
+            "/api/services/app/Profile/ChangeLanguage", new { languageName = language },
+            cookie: "XSRF-TOKEN=old", accessToken: token);
         response.StatusCode.ShouldBe(HttpStatusCode.OK);
     }
 

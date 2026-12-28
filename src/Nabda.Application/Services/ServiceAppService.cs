@@ -89,9 +89,12 @@ public class ServiceAppService : NabdaAppServiceBase, IServiceAppService
         await _serviceManager.DeleteAsync(await GetForChangeAsync(input.Id));
     }
 
+    /// <summary>Also for the reception, to book and to move.</summary>
     private Task<int> CheckReadAsync()
     {
-        return _doctorAccess.CheckAsync(PermissionNames.Clinic_Services, PermissionNames.Clinic_Appointments_View);
+        return _doctorAccess.CheckAsync(
+            PermissionNames.Clinic_Services, PermissionNames.Clinic_Appointments_View,
+            PermissionNames.Clinic_Appointments_Create, PermissionNames.Clinic_Appointments_Edit);
     }
 
     private Task<int> CheckChangeAsync()

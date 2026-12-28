@@ -12,8 +12,8 @@ using Nabda.EntityFrameworkCore;
 namespace Nabda.Migrations
 {
     [DbContext(typeof(NabdaDbContext))]
-    [Migration("20261228034839_Added_Queue")]
-    partial class Added_Queue
+    [Migration("20261228035704_Added_Queue_And_Reminders")]
+    partial class Added_Queue_And_Reminders
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -1882,6 +1882,9 @@ namespace Nabda.Migrations
                         .HasPrecision(10, 2)
                         .HasColumnType("decimal(10,2)");
 
+                    b.Property<DateTime?>("RemindedAt")
+                        .HasColumnType("datetime2");
+
                     b.Property<string>("Requirements")
                         .HasMaxLength(4000)
                         .HasColumnType("nvarchar(4000)");
@@ -1936,6 +1939,9 @@ namespace Nabda.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("DoctorId");
+
+                    b.HasIndex("LocalDate")
+                        .HasFilter("[Status] = 1 AND [RemindedAt] IS NULL AND [IsDeleted] = 0");
 
                     b.HasIndex("Number")
                         .IsUnique();
@@ -2947,6 +2953,8 @@ namespace Nabda.Migrations
                         .IsUnique()
                         .HasFilter("[OutboxMessageId] IS NOT NULL");
 
+                    b.HasIndex("TenantId", "CreationTime");
+
                     b.ToTable("NotificationLogs");
                 });
 
@@ -3230,11 +3238,21 @@ namespace Nabda.Migrations
                     b.Property<long?>("CreatorUserId")
                         .HasColumnType("bigint");
 
+                    b.Property<string>("FullName")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("nvarchar(128)");
+
                     b.Property<DateTime?>("LastModificationTime")
                         .HasColumnType("datetime2");
 
                     b.Property<long?>("LastModifierUserId")
                         .HasColumnType("bigint");
+
+                    b.Property<string>("NormalizedName")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("nvarchar(128)");
 
                     b.Property<long>("PatientId")
                         .HasColumnType("bigint");
@@ -3431,7 +3449,7 @@ namespace Nabda.Migrations
 
                     b.HasIndex("AppointmentId", "TenantId");
 
-                    b.HasIndex("TenantId", "ScheduleSessionId", "QueueDate", "QueueNumber")
+                    b.HasIndex("TenantId", "QueueDate", "ScheduleSessionId", "QueueNumber")
                         .IsUnique();
 
                     b.ToTable("QueueEntries", t =>

@@ -116,7 +116,7 @@ public class ClinicActivation_Tests : ApiTestBase
 
         // Payment
         var name = Guid.NewGuid().ToString("N");
-        var plan = await CallAsync(staff, "Plan/Create", new { nameAr = name, nameEn = name, monthlyPrice = 300, maxBranches = 2, maxReceptionists = 1 });
+        var plan = await CallAsync(staff, "Plan/Create", new { nameAr = name, nameEn = name, monthlyPrice = 300, maxBranches = 2, maxReceptionists = 1, maxMonthlyMessages = 500 });
         plan.GetProperty("maxBranches").GetInt32().ShouldBe(2);
         var planId = Id(plan);
         var clinic = await ClinicAsync(staff, applicationId, stage: 1);
@@ -281,6 +281,14 @@ public class ClinicActivation_Tests : ApiTestBase
         Text(found, "patientPhone").ShouldEndWith(phone);
         (await GetAsync(doctor, "Appointment/Get?id=" + id)).GetProperty("history").GetArrayLength().ShouldBe(2);
         (await GetAsync(doctor, "Patient/GetAll?keyword=" + phone)).GetProperty("totalCount").GetInt32().ShouldBe(1);
+        var month = $"Report/GetMonth?year={today.Year}&month={today.Month}";
+        (await SendAsync(HttpMethod.Get, Services + month, reception)).StatusCode.ShouldBe(HttpStatusCode.Forbidden);
+        var report = await GetAsync(doctor, month);
+        report.GetProperty("walkIn").GetInt32().ShouldBe(1);
+        report.GetProperty("completed").GetInt32().ShouldBe(1);
+        report.GetProperty("completedOnline").GetInt32().ShouldBe(0);
+        report.GetProperty("completedValue").GetDecimal().ShouldBe(200);
+        report.GetProperty("messageAllowance").GetInt32().ShouldBe(500);
         (await SendAsync(HttpMethod.Get, Services + "Appointment/GetAll?from=2026-01-01&to=2027-01-01", doctor))
             .StatusCode.ShouldBe(HttpStatusCode.BadRequest);
 

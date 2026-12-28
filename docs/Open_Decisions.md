@@ -98,7 +98,7 @@ These come from the plan for phase 4. Each needs an answer before doctors can re
 | | |
 |---|---|
 | **Question** | How many messages does each plan include, and what happens when a clinic uses them all? |
-| **For now** | The clinic is warned at 80%. After the limit, reminders stop. Codes and confirmations are still sent, so booking keeps working |
+| **For now** | 1,000 a month unless the plan says otherwise. The monthly report shows how many are used, and the portal warns at 80%. After the limit, reminders stop. Codes and confirmations are still sent, so booking keeps working |
 | **Needed before** | Subscription prices are set |
 | **Cost of changing later** | Small. The number is a feature value of the plan |
 
@@ -184,7 +184,17 @@ For deployment: the ASP.NET Core data protection keys must be stored where they 
 | What happens to someone who came but left before the visit? | When the session closes, their appointment is cancelled by the patient. It does not count as missed |
 | What happens to online requests that were never answered? | When the session closes, they are cancelled by the clinic, and the patient gets a message |
 | Can a session close early? | Not while an appointment is still to come. Move or cancel those first |
+| A night session runs past midnight. How long can the reception work on it? | Until 3 hours after its end |
+| Which name does a clinic see? | The one written in its own first booking. Another spelling would tell that the patient has been in another clinic |
 | Who sees phone numbers? | Only staff with the permission to view patients. The names show to everyone who can see appointments or the queue |
+
+## 17. Reminders and the monthly report
+
+| Question | For now |
+|---|---|
+| When is a patient reminded? | Once, 24 hours before (a setting), between 9 in the morning and 9 in the evening. The day before if the appointment has no time |
+| Who gets no reminder? | Someone who booked, moved or was confirmed less than a day before, because they have just had a message |
+| Does the report count what patients paid? | No, payments at the clinic are not recorded. It shows the prices of the completed visits |
 
 ## Decided
 

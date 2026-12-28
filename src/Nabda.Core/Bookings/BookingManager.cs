@@ -312,7 +312,10 @@ public class BookingManager : DomainService
         await MoveAsync(key, current, branchId, scheduleSessionId, sessionDate, startUtc, AppointmentActor.Staff);
     }
 
-    /// <summary>Approves an online request. Doing it again changes nothing.</summary>
+    /// <summary>
+    /// Approves an online request, also of a patient who is at the door, until its session is over. Doing it again
+    /// changes nothing.
+    /// </summary>
     public async Task ConfirmByClinicAsync(long appointmentId)
     {
         var current = await _transaction.ReadAsync(() => _appointments.GetAsync(appointmentId));
@@ -325,9 +328,18 @@ public class BookingManager : DomainService
                 return false;
             }
 
+            var session = await _sessions.FirstOrDefaultAsync(appointment.ScheduleSessionId);
+            if (ScheduleSession.GetEndUtc(session, appointment.SessionDate) <= context.Now)
+            {
+                throw new UserFriendlyException(L("AppointmentIsOver"));
+            }
+
             await _appointmentManager.ChangeStatusAsync(
                 appointment, AppointmentStatus.Confirmed, AppointmentActor.Staff);
-            await NotifyAsync(appointment, PatientMessage.Confirmed);
+            if (await GetStartAsync(appointment) > context.Now)
+            {
+                await NotifyAsync(appointment, PatientMessage.Confirmed);
+            }
 
             return true;
         });

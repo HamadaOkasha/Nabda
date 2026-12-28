@@ -43,6 +43,15 @@ public class AffectedAppointments : DomainService, IAffectedAppointments
         return (await GetAsync(scope)).Select(a => a.Id).ToList();
     }
 
+    public async Task<bool> HasUnfinishedAsync(int scheduleSessionId)
+    {
+        var yesterday = EgyptTime.Today(Clock.Now).AddDays(-1);
+
+        return await (await _appointments.GetAllAsync()).AnyAsync(a =>
+            a.ScheduleSessionId == scheduleSessionId && a.SessionDate >= yesterday &&
+            Appointment.OpenStatuses.Contains(a.Status));
+    }
+
     /// <summary>Not tracked, earliest first. Empty before payment, when there are no appointments.</summary>
     public async Task<List<Appointment>> GetAsync(AppointmentScope scope)
     {

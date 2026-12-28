@@ -1,4 +1,5 @@
 using Abp.Application.Services.Dto;
+using Nabda.Features;
 using System.ComponentModel.DataAnnotations;
 
 namespace Nabda.Subscriptions.Dto;
@@ -23,6 +24,10 @@ public class SavePlanInput : EntityDto
     [Required]
     [Range(0, 50)]
     public int? MaxReceptionists { get; set; }
+
+    /// <summary>After them, only the reminders of the clinic stop until the next month.</summary>
+    [Range(0, 100000)]
+    public int MaxMonthlyMessages { get; set; } = NabdaFeatureProvider.DefaultMaxMonthlyMessages;
 
     /// <summary>On sale. Clinics that have the plan keep it either way.</summary>
     public bool IsActive { get; set; } = true;

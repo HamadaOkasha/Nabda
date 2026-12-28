@@ -162,4 +162,6 @@ public class SubscriptionDto
     public int MaxBranches { get; set; }
 
     public int MaxReceptionists { get; set; }
+
+    public int MaxMonthlyMessages { get; set; }
 }

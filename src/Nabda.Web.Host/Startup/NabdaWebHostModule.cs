@@ -2,6 +2,7 @@
 using Abp.Reflection.Extensions;
 using Abp.Threading.BackgroundWorkers;
 using Nabda.Configuration;
+using Nabda.Bookings;
 using Nabda.Doctors;
 using Nabda.Outbox;
 using Microsoft.AspNetCore.Hosting;
@@ -34,6 +35,7 @@ namespace Nabda.Web.Host.Startup
                 var workers = IocManager.Resolve<IBackgroundWorkerManager>();
                 workers.Add(IocManager.Resolve<OutboxWorker>());
                 workers.Add(IocManager.Resolve<DocumentExpiryWorker>());
+                workers.Add(IocManager.Resolve<AppointmentReminderWorker>());
             }
         }
     }

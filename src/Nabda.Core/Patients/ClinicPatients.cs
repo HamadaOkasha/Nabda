@@ -43,8 +43,8 @@ public class ClinicPatients : DomainService
             {
                 Id = tenantPatient.Id,
                 PatientNumber = tenantPatient.PatientNumber,
-                FullName = patient.FullName,
-                NormalizedName = patient.NormalizedName,
+                FullName = tenantPatient.FullName,
+                NormalizedName = tenantPatient.NormalizedName,
                 Phone = patient.Phone
             };
     }

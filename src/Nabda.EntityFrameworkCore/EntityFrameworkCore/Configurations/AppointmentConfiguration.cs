@@ -35,6 +35,9 @@ public class AppointmentConfiguration : IEntityTypeConfiguration<Appointment>
             .HasDatabaseName(BookingIndexes.AppointmentSlot)
             .HasFilter($"[StartUtc] IS NOT NULL AND [IsDeleted] = 0 AND [Status] IN ({takingTime})");
         builder.HasIndex(a => new { a.TenantId, a.LocalDate, a.Status });
+        // For the reminders of all clinics
+        builder.HasIndex(a => a.LocalDate)
+            .HasFilter($"[Status] = {(int)AppointmentStatus.Confirmed} AND [RemindedAt] IS NULL AND [IsDeleted] = 0");
 
         builder.ToTable(t =>
         {

@@ -29,6 +29,9 @@ public class QueueManager : DomainService
 {
     private const int MaxSkips = 2;
 
+    /// <summary>How long after its end a night session can still be worked on.</summary>
+    private static readonly TimeSpan AfterMidnight = TimeSpan.FromHours(3);
+
     private static readonly IReadOnlyDictionary<QueueStatus, QueueStatus[]> Transitions =
         new Dictionary<QueueStatus, QueueStatus[]>
         {
@@ -112,15 +115,23 @@ public class QueueManager : DomainService
 
             if (entry != null)
             {
+                if (!entry.IsFor(appointment.ScheduleSessionId, appointment.SessionDate))
+                {
+                    // They left, and the appointment moved since: this is another queue
+                    entry.BranchId = appointment.BranchId;
+                    entry.ScheduleSessionId = appointment.ScheduleSessionId;
+                    entry.QueueDate = appointment.SessionDate;
+                    entry.QueueNumber = await GetNextNumberAsync(appointment);
+                    (entry.IsUrgent, entry.UrgentReason) = (false, null);
+                }
+
                 entry.CheckInTime = context.Now;
-                entry.SkipCount = 0;
+                (entry.SkipCount, entry.SkippedTime) = (0, null);
                 await SetStatusAsync(entry, QueueStatus.Waiting, context.Now);
 
                 return entry.Id;
             }
 
-            var last = await (await OfSessionAsync(appointment.ScheduleSessionId, appointment.SessionDate))
-                .MaxAsync(e => (int?)e.QueueNumber) ?? 0;
             entry = new QueueEntry
             {
                 TenantId = context.TenantId,
@@ -128,7 +139,7 @@ public class QueueManager : DomainService
                 BranchId = appointment.BranchId,
                 ScheduleSessionId = appointment.ScheduleSessionId,
                 QueueDate = appointment.SessionDate,
-                QueueNumber = last + 1,
+                QueueNumber = await GetNextNumberAsync(appointment),
                 CheckInTime = context.Now
             };
             await _entries.InsertAndGetIdAsync(entry);
@@ -257,7 +268,7 @@ public class QueueManager : DomainService
                             (a.Status == AppointmentStatus.Pending || a.Status == AppointmentStatus.Confirmed))
                 .ToListAsync();
             var settings = await _settings.FirstOrDefaultAsync(s => true) ?? new DoctorSettings();
-            var sessionEnd = await GetEndAsync(sessionId, date);
+            var sessionEnd = ScheduleSession.GetEndUtc(await _sessions.FirstOrDefaultAsync(sessionId), date);
             if (open.Any(a => !entries.ContainsKey(a.Id) &&
                               (a.StartUtc?.AddMinutes(settings.LateAfterMinutes) ?? sessionEnd) > context.Now))
             {
@@ -306,12 +317,20 @@ public class QueueManager : DomainService
         var entries = await (await OfSessionAsync(sessionId, date)).ToListAsync();
         var appointments = await (await _appointments.GetAllAsync()).AsNoTracking()
             .Where(a => a.ScheduleSessionId == sessionId && a.SessionDate == date)
-            .Select(a => new { a.Id, a.Source, a.StartUtc })
             .ToDictionaryAsync(a => a.Id);
 
-        return entries.Select(e => new QueuedPatient(
-            e, appointments[e.AppointmentId].Source == AppointmentSource.WalkIn, appointments[e.AppointmentId].StartUtc))
+        // Someone who left may have an appointment elsewhere by now
+        return entries.Where(e => appointments.ContainsKey(e.AppointmentId))
+            .Select(e => new QueuedPatient(e, appointments[e.AppointmentId]))
             .ToList();
+    }
+
+    private async Task<int> GetNextNumberAsync(Appointment appointment)
+    {
+        var last = await (await OfSessionAsync(appointment.ScheduleSessionId, appointment.SessionDate))
+            .MaxAsync(e => (int?)e.QueueNumber);
+
+        return (last ?? 0) + 1;
     }
 
     private async Task<IQueryable<QueueEntry>> OfSessionAsync(int sessionId, DateOnly date)
@@ -319,26 +338,29 @@ public class QueueManager : DomainService
         return (await _entries.GetAllAsync()).Where(e => e.ScheduleSessionId == sessionId && e.QueueDate == date);
     }
 
-    /// <summary>Yesterday's session counts while it runs past midnight.</summary>
     private async Task RequireTodayAsync(int sessionId, DateOnly date, DateTime now)
     {
-        var today = EgyptTime.Today(now);
-        if (date == today || date == today.AddDays(-1) && EgyptTime.Today(await GetEndAsync(sessionId, date)) == today)
+        if (!IsToday(await _sessions.FirstOrDefaultAsync(sessionId), date, now))
         {
-            return;
+            throw new UserFriendlyException(L("QueueNotToday"));
         }
-
-        throw new UserFriendlyException(L("QueueNotToday"));
     }
 
-    private async Task<DateTime> GetEndAsync(int sessionId, DateOnly date)
+    /// <summary>
+    /// Whether the reception still works on this day of the session. After midnight that is also yesterday's, if it runs
+    /// that late, until some time after its end.
+    /// </summary>
+    public static bool IsToday(ScheduleSession session, DateOnly date, DateTime now)
     {
-        var session = await _sessions.FirstOrDefaultAsync(sessionId);
+        var today = EgyptTime.Today(now);
+        if (date != today.AddDays(-1))
+        {
+            return date == today;
+        }
 
-        // One that ended with the day would be over anyway
-        return EgyptTime.ToUtcBoundary(session == null
-            ? date.AddDays(1).ToDateTime(TimeOnly.MinValue).AddTicks(-1)
-            : date.ToDateTime(session.StartTime) + session.Length);
+        var end = ScheduleSession.GetEndUtc(session, date);
+
+        return EgyptTime.Today(end) == today && now < end + AfterMidnight;
     }
 
     /// <summary>Changes the status, or nothing if it already is this one.</summary>
@@ -395,7 +417,7 @@ public class QueueManager : DomainService
         switch (to)
         {
             case QueueStatus.Waiting:
-                (entry.CalledTime, entry.StartTime) = (null, null);
+                (entry.CalledTime, entry.StartTime, entry.EndTime) = (null, null, null);
                 break;
             case QueueStatus.Called:
                 entry.CalledTime = now;

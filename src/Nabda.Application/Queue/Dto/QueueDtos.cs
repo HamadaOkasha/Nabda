@@ -8,7 +8,10 @@ namespace Nabda.Queue.Dto;
 
 public class GetDailyQueueDto
 {
-    /// <summary>The day the sessions start. Today if it is not given.</summary>
+    /// <summary>
+    /// The day the sessions start. If it is not given: today, with the sessions of yesterday that run past midnight or
+    /// still have patients.
+    /// </summary>
     public DateOnly? Date { get; set; }
 
     public int? BranchId { get; set; }
@@ -16,6 +19,7 @@ public class GetDailyQueueDto
 
 public class DailyQueueDto
 {
+    /// <summary>The day asked for, or today.</summary>
     public DateOnly Date { get; set; }
 
     public List<QueueSessionDto> Sessions { get; set; }
@@ -38,6 +42,9 @@ public class OpenConsultationDto : EntityDto<long>
 public class QueueSessionDto
 {
     public int ScheduleSessionId { get; set; }
+
+    /// <summary>The day the session starts. Send it back with the ID.</summary>
+    public DateOnly Date { get; set; }
 
     public int BranchId { get; set; }
 
@@ -84,6 +91,7 @@ public class QueueItemDto
 
     public DateTime? VisitStartTime { get; set; }
 
+    /// <summary>Null if they left without a visit.</summary>
     public DateTime? VisitEndTime { get; set; }
 
     public bool IsUrgent { get; set; }

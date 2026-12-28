@@ -12,6 +12,7 @@ using Nabda.Patients;
 using Nabda.Queue.Dto;
 using Nabda.Scheduling;
 using Nabda.Timing;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
@@ -62,22 +63,23 @@ public class QueueAppService : NabdaAppServiceBase, IQueueAppService
         var doctorId = await _doctorAccess.CheckAsync(PermissionNames.Clinic_Queue);
         var now = Clock.Now;
         var date = input.Date ?? EgyptTime.Today(now);
+        var firstDate = input.Date ?? date.AddDays(-1);
         var patients = await _patients.GetAllAsync();
         var appointments = await (
                 from appointment in _appointments.GetAll().AsNoTracking()
-                where appointment.SessionDate == date
+                where appointment.SessionDate >= firstDate && appointment.SessionDate <= date
                 join patient in patients on appointment.TenantPatientId equals patient.Id
                 select new { appointment, patient.FullName })
             .ToListAsync();
         var entries = await _entries.GetAll().AsNoTracking()
-            .Where(e => e.QueueDate == date).ToDictionaryAsync(e => e.AppointmentId);
+            .Where(e => e.QueueDate >= firstDate && e.QueueDate <= date).ToDictionaryAsync(e => e.AppointmentId);
         var sessions = (await _sessions.GetAll().AsNoTracking()
                 .Where(s => s.OwnerDoctorId == doctorId &&
                             (input.BranchId == null || s.BranchId == input.BranchId))
                 .ToListAsync())
-            // Its days may have changed since the appointments were made
-            .Where(s => s.OccursOn(date) || appointments.Any(a => a.appointment.ScheduleSessionId == s.Id))
-            .OrderBy(s => s.StartTime).ThenBy(s => s.Id);
+            .SelectMany(s => new[] { firstDate, date }.Distinct().Select(d => (Session: s, Date: d)))
+            .Where(s => IsShown(s.Session, s.Date))
+            .OrderBy(s => s.Date).ThenBy(s => s.Session.StartTime).ThenBy(s => s.Session.Id);
         var branches = await _branches.GetAll()
             .Where(b => b.OwnerDoctorId == doctorId).ToDictionaryAsync(b => b.Id, b => b.Name);
         var lateAfterMinutes = (await _settings.FirstOrDefaultAsync(s => true) ?? new DoctorSettings()).LateAfterMinutes;
@@ -94,29 +96,50 @@ public class QueueAppService : NabdaAppServiceBase, IQueueAppService
                 .FirstOrDefaultAsync(),
             Sessions = sessions.Select(s => new QueueSessionDto
             {
-                ScheduleSessionId = s.Id,
-                BranchId = s.BranchId,
-                BranchName = branches.GetValueOrDefault(s.BranchId),
-                StartTime = s.StartTime,
-                EndTime = s.EndTime,
-                Patients = GetPatients(s.Id)
+                ScheduleSessionId = s.Session.Id,
+                Date = s.Date,
+                BranchId = s.Session.BranchId,
+                BranchName = branches.GetValueOrDefault(s.Session.BranchId),
+                StartTime = s.Session.StartTime,
+                EndTime = s.Session.EndTime,
+                Patients = GetPatients(s.Session.Id, s.Date)
             }).ToList()
         };
 
-        List<QueueItemDto> GetPatients(int sessionId)
+        bool IsShown(ScheduleSession session, DateOnly day)
         {
-            var rows = appointments.Where(a => a.appointment.ScheduleSessionId == sessionId).ToList();
+            if (input.Date == null && day != date)
+            {
+                return session.OccursOn(day) && QueueManager.IsToday(session, day, now) ||
+                       entries.Values.Any(e => e.IsPresent && e.IsFor(session.Id, day));
+            }
+
+            // Its days may have changed since the appointments were made
+            return session.OccursOn(day) ||
+                   appointments.Any(a => a.appointment.ScheduleSessionId == session.Id && a.appointment.SessionDate == day);
+        }
+
+        // Someone who left may have an appointment in another session by now
+        QueueEntry FindEntry(Appointment appointment)
+        {
+            var entry = entries.GetValueOrDefault(appointment.Id);
+            return entry?.IsFor(appointment.ScheduleSessionId, appointment.SessionDate) == true ? entry : null;
+        }
+
+        List<QueueItemDto> GetPatients(int sessionId, DateOnly day)
+        {
+            var rows = appointments
+                .Where(a => a.appointment.ScheduleSessionId == sessionId && a.appointment.SessionDate == day).ToList();
             var places = QueueOrder.GetWaiting(
-                    rows.Where(r => entries.ContainsKey(r.appointment.Id))
-                        .Select(r => new QueuedPatient(
-                            entries[r.appointment.Id], r.appointment.Source == AppointmentSource.WalkIn, r.appointment.StartUtc))
+                    rows.Where(r => FindEntry(r.appointment) != null)
+                        .Select(r => new QueuedPatient(FindEntry(r.appointment), r.appointment))
                         .ToList(),
                     lateAfterMinutes, now)
                 .Select((p, index) => (p.Entry.AppointmentId, index))
                 .ToDictionary(p => p.AppointmentId, p => p.index);
 
             return rows
-                .Select(r => ToDto(r.appointment, r.FullName, entries.GetValueOrDefault(r.appointment.Id)))
+                .Select(r => ToDto(r.appointment, r.FullName, FindEntry(r.appointment)))
                 // Someone who cancelled before the day is not part of it
                 .Where(i => i.Status != null || i.AppointmentStatus is AppointmentStatus.Pending or AppointmentStatus.Confirmed
                     or AppointmentStatus.NoShow)
@@ -228,7 +251,7 @@ public class QueueAppService : NabdaAppServiceBase, IQueueAppService
             CheckInTime = entry?.CheckInTime,
             CalledTime = entry?.CalledTime,
             VisitStartTime = entry?.StartTime,
-            VisitEndTime = entry?.EndTime,
+            VisitEndTime = entry?.Status == QueueStatus.Completed ? entry.EndTime : null,
             IsUrgent = entry?.IsUrgent == true,
             UrgentReason = entry?.UrgentReason,
             SkipCount = entry?.SkipCount ?? 0

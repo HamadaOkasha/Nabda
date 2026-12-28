@@ -19,7 +19,7 @@ public class QueueEntryConfiguration : IEntityTypeConfiguration<QueueEntry>
             .OnDelete(DeleteBehavior.Restrict);
 
         builder.HasIndex(e => e.AppointmentId).IsUnique();
-        builder.HasIndex(e => new { e.TenantId, e.ScheduleSessionId, e.QueueDate, e.QueueNumber }).IsUnique();
+        builder.HasIndex(e => new { e.TenantId, e.QueueDate, e.ScheduleSessionId, e.QueueNumber }).IsUnique();
         // A clinic is one doctor, who sees one patient at a time
         builder.HasIndex(e => e.TenantId).IsUnique()
             .HasDatabaseName("IX_QueueEntries_InConsultation")

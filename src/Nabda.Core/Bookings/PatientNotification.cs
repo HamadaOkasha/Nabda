@@ -1,6 +1,7 @@
 using Abp.Dependency;
 using Abp.Domain.Repositories;
 using Abp.Localization;
+using Abp.Timing;
 using Microsoft.EntityFrameworkCore;
 using Nabda.Doctors;
 using Nabda.Notifications;
@@ -25,7 +26,8 @@ public enum PatientMessage : byte
     Confirmed = 2,
     CancelledByPatient = 3,
     Rescheduled = 4,
-    CancelledByClinic = 5
+    CancelledByClinic = 5,
+    Reminder = 6
 }
 
 /// <summary>
@@ -84,6 +86,12 @@ public class PatientNotification : IOutboxHandler, ITransientDependency
         if (appointment == null ||
             payload.Message is not (PatientMessage.CancelledByPatient or PatientMessage.CancelledByClinic) &&
             !Appointment.OpenStatuses.Contains(appointment.Status))
+        {
+            return;
+        }
+
+        if (payload.Message == PatientMessage.Reminder &&
+            (appointment.Status != AppointmentStatus.Confirmed || appointment.StartUtc <= Clock.Now))
         {
             return;
         }

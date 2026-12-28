@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using Microsoft.EntityFrameworkCore.Migrations;
 
 #nullable disable
@@ -6,11 +6,37 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace Nabda.Migrations
 {
     /// <inheritdoc />
-    public partial class Added_Queue : Migration
+    public partial class Added_Queue_And_Reminders : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
         {
+            migrationBuilder.AddColumn<string>(
+                name: "FullName",
+                table: "TenantPatients",
+                type: "nvarchar(128)",
+                maxLength: 128,
+                nullable: false,
+                defaultValue: "");
+
+            migrationBuilder.AddColumn<string>(
+                name: "NormalizedName",
+                table: "TenantPatients",
+                type: "nvarchar(128)",
+                maxLength: 128,
+                nullable: false,
+                defaultValue: "");
+
+            migrationBuilder.Sql(
+                "UPDATE t SET FullName = p.FullName, NormalizedName = p.NormalizedName " +
+                "FROM TenantPatients t JOIN Patients p ON p.Id = t.PatientId");
+
+            migrationBuilder.AddColumn<DateTime>(
+                name: "RemindedAt",
+                table: "Appointments",
+                type: "datetime2",
+                nullable: true);
+
             migrationBuilder.CreateTable(
                 name: "QueueEntries",
                 columns: table => new
@@ -88,6 +114,17 @@ namespace Nabda.Migrations
                 });
 
             migrationBuilder.CreateIndex(
+                name: "IX_NotificationLogs_TenantId_CreationTime",
+                table: "NotificationLogs",
+                columns: new[] { "TenantId", "CreationTime" });
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Appointments_LocalDate",
+                table: "Appointments",
+                column: "LocalDate",
+                filter: "[Status] = 1 AND [RemindedAt] IS NULL AND [IsDeleted] = 0");
+
+            migrationBuilder.CreateIndex(
                 name: "IX_QueueEntries_AppointmentId",
                 table: "QueueEntries",
                 column: "AppointmentId",
@@ -106,9 +143,9 @@ namespace Nabda.Migrations
                 filter: "[Status] = 2");
 
             migrationBuilder.CreateIndex(
-                name: "IX_QueueEntries_TenantId_ScheduleSessionId_QueueDate_QueueNumber",
+                name: "IX_QueueEntries_TenantId_QueueDate_ScheduleSessionId_QueueNumber",
                 table: "QueueEntries",
-                columns: new[] { "TenantId", "ScheduleSessionId", "QueueDate", "QueueNumber" },
+                columns: new[] { "TenantId", "QueueDate", "ScheduleSessionId", "QueueNumber" },
                 unique: true);
 
             migrationBuilder.CreateIndex(
@@ -130,6 +167,26 @@ namespace Nabda.Migrations
 
             migrationBuilder.DropTable(
                 name: "QueueEntries");
+
+            migrationBuilder.DropIndex(
+                name: "IX_NotificationLogs_TenantId_CreationTime",
+                table: "NotificationLogs");
+
+            migrationBuilder.DropIndex(
+                name: "IX_Appointments_LocalDate",
+                table: "Appointments");
+
+            migrationBuilder.DropColumn(
+                name: "FullName",
+                table: "TenantPatients");
+
+            migrationBuilder.DropColumn(
+                name: "NormalizedName",
+                table: "TenantPatients");
+
+            migrationBuilder.DropColumn(
+                name: "RemindedAt",
+                table: "Appointments");
         }
     }
 }

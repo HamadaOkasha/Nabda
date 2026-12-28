@@ -49,7 +49,8 @@ public class SubscriptionAppService : NabdaAppServiceBase, ISubscriptionAppServi
             Stage = ClinicActivationAppService.GetStage(subscription, EgyptTime.Today(Clock.Now)),
             PeriodEnd = subscription.PeriodEnd,
             MaxBranches = await _branchLimit.GetMaxActiveAsync(tenantId),
-            MaxReceptionists = int.Parse(await _featureChecker.GetValueAsync(tenantId, NabdaFeatures.MaxReceptionists))
+            MaxReceptionists = int.Parse(await _featureChecker.GetValueAsync(tenantId, NabdaFeatures.MaxReceptionists)),
+            MaxMonthlyMessages = int.Parse(await _featureChecker.GetValueAsync(tenantId, NabdaFeatures.MaxMonthlyMessages))
         };
     }
 }

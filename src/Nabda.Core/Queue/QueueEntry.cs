@@ -52,6 +52,7 @@ public class QueueEntry : AuditedEntity<long>, IClinicData
 
     public DateTime? StartTime { get; set; }
 
+    /// <summary>When the visit ended, or when they left without one.</summary>
     public DateTime? EndTime { get; set; }
 
     public bool IsUrgent { get; set; }
@@ -63,6 +64,9 @@ public class QueueEntry : AuditedEntity<long>, IClinicData
 
     [Timestamp]
     public byte[] RowVersion { get; set; }
+
+    /// <summary>False if the appointment has moved since they left.</summary>
+    public bool IsFor(int sessionId, DateOnly date) => ScheduleSessionId == sessionId && QueueDate == date;
 
     /// <summary>Still in the clinic, so the appointment cannot be cancelled or moved.</summary>
     public bool IsPresent => Status is QueueStatus.Waiting or QueueStatus.Called or QueueStatus.InConsultation

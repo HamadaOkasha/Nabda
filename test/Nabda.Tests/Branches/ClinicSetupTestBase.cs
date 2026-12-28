@@ -106,5 +106,10 @@ public abstract class ClinicSetupTestBase : NabdaTestBase
         {
             return GetFutureAsync(scope.BranchId, scope.ServiceId);
         }
+
+        public Task<bool> HasUnfinishedAsync(int scheduleSessionId)
+        {
+            return Task.FromResult(Rows.Count > 0);
+        }
     }
 }

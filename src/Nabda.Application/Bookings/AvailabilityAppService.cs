@@ -30,7 +30,8 @@ public class AvailabilityAppService : NabdaAppServiceBase, IAvailabilityAppServi
     public async Task<AvailabilityDto> GetAsync(GetAvailabilityDto input)
     {
         var doctorId = await _doctorAccess.CheckAsync(
-            PermissionNames.Clinic_Schedule, PermissionNames.Clinic_Appointments_Create);
+            PermissionNames.Clinic_Schedule, PermissionNames.Clinic_Appointments_Create,
+            PermissionNames.Clinic_Appointments_Edit);
         var now = Clock.Now;
         var slots = await _availability.GetAsync(new AvailabilityQuery(
             doctorId, input.BranchId, input.ServiceId, input.From.Value, input.To.Value, input.Channel, now));

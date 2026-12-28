@@ -256,7 +256,7 @@ public abstract class BookingSqlTestBase : NabdaSqlTestBase
             var patient = new Patient { FullName = "Mona", NormalizedName = "mona", Phone = "+201001234567" };
             context.AddRange(session, patient);
             await context.SaveChangesAsync();
-            var tenantPatient = new TenantPatient { TenantId = tenantId, PatientId = patient.Id, PatientNumber = 1 };
+            var tenantPatient = new TenantPatient { TenantId = tenantId, PatientId = patient.Id, PatientNumber = 1, FullName = "Mona", NormalizedName = "mona" };
             context.Add(tenantPatient);
             await context.SaveChangesAsync();
 

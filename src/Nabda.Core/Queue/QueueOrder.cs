@@ -1,11 +1,11 @@
+using Nabda.Bookings;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 
 namespace Nabda.Queue;
 
-/// <param name="AppointmentStart">Null for a walk-in and in a session without times.</param>
-public record QueuedPatient(QueueEntry Entry, bool IsWalkIn, DateTime? AppointmentStart);
+public record QueuedPatient(QueueEntry Entry, Appointment Appointment);
 
 /// <summary>Who is next in one session.</summary>
 public static class QueueOrder
@@ -58,12 +58,12 @@ public static class QueueOrder
             return (Turn.Urgent, entry.CheckInTime);
         }
 
-        if (patient.IsWalkIn)
+        if (patient.Appointment.IsWalkIn)
         {
             return (Turn.WalkIn, entry.CheckInTime);
         }
 
-        var start = patient.AppointmentStart;
+        var start = patient.Appointment.StartUtc;
         if (start == null || entry.CheckInTime > start.Value.AddMinutes(lateAfterMinutes))
         {
             return (Turn.Due, entry.CheckInTime);

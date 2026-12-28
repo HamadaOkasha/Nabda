@@ -233,6 +233,96 @@ public class Reception_Tests : OpenClinicSqlTestBase, IDisposable
         Task<ClosedSession> CloseAsync() => Queue.CloseSessionAsync(doctor, clinic.SessionId, Monday);
     }
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task Someone_Who_Left_And_Was_Moved_Should_Join_The_New_Queue(bool sameDay)
+    {
+        var clinic = await CreateOpenClinicAsync();
+        using var session = ActFor(clinic);
+        var doctor = clinic.DoctorId;
+        var moved = await BookAsync(clinic, 10);
+        var other = await BookAsync(clinic, 11);
+        var evening = await AddSessionAsync(clinic, 18, 22);
+        var target = sameDay
+            ? Choice(clinic, 18) with { ScheduleSessionId = evening }
+            : Choice(clinic, 10) with { SessionDate = Monday.AddDays(7), StartUtc = At(Monday.AddDays(7), 10).StartUtc };
+        SetTime(9, 50);
+        var entry = await Queue.CheckInAsync(doctor, moved);
+        var waiting = await Queue.CheckInAsync(doctor, other);
+        await Queue.LeaveAsync(doctor, entry);
+
+        await MoveAsync(moved, target);
+        // The old queue goes on
+        (await Queue.CallNextAsync(doctor, clinic.SessionId, Monday)).ShouldBe(waiting);
+
+        Time.Offset = target.StartUtc.Value.AddMinutes(-10) - DateTime.UtcNow;
+        (await Queue.CheckInAsync(doctor, moved)).ShouldBe(entry);
+        var row = await EntryAsync(clinic, entry);
+        (row.QueueDate, row.ScheduleSessionId, row.QueueNumber, row.Status, row.EndTime)
+            .ShouldBe((target.SessionDate, target.ScheduleSessionId, 1, QueueStatus.Waiting, (DateTime?)null));
+        (await Queue.CallNextAsync(doctor, target.ScheduleSessionId, target.SessionDate)).ShouldBe(entry);
+    }
+
+    [Theory]
+    [InlineData(1, true)]
+    [InlineData(4, true)]
+    [InlineData(6, false)] // Hours after its end
+    public async Task A_Night_Session_Should_Go_On_After_Midnight(int hour, bool isOpen)
+    {
+        var clinic = await CreateOpenClinicAsync();
+        using var session = ActFor(clinic);
+        var night = await AddSessionAsync(clinic, 20, 2);
+        await BookByClinicAsync(new SlotChoice(
+            clinic.DoctorId, clinic.BranchId, clinic.ServiceId, night, Monday, At(Monday, 1, 0, Tuesday).StartUtc));
+        var id = await OnlyIdAsync(clinic);
+        Time.Offset = At(Tuesday, hour).StartUtc.Value - DateTime.UtcNow;
+
+        var checkIn = Queue.CheckInAsync(clinic.DoctorId, id);
+
+        if (isOpen)
+        {
+            (await EntryAsync(clinic, await checkIn)).QueueDate.ShouldBe(Monday);
+        }
+        else
+        {
+            await ThrowsAsync(() => checkIn);
+        }
+    }
+
+    [Fact]
+    public async Task An_Old_Request_Should_Not_Be_Approved()
+    {
+        var clinic = await CreateOpenClinicAsync();
+        using var session = ActFor(clinic);
+        await ConfirmAsync(await HoldAsync(clinic, 10));
+        var id = await OnlyIdAsync(clinic);
+
+        SetTime(14, 1);
+        await ThrowsAsync(() => Bookings.ConfirmByClinicAsync(id));
+        // At the door, after its time
+        SetTime(13, 0);
+        await Bookings.ConfirmByClinicAsync(id);
+
+        (await MessagesAsync(clinic, id)).ShouldBe(new[] { PatientMessage.Received });
+    }
+
+    [Fact]
+    public async Task A_Clinic_Should_See_The_Name_As_It_Wrote_It()
+    {
+        var first = await CreateOpenClinicAsync();
+        var second = await CreateOpenClinicAsync();
+        var phone = NewPhone();
+        foreach (var (clinic, name) in new[] { (first, "هدى علي"), (second, "هدي على") })
+        {
+            using var session = ActFor(clinic);
+            await Bookings.BookByClinicAsync(
+                Guid.NewGuid(), Choice(clinic, 10), false, phone, Mona with { FullName = name }, ConsentChannel.Paper);
+            (await InUnitOfWorkAsync(async () => await (await Resolve<ClinicPatients>().GetAllAsync())
+                .Where(p => p.Phone == phone).Select(p => p.FullName).SingleAsync())).ShouldBe(name);
+        }
+    }
+
     [Fact]
     public async Task Requests_At_Once_Should_Number_Call_And_Start_One_By_One()
     {
@@ -290,6 +380,23 @@ public class Reception_Tests : OpenClinicSqlTestBase, IDisposable
     private void SetTime(int hour, int minute)
     {
         Time.Offset = At(Monday, hour, minute).StartUtc.Value.AddSeconds(1) - DateTime.UtcNow;
+    }
+
+    private Task<int> AddSessionAsync(Clinic clinic, int from, int to)
+    {
+        return InClinicAsync(clinic, async context =>
+        {
+            var session = new ScheduleSession
+            {
+                TenantId = clinic.TenantId, OwnerDoctorId = clinic.DoctorId, BranchId = clinic.BranchId,
+                DayOfWeek = DayOfWeek.Monday, StartTime = new TimeOnly(from, 0), EndTime = new TimeOnly(to, 0),
+                SlotMinutes = 15, ValidFrom = new DateOnly(2026, 1, 1)
+            };
+            context.Add(session);
+            await context.SaveChangesAsync();
+
+            return session.Id;
+        });
     }
 
     private static async Task ThrowsAsync(Func<Task> work)

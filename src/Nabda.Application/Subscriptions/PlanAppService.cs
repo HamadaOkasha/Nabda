@@ -72,10 +72,12 @@ public class PlanAppService : NabdaAppServiceBase, IPlanAppService
             plan.Id, NabdaFeatures.MaxBranches, input.MaxBranches.ToString(CultureInfo.InvariantCulture));
         await _editionManager.SetFeatureValueAsync(
             plan.Id, NabdaFeatures.MaxReceptionists, input.MaxReceptionists.Value.ToString(CultureInfo.InvariantCulture));
+        await _editionManager.SetFeatureValueAsync(
+            plan.Id, NabdaFeatures.MaxMonthlyMessages, input.MaxMonthlyMessages.ToString(CultureInfo.InvariantCulture));
         await CurrentUnitOfWork.SaveChangesAsync();
 
         // The cache has the old limits until this transaction ends
-        return ToDto(plan, input.MaxBranches, input.MaxReceptionists.Value);
+        return ToDto(plan, input.MaxBranches, input.MaxReceptionists.Value, input.MaxMonthlyMessages);
     }
 
     private async Task<PlanDto> ToDtoAsync(SubscriptionPlan plan)
@@ -83,10 +85,12 @@ public class PlanAppService : NabdaAppServiceBase, IPlanAppService
         return ToDto(
             plan,
             await GetLimitAsync(plan, NabdaFeatures.MaxBranches, NabdaFeatureProvider.DefaultMaxBranches),
-            await GetLimitAsync(plan, NabdaFeatures.MaxReceptionists, NabdaFeatureProvider.DefaultMaxReceptionists));
+            await GetLimitAsync(plan, NabdaFeatures.MaxReceptionists, NabdaFeatureProvider.DefaultMaxReceptionists),
+            await GetLimitAsync(plan, NabdaFeatures.MaxMonthlyMessages, NabdaFeatureProvider.DefaultMaxMonthlyMessages));
     }
 
-    private static PlanDto ToDto(SubscriptionPlan plan, int maxBranches, int maxReceptionists)
+    private static PlanDto ToDto(
+        SubscriptionPlan plan, int maxBranches, int maxReceptionists, int maxMonthlyMessages)
     {
         return new PlanDto
         {
@@ -96,6 +100,7 @@ public class PlanAppService : NabdaAppServiceBase, IPlanAppService
             MonthlyPrice = plan.MonthlyPrice,
             MaxBranches = maxBranches,
             MaxReceptionists = maxReceptionists,
+            MaxMonthlyMessages = maxMonthlyMessages,
             IsActive = plan.IsActive,
             SortOrder = plan.SortOrder
         };

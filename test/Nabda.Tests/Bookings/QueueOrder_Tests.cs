@@ -1,3 +1,4 @@
+using Nabda.Bookings;
 using Nabda.Queue;
 using Shouldly;
 using System;
@@ -27,11 +28,9 @@ public class QueueOrder_Tests
     {
         Add("late", arrives: 10_16, start: 10_00);
         Add("almost", arrives: 10_30, start: 10_15);
-        Add("no times", arrives: 10_17);
-        Add("walk-in", arrives: 9_00, isWalkIn: true);
+        Add("no times", arrives: 10_17, source: AppointmentSource.Online);
+        Add("walk-in", arrives: 9_00);
         Add("ten", arrives: 10_15, start: 10_00);
-        // Booked in a session without times
-        _queue[2] = _queue[2] with { IsWalkIn = false };
 
         Order(11_00).ShouldBe("ten, almost, late, no times, walk-in");
     }
@@ -61,13 +60,26 @@ public class QueueOrder_Tests
         Order(11_00).ShouldBe("skipped, third");
     }
 
-    private QueueEntry Add(string name, int arrives, int? start = null, bool isWalkIn = false)
+    [Fact]
+    public void A_Walk_In_Who_Was_Given_An_Appointment_Should_Not_Go_As_A_Walk_In()
+    {
+        Add("walk-in", arrives: 9_00);
+        Add("moved", arrives: 9_50, start: 10_00, source: AppointmentSource.WalkIn);
+
+        Order(10_00).ShouldBe("moved, walk-in");
+    }
+
+    private QueueEntry Add(string name, int arrives, int? start = null, AppointmentSource? source = null)
     {
         var entry = new QueueEntry
         {
             Id = _queue.Count + 1, QueueNumber = _queue.Count + 1, CheckInTime = At(arrives), UrgentReason = name
         };
-        _queue.Add(new QueuedPatient(entry, isWalkIn || start == null, start == null ? null : At(start.Value)));
+        _queue.Add(new QueuedPatient(entry, new Appointment
+        {
+            Source = source ?? (start == null ? AppointmentSource.WalkIn : AppointmentSource.Online),
+            StartUtc = start == null ? null : At(start.Value)
+        }));
 
         return entry;
     }

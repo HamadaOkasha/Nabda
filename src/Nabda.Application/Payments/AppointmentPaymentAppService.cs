@@ -139,7 +139,7 @@ public class AppointmentPaymentAppService : NabdaAppServiceBase, IAppointmentPay
 
     private Task CheckAsync(string permission)
     {
-        return _transaction.ReadAsync(() => _doctorAccess.CheckAsync(permission));
+        return _transaction.ReadAsync(() => _doctorAccess.CheckForWorkAsync(permission));
     }
 
     private async Task<IQueryable<PaymentDto>> QueryAsync()

@@ -191,6 +191,9 @@ public sealed class ApiFixture : IAsyncLifetime
             ["Encryption__PassPhrase"] = Guid.NewGuid().ToString("N"),
             ["App__InitialAdminPassword"] = Password,
             ["App__HttpsRedirection"] = "false",
+            ["App__ServerRootAddress"] = ApiTestBase.SiteAddress + "/",
+            ["App__ClientRootAddress"] = ApiTestBase.PortalOrigin + "/",
+            ["App__CorsOrigins"] = ApiTestBase.PortalOrigin,
             ["App__PortalOrigins"] = ApiTestBase.PortalOrigin,
             ["App__PatientOrigins"] = ApiTestBase.PatientOrigin,
             // Short, so that the failed logins do not make the tests slow
@@ -265,6 +268,7 @@ public sealed class ApiFixture : IAsyncLifetime
         foreach (var name in new[]
                  {
                      AppSettingNames.OtpPerIpPerMinute, AppSettingNames.OtpPerIpPerHour,
+                     AppSettingNames.OtpPerNetworkPerHour,
                      AppSettingNames.OtpPlatformPerHour, AppSettingNames.OtpPlatformPerDay
                  })
         {

@@ -28,6 +28,8 @@ public abstract class ApiTestBase
 {
     protected const string Password = ApiFixture.Password;
     protected const string PortalCookie = "nabda_rt_portal";
+    public const string SiteAddress = "https://nabda.example.test";
+
     public const string PortalOrigin = "https://portal.example.test";
     public const string PatientOrigin = "https://www.example.test";
     public const int FailureDelayMilliseconds = 300;

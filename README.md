@@ -141,7 +141,7 @@ The pages patients and search engines see are ASP.NET Core Razor Pages in `src/N
 
 | Setting | Default | Meaning |
 | --- | --- | --- |
-| `App:ServerRootAddress` | `https://localhost:44144/` | Where visitors reach the site. Canonical links are built from it, so set it on every server. |
+| `App:ServerRootAddress` | `https://localhost:44144/` | Where visitors reach the site. Canonical links are built from it, so set it on every server. In `Production` the API does not start while this, `App:ClientRootAddress` or `App:CorsOrigins` is missing, or one of them, `App:PortalOrigins` or `App:PatientOrigins` is on `localhost`. |
 | `App:Contact:Phone`, `WhatsApp`, `Email` | empty | How visitors reach Nabda, on the contact page. Phone numbers with the country code. What is empty is not shown. |
 | `RateLimiting:PatientAccounts` | 30 per 300 s | Forms sent on the patient account pages per client IP. |
 | `RateLimiting:PageReports` | 20 per hour | Reports of a doctor's page per client IP. Phones on one mobile network can share an address. |

@@ -23,17 +23,21 @@ public class RoleAppService : AsyncCrudAppService<Role, RoleDto, int, PagedRoleR
 {
     private readonly RoleManager _roleManager;
     private readonly UserManager _userManager;
+    private readonly StaffGrantGuard _guard;
 
-    public RoleAppService(IRepository<Role> repository, RoleManager roleManager, UserManager userManager)
+    public RoleAppService(IRepository<Role> repository, RoleManager roleManager, UserManager userManager,
+        StaffGrantGuard guard)
         : base(repository)
     {
         _roleManager = roleManager;
         _userManager = userManager;
+        _guard = guard;
     }
 
     public override async Task<RoleDto> CreateAsync(CreateRoleDto input)
     {
         CheckCreatePermission();
+        await _guard.CheckRoleAsync(null, input.GrantedPermissions);
 
         var role = ObjectMapper.Map<Role>(input);
         role.SetNormalizedName();
@@ -68,6 +72,7 @@ public class RoleAppService : AsyncCrudAppService<Role, RoleDto, int, PagedRoleR
         CheckUpdatePermission();
 
         var role = await _roleManager.GetRoleByIdAsync(input.Id);
+        await _guard.CheckRoleAsync(role, input.GrantedPermissions);
 
         ObjectMapper.Map(input, role);
 
@@ -88,6 +93,7 @@ public class RoleAppService : AsyncCrudAppService<Role, RoleDto, int, PagedRoleR
         CheckDeletePermission();
 
         var role = await _roleManager.FindByIdAsync(input.Id.ToString());
+        await _guard.CheckRoleAsync(role, []);
         var users = await _userManager.GetUsersInRoleAsync(role.NormalizedName);
 
         foreach (var user in users)

@@ -23,7 +23,6 @@ namespace Nabda.PublicPages;
 public class PatientAccountAppService : NabdaAppServiceBase, IPatientAccountAppService
 {
     // One code at a time for a phone, also if the form was sent twice
-    private const string Operation = "account";
 
     private static readonly OtpPurpose Purpose = PasswordResetManager.GetPurpose(LoginClient.Patient);
 
@@ -47,7 +46,7 @@ public class PatientAccountAppService : NabdaAppServiceBase, IPatientAccountAppS
         _otp = otp;
     }
 
-    public async Task<GuestCodeDto> SendCodeAsync(string phone, bool again = false)
+    public async Task<GuestCodeDto> SendCodeAsync(string phone, Guid formKey, bool again = false)
     {
         // A waiting code is found by the normalized number
         if (!PhoneNumbers.TryNormalize(phone, out var normalized))
@@ -55,9 +54,11 @@ public class PatientAccountAppService : NabdaAppServiceBase, IPatientAccountAppS
             throw new UserFriendlyException(L("InvalidPhoneNumber"));
         }
 
+        var operation = GuestCodes.OperationOf("account", formKey);
+
         return again
-            ? await _codes.SendAgainAsync(normalized, Purpose, Operation, null)
-            : await _codes.SendAsync(normalized, Purpose, Operation, null);
+            ? await _codes.SendAgainAsync(normalized, Purpose, operation, null)
+            : await _codes.SendAsync(normalized, Purpose, operation, null);
     }
 
     public async Task<GuestCodeDto> SendBySmsAsync(Guid reference, string phone)

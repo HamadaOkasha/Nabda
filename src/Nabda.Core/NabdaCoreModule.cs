@@ -49,6 +49,10 @@ public class NabdaCoreModule : AbpModule
             UserManager.ActiveCacheName,
             cache => cache.DefaultAbsoluteExpireTimeFactory = _ => Clock.Now.AddMinutes(1));
 
+        Configuration.Caching.Configure(
+            UserManager.ActiveTenantCacheName,
+            cache => cache.DefaultAbsoluteExpireTimeFactory = _ => Clock.Now.AddMinutes(1));
+
         // Configure roles
         AppRoleConfig.Configure(Configuration.Modules.Zero().RoleManagement);
 

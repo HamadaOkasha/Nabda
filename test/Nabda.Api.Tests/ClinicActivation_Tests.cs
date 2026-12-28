@@ -66,7 +66,7 @@ public class ClinicActivation_Tests : ApiTestBase
         var link = await CallAsync(token, "DoctorPage/ChangeSlug", new { slug = " Dr-Test-" + userId });
         var slug = Text(link, "slug");
         slug.ShouldBe("dr-test-" + userId);
-        Text(link, "url").ShouldBe("https://localhost:44144/ar/doctor/" + slug);
+        Text(link, "url").ShouldBe("https://nabda.example.test/ar/doctor/" + slug);
         Convert.FromBase64String(Text(link, "qrCode")).Take(4).ShouldBe(Png.Take(4));
         link.GetProperty("isPublic").GetBoolean().ShouldBeFalse();
         var oldSlug = (await DoctorAsync(userId)).Slugs.First(s => s != slug);
@@ -92,13 +92,13 @@ public class ClinicActivation_Tests : ApiTestBase
         var data = JsonDocument.Parse(json).RootElement;
         Text(data, "@type").ShouldBe("Physician");
         Text(data, "name").ShouldBe("Test Doctor");
-        Text(data, "url").ShouldBe("https://localhost:44144/ar/doctor/" + slug);
+        Text(data, "url").ShouldBe("https://nabda.example.test/ar/doctor/" + slug);
         var location = data.GetProperty("location")[0];
         Text(location, "telephone").ShouldBe("+201055555555");
         Text(location.GetProperty("openingHoursSpecification")[0], "dayOfWeek").ShouldBe("https://schema.org/Saturday");
         Text(location.GetProperty("openingHoursSpecification")[0], "closes").ShouldBe("21:30");
         page.ShouldContain($"src=\"/public/photos/{(await DoctorAsync(userId)).PhotoId}\"");
-        page.ShouldContain($"<link rel=\"canonical\" href=\"https://localhost:44144/ar/doctor/{slug}\" />");
+        page.ShouldContain($"<link rel=\"canonical\" href=\"https://nabda.example.test/ar/doctor/{slug}\" />");
         page.ShouldNotContain((await UserAsync(userId)).PhoneNumber.Substring(3));
         page.ShouldNotContain("LIC-" + userId);
         (await GetAsync(token, "DoctorPage/Get")).GetProperty("isPublic").GetBoolean().ShouldBeTrue();
@@ -606,8 +606,8 @@ public class ClinicActivation_Tests : ApiTestBase
         (await photo.Content.ReadAsByteArrayAsync()).ShouldBe(Png);
 
         var sitemap = await Api.Client.GetStringAsync("/sitemap.xml");
-        sitemap.ShouldContain($"<loc>https://localhost:44144/ar/doctor/{slug}</loc>");
-        sitemap.ShouldContain($"<loc>https://localhost:44144/en/doctor/{slug}</loc>");
+        sitemap.ShouldContain($"<loc>https://nabda.example.test/ar/doctor/{slug}</loc>");
+        sitemap.ShouldContain($"<loc>https://nabda.example.test/en/doctor/{slug}</loc>");
 
         return html;
     }

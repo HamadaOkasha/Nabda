@@ -13,7 +13,8 @@ namespace Nabda.PublicPages;
 public interface IGuestAppointmentAppService : IApplicationService
 {
     /// <summary>Sends a code to the phone, if the appointment is of this phone.</summary>
-    Task<GuestCodeDto> SendCodeAsync(string number, string phone, bool again = false);
+    /// <param name="formKey">As in <see cref="IPatientAccountAppService.SendCodeAsync"/>.</param>
+    Task<GuestCodeDto> SendCodeAsync(string number, string phone, Guid formKey, bool again = false);
 
     Task<GuestCodeDto> SendBySmsAsync(Guid reference, string phone);
 

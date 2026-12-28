@@ -89,15 +89,15 @@ public class GuestAppointmentAppService : NabdaAppServiceBase, IGuestAppointment
         _sessions = sessions;
     }
 
-    public async Task<GuestCodeDto> SendCodeAsync(string number, string phone, bool again = false)
+    public async Task<GuestCodeDto> SendCodeAsync(string number, string phone, Guid formKey, bool again = false)
     {
         var found = await RequireAsync(number, phone);
         PhoneNumbers.TryNormalize(phone, out var normalized);
-        number = number.Trim().ToUpperInvariant();
+        var operation = GuestCodes.OperationOf(number.Trim().ToUpperInvariant(), formKey);
 
         return again
-            ? await _codes.SendAgainAsync(normalized, OtpPurpose.BookingAccess, number, found.TenantId)
-            : await _codes.SendAsync(normalized, OtpPurpose.BookingAccess, number, found.TenantId);
+            ? await _codes.SendAgainAsync(normalized, OtpPurpose.BookingAccess, operation, found.TenantId)
+            : await _codes.SendAsync(normalized, OtpPurpose.BookingAccess, operation, found.TenantId);
     }
 
     public async Task<GuestCodeDto> SendBySmsAsync(Guid reference, string phone)

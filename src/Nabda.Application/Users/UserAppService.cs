@@ -34,6 +34,7 @@ public class UserAppService : AsyncCrudAppService<User, UserDto, long, PagedUser
     private readonly LogInManager _logInManager;
     private readonly RefreshTokenManager _refreshTokenManager;
     private readonly IAppLock _appLock;
+    private readonly StaffGrantGuard _guard;
 
     public UserAppService(
         IRepository<User, long> repository,
@@ -43,7 +44,8 @@ public class UserAppService : AsyncCrudAppService<User, UserDto, long, PagedUser
         IAbpSession abpSession,
         LogInManager logInManager,
         RefreshTokenManager refreshTokenManager,
-        IAppLock appLock)
+        IAppLock appLock,
+        StaffGrantGuard guard)
         : base(repository)
     {
         _userManager = userManager;
@@ -53,12 +55,14 @@ public class UserAppService : AsyncCrudAppService<User, UserDto, long, PagedUser
         _logInManager = logInManager;
         _refreshTokenManager = refreshTokenManager;
         _appLock = appLock;
+        _guard = guard;
         LocalizationSourceName = NabdaConsts.LocalizationSourceName;
     }
 
     public override async Task<UserDto> CreateAsync(CreateUserDto input)
     {
         CheckCreatePermission();
+        await _guard.CheckRolesAsync(null, input.RoleNames ?? []);
 
         var user = ObjectMapper.Map<User>(input);
 
@@ -85,9 +89,20 @@ public class UserAppService : AsyncCrudAppService<User, UserDto, long, PagedUser
         CheckUpdatePermission();
 
         var user = await GetEntityByIdAsync(input.Id);
+        await _guard.CheckAccountAsync(user);
+        if (input.RoleNames != null)
+        {
+            await _guard.CheckRolesAsync(user, input.RoleNames);
+        }
+
+        if (input.IsActive != user.IsActive)
+        {
+            await PermissionChecker.AuthorizeAsync(PermissionNames.Pages_Users_Activation);
+        }
 
         if (!input.IsActive)
         {
+            await _guard.CheckNotLastAdminAsync(user);
             await EndSessionsAsync(user);
         }
 
@@ -106,6 +121,8 @@ public class UserAppService : AsyncCrudAppService<User, UserDto, long, PagedUser
     public override async Task DeleteAsync(EntityDto<long> input)
     {
         var user = await GetEntityByIdAsync(input.Id);
+        await _guard.CheckAccountAsync(user);
+        await _guard.CheckNotLastAdminAsync(user);
         await _refreshTokenManager.RevokeAllForUserAsync(user.Id, RefreshTokenRevokeReason.UserInactive);
         await _userManager.DeleteAsync(user);
     }
@@ -113,13 +130,17 @@ public class UserAppService : AsyncCrudAppService<User, UserDto, long, PagedUser
     [AbpAuthorize(PermissionNames.Pages_Users_Activation)]
     public async Task Activate(EntityDto<long> user)
     {
-        (await GetEntityByIdAsync(user.Id)).IsActive = true;
+        var entity = await GetEntityByIdAsync(user.Id);
+        await _guard.CheckAccountAsync(entity);
+        entity.IsActive = true;
     }
 
     [AbpAuthorize(PermissionNames.Pages_Users_Activation)]
     public async Task DeActivate(EntityDto<long> user)
     {
         var entity = await GetEntityByIdAsync(user.Id);
+        await _guard.CheckAccountAsync(entity);
+        await _guard.CheckNotLastAdminAsync(entity);
         await EndSessionsAsync(entity);
         entity.IsActive = false;
     }
@@ -137,6 +158,11 @@ public class UserAppService : AsyncCrudAppService<User, UserDto, long, PagedUser
     /// </summary>
     public async Task Unlock(UnlockUserDto input)
     {
+        if (input.TenantId == null)
+        {
+            await _guard.CheckAccountAsync(await _userManager.GetUserByIdAsync(input.UserId));
+        }
+
         using (CurrentUnitOfWork.SetTenantId(input.TenantId))
         {
             await _appLock.AcquireAsync(PasswordLoginManager.GetAccountLockName(input.UserId));
@@ -226,8 +252,15 @@ public class UserAppService : AsyncCrudAppService<User, UserDto, long, PagedUser
             throw new UserFriendlyException(L("LogInToResetPassword"));
         }
 
+        // First, so that nobody else can try passwords here
         var currentUser = await _userManager.GetUserByIdAsync(_abpSession.GetUserId());
-        var loginAsync = await _logInManager.LoginAsync(currentUser.UserName, input.AdminPassword, shouldLockout: false);
+        var roles = await _userManager.GetRolesAsync(currentUser);
+        if (!roles.Contains(StaticRoleNames.Host.Admin))
+        {
+            throw new UserFriendlyException(L("OnlyAdminsCanResetPasswords"));
+        }
+
+        var loginAsync = await _logInManager.LoginAsync(currentUser.UserName, input.AdminPassword, shouldLockout: true);
         if (loginAsync.Result != AbpLoginResultType.Success)
         {
             throw new UserFriendlyException(L("IncorrectAdminPassword"));
@@ -236,12 +269,6 @@ public class UserAppService : AsyncCrudAppService<User, UserDto, long, PagedUser
         if (currentUser.IsDeleted || !currentUser.IsActive)
         {
             return false;
-        }
-
-        var roles = await _userManager.GetRolesAsync(currentUser);
-        if (!roles.Contains(StaticRoleNames.Host.Admin))
-        {
-            throw new UserFriendlyException(L("OnlyAdminsCanResetPasswords"));
         }
 
         var user = await GetEntityByIdAsync(input.UserId);

@@ -305,9 +305,8 @@ public class WhatsApp_Tests : NabdaSqlTestBase, IAsyncLifetime
     [Fact]
     public async Task A_Backup_Should_Not_Pass_The_Daily_Limit_Of_The_Phone()
     {
-        // Nine messages, so the code is the tenth and there is no room for its SMS.
-        await AddCodesAsync(1, _clock.Now.AddHours(-3), Normalized);
-        await AddCodesAsync(4, _clock.Now.AddHours(-2), Normalized, backup: true);
+        // Public codes may use seven of the ten messages. Six, so the code is the seventh and there is no room for its SMS.
+        await AddCodesAsync(3, _clock.Now.AddHours(-2), Normalized, backup: true);
         var result = await RequestAsync();
         result.Status.ShouldBe(OtpRequestStatus.Sent);
         _clock.Now += TimeSpan.FromMinutes(1);
@@ -318,8 +317,8 @@ public class WhatsApp_Tests : NabdaSqlTestBase, IAsyncLifetime
     }
 
     [Theory]
-    [InlineData(298, true)]
-    [InlineData(299, false)]
+    [InlineData(208, true)] // Of the 210 that public codes may use
+    [InlineData(209, false)]
     public async Task A_Backup_Should_Count_Toward_The_Platform_Limit(int before, bool backupFits)
     {
         await AddCodesAsync(before, _clock.Now.AddMinutes(-30));

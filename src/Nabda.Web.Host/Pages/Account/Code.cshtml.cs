@@ -68,7 +68,7 @@ namespace Nabda.Web.Host.Pages.Account
 
         public Task<IActionResult> OnPostAgainAsync()
         {
-            return SendAsync(() => _accounts.SendCodeAsync(_code.Phone, true));
+            return SendAsync(() => _accounts.SendCodeAsync(_code.Phone, Guid.Empty, true));
         }
 
         public Task<IActionResult> OnPostSmsAsync()

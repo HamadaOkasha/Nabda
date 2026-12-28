@@ -43,6 +43,17 @@ public class OtpManager : DomainService
     /// <summary>The name of the WhatsApp template of a code.</summary>
     public const string TemplateName = "Otp";
 
+    /// <summary>
+    /// Anyone can ask for these codes on the public pages, without a robot check. They may use only a part of the limits
+    /// of a phone and of the platform, so that password resets and registrations always have the rest.
+    /// </summary>
+    public static readonly OtpPurpose[] PublicPurposes =
+    {
+        OtpPurpose.Booking, OtpPurpose.BookingAccess, OtpPurpose.PatientPasswordReset
+    };
+
+    private const int PublicPercent = 70;
+
     private static readonly TimeSpan Hour = TimeSpan.FromHours(1);
     private static readonly TimeSpan Day = TimeSpan.FromDays(1);
 
@@ -112,7 +123,8 @@ public class OtpManager : DomainService
             Purpose = purpose,
             ReferenceId = referenceId,
             CodeSeed = _notifications.IsEnabled(NotificationChannel.WhatsApp) ? seed : null,
-            ClientIp = ClientAddresses.GetKey(_clientInfo.ClientIpAddress)
+            ClientIp = ClientAddresses.GetKey(_clientInfo.ClientIpAddress),
+            ClientNetwork = ClientAddresses.GetNetwork(_clientInfo.ClientIpAddress)
         };
         otp.CodeHash = HashCode(otp.PublicId, phone, purpose, code);
         var text = L("OtpMessage", code);
@@ -269,8 +281,7 @@ public class OtpManager : DomainService
 
             var wait = Max(
                 await WaitForMessagesAsync(c => c.Phone == otp.Phone && c.SendFailedAt == null, resend, 1, now),
-                await WaitForMessagesAsync(
-                    c => c.Phone == otp.Phone, Day, await GetAsync(AppSettingNames.OtpPerPhonePerDay), now));
+                await PhoneDayWaitAsync(otp, now));
             if (wait > TimeSpan.Zero)
             {
                 return false;
@@ -279,18 +290,53 @@ public class OtpManager : DomainService
             await _appLock.AcquireAsync("Otp:Platform");
             now = Clock.Now;
 
-            wait = await PlatformWaitAsync(now);
+            wait = await PlatformWaitAsync(otp.Purpose, now);
 
             return wait <= TimeSpan.Zero &&
                 await _codes.TryClaimSmsBackupAsync(otp.Id, now, now + minLifetime, maxAttempts);
         });
     }
 
-    private async Task<TimeSpan> PlatformWaitAsync(DateTime now)
+    private async Task<TimeSpan> PlatformWaitAsync(OtpPurpose purpose, DateTime now)
     {
-        return Max(
-            await WaitForMessagesAsync(c => true, Hour, await GetAsync(AppSettingNames.OtpPlatformPerHour), now),
-            await WaitForMessagesAsync(c => true, Day, await GetAsync(AppSettingNames.OtpPlatformPerDay), now));
+        var perHour = await GetAsync(AppSettingNames.OtpPlatformPerHour);
+        var perDay = await GetAsync(AppSettingNames.OtpPlatformPerDay);
+        var wait = Max(
+            await WaitForMessagesAsync(c => true, Hour, perHour, now),
+            await WaitForMessagesAsync(c => true, Day, perDay, now));
+
+        return !PublicPurposes.Contains(purpose)
+            ? wait
+            : Max(wait, Max(
+                await WaitForMessagesAsync(c => PublicPurposes.Contains(c.Purpose), Hour, PublicShare(perHour), now),
+                await WaitForMessagesAsync(c => PublicPurposes.Contains(c.Purpose), Day, PublicShare(perDay), now)));
+    }
+
+    private async Task<TimeSpan> PhoneDayWaitAsync(OtpCode otp, DateTime now)
+    {
+        var limit = await GetAsync(AppSettingNames.OtpPerPhonePerDay);
+        var wait = await WaitForMessagesAsync(c => c.Phone == otp.Phone, Day, limit, now);
+
+        return !PublicPurposes.Contains(otp.Purpose)
+            ? wait
+            : Max(wait, await WaitForMessagesAsync(
+                c => c.Phone == otp.Phone && PublicPurposes.Contains(c.Purpose), Day, PublicShare(limit), now));
+    }
+
+    private async Task<TimeSpan> PhoneHourWaitAsync(OtpCode otp, DateTime now)
+    {
+        var limit = await GetAsync(AppSettingNames.OtpPerPhonePerHour);
+        var wait = await WaitAsync(c => c.Phone == otp.Phone, Hour, limit, now);
+
+        return !PublicPurposes.Contains(otp.Purpose)
+            ? wait
+            : Max(wait, await WaitAsync(
+                c => c.Phone == otp.Phone && PublicPurposes.Contains(c.Purpose), Hour, PublicShare(limit), now));
+    }
+
+    private static int PublicShare(int limit)
+    {
+        return (int)Math.Ceiling(limit * PublicPercent / 100m);
     }
 
     private void CheckNotInTransaction()
@@ -421,9 +467,7 @@ public class OtpManager : DomainService
         var wait = Max(
             // A failed send waives this wait, but not the hourly limit.
             await WaitForMessagesAsync(c => c.Phone == otp.Phone && c.SendFailedAt == null, resend, 1, now),
-            await WaitAsync(c => c.Phone == otp.Phone, Hour, await GetAsync(AppSettingNames.OtpPerPhonePerHour), now));
-        wait = Max(wait, await WaitForMessagesAsync(
-            c => c.Phone == otp.Phone, Day, await GetAsync(AppSettingNames.OtpPerPhonePerDay), now));
+            Max(await PhoneHourWaitAsync(otp, now), await PhoneDayWaitAsync(otp, now)));
         if (wait > TimeSpan.Zero)
         {
             return wait;
@@ -439,7 +483,13 @@ public class OtpManager : DomainService
             await WaitAsync(c => c.ClientIp == otp.ClientIp, Hour,
                 await GetAsync(AppSettingNames.OtpPerIpPerHour), now));
 
-        wait = Max(wait, await PlatformWaitAsync(now));
+        if (otp.ClientNetwork != null)
+        {
+            wait = Max(wait, await WaitAsync(c => c.ClientNetwork == otp.ClientNetwork, Hour,
+                await GetAsync(AppSettingNames.OtpPerNetworkPerHour), now));
+        }
+
+        wait = Max(wait, await PlatformWaitAsync(otp.Purpose, now));
         if (wait > TimeSpan.Zero)
         {
             return wait;

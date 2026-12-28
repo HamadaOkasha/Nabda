@@ -9,6 +9,7 @@
 <partial name="_Problem" model="Model" />
 <p class="hint">@Model.L("PublicRequiredHint")</p>
 <form method="post" class="form">
+    <input type="hidden" name="FormKey" value="@Model.FormKey" />
     <div class="field">
         <label for="Phone">@Model.L("PublicPhone") <span aria-hidden="true">*</span></label>
         <input id="Phone" name="Phone" type="tel" autocomplete="tel" maxlength="20" dir="ltr" value="@Model.Phone" required

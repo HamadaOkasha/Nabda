@@ -379,6 +379,60 @@ public class Otp_Tests : NabdaSqlTestBase, IAsyncLifetime
         (await SendAsync(PhoneNumber(10))).Status.ShouldBe(OtpRequestStatus.Sent);
     }
 
+    [Theory]
+    [InlineData(OtpPurpose.Booking)]
+    [InlineData(OtpPurpose.BookingAccess)]
+    [InlineData(OtpPurpose.PatientPasswordReset)]
+    public async Task Public_Codes_Should_Leave_Room_For_Password_Resets(OtpPurpose purpose)
+    {
+        await AddCodesAsync(209, _clock.Now.AddMinutes(-30));
+        (await SendAsync(PhoneNumber(1), purpose)).Status.ShouldBe(OtpRequestStatus.Sent);
+        (await SendAsync(PhoneNumber(2), purpose)).Status.ShouldBe(OtpRequestStatus.LimitReached);
+        (await SendAsync(PhoneNumber(2))).Status.ShouldBe(OtpRequestStatus.Sent);
+
+        // The day
+        await AddCodesAsync(1190, _clock.Now.AddHours(-3));
+        _clock.Now += TimeSpan.FromHours(1);
+        (await SendAsync(PhoneNumber(3), purpose)).Status.ShouldBe(OtpRequestStatus.LimitReached);
+        (await SendAsync(PhoneNumber(3), OtpPurpose.DoctorRegistration)).Status.ShouldBe(OtpRequestStatus.Sent);
+    }
+
+    [Fact]
+    public async Task Public_Codes_Should_Not_Use_Up_A_Phone()
+    {
+        for (var i = 0; i < 7; i++)
+        {
+            if (i == 4)
+            {
+                (await SendAsync(Phone, OtpPurpose.Booking)).Status.ShouldBe(OtpRequestStatus.LimitReached);
+                (await SendAsync(Phone)).Status.ShouldBe(OtpRequestStatus.Sent);
+                _clock.Now += TimeSpan.FromHours(1);
+            }
+
+            (await SendAsync(Phone, OtpPurpose.Booking)).Status.ShouldBe(OtpRequestStatus.Sent);
+            _clock.Now += TimeSpan.FromMinutes(2);
+        }
+
+        _clock.Now += TimeSpan.FromHours(1);
+        (await SendAsync(Phone, OtpPurpose.BookingAccess)).Status.ShouldBe(OtpRequestStatus.LimitReached);
+        (await SendAsync(Phone)).Status.ShouldBe(OtpRequestStatus.Sent);
+    }
+
+    [Fact]
+    public async Task A_Large_Network_Should_Share_An_Hourly_Limit()
+    {
+        await AddCodesAsync(99, _clock.Now.AddMinutes(-30), network: "2001:db8:1::/48");
+
+        _client.ClientIpAddress = "2001:db8:1:2::1";
+        (await SendAsync(PhoneNumber(1))).Status.ShouldBe(OtpRequestStatus.Sent);
+        _client.ClientIpAddress = "2001:db8:1:ffff::1";
+        (await SendAsync(PhoneNumber(2))).Status.ShouldBe(OtpRequestStatus.LimitReached);
+        _client.ClientIpAddress = "2001:db8:2::1";
+        (await SendAsync(PhoneNumber(3))).Status.ShouldBe(OtpRequestStatus.Sent);
+        _client.ClientIpAddress = "203.0.113.9";
+        (await SendAsync(PhoneNumber(4))).Status.ShouldBe(OtpRequestStatus.Sent);
+    }
+
     [Fact]
     public async Task Half_Of_The_Platform_Limit_Should_Alert_Once_An_Hour()
     {
@@ -492,16 +546,16 @@ public class Otp_Tests : NabdaSqlTestBase, IAsyncLifetime
         (await StringColumnsContainingAsync(Normalized)).ShouldContain("OtpCodes.Phone");
     }
 
-    private Task<OtpRequestResult> SendAsync(string phone)
+    private Task<OtpRequestResult> SendAsync(string phone, OtpPurpose purpose = OtpPurpose.PasswordReset)
     {
-        return Resolve<OtpManager>().RequestAsync(phone, OtpPurpose.Booking);
+        return Resolve<OtpManager>().RequestAsync(phone, purpose);
     }
 
     private async Task<(Guid Reference, string Code)> RequestAsync(string phone = Phone)
     {
         // Past the wait after an earlier code.
         _clock.Now += TimeSpan.FromMinutes(1);
-        var result = await SendAsync(phone);
+        var result = await SendAsync(phone, OtpPurpose.Booking);
         result.Status.ShouldBe(OtpRequestStatus.Sent);
 
         return (result.Reference.Value, CodeIn(_script.Sent.Last().Body));
@@ -543,7 +597,7 @@ public class Otp_Tests : NabdaSqlTestBase, IAsyncLifetime
         return InUnitOfWorkAsync(async () => await (await ContextAsync()).OtpCodes.AsNoTracking().ToListAsync());
     }
 
-    private Task AddCodesAsync(int count, DateTime created, bool verified = false, bool failed = false)
+    private Task AddCodesAsync(int count, DateTime created, bool verified = false, bool failed = false, string network = null)
     {
         return InUnitOfWorkAsync(async () =>
         {
@@ -554,6 +608,7 @@ public class Otp_Tests : NabdaSqlTestBase, IAsyncLifetime
                 Phone = "+2015" + Guid.NewGuid().ToString("N").Substring(0, 8),
                 Purpose = OtpPurpose.Booking,
                 CodeHash = new byte[OtpCode.HashLength],
+                ClientNetwork = network,
                 CreationTime = created,
                 ExpiresAt = created.AddMinutes(5),
                 VerifiedAt = verified ? created : null,

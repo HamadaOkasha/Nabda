@@ -4,6 +4,7 @@ using Abp.Domain.Uow;
 using Microsoft.Extensions.DependencyInjection;
 using Nabda.Authorization;
 using Nabda.Authorization.Users;
+using Nabda.MultiTenancy;
 using Shouldly;
 using System;
 using System.Net;
@@ -48,6 +49,32 @@ public class DisabledAccount_Tests : ApiTestBase
 
         await SetActiveAsync(staff.Id, true);
         (await GetAsync(permitted, token)).ShouldBe(HttpStatusCode.OK);
+    }
+
+    [Fact]
+    public async Task A_Token_Of_A_Closed_Clinic_Should_Stop_Working_At_Once()
+    {
+        var tenantId = (await CreateTenantAsync()).Id;
+        var phone = NewPhone();
+        await CreateUserAsync(tenantId, UserType.Doctor, phone);
+        var token = (await ResultAsync(await PortalLoginAsync(phone))).GetProperty("accessToken").GetString();
+        var signedIn = "/api/files/" + Guid.NewGuid();
+        (await GetAsync(signedIn, token)).ShouldBe(HttpStatusCode.NotFound);
+
+        await SetClinicActiveAsync(tenantId, false);
+        (await GetAsync(signedIn, token)).ShouldBe(HttpStatusCode.Unauthorized);
+
+        await SetClinicActiveAsync(tenantId, true);
+        (await GetAsync(signedIn, token)).ShouldBe(HttpStatusCode.NotFound);
+    }
+
+    private Task<bool> SetClinicActiveAsync(int tenantId, bool isActive)
+    {
+        return InUnitOfWorkAsync(async services =>
+        {
+            (await services.GetRequiredService<IRepository<Tenant>>().GetAsync(tenantId)).IsActive = isActive;
+            return true;
+        });
     }
 
     private Task<bool> SetActiveAsync(long userId, bool isActive)

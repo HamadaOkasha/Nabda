@@ -238,8 +238,15 @@ public class GuestVisitor
         var sent = CodesSent().Count;
         var start = await GetAsync("/en/account/start");
         (await ReadAsync(await PostAsync("/en/account/start", start, new() { ["Phone"] = "12" }))).ShouldContain("class=\"problem\"");
-        ShouldLeadTo(await PostAsync("/en/account/start", start, new() { ["Phone"] = _phone }), "/en/account/code");
+        var form = new Dictionary<string, string> { ["Phone"] = _phone, ["FormKey"] = Value(start, "FormKey") };
+        ShouldLeadTo(await PostAsync("/en/account/start", start, form), "/en/account/code");
         ShouldLeadTo(await PostAsync("/en/account/start", start, new() { ["Phone"] = _phone }), "/en/account/code"); // Twice
+
+        // Without this browser's cookie only the same form gets the waiting code
+        _cookies.Remove("nabda_account_code", out var waiting);
+        (await ReadAsync(await PostAsync("/en/account/start", start, new() { ["Phone"] = _phone }))).ShouldContain("class=\"problem\"");
+        ShouldLeadTo(await PostAsync("/en/account/start", start, form), "/en/account/code");
+        _cookies["nabda_account_code"] = waiting;
         CodesSent().Count.ShouldBe(sent + 1);
         var code = await GetAsync("/en/account/code");
         (await ReadAsync(await PostAsync("/en/account/code", code, new() { ["Code"] = Wrong(CodesSent().Last()) })))

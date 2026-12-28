@@ -41,6 +41,8 @@ namespace Nabda.Web.Host.Startup
 
         public void ConfigureServices(IServiceCollection services)
         {
+            PublicAddresses.Check(_appConfiguration, _hostingEnvironment);
+
             //MVC
             services.AddControllersWithViews(options =>
             {

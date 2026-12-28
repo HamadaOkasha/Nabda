@@ -106,7 +106,7 @@ public class PublicSearch_Tests : PublishedDoctorTestBase
         page.ShouldContain(last.Slug);
         page.ShouldNotContain(first.Slug + "\"");
         page.ShouldContain($"rel=\"prev\" href=\"{path}\"");
-        page.ShouldContain($"<link rel=\"canonical\" href=\"https://localhost:44144{path}?p=2\" />");
+        page.ShouldContain($"<link rel=\"canonical\" href=\"https://nabda.example.test{path}?p=2\" />");
 
         page = await PageAsync($"/en/doctors?q={specialty.Tag}&p=2");
         page.ShouldContain(last.Slug);
@@ -145,7 +145,7 @@ public class PublicSearch_Tests : PublishedDoctorTestBase
         {
             var page = await PageAsync(path);
             page.ShouldNotContain("noindex");
-            page.ShouldContain($"<link rel=\"canonical\" href=\"https://localhost:44144{path}\" />");
+            page.ShouldContain($"<link rel=\"canonical\" href=\"https://nabda.example.test{path}\" />");
             page.ShouldContain("\"@type\":\"ItemList\"");
             page.ShouldNotContain("[Public");
             sitemap.ShouldContain(path + "</loc>");

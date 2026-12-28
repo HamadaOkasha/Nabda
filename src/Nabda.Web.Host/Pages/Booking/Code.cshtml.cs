@@ -68,7 +68,7 @@ namespace Nabda.Web.Host.Pages.Booking
 
         public Task<IActionResult> OnPostAgainAsync()
         {
-            return SendAsync(() => _appointments.SendCodeAsync(_access.Number, _access.Phone, true));
+            return SendAsync(() => _appointments.SendCodeAsync(_access.Number, _access.Phone, Guid.Empty, true));
         }
 
         public Task<IActionResult> OnPostSmsAsync()

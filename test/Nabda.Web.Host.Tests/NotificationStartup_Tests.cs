@@ -31,6 +31,11 @@ public class NotificationStartup_Tests
         start.ArgumentList.Add(typeof(Startup.Startup).Assembly.Location);
         start.Environment["ASPNETCORE_ENVIRONMENT"] = "Production";
         start.Environment["Kestrel__Endpoints__Http__Url"] = "http://127.0.0.1:0";
+        foreach (var address in new[] { "ServerRootAddress", "ClientRootAddress", "CorsOrigins" })
+        {
+            start.Environment["App__" + address] = "https://nabda.example.test";
+        }
+
         // Never reached: the settings are checked before the database is used.
         start.Environment["ConnectionStrings__Default"] = "Server=127.0.0.1,1; Database=None; User Id=none; Password=none; Connect Timeout=1";
         start.Environment["Encryption__PassPhrase"] = Guid.NewGuid().ToString();

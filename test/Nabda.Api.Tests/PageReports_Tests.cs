@@ -35,7 +35,7 @@ public class PageReports_Tests : PublishedDoctorTestBase
 
         var staff = await TokenAsync(await PortalLoginAsync("admin"));
         var reported = (await FindAsync(staff, doctor.Id)).Value;
-        reported.GetProperty("pageAddress").GetString().ShouldBe("https://localhost:44144/ar/doctor/" + doctor.Slug);
+        reported.GetProperty("pageAddress").GetString().ShouldBe("https://nabda.example.test/ar/doctor/" + doctor.Slug);
         var report = reported.GetProperty("reports").EnumerateArray().ShouldHaveSingleItem();
         report.GetProperty("reason").GetInt32().ShouldBe((int)PageReportReason.NotTheDoctor);
         report.GetProperty("details").GetString().ShouldBe("<b>not me</b>");

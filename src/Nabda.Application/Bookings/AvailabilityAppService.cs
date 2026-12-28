@@ -4,6 +4,7 @@ using Abp.Timing;
 using Nabda.Authorization;
 using Nabda.Bookings.Dto;
 using Nabda.Doctors;
+using Nabda.Scheduling;
 using System.Linq;
 using System.Threading.Tasks;
 

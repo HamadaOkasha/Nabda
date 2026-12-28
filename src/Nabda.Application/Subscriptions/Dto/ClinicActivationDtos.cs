@@ -137,6 +137,7 @@ public class RejectDoctorInput
     /// <summary>The doctor reads it.</summary>
     [Required]
     [StringLength(Doctor.MaxReasonLength)]
+    [DisableAuditing] // It is on the doctor
     public string Reason { get; set; }
 }
 

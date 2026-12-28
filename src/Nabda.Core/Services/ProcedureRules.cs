@@ -125,9 +125,16 @@ public class ProcedureRules : DomainService
     /// <exception cref="UserFriendlyException">An answer is missing, or the procedure is not for this patient.</exception>
     public async Task<string> CheckAsync(Service service, PatientAnswers answers)
     {
-        if (!(await GetAsync(new[] { service })).TryGetValue(service.Id, out var details))
+        if (service.Type != ServiceType.Procedure)
         {
             return null;
+        }
+
+        if (!(await GetAsync(new[] { service })).TryGetValue(service.Id, out var details))
+        {
+            // Every procedure is saved with a row. Without it nobody knows whom it suits
+            Logger.Error($"Procedure {service.Id} has no requirements row.");
+            throw new UserFriendlyException(L("BookingNotAvailable"));
         }
 
         var asksAge = details.MinAge != null || details.MaxAge != null;

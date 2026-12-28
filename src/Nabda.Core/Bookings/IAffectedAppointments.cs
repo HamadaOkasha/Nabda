@@ -20,4 +20,10 @@ public interface IAffectedAppointments
     /// still be waiting after the end.
     /// </summary>
     Task<bool> HasUnfinishedAsync(int scheduleSessionId);
+
+    /// <summary>
+    /// A leave that takes these appointments is about to be saved. Whom the clinic told about an earlier leave, which is
+    /// gone since, has to be told again.
+    /// </summary>
+    Task ForgetContactedAsync(IReadOnlyList<long> appointmentIds);
 }

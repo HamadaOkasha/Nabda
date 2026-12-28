@@ -57,6 +57,23 @@ public class AffectedAppointments : DomainService, IAffectedAppointments
             Appointment.OpenStatuses.Contains(a.Status));
     }
 
+    public async Task ForgetContactedAsync(IReadOnlyList<long> appointmentIds)
+    {
+        var told = await (await _appointments.GetAllAsync())
+            .Where(a => a.ContactedAt != null && appointmentIds.Contains(a.Id)).ToListAsync();
+        if (told.Count == 0)
+        {
+            return;
+        }
+
+        // Another leave still takes these, and it is the one that the patient knows about
+        var known = (await GetWithoutDoctorAsync()).Select(a => a.Id).ToHashSet();
+        foreach (var appointment in told.Where(a => !known.Contains(a.Id)))
+        {
+            (appointment.ContactedAt, appointment.ContactedByUserId) = (null, null);
+        }
+    }
+
     /// <summary>Not tracked, earliest first. Empty before payment, when there are no appointments.</summary>
     public async Task<List<Appointment>> GetAsync(AppointmentScope scope)
     {

@@ -250,11 +250,25 @@ public class ClinicActivation_Tests : PaidClinicSqlTestBase
         var refund = new RefundDetails(PlatformPaymentMethod.InstaPay, "back-" + Guid.NewGuid().ToString("N"), Today, " ");
         await ShouldBeRefusedAsync(() => Activation.RefundAsync(doctorId, refund), "NothingToRefund");
 
+        // Waiting for a review, with a licence number that nobody else can take meanwhile
+        var wanted = "W" + NewNumber();
+        await InUnitOfWorkAsync(async () =>
+        {
+            (await ContextAsync()).AddRange(
+                new DoctorProfileChange { DoctorId = doctorId, Status = ProfileChangeStatus.Pending, NewLicenseNumber = wanted },
+                new DoctorDocument
+                {
+                    DoctorId = doctorId, Type = DocumentType.PracticeLicense, Number = wanted,
+                    ExpiryDate = Today.AddDays(90), FileId = (await (await ContextAsync()).DoctorDocuments
+                        .FirstAsync(d => d.DoctorId == doctorId && d.Type == DocumentType.PracticeLicense)).FileId
+                });
+        });
+
         var application = await ApplicationAsync(userId);
         await ShouldBeRefusedAsync(
             () => Activation.RejectAsync(application.Id, application.RowVersion, " "), "RejectReasonRequired");
-        var errors = await ParallelAsync(3, _ => ErrorAsync(
-            () => Activation.RejectAsync(application.Id, application.RowVersion, "Not a doctor")));
+        var errors = await ParallelAsync(3, _ => ErrorAsync(() => AsReviewerAsync(
+            () => Activation.RejectAsync(application.Id, application.RowVersion, "Not a doctor"))));
         errors.Count(e => e == null).ShouldBe(1);
 
         var doctor = await DoctorAsync(userId);
@@ -265,6 +279,13 @@ public class ClinicActivation_Tests : PaidClinicSqlTestBase
         subscription.State.ShouldBe(SubscriptionState.Cancelled);
         (await AllowsBookingAsync(doctor.TenantId.Value)).ShouldBeFalse();
         (await MessagesAsync(userId)).Last().ShouldBe(DoctorMessage.FinallyRejected);
+
+        await InUnitOfWorkAsync(async () =>
+        {
+            var context = await ContextAsync();
+            (await context.DoctorProfileChanges.SingleAsync(c => c.DoctorId == doctorId)).Status.ShouldBe(ProfileChangeStatus.Rejected);
+            (await context.DoctorDocuments.CountAsync(d => d.DoctorId == doctorId && d.Status == DocumentStatus.Pending)).ShouldBe(0);
+        });
 
         // For good
         await ShouldBeRefusedAsync(() => ApproveAsync(userId), "DoctorAccountNotActive");

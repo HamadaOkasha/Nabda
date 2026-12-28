@@ -39,6 +39,7 @@ public class ClinicActivationManager : DomainService
 
     private readonly DoctorApplicationManager _applicationManager;
     private readonly DoctorStatusManager _statusManager;
+    private readonly DoctorReviewManager _reviewManager;
     private readonly PlatformPaymentManager _paymentManager;
     private readonly RefreshTokenManager _refreshTokenManager;
     private readonly TenantManager _tenantManager;
@@ -65,6 +66,7 @@ public class ClinicActivationManager : DomainService
     public ClinicActivationManager(
         DoctorApplicationManager applicationManager,
         DoctorStatusManager statusManager,
+        DoctorReviewManager reviewManager,
         PlatformPaymentManager paymentManager,
         RefreshTokenManager refreshTokenManager,
         TenantManager tenantManager,
@@ -90,6 +92,7 @@ public class ClinicActivationManager : DomainService
     {
         _applicationManager = applicationManager;
         _statusManager = statusManager;
+        _reviewManager = reviewManager;
         _paymentManager = paymentManager;
         _refreshTokenManager = refreshTokenManager;
         _tenantManager = tenantManager;
@@ -229,20 +232,25 @@ public class ClinicActivationManager : DomainService
             }
 
             _statusManager.RejectFinally(doctor, reason);
+            await _reviewManager.RejectWaitingAsync(doctor.Id, reason);
             (await _subscriptions.SingleAsync(s => s.TenantId == doctor.TenantId)).State = SubscriptionState.Cancelled;
             await TellAsync(doctor, DoctorMessage.FinallyRejected);
         }));
     }
 
-    /// <summary>Records that a rejected doctor got back what they paid. Once: they have paid only once.</summary>
+    /// <summary>Records that a rejected doctor got a payment back. Once for each payment, and they have made only one.</summary>
     public Task RefundAsync(int doctorId, RefundDetails details)
     {
         return RunAsync(() => _applicationManager.ChangeForReviewAsync(doctorId, async (doctor, _) =>
         {
             await _appLock.AcquireAsync(AppLockNames.Doctor(doctor.Id));
             var payment = doctor.VerificationStatus != VerificationStatus.Rejected ? null
-                : await _payments.FirstOrDefaultAsync(p => p.DoctorId == doctor.Id && p.Amount > 0);
-            if (payment == null || await _refunds.CountAsync(r => r.PlatformPaymentId == payment.Id) > 0)
+                : await _payments.GetAll()
+                    .Where(p => p.DoctorId == doctor.Id && p.Amount > 0 &&
+                                !_refunds.GetAll().Any(r => r.PlatformPaymentId == p.Id))
+                    .OrderBy(p => p.Id)
+                    .FirstOrDefaultAsync();
+            if (payment == null)
             {
                 throw new UserFriendlyException(L("NothingToRefund"));
             }

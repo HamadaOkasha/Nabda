@@ -80,13 +80,14 @@ namespace Nabda.Web.Host.Pages.Book
                 if (Pending.Proof == null)
                 {
                     // Only a code that was right is worth waiting for
-                    next = await _bookings.IsCodeUsedAsync(Pending.Reference) ? await WaitForOtherRequestAsync() : null;
+                    var isUsed = await _bookings.IsCodeUsedAsync(Pending.Reference);
+                    next = isUsed ? await WaitForOtherRequestAsync() : null;
                     if (next != null)
                     {
                         return next;
                     }
 
-                    FieldErrors[nameof(Code)] = L("PublicCodeWrong");
+                    FieldErrors[nameof(Code)] = L(isUsed ? "PublicCodeUsed" : "PublicCodeWrong");
                     return Page();
                 }
             }

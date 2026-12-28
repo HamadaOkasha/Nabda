@@ -1150,5 +1150,7 @@
     <text name="PatientGender" value="Patient" />
     <text name="HasReferral" value="The patient has a doctor&#x27;s referral and will bring it" />
     <text name="ServiceType_Procedure" value="Procedure" />
+    <text name="AppointmentNotAffected" value="The doctor is not away at the time of this appointment now. Refresh the list." />
+    <text name="PublicCodeUsed" value="This code was used, but the booking was not completed. Ask for a new code and try again." />
   </texts>
 </localizationDictionary>

@@ -91,10 +91,15 @@ public class ClinicActivationAppService : NabdaAppServiceBase, IClinicActivation
             .ToListAsync();
         var rejectedIds = rows.Where(r => r.doctor.VerificationStatus == VerificationStatus.Rejected)
             .Select(r => r.doctor.Id).ToList();
-        var due = await _payments.GetAll()
-            .Where(p => rejectedIds.Contains(p.DoctorId) && p.Amount > 0 &&
-                        !_refunds.GetAll().Any(r => r.PlatformPaymentId == p.Id))
-            .ToDictionaryAsync(p => p.DoctorId, p => (decimal?)p.Amount);
+        // One payment each, as a rule. If there are more, they are returned one after the other, the oldest first
+        var due = (await _payments.GetAll()
+                .Where(p => rejectedIds.Contains(p.DoctorId) && p.Amount > 0 &&
+                            !_refunds.GetAll().Any(r => r.PlatformPaymentId == p.Id))
+                .OrderBy(p => p.Id)
+                .Select(p => new { p.DoctorId, p.Amount })
+                .ToListAsync())
+            .GroupBy(p => p.DoctorId)
+            .ToDictionary(p => p.Key, p => (decimal?)p.First().Amount);
 
         return new PagedResultDto<ClinicDto>(totalCount, rows.Select(r => new ClinicDto
         {

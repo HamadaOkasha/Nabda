@@ -1,4 +1,5 @@
 using Abp.Domain.Repositories;
+using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Nabda.Authorization.Users;
@@ -223,6 +224,52 @@ public class ClinicActivation_Tests : ApiTestBase
         var tenantId = (await UserInClinicAsync(userId)).TenantId;
         (await SendAsync(HttpMethod.Delete, Services + "Tenant/Delete?id=" + tenantId, staff)).IsSuccessStatusCode.ShouldBeFalse();
         (await GetAsync(clinicToken, "Subscription/Get")).GetProperty("stage").GetInt32().ShouldBe(3);
+
+        await RejectForGoodAsync(userId, applicationId, phone, clinicToken, staff);
+    }
+
+    /// <summary>For good: the doctor still signs in, reads why, and gets the money back once.</summary>
+    private async Task RejectForGoodAsync(long userId, int applicationId, string phone, string doctor, string staff)
+    {
+        // As if the final approval had not come yet
+        await ScalarTextAsync(
+            $"UPDATE Doctors SET FinalApprovedAt = NULL WHERE UserId = {userId}; " +
+            "UPDATE Subscriptions SET State = 1, PeriodStart = NULL, PeriodEnd = NULL " +
+            $"WHERE TenantId = (SELECT TenantId FROM Doctors WHERE UserId = {userId}); SELECT ''");
+        var clinic = await ClinicAsync(staff, applicationId, stage: 2);
+        var reject = new { applicationId, rowVersion = Text(clinic, "applicationRowVersion"), reason = "سبب الرفض" };
+        (await SendAsync(HttpMethod.Post, Services + "ClinicActivation/Reject", await StaffWithoutPermissionAsync(), JsonContent.Create(reject)))
+            .StatusCode.ShouldBe(HttpStatusCode.Forbidden);
+        await CallAsync(staff, "ClinicActivation/Reject", reject);
+
+        (await PortalLoginAsync(phone)).IsSuccessStatusCode.ShouldBeTrue();
+        var subscription = await GetAsync(doctor, "Subscription/Get");
+        subscription.GetProperty("stage").GetInt32().ShouldBe(5);
+        Text(subscription, "rejectReason").ShouldBe("سبب الرفض");
+
+        clinic = await ClinicAsync(staff, applicationId, stage: 5);
+        clinic.GetProperty("refundDue").GetDecimal().ShouldBeGreaterThan(0);
+        var refund = new { doctorId = clinic.GetProperty("doctorId").GetInt32(), method = 1, refundedOn = $"{DateTime.UtcNow:yyyy-MM-dd}" };
+        (await SendAsync(HttpMethod.Post, Services + "ClinicActivation/Refund", await StaffWithoutPermissionAsync(), JsonContent.Create(refund)))
+            .StatusCode.ShouldBe(HttpStatusCode.Forbidden);
+        // This doctor has also renewed, so there are two payments
+        await CallAsync(staff, "ClinicActivation/Refund", refund);
+        (await ClinicAsync(staff, applicationId, stage: 5)).GetProperty("refundDue").GetDecimal().ShouldBeGreaterThan(0);
+        await CallAsync(staff, "ClinicActivation/Refund", refund);
+        (await ClinicAsync(staff, applicationId, stage: 5)).GetProperty("refundDue").ValueKind.ShouldBe(JsonValueKind.Null);
+        (await SendAsync(HttpMethod.Post, Services + "ClinicActivation/Refund", staff, JsonContent.Create(refund)))
+            .IsSuccessStatusCode.ShouldBeFalse();
+        (await ScalarTextAsync("SELECT STRING_AGG(CAST(Parameters AS nvarchar(max)), '|') FROM AbpAuditLogs"))
+            .ShouldNotContain("سبب الرفض");
+    }
+
+    private async Task<string> ScalarTextAsync(string sql)
+    {
+        await using var connection = new SqlConnection(Api.ConnectionString);
+        await connection.OpenAsync();
+        await using var command = new SqlCommand(sql, connection);
+
+        return (string)await command.ExecuteScalarAsync();
     }
 
     /// <summary>After one booking that the patient cancelled and one that the clinic did.</summary>
@@ -259,7 +306,7 @@ public class ClinicActivation_Tests : ApiTestBase
         }
     }
 
-    /// <summary>A leave over a booked day: the clinic tells the patient, and cancels.</summary>
+    /// <summary>A procedure asks the visitor, and the reception. What they answer is in no log.</summary>
     private async Task AskOfPatientsAsync(string clinic, int branchId, string slug)
     {
         var requirements = new { minAge = 18, maxAge = 40, gender = 2, genderReason = "سبب طبي", referralRequired = true, preparation = "صيام 6 ساعات" };
@@ -271,6 +318,7 @@ public class ClinicActivation_Tests : ApiTestBase
         await CallAsync(clinic, "Service/Deactivate", new { id = Id(made) });
     }
 
+    /// <summary>A leave over a booked day: the clinic tells the patient, and cancels.</summary>
     private async Task BeAwayAsync(string clinic, int branchId, int serviceId)
     {
         // One of these days is the clinic's
@@ -306,8 +354,24 @@ public class ClinicActivation_Tests : ApiTestBase
         (await ContactedAsync(true)).ShouldBe(first); // Keeps who was first
         (await ContactedAsync(false)).ShouldBeNull();
 
+        // Told about this leave. It is deleted, and a new one comes
+        await ContactedAsync(true);
+        var leaveId = (await GetAsync(clinic, "ScheduleException/GetAll")).GetProperty("items")[0].GetProperty("id").GetInt32();
+        await SendAsync(HttpMethod.Delete, Services + "ScheduleException/Delete?id=" + leaveId, clinic);
+        (await ListedAsync()).GetArrayLength().ShouldBe(0);
+        (await SendAsync(HttpMethod.Post, Services + "Appointment/SetContacted", clinic, JsonContent.Create(new { id, isContacted = false })))
+            .IsSuccessStatusCode.ShouldBeTrue();
+        (await SendAsync(HttpMethod.Post, Services + "Appointment/SetContacted", clinic, JsonContent.Create(new { id, isContacted = true })))
+            .IsSuccessStatusCode.ShouldBeFalse();
+        await CallAsync(clinic, "ScheduleException/Create", Leave(1));
+        (await ListedAsync())[0].GetProperty("contactedAt").ValueKind.ShouldBe(JsonValueKind.Null);
+
         await CallAsync(clinic, "Appointment/Cancel", new { id, isForPatient = false, reason = "Away" });
         (await ListedAsync()).GetArrayLength().ShouldBe(0);
+        var log = await ScalarTextAsync("SELECT STRING_AGG(CAST(Parameters AS nvarchar(max)), '|') FROM AbpAuditLogs");
+        log.ShouldContain("scheduleSessionId");
+        log.ShouldNotContain("نور علي");
+        log.ShouldNotContain("hasReferral");
     }
 
     /// <summary>The doctor sends a receipt twice, because the first one is rejected.</summary>

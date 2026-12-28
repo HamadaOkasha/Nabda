@@ -1,4 +1,5 @@
 using Abp.Application.Services.Dto;
+using Abp.Auditing;
 using Abp.Authorization.Users;
 using Nabda.Dto;
 using Nabda.Patients;
@@ -32,6 +33,7 @@ public class GetAppointmentsDto : PagedRequestDto, IValidatableObject
     /// their whole mobile number.
     /// </summary>
     [StringLength(Patient.MaxNameLength)]
+    [DisableAuditing] // A name or a phone number
     public string Keyword { get; set; }
 
     public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
@@ -159,21 +161,26 @@ public class CreateAppointmentDto
 
     [Required]
     [StringLength(Patient.MaxNameLength)]
+    [DisableAuditing] // The patient has records of their own
     public string FullName { get; set; }
 
     [Required]
     [StringLength(AbpUserBase.MaxPhoneNumberLength)]
+    [DisableAuditing]
     public string PhoneNumber { get; set; }
 
     /// <summary>Required for a procedure that is not for every age.</summary>
     [Range(0, ProcedureRequirement.MaxPatientAge)]
+    [DisableAuditing]
     public int? Age { get; set; }
 
     /// <summary>Required for a procedure for men or for women only.</summary>
     [EnumDataType(typeof(Gender))]
+    [DisableAuditing]
     public Gender? Gender { get; set; }
 
     /// <summary>Must be true for a procedure that needs a referral.</summary>
+    [DisableAuditing]
     public bool HasReferral { get; set; }
 
     /// <summary>Of the text that the patient agreed to, from <c>GetConsent</c>.</summary>
@@ -195,6 +202,7 @@ public class CancelAppointmentDto : EntityDto<long>
 
     [Required]
     [StringLength(AppointmentStatusHistory.MaxReasonLength)]
+    [DisableAuditing] // It is in the history
     public string Reason { get; set; }
 }
 

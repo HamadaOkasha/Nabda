@@ -1,3 +1,4 @@
+using Abp.Auditing;
 using Nabda.Dto;
 using System.ComponentModel.DataAnnotations;
 
@@ -7,6 +8,7 @@ public class GetPatientsDto : PagedRequestDto
 {
     /// <summary>A part of the name, the whole mobile number or the number of the patient.</summary>
     [StringLength(Patient.MaxNameLength)]
+    [DisableAuditing] // A name or a phone number
     public string Keyword { get; set; }
 }
 

@@ -180,6 +180,24 @@ public class DoctorReviewManager : DomainService
         });
     }
 
+    /// <summary>
+    /// Closes everything that waits for a review, when the doctor is rejected for good: nobody can accept it later, and a
+    /// licence number that was asked for is free. Call it under the locks of the application.
+    /// </summary>
+    internal async Task RejectWaitingAsync(int doctorId, string reason)
+    {
+        foreach (var document in await GetPendingAsync(doctorId))
+        {
+            _statusManager.Change(document, DocumentStatus.Rejected, reason);
+        }
+
+        foreach (var change in await _changes.GetAll()
+                     .Where(c => c.DoctorId == doctorId && c.Status == ProfileChangeStatus.Pending).ToListAsync())
+        {
+            _statusManager.Change(change, ProfileChangeStatus.Rejected, reason);
+        }
+    }
+
     private async Task ReviewDocumentAsync(long documentId, Func<Doctor, DoctorDocument, Task> review)
     {
         var doctorId = await FindDoctorAsync(() => _documents.GetAll().Where(d => d.Id == documentId).Select(d => (int?)d.DoctorId))

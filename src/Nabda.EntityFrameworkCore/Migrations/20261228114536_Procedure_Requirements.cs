@@ -112,6 +112,9 @@ namespace Nabda.Migrations
                 oldMaxLength: 1000,
                 oldNullable: true);
 
+            // The old column has no room for these. Their copies are lost, and the appointments stay
+            migrationBuilder.Sql("UPDATE Appointments SET Requirements = NULL WHERE LEN(Requirements) > 4000");
+
             migrationBuilder.AlterColumn<string>(
                 name: "Requirements",
                 table: "Appointments",

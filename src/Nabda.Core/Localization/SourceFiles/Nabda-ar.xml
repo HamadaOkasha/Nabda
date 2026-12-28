@@ -1150,5 +1150,7 @@
     <text name="PatientGender" value="المريض" />
     <text name="HasReferral" value="مع المريض خطاب تحويل من طبيب وسيحضره معه" />
     <text name="ServiceType_Procedure" value="إجراء طبي" />
+    <text name="AppointmentNotAffected" value="الطبيب ليس غائبًا في وقت هذا الموعد الآن. حدّث القائمة." />
+    <text name="PublicCodeUsed" value="تم استخدام هذا الرمز، لكن الحجز لم يكتمل. اطلب رمزًا جديدًا وحاول مرة أخرى." />
   </texts>
 </localizationDictionary>

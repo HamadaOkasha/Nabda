@@ -106,6 +106,12 @@ public class AppointmentAppService : NabdaAppServiceBase, IAppointmentAppService
             return; // Keeps who did it first
         }
 
+        // From a list that is old by now: the appointment was moved, or the doctor will be there again
+        if (input.IsContacted && (await _affected.GetWithoutDoctorAsync()).All(a => a.Id != input.Id))
+        {
+            throw new UserFriendlyException(L("AppointmentNotAffected"));
+        }
+
         appointment.ContactedAt = input.IsContacted ? Clock.Now : null;
         appointment.ContactedByUserId = input.IsContacted ? AbpSession.UserId : null;
     }

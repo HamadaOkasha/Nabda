@@ -102,7 +102,6 @@ namespace Nabda.Web.Host.Pages
             return price == 0 ? L("PublicFree") : Format("PublicPrice", price.ToString("#,0.##", CultureInfo.CurrentCulture));
         }
 
-        /// <summary>With the title that the platform has approved.</summary>
         /// <summary>What a procedure asks, as a name and a text for each thing that it asks.</summary>
         public IReadOnlyList<KeyValuePair<string, string>> RequirementLines(ProcedureRequirementDto requirements)
         {
@@ -140,6 +139,7 @@ namespace Nabda.Web.Host.Pages
             return lines;
         }
 
+        /// <summary>With the title that the platform has approved.</summary>
         protected string SpecialtyWithTitle(DoctorTitle? title, string specialty)
         {
             switch (title)

@@ -43,7 +43,9 @@ public class AppSettingProvider : SettingProvider
             new SettingDefinition(AppSettingNames.BookingNoShowsBeforeApproval, "3"),
             new SettingDefinition(AppSettingNames.BookingNoShowDays, "90"),
             new SettingDefinition(AppSettingNames.BookingReminderHours, "24"),
-            new SettingDefinition(AppSettingNames.PublicMinDoctorsToIndex, "3", scopes: SettingScopes.Application)
+            new SettingDefinition(AppSettingNames.PublicMinDoctorsToIndex, "3", scopes: SettingScopes.Application),
+            new SettingDefinition(AppSettingNames.PaymentInstructionsAr, "", scopes: SettingScopes.Application),
+            new SettingDefinition(AppSettingNames.PaymentInstructionsEn, "", scopes: SettingScopes.Application)
         };
     }
 }

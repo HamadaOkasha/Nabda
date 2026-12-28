@@ -1,6 +1,7 @@
 using Abp.Application.Services.Dto;
 using Nabda.Features;
 using System.ComponentModel.DataAnnotations;
+using System.Threading.Tasks;
 
 namespace Nabda.Subscriptions.Dto;
 
@@ -37,4 +38,29 @@ public class SavePlanInput : EntityDto
 
 public class PlanDto : SavePlanInput
 {
+    internal static async Task<PlanDto> FromAsync(SubscriptionPlan plan, PlanLimits limits)
+    {
+        return From(
+            plan,
+            await limits.GetAsync(plan.Id, NabdaFeatures.MaxBranches),
+            await limits.GetAsync(plan.Id, NabdaFeatures.MaxReceptionists),
+            await limits.GetAsync(plan.Id, NabdaFeatures.MaxMonthlyMessages));
+    }
+
+    internal static PlanDto From(
+        SubscriptionPlan plan, int maxBranches, int maxReceptionists, int maxMonthlyMessages)
+    {
+        return new PlanDto
+        {
+            Id = plan.Id,
+            NameAr = plan.NameAr,
+            NameEn = plan.Name,
+            MonthlyPrice = plan.MonthlyPrice,
+            MaxBranches = maxBranches,
+            MaxReceptionists = maxReceptionists,
+            MaxMonthlyMessages = maxMonthlyMessages,
+            IsActive = plan.IsActive,
+            SortOrder = plan.SortOrder
+        };
+    }
 }

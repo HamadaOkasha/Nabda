@@ -1531,6 +1531,29 @@ label:not(.form-check-label):not(.custom-file-label) {
         white-space: pre-line;
     }
 }
+// Shown with the lines it was written with
+.typed-text {
+    overflow-wrap: anywhere;
+    white-space: pre-line;
+}
+.status-box {
+    max-width: 14rem;
+}
+.plan-list {
+    display: grid;
+    gap: 0.75rem;
+    list-style: none;
+    margin: 0 0 1rem;
+    padding: 0;
+    li {
+        border: 1px solid @line;
+        border-radius: 0.5rem;
+        display: grid;
+        gap: 0.25rem;
+        overflow-wrap: anywhere;
+        padding: 0.75rem;
+    }
+}
 .area-path {
     margin-bottom: 0.5rem;
     .btn {

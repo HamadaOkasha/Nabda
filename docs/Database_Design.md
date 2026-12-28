@@ -205,7 +205,8 @@ stateDiagram-v2
 | `AbpEditions` (`SubscriptionPlan`) | Platform | Extends ABP `Edition`: NameAr, MonthlyPrice, IsActive, SortOrder | Limits are ABP features, not columns. A plan is taken off sale, never deleted |
 | `Subscriptions` | Platform | TenantId, PlanId, State, PeriodStart, PeriodEnd, AnchorDay, RowVersion | Unique `TenantId`. Index (State, PeriodEnd). Expired is not a state: `PeriodEnd` is compared with today, so nothing depends on a job |
 | `SubscriptionPeriods` | Platform | SubscriptionId, PaymentId, PlanId, StartDate, EndDate | Append only. Unique `PaymentId`: a payment extends the time once |
-| `PlatformPayments` | Platform | DoctorId, PlanId, Months, Method, ReferenceNumber, Amount, ExpectedAmount, PaidOn, Note | Append only. Unique ReferenceNumber, whatever the method, stored without spaces and separators. Recorded by staff for now. Receipts sent by doctors add ReceiptFileId, Status and the review columns |
+| `PlatformPayments` | Platform | DoctorId, PlanId, Months, Method, ReferenceNumber, Amount, ExpectedAmount, PaidOn, Note | Append only. Unique ReferenceNumber, whatever the method, stored without spaces and separators. Recorded by staff, by hand or by confirming a request |
+| `PaymentRequests` | Platform | DoctorId, PlanId, Months, Method, ReferenceNumber, Amount, PaidOn, ReceiptFileId, Status, ReviewedAt, ReviewedByUserId, RejectReason, PaymentId, RowVersion | What a doctor says they transferred. Unique DoctorId while pending: one waits at a time. Unique `PaymentId` |
 | `PlatformRefunds` | Platform | PlatformPaymentId, Amount, Method, ReferenceNumber, Reason | |
 
 Recording the first payment and creating the clinic are one transaction, so a clinic exists completely or not at all and there is no job to retry. The doctor's own account moves to the clinic, with the same phone and password, and all its sessions end.
@@ -370,7 +371,7 @@ Each group is one migration, reviewed before the next begins.
 | 3 | Branches, Services, ProcedureRequirements, ServiceBranches | 5 and 6 |
 | 4 | ScheduleSessions, ScheduleBreaks, SessionServices, ScheduleExceptions, DoctorSettings, AppointmentHolds, Appointments, AppointmentStatusHistories | 7 |
 | 5 | DoctorDirectoryProfiles, DirectoryLocations, ProfileReports | 8 |
-| 6 | `AbpEditions` plan columns, Subscriptions, SubscriptionPeriods, PlatformPayments, `Tenant.DoctorApplicationId`. Later: PlatformRefunds | 9 |
+| 6 | `AbpEditions` plan columns, Subscriptions, SubscriptionPeriods, PlatformPayments, PaymentRequests, `Tenant.DoctorApplicationId`. Later: PlatformRefunds | 9 |
 | 7 | Patients, TenantPatients and PatientConsents (built with guest booking). Later: PersonalDataRequests, DataBreachIncidents | 11 |
 | 8 | ClinicPaymentAccounts, AppointmentPayments, PaymentReceipts, PaymentVerificationLogs, PaymentRefunds | 12 |
 | 9 | QueueEntries and QueueStatusHistories (built with the reception) | 13 |

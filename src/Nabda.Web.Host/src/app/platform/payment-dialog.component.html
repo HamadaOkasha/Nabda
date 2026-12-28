@@ -1,12 +1,10 @@
 <form autocomplete="off" (validSubmit)="save()">
-    <abp-modal-header
-        [title]="(isFirst ? 'OpenClinic' : 'RenewSubscription') | localize"
-        (onCloseClick)="close()"></abp-modal-header>
+    <abp-modal-header [title]="heading | localize" (onCloseClick)="close()"></abp-modal-header>
     <div class="modal-body" [attr.inert]="saving() ? '' : null">
         <p>
-            <strong>{{ clinic.doctorName }}</strong>
+            <strong>{{ (request ?? clinic).doctorName }}</strong>
         </p>
-        <p>{{ (isFirst ? 'OpenClinicHint' : 'RenewClinicHint') | localize }}</p>
+        <p>{{ hint | localize }}</p>
         @if (plans() && !plans().length) {
             <p class="alert alert-warning">{{ 'NoPlansOnSale' | localize }}</p>
         }
@@ -18,7 +16,7 @@
                     id="planId"
                     name="planId"
                     required
-                    [disabled]="!isFirst"
+                    [disabled]="!!request"
                     [ngModel]="planId()"
                     (ngModelChange)="setPlan($event)"
                     #planModel="ngModel"
@@ -148,6 +146,6 @@
     </div>
     <abp-modal-footer
         [saving]="saving()"
-        [saveLabel]="'RecordPayment' | localize"
+        [saveLabel]="(request ? 'ConfirmPayment' : 'RecordPayment') | localize"
         (onCancelClick)="close()"></abp-modal-footer>
 </form>

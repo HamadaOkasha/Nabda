@@ -40,4 +40,8 @@ public static class AppSettingNames
 
     // A list of fewer doctors is left out of search engines, which treat such pages as thin
     public const string PublicMinDoctorsToIndex = "App.PublicPages.MinDoctorsToIndex";
+
+    // Where doctors transfer the price of a plan to. Empty until the platform's staff write it.
+    public const string PaymentInstructionsAr = "App.PlatformPayments.InstructionsAr";
+    public const string PaymentInstructionsEn = "App.PlatformPayments.InstructionsEn";
 }

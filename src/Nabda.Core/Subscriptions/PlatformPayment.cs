@@ -17,8 +17,8 @@ public enum PlatformPaymentMethod : byte
 }
 
 /// <summary>
-/// What a doctor paid to Nabda, as recorded by the staff member in CreatorUserId. PHASE 9: receipts that doctors send
-/// themselves add a status. Platform data, append only.
+/// What a doctor paid to Nabda, as recorded by the staff member in CreatorUserId. What doctors
+/// send themselves is a <see cref="PaymentRequest"/> first. Platform data, append only.
 /// </summary>
 [PlatformData]
 public class PlatformPayment : CreationAuditedEntity<long>, IAppendOnly

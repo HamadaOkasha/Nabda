@@ -74,7 +74,7 @@ public class NabdaSqlTestModule : AbpModule
             Component.For<IPublishedBranchCheck, FakeBranches>().ImplementedBy<FakeBranches>().IsDefault(),
             Component.For<FileStorageOptions>().Instance(new FileStorageOptions(StoredFile_Tests.Root)),
             Component.For<Nabda.PublicPages.PublicSiteAddress>()
-                .Instance(new Nabda.PublicPages.PublicSiteAddress("https://example.test")),
+                .Instance(new Nabda.PublicPages.PublicSiteAddress("https://example.test", "https://portal.test")),
             Component.For<ICurrentDoctor>().ImplementedBy<TestCurrentDoctor>().IsDefault(),
             Component.For<ILogger>().Instance(new RecordingLogger()),
             Component.For<NotificationSettings>().Instance(new NotificationSettings

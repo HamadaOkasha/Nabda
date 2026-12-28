@@ -50,7 +50,7 @@ public abstract class DoctorSqlTestBase : NabdaSqlTestBase, IAsyncLifetime
 
     protected DoctorDocumentManager Documents => Resolve<DoctorDocumentManager>();
 
-    public async Task InitializeAsync()
+    public virtual async Task InitializeAsync()
     {
         ReviewerId = await CreateUserAsync(UserType.PlatformStaff, "r." + Guid.NewGuid().ToString("N"));
         var name = Guid.NewGuid().ToString("N");

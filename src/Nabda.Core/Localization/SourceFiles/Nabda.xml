@@ -287,7 +287,7 @@
     <text name="PublicLanguageName" value="English" />
     <text name="PublicSkipToContent" value="Skip to content" />
     <text name="PublicHomeTitle" value="Doctor appointments" />
-    <text name="PublicHomeSentence" value="Nabda is being built to help patients book appointments with doctors and help doctors manage them." />
+    <text name="PublicHomeSentence" value="Find a doctor by name, specialty or place, see their hours and prices, and book your appointment online for free." />
     <text name="PublicHomeLink" value="Go to the home page" />
     <text name="PublicNotFoundTitle" value="Page not found" />
     <text name="PublicNotFoundText" value="There is no page at this address." />
@@ -685,7 +685,7 @@
     <text name="ApplicationHint_Draft" value="Complete what is missing, then send the application." />
     <text name="ApplicationHint_LicenseReview" value="You can change your details again after the review. We will send you a message." />
     <text name="ApplicationHint_LicenseRejected" value="Correct what is written below, then send the application again." />
-    <text name="ApplicationHint_Published" value="Patients can see your page. To open bookings, contact Nabda to pay for the subscription." />
+    <text name="ApplicationHint_Published" value="Patients can see your page. To open bookings, pay for a subscription." />
     <text name="ApplicationHint_PaymentUnderReview" value="We will send you a message when it is confirmed." />
     <text name="ApplicationHint_Provisioning" value="This takes a few minutes. We will send you a message." />
     <text name="ApplicationHint_Completed" value="Keep your details and documents up to date." />
@@ -882,5 +882,66 @@
     <text name="OpenPage" value="Open the page" />
     <text name="CloseReports" value="Done, close the reports" />
     <text name="CloseReportsQuestion" value="Close the reports about {0}?" />
+    <text name="PaymentRequestWaiting" value="We are still checking your last receipt. You can send another one after that." />
+    <text name="PaymentRequestToReview" value="This doctor sent a receipt that is waiting. Review it first." />
+    <text name="PaymentMethodNotAllowed" value="Choose InstaPay, a wallet or a bank transfer." />
+    <text name="PlanChangeTooEarly" value="You can move to a lower plan in the last {0} days of the paid time." />
+    <text name="DoctorMessage_PaymentRejected" value="Nabda: we could not confirm your payment. Open Nabda to see the reason." />
+    <text name="PaySubscription" value="Pay for the subscription" />
+    <text name="HowToPay" value="How to pay" />
+    <text name="PayContactUs" value="To pay for the subscription, contact Nabda." />
+    <text name="AfterYouPay" value="After the transfer, send us the receipt. We check it and send you a message." />
+    <text name="SendReceipt" value="Send the receipt" />
+    <text name="ReceiptSent" value="We received your receipt. We will send you a message when it is confirmed." />
+    <text name="PaymentBeingChecked" value="We are checking your payment. We will send you a message when it is confirmed." />
+    <text name="PaymentWasRejected" value="We could not confirm your last payment." />
+    <text name="ReceiptFile" value="Photo of the receipt" />
+    <text name="ReceiptFileHint" value="JPG, PNG or PDF, up to 5 MB. The amount and the reference number must be clear." />
+    <text name="OpenReceipt" value="Open the receipt" />
+    <text name="LowerPlansLater" value="You can choose a lower plan from {0}." />
+    <text name="LowerPlanHint" value="This plan allows less than yours. Branches and receptionists above its limits stop working when the payment is confirmed. Nothing is deleted." />
+    <text name="HigherPlanHint" value="The new plan starts as soon as the payment is confirmed. The amount includes the price difference for the time you already paid for." />
+    <text name="PaymentRequests" value="Payments" />
+    <text name="NoPaymentRequests" value="There are no payments here." />
+    <text name="PaymentRequestStatus_Pending" value="Waiting" />
+    <text name="PaymentRequestStatus_Confirmed" value="Confirmed" />
+    <text name="PaymentRequestStatus_Rejected" value="Rejected" />
+    <text name="FirstPayment" value="First payment" />
+    <text name="RenewalPayment" value="Renewal" />
+    <text name="PlanChangeFrom" value="Changes from {0}" />
+    <text name="MonthsCount" value="Months: {0}" />
+    <text name="PaidOnDay" value="Paid on {0}" />
+    <text name="SentOn" value="Sent {0}" />
+    <text name="LessThanPrice" value="Less than the price: {0}" />
+    <text name="ConfirmPayment" value="Confirm the payment" />
+    <text name="ConfirmPaymentHint" value="Compare it with the money that arrived, and correct what is different. Confirming cannot be undone." />
+    <text name="RejectPayment" value="Reject the payment" />
+    <text name="RejectPaymentOf" value="Reject the payment of {0}" />
+    <text name="RejectPaymentHint" value="The doctor reads the reason and can send another receipt." />
+    <text name="ReceiptWaiting" value="A receipt is waiting" />
+    <text name="ReviewReceipt" value="Review the receipt" />
+    <text name="PaymentInstructions" value="Payment instructions" />
+    <text name="PaymentInstructionsHint" value="Doctors read this before they transfer the money: the InstaPay address, the wallet number or the bank account." />
+    <text name="NoPaymentInstructions" value="Doctors cannot send receipts yet, because there are no payment instructions." />
+    <text name="InstructionsAr" value="In Arabic" />
+    <text name="InstructionsEn" value="In English" />
+    <text name="PublicAboutWhat" value="Nabda is an appointment service for doctors and patients in Egypt. Patients find a doctor, see the working hours and prices, and book online. Clinics organise their appointments and the waiting queue with it." />
+    <text name="PublicAboutPatients" value="For patients" />
+    <text name="PublicAboutFree" value="Searching and booking are free, and you do not need an account. You pay the doctor&#x27;s fee at the clinic." />
+    <text name="PublicAboutReviewed" value="We review the practice licence of each doctor before their page is published." />
+    <text name="PublicAboutNotMedical" value="Nabda does not give medical advice. In an emergency call the ambulance on 123." />
+    <text name="PublicForDoctors" value="For doctors" />
+    <text name="PublicForDoctorsText" value="Get your own page with a link and a QR code, take bookings online, and run the reception, the queue and the reminders from one place." />
+    <text name="PublicRegisterDoctor" value="Register as a doctor" />
+    <text name="PublicContact" value="Contact us" />
+    <text name="PublicContactAppointment" value="To ask about an appointment, call the clinic. Its number is on the doctor&#x27;s page. You can change or cancel a booking yourself with its number." />
+    <text name="PublicContactReport" value="If a doctor&#x27;s page has wrong details, use the report link at the end of that page." />
+    <text name="PublicContactNabda" value="For anything else, contact Nabda:" />
+    <text name="PublicContactPhone" value="Phone" />
+    <text name="PublicContactWhatsApp" value="WhatsApp" />
+    <text name="PublicContactEmail" value="Email" />
+    <text name="PublicPrivacy" value="Privacy policy" />
+    <text name="PublicPrivacyDescription" value="What Nabda stores when you book, who can see it, and what you can ask for." />
+    <text name="PublicAboutNabda" value="About Nabda" />
   </texts>
 </localizationDictionary>

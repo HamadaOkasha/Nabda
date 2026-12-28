@@ -12,10 +12,12 @@ using Nabda.Authorization.Roles;
 using Nabda.Authorization.Users;
 using Nabda.Branches;
 using Nabda.Doctors;
+using Nabda.Features;
 using Nabda.Locking;
 using Nabda.MultiTenancy;
 using Nabda.Outbox;
 using Nabda.Scheduling;
+using Nabda.Staff;
 using Nabda.Timing;
 using System;
 using System.Linq;
@@ -32,6 +34,9 @@ namespace Nabda.Subscriptions;
 /// <remarks>Locks: the doctor's application first, then the doctor, as everywhere.</remarks>
 public class ClinicActivationManager : DomainService
 {
+    /// <summary>Before the end of the paid time.</summary>
+    public const int DaysToLowerPlan = 7;
+
     private readonly DoctorApplicationManager _applicationManager;
     private readonly DoctorStatusManager _statusManager;
     private readonly PlatformPaymentManager _paymentManager;
@@ -41,6 +46,9 @@ public class ClinicActivationManager : DomainService
     private readonly UserManager _userManager;
     private readonly IOwnedRowsMover _ownedRowsMover;
     private readonly IBranchLimit _branchLimit;
+    private readonly PlanLimits _planLimits;
+    private readonly StaffManager _staffManager;
+    private readonly IRepository<PaymentRequest, long> _requests;
     private readonly IAppLock _appLock;
     private readonly IOutbox _outbox;
     private readonly IRepository<User, long> _users;
@@ -63,6 +71,9 @@ public class ClinicActivationManager : DomainService
         UserManager userManager,
         IOwnedRowsMover ownedRowsMover,
         IBranchLimit branchLimit,
+        PlanLimits planLimits,
+        StaffManager staffManager,
+        IRepository<PaymentRequest, long> requests,
         IAppLock appLock,
         IOutbox outbox,
         IRepository<User, long> users,
@@ -84,6 +95,9 @@ public class ClinicActivationManager : DomainService
         _userManager = userManager;
         _ownedRowsMover = ownedRowsMover;
         _branchLimit = branchLimit;
+        _planLimits = planLimits;
+        _staffManager = staffManager;
+        _requests = requests;
         _appLock = appLock;
         _outbox = outbox;
         _users = users;
@@ -108,44 +122,62 @@ public class ClinicActivationManager : DomainService
         return RunAsync(() => _applicationManager.ReviewAsync(applicationId, version, async (doctor, application) =>
         {
             await _appLock.AcquireAsync(AppLockNames.Doctor(doctor.Id));
-            CheckActive(doctor);
-            var plan = await _plans.FirstOrDefaultAsync(p => p.Id == planId && p.IsActive)
-                ?? throw new UserFriendlyException(L("PlanNotAvailable"));
-
-            await _statusManager.ChangeAsync(application, ApplicationStatus.Provisioning);
-            await _paymentManager.RecordAsync(doctor.Id, plan, payment);
-
-            // Before the user changes, as it asks
-            await _refreshTokenManager.RevokeAllForUserAsync(doctor.UserId, RefreshTokenRevokeReason.SecurityStampChanged);
-            var user = await _users.GetAsync(doctor.UserId);
-
-            var tenant = new Tenant("d" + doctor.Id, doctor.FullName)
-            {
-                EditionId = plan.Id,
-                DoctorApplicationId = application.Id
-            };
-            await _tenantManager.CreateAsync(tenant);
-            await UnitOfWorkManager.Current.SaveChangesAsync();
-
-            doctor.TenantId = tenant.Id;
-            application.TenantId = tenant.Id;
-            application.EditionId = plan.Id;
-            foreach (var setting in await _userSettings.GetAllListAsync(s => s.UserId == user.Id && s.TenantId == null))
-            {
-                setting.TenantId = tenant.Id;
-            }
-
-            user.TenantId = tenant.Id;
-            user.UserType = UserType.Doctor;
-            user.SecurityStamp = Guid.NewGuid().ToString("N");
-            await UnitOfWorkManager.Current.SaveChangesAsync();
-
-            await SetUpClinicAsync(tenant.Id, doctor.Id, user);
-
-            await _subscriptions.InsertAsync(new Subscription { TenantId = tenant.Id, PlanId = plan.Id });
-            await _statusManager.ChangeAsync(application, ApplicationStatus.Completed);
-            await TellAsync(doctor, DoctorMessage.ClinicReady);
+            await CheckNoRequestAsync(doctor.Id);
+            var plan = await _plans.FirstOrDefaultAsync(planId) ?? throw new UserFriendlyException(L("PlanNotAvailable"));
+            CheckOnSale(plan);
+            await OpenAsync(doctor, application, plan, payment);
         }));
+    }
+
+    /// <summary><see cref="ActivateAsync"/> for a caller that has both locks and a transaction.</summary>
+    internal async Task<PlatformPayment> OpenAsync(
+        Doctor doctor, DoctorApplication application, SubscriptionPlan plan, PaymentDetails details)
+    {
+        CheckActive(doctor);
+        await _statusManager.ChangeAsync(application, ApplicationStatus.Provisioning);
+        var payment = await _paymentManager.RecordAsync(doctor.Id, plan, details);
+
+        // Before the user changes, as it asks
+        await _refreshTokenManager.RevokeAllForUserAsync(doctor.UserId, RefreshTokenRevokeReason.SecurityStampChanged);
+        var user = await _users.GetAsync(doctor.UserId);
+
+        var tenant = new Tenant("d" + doctor.Id, doctor.FullName)
+        {
+            EditionId = plan.Id,
+            DoctorApplicationId = application.Id
+        };
+        await _tenantManager.CreateAsync(tenant);
+        await UnitOfWorkManager.Current.SaveChangesAsync();
+
+        doctor.TenantId = tenant.Id;
+        application.TenantId = tenant.Id;
+        application.EditionId = plan.Id;
+        foreach (var setting in await _userSettings.GetAllListAsync(s => s.UserId == user.Id && s.TenantId == null))
+        {
+            setting.TenantId = tenant.Id;
+        }
+
+        user.TenantId = tenant.Id;
+        user.UserType = UserType.Doctor;
+        user.SecurityStamp = Guid.NewGuid().ToString("N");
+        await UnitOfWorkManager.Current.SaveChangesAsync();
+
+        await SetUpClinicAsync(tenant.Id, doctor.Id, user);
+
+        await _subscriptions.InsertAsync(new Subscription { TenantId = tenant.Id, PlanId = plan.Id });
+        await _statusManager.ChangeAsync(application, ApplicationStatus.Completed);
+        await TellAsync(doctor, DoctorMessage.ClinicReady);
+
+        return payment;
+    }
+
+    /// <summary>For a doctor's first plan. One that was paid for while it was on sale is still given.</summary>
+    internal void CheckOnSale(SubscriptionPlan plan)
+    {
+        if (!plan.IsActive)
+        {
+            throw new UserFriendlyException(L("PlanNotAvailable"));
+        }
     }
 
     /// <summary>
@@ -179,11 +211,11 @@ public class ClinicActivationManager : DomainService
     }
 
     /// <summary>
-    /// Records another payment and extends the time: after the last day if there is time left, otherwise from today. The
-    /// plan stays the same.
+    /// Records another payment and extends the time: after the last day if there is time left, otherwise from today.
     /// </summary>
     /// <param name="version">Of the subscription that the caller saw, so that one payment is not recorded twice.</param>
-    public Task RenewAsync(int subscriptionId, byte[] version, PaymentDetails payment)
+    /// <param name="planId">Null to keep the plan. For a change see <see cref="CheckRenewalAsync"/>.</param>
+    public Task RenewAsync(int subscriptionId, byte[] version, int? planId, PaymentDetails payment)
     {
         return RunAsync(async () =>
         {
@@ -195,17 +227,107 @@ public class ClinicActivationManager : DomainService
                 await _appLock.AcquireAsync(AppLockNames.Doctor(doctor.Id));
                 var subscription = await _subscriptions.GetAsync(subscriptionId);
                 _applicationManager.CheckVersion(subscription.RowVersion, version);
-                if (subscription.State != SubscriptionState.Active)
-                {
-                    throw new UserFriendlyException(L("SubscriptionNotStarted"));
-                }
+                await CheckNoRequestAsync(doctor.Id);
 
-                var plan = await _plans.GetAsync(subscription.PlanId);
-                await ExtendAsync(subscription, await _paymentManager.RecordAsync(doctor.Id, plan, payment));
-                await TellAsync(doctor, DoctorMessage.SubscriptionRenewed, subscription.PeriodEnd);
+                var plan = await _plans.FirstOrDefaultAsync(planId ?? subscription.PlanId)
+                    ?? throw new UserFriendlyException(L("PlanNotAvailable"));
+                await CheckRenewalAsync(subscription, plan);
+                await ExtendAsync(doctor, subscription, plan, payment);
                 return true;
             });
         });
+    }
+
+    /// <summary>
+    /// Whether the time can be extended with this plan. A higher one starts at once. One that costs or allows less would
+    /// take away what was paid for, so it waits until the last days.
+    /// </summary>
+    internal async Task CheckRenewalAsync(Subscription subscription, SubscriptionPlan plan)
+    {
+        if (subscription.State != SubscriptionState.Active)
+        {
+            throw new UserFriendlyException(L("SubscriptionNotStarted"));
+        }
+
+        if (plan.Id == subscription.PlanId)
+        {
+            return;
+        }
+
+        CheckOnSale(plan);
+        var current = await _plans.GetAsync(subscription.PlanId);
+        var daysLeft = subscription.PeriodEnd.Value.DayNumber - EgyptTime.Today(Clock.Now).DayNumber;
+        if (daysLeft > DaysToLowerPlan && await IsLowerAsync(plan, current))
+        {
+            throw new UserFriendlyException(L("PlanChangeTooEarly", DaysToLowerPlan));
+        }
+    }
+
+    private async Task<bool> IsLowerAsync(SubscriptionPlan plan, SubscriptionPlan current)
+    {
+        return plan.MonthlyPrice < current.MonthlyPrice ||
+            await AllowsLessAsync(NabdaFeatures.MaxBranches) || await AllowsLessAsync(NabdaFeatures.MaxReceptionists);
+
+        async Task<bool> AllowsLessAsync(string feature) =>
+            await _planLimits.GetAsync(plan.Id, feature) < await _planLimits.GetAsync(current.Id, feature);
+    }
+
+    /// <summary>
+    /// The months already paid for that a more expensive plan has to be topped up for, a started one as a whole. Without
+    /// it, a year of the cheapest plan would become a year of the best one. The last days are free.
+    /// </summary>
+    public static int GetMonthsToTopUp(Subscription subscription, DateOnly today)
+    {
+        var daysLeft = subscription.PeriodEnd == null ? 0 : subscription.PeriodEnd.Value.DayNumber - today.DayNumber;
+
+        return daysLeft <= DaysToLowerPlan ? 0 : (daysLeft + 30) / 31;
+    }
+
+    /// <summary>What moving to the plan costs besides its own months.</summary>
+    public static decimal GetTopUp(
+        Subscription subscription, SubscriptionPlan current, SubscriptionPlan plan, DateOnly today)
+    {
+        return Math.Max(0, plan.MonthlyPrice - current.MonthlyPrice) * GetMonthsToTopUp(subscription, today);
+    }
+
+    /// <summary><see cref="RenewAsync"/> for a caller that has both locks and a transaction, and made the checks.</summary>
+    internal async Task<PlatformPayment> ExtendAsync(
+        Doctor doctor, Subscription subscription, SubscriptionPlan plan, PaymentDetails details)
+    {
+        var topUp = GetTopUp(
+            subscription, await _plans.GetAsync(subscription.PlanId), plan, EgyptTime.Today(Clock.Now));
+        var payment = await _paymentManager.RecordAsync(doctor.Id, plan, details, topUp);
+        if (subscription.PlanId != plan.Id)
+        {
+            await ChangePlanAsync(subscription, plan);
+        }
+
+        await ExtendAsync(subscription, payment);
+        await TellAsync(doctor, DoctorMessage.SubscriptionRenewed, subscription.PeriodEnd);
+
+        return payment;
+    }
+
+    private async Task ChangePlanAsync(Subscription subscription, SubscriptionPlan plan)
+    {
+        subscription.PlanId = plan.Id;
+        (await _tenantManager.GetByIdAsync(subscription.TenantId)).EditionId = plan.Id;
+        using (UnitOfWorkManager.Current.SetTenantId(subscription.TenantId))
+        {
+            // Not from the clinic's features, which are cached with the old plan until this transaction ends
+            await ApplyBranchLimitAsync(await _planLimits.GetAsync(plan.Id, NabdaFeatures.MaxBranches));
+            await _staffManager.ApplyLimitAsync(await _planLimits.GetAsync(plan.Id, NabdaFeatures.MaxReceptionists));
+            await UnitOfWorkManager.Current.SaveChangesAsync();
+        }
+    }
+
+    // Otherwise the same transfer could count twice: once by hand and once with the receipt
+    private async Task CheckNoRequestAsync(int doctorId)
+    {
+        if (await _requests.GetAll().AnyAsync(r => r.DoctorId == doctorId && r.Status == PaymentRequestStatus.Pending))
+        {
+            throw new UserFriendlyException(L("PaymentRequestToReview"));
+        }
     }
 
     /// <summary>Stops new bookings and changes at once. The clinic can still sign in and read its data.</summary>
@@ -252,21 +374,24 @@ public class ClinicActivationManager : DomainService
             (await _userManager.AddToRoleAsync(user, StaticRoleNames.Tenants.Doctor)).CheckErrors(LocalizationManager);
 
             await _ownedRowsMover.MoveToCurrentTenantAsync(doctorId);
-            await ApplyBranchLimitAsync(tenantId);
+            await ApplyBranchLimitAsync(await _branchLimit.GetMaxActiveAsync(tenantId));
             await _doctorSettings.InsertAsync(new DoctorSettings { TenantId = tenantId });
             await UnitOfWorkManager.Current.SaveChangesAsync();
         }
     }
 
-    /// <summary>Before paying, a doctor could have as many branches as the highest plan. The oldest published ones stay.</summary>
-    private async Task ApplyBranchLimitAsync(int tenantId)
+    /// <summary>
+    /// The oldest published branches stay. The others stop but keep their appointments, and come back with a higher plan.
+    /// </summary>
+    private async Task ApplyBranchLimitAsync(int max)
     {
-        var max = await _branchLimit.GetMaxActiveAsync(tenantId);
-        var active = await _branches.GetAllListAsync(b => b.IsActive);
-        foreach (var branch in active.OrderByDescending(b => b.IsPublished).ThenBy(b => b.Id).Skip(max))
+        var branches = await _branches.GetAllListAsync(b => b.IsActive || b.InactiveReason == BranchInactiveReason.PlanLimit);
+        var place = 0;
+        foreach (var branch in branches
+            .OrderByDescending(b => b.IsActive).ThenByDescending(b => b.IsPublished).ThenBy(b => b.Id))
         {
-            branch.IsActive = false;
-            branch.InactiveReason = BranchInactiveReason.PlanLimit;
+            branch.IsActive = place++ < max;
+            branch.InactiveReason = branch.IsActive ? null : BranchInactiveReason.PlanLimit;
         }
     }
 
@@ -319,16 +444,9 @@ public class ClinicActivationManager : DomainService
         return doctorId;
     }
 
-    private async Task RunAsync(Func<Task> work)
+    private Task RunAsync(Func<Task> work)
     {
-        try
-        {
-            await work();
-        }
-        catch (DbUpdateException exception) when (PlatformPaymentManager.IsReferenceUsed(exception))
-        {
-            throw new UserFriendlyException(L("PaymentReferenceUsed"));
-        }
+        return PlatformPaymentManager.ExplainAsync(L, work);
     }
 
     private Task TellAsync(Doctor doctor, DoctorMessage message, DateOnly? date = null)

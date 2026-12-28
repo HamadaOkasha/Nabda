@@ -1,0 +1,13 @@
+This text is temporary. The approved text replaces it before the service is used with real data.
+
+What we store when you book: the patient's name and phone number, the doctor, the service and the time, and your consent to this use with its date.
+
+Why we store it: to book and confirm the appointment, to send the code, the confirmation and the reminder, and to prevent fake bookings.
+
+Who can see it: the clinic you booked with, and the staff it allows. One clinic does not see your appointments with another. Messages pass through the company that sends them.
+
+What we do not do: we do not publish patient data, sell it or use it for advertising.
+
+Cookies: we use only those needed to finish a booking, and no tracking tools.
+
+Your rights: you can ask the clinic or Nabda for a copy of your data, or to correct or delete it, except what the law requires us to keep.

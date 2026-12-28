@@ -4,6 +4,7 @@ using Abp.Domain.Repositories;
 using Abp.UI;
 using Microsoft.EntityFrameworkCore;
 using Nabda.Authorization;
+using Nabda.Configuration;
 using Nabda.Editions;
 using Nabda.Features;
 using Nabda.Subscriptions.Dto;
@@ -20,11 +21,13 @@ public class PlanAppService : NabdaAppServiceBase, IPlanAppService
 {
     private readonly IRepository<SubscriptionPlan> _plans;
     private readonly EditionManager _editionManager;
+    private readonly PlanLimits _limits;
 
-    public PlanAppService(IRepository<SubscriptionPlan> plans, EditionManager editionManager)
+    public PlanAppService(IRepository<SubscriptionPlan> plans, EditionManager editionManager, PlanLimits limits)
     {
         _plans = plans;
         _editionManager = editionManager;
+        _limits = limits;
     }
 
     // Also for who records a payment and chooses a plan
@@ -34,7 +37,7 @@ public class PlanAppService : NabdaAppServiceBase, IPlanAppService
         var result = new List<PlanDto>();
         foreach (var plan in plans)
         {
-            result.Add(await ToDtoAsync(plan));
+            result.Add(await PlanDto.FromAsync(plan, _limits));
         }
 
         return new ListResultDto<PlanDto>(result);
@@ -51,6 +54,25 @@ public class PlanAppService : NabdaAppServiceBase, IPlanAppService
     public async Task<PlanDto> UpdateAsync(SavePlanInput input)
     {
         return await SaveAsync(await _plans.GetAsync(input.Id), input);
+    }
+
+    [AbpAuthorize(PermissionNames.Platform_Plans)]
+    public async Task<PaymentInstructionsDto> GetPaymentInstructionsAsync()
+    {
+        return new PaymentInstructionsDto
+        {
+            TextAr = await SettingManager.GetSettingValueForApplicationAsync(AppSettingNames.PaymentInstructionsAr),
+            TextEn = await SettingManager.GetSettingValueForApplicationAsync(AppSettingNames.PaymentInstructionsEn)
+        };
+    }
+
+    [AbpAuthorize(PermissionNames.Platform_Plans)]
+    public async Task UpdatePaymentInstructionsAsync(PaymentInstructionsDto input)
+    {
+        await SettingManager.ChangeSettingForApplicationAsync(
+            AppSettingNames.PaymentInstructionsAr, input.TextAr.Trim());
+        await SettingManager.ChangeSettingForApplicationAsync(
+            AppSettingNames.PaymentInstructionsEn, input.TextEn.Trim());
     }
 
     private async Task<PlanDto> SaveAsync(SubscriptionPlan plan, SavePlanInput input)
@@ -82,39 +104,6 @@ public class PlanAppService : NabdaAppServiceBase, IPlanAppService
         await CurrentUnitOfWork.SaveChangesAsync();
 
         // The cache has the old limits until this transaction ends
-        return ToDto(plan, input.MaxBranches, input.MaxReceptionists.Value, input.MaxMonthlyMessages);
-    }
-
-    private async Task<PlanDto> ToDtoAsync(SubscriptionPlan plan)
-    {
-        return ToDto(
-            plan,
-            await GetLimitAsync(plan, NabdaFeatures.MaxBranches, NabdaFeatureProvider.DefaultMaxBranches),
-            await GetLimitAsync(plan, NabdaFeatures.MaxReceptionists, NabdaFeatureProvider.DefaultMaxReceptionists),
-            await GetLimitAsync(plan, NabdaFeatures.MaxMonthlyMessages, NabdaFeatureProvider.DefaultMaxMonthlyMessages));
-    }
-
-    private static PlanDto ToDto(
-        SubscriptionPlan plan, int maxBranches, int maxReceptionists, int maxMonthlyMessages)
-    {
-        return new PlanDto
-        {
-            Id = plan.Id,
-            NameAr = plan.NameAr,
-            NameEn = plan.Name,
-            MonthlyPrice = plan.MonthlyPrice,
-            MaxBranches = maxBranches,
-            MaxReceptionists = maxReceptionists,
-            MaxMonthlyMessages = maxMonthlyMessages,
-            IsActive = plan.IsActive,
-            SortOrder = plan.SortOrder
-        };
-    }
-
-    private async Task<int> GetLimitAsync(SubscriptionPlan plan, string feature, int defaultValue)
-    {
-        var value = await _editionManager.GetFeatureValueOrNullAsync(plan.Id, feature);
-
-        return value == null ? defaultValue : int.Parse(value);
+        return PlanDto.From(plan, input.MaxBranches, input.MaxReceptionists.Value, input.MaxMonthlyMessages);
     }
 }

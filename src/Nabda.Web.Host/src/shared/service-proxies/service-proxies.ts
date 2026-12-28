@@ -2199,6 +2199,69 @@ export class DoctorPageServiceProxy {
 }
 
 @Injectable()
+export class DoctorPaymentServiceProxy {
+    private http: HttpClient;
+    private baseUrl: string;
+    protected jsonParseReviver: ((key: string, value: any) => any) | undefined = undefined;
+
+    constructor(@Inject(HttpClient) http: HttpClient, @Optional() @Inject(API_BASE_URL) baseUrl?: string) {
+        this.http = http;
+        this.baseUrl = baseUrl ?? "";
+    }
+
+    /**
+     * @return OK
+     */
+    get(): Observable<PaymentOptionsDto> {
+        let url_ = this.baseUrl + "/api/services/app/DoctorPayment/Get";
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_ : any = {
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Accept": "text/plain"
+            })
+        };
+
+        return this.http.request("get", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processGet(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processGet(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<PaymentOptionsDto>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<PaymentOptionsDto>;
+        }));
+    }
+
+    protected processGet(response: HttpResponseBase): Observable<PaymentOptionsDto> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result200 = PaymentOptionsDto.fromJS(resultData200);
+            return _observableOf(result200);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+}
+
+@Injectable()
 export class DoctorRegistrationServiceProxy {
     private http: HttpClient;
     private baseUrl: string;
@@ -2895,6 +2958,91 @@ export class DoctorUploadServiceProxy {
             let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
             result200 = DoctorDocumentDto.fromJS(resultData200);
             return _observableOf(result200);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    /**
+     * @param planId (optional) 
+     * @param months (optional) 
+     * @param method (optional) 
+     * @param referenceNumber (optional) 
+     * @param amount (optional) 
+     * @param paidOn (optional) 
+     * @param file (optional) 
+     * @return OK
+     */
+    paymentReceipt(planId: number | undefined, months: number | undefined, method: PlatformPaymentMethod | undefined, referenceNumber: string | undefined, amount: number | undefined, paidOn: string | undefined, file: FileParameter | undefined): Observable<void> {
+        let url_ = this.baseUrl + "/api/DoctorUpload/PaymentReceipt";
+        url_ = url_.replace(/[?&]$/, "");
+
+        const content_ = new FormData();
+        if (planId === null || planId === undefined)
+            throw new Error("The parameter 'planId' cannot be null.");
+        else
+            content_.append("PlanId", planId.toString());
+        if (months === null || months === undefined)
+            throw new Error("The parameter 'months' cannot be null.");
+        else
+            content_.append("Months", months.toString());
+        if (method === null || method === undefined)
+            throw new Error("The parameter 'method' cannot be null.");
+        else
+            content_.append("Method", method.toString());
+        if (referenceNumber === null || referenceNumber === undefined)
+            throw new Error("The parameter 'referenceNumber' cannot be null.");
+        else
+            content_.append("ReferenceNumber", referenceNumber.toString());
+        if (amount === null || amount === undefined)
+            throw new Error("The parameter 'amount' cannot be null.");
+        else
+            content_.append("Amount", amount.toString());
+        if (paidOn === null || paidOn === undefined)
+            throw new Error("The parameter 'paidOn' cannot be null.");
+        else
+            content_.append("PaidOn", paidOn.toString());
+        if (file === null || file === undefined)
+            throw new Error("The parameter 'file' cannot be null.");
+        else
+            content_.append("File", file.data, file.fileName ? file.fileName : "File");
+
+        let options_ : any = {
+            body: content_,
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+            })
+        };
+
+        return this.http.request("post", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processPaymentReceipt(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processPaymentReceipt(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<void>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<void>;
+        }));
+    }
+
+    protected processPaymentReceipt(response: HttpResponseBase): Observable<void> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return _observableOf(null as any);
             }));
         } else if (status !== 200 && status !== 204) {
             return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
@@ -3932,6 +4080,188 @@ export class PatientServiceProxy {
 }
 
 @Injectable()
+export class PaymentRequestServiceProxy {
+    private http: HttpClient;
+    private baseUrl: string;
+    protected jsonParseReviver: ((key: string, value: any) => any) | undefined = undefined;
+
+    constructor(@Inject(HttpClient) http: HttpClient, @Optional() @Inject(API_BASE_URL) baseUrl?: string) {
+        this.http = http;
+        this.baseUrl = baseUrl ?? "";
+    }
+
+    /**
+     * @param status (optional) 
+     * @param maxResultCount (optional) 
+     * @param skipCount (optional) 
+     * @return OK
+     */
+    getAll(status: PaymentRequestStatus | undefined, maxResultCount: number | undefined, skipCount: number | undefined): Observable<PaymentRequestDtoPagedResultDto> {
+        let url_ = this.baseUrl + "/api/services/app/PaymentRequest/GetAll?";
+        if (status === null)
+            throw new Error("The parameter 'status' cannot be null.");
+        else if (status !== undefined)
+            url_ += "Status=" + encodeURIComponent("" + status) + "&";
+        if (maxResultCount === null)
+            throw new Error("The parameter 'maxResultCount' cannot be null.");
+        else if (maxResultCount !== undefined)
+            url_ += "MaxResultCount=" + encodeURIComponent("" + maxResultCount) + "&";
+        if (skipCount === null)
+            throw new Error("The parameter 'skipCount' cannot be null.");
+        else if (skipCount !== undefined)
+            url_ += "SkipCount=" + encodeURIComponent("" + skipCount) + "&";
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_ : any = {
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Accept": "text/plain"
+            })
+        };
+
+        return this.http.request("get", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processGetAll(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processGetAll(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<PaymentRequestDtoPagedResultDto>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<PaymentRequestDtoPagedResultDto>;
+        }));
+    }
+
+    protected processGetAll(response: HttpResponseBase): Observable<PaymentRequestDtoPagedResultDto> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result200 = PaymentRequestDtoPagedResultDto.fromJS(resultData200);
+            return _observableOf(result200);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    /**
+     * @param body (optional) 
+     * @return OK
+     */
+    confirm(body: ConfirmPaymentRequestInput | undefined): Observable<void> {
+        let url_ = this.baseUrl + "/api/services/app/PaymentRequest/Confirm";
+        url_ = url_.replace(/[?&]$/, "");
+
+        const content_ = JSON.stringify(body);
+
+        let options_ : any = {
+            body: content_,
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Content-Type": "application/json",
+            })
+        };
+
+        return this.http.request("post", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processConfirm(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processConfirm(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<void>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<void>;
+        }));
+    }
+
+    protected processConfirm(response: HttpResponseBase): Observable<void> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return _observableOf(null as any);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    /**
+     * @param body (optional) 
+     * @return OK
+     */
+    reject(body: RejectPaymentRequestInput | undefined): Observable<void> {
+        let url_ = this.baseUrl + "/api/services/app/PaymentRequest/Reject";
+        url_ = url_.replace(/[?&]$/, "");
+
+        const content_ = JSON.stringify(body);
+
+        let options_ : any = {
+            body: content_,
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Content-Type": "application/json",
+            })
+        };
+
+        return this.http.request("post", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processReject(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processReject(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<void>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<void>;
+        }));
+    }
+
+    protected processReject(response: HttpResponseBase): Observable<void> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return _observableOf(null as any);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+}
+
+@Injectable()
 export class PlanServiceProxy {
     private http: HttpClient;
     private baseUrl: string;
@@ -4096,6 +4426,109 @@ export class PlanServiceProxy {
             let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
             result200 = PlanDto.fromJS(resultData200);
             return _observableOf(result200);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    /**
+     * @return OK
+     */
+    getPaymentInstructions(): Observable<PaymentInstructionsDto> {
+        let url_ = this.baseUrl + "/api/services/app/Plan/GetPaymentInstructions";
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_ : any = {
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Accept": "text/plain"
+            })
+        };
+
+        return this.http.request("get", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processGetPaymentInstructions(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processGetPaymentInstructions(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<PaymentInstructionsDto>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<PaymentInstructionsDto>;
+        }));
+    }
+
+    protected processGetPaymentInstructions(response: HttpResponseBase): Observable<PaymentInstructionsDto> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result200 = PaymentInstructionsDto.fromJS(resultData200);
+            return _observableOf(result200);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    /**
+     * @param body (optional) 
+     * @return OK
+     */
+    updatePaymentInstructions(body: PaymentInstructionsDto | undefined): Observable<void> {
+        let url_ = this.baseUrl + "/api/services/app/Plan/UpdatePaymentInstructions";
+        url_ = url_.replace(/[?&]$/, "");
+
+        const content_ = JSON.stringify(body);
+
+        let options_ : any = {
+            body: content_,
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Content-Type": "application/json",
+            })
+        };
+
+        return this.http.request("put", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processUpdatePaymentInstructions(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processUpdatePaymentInstructions(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<void>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<void>;
+        }));
+    }
+
+    protected processUpdatePaymentInstructions(response: HttpResponseBase): Observable<void> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return _observableOf(null as any);
             }));
         } else if (status !== 200 && status !== 204) {
             return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
@@ -9839,6 +10272,8 @@ export class ClinicDto implements IClinicDto {
     planNameAr: string | undefined;
     planNameEn: string | undefined;
     periodEnd: string | undefined;
+    monthsToTopUp: number;
+    hasPaymentRequest: boolean;
 
     constructor(data?: IClinicDto) {
         if (data) {
@@ -9868,6 +10303,8 @@ export class ClinicDto implements IClinicDto {
             this.planNameAr = _data["planNameAr"];
             this.planNameEn = _data["planNameEn"];
             this.periodEnd = _data["periodEnd"];
+            this.monthsToTopUp = _data["monthsToTopUp"];
+            this.hasPaymentRequest = _data["hasPaymentRequest"];
         }
     }
 
@@ -9897,6 +10334,8 @@ export class ClinicDto implements IClinicDto {
         data["planNameAr"] = this.planNameAr;
         data["planNameEn"] = this.planNameEn;
         data["periodEnd"] = this.periodEnd;
+        data["monthsToTopUp"] = this.monthsToTopUp;
+        data["hasPaymentRequest"] = this.hasPaymentRequest;
         return data;
     }
 
@@ -9926,6 +10365,8 @@ export interface IClinicDto {
     planNameAr: string | undefined;
     planNameEn: string | undefined;
     periodEnd: string | undefined;
+    monthsToTopUp: number;
+    hasPaymentRequest: boolean;
 }
 
 export class ClinicDtoPagedResultDto implements IClinicDtoPagedResultDto {
@@ -10200,6 +10641,60 @@ export class ConfirmChangeDto implements IConfirmChangeDto {
 export interface IConfirmChangeDto {
     id: number;
     confirmedAppointmentCount: number;
+}
+
+export class ConfirmPaymentRequestInput implements IConfirmPaymentRequestInput {
+    id: number;
+    rowVersion: string;
+    payment: PaymentInput;
+
+    constructor(data?: IConfirmPaymentRequestInput) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+        if (!data) {
+            this.payment = new PaymentInput();
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.id = _data["id"];
+            this.rowVersion = _data["rowVersion"];
+            this.payment = _data["payment"] ? PaymentInput.fromJS(_data["payment"]) : new PaymentInput();
+        }
+    }
+
+    static fromJS(data: any): ConfirmPaymentRequestInput {
+        data = typeof data === 'object' ? data : {};
+        let result = new ConfirmPaymentRequestInput();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["id"] = this.id;
+        data["rowVersion"] = this.rowVersion;
+        data["payment"] = this.payment ? this.payment.toJSON() : <any>undefined;
+        return data;
+    }
+
+    clone(): ConfirmPaymentRequestInput {
+        const json = this.toJSON();
+        let result = new ConfirmPaymentRequestInput();
+        result.init(json);
+        return result;
+    }
+}
+
+export interface IConfirmPaymentRequestInput {
+    id: number;
+    rowVersion: string;
+    payment: PaymentInput;
 }
 
 export class CreateAppointmentDto implements ICreateAppointmentDto {
@@ -12574,10 +13069,320 @@ export interface IPaymentInput {
     note: string | undefined;
 }
 
+export class PaymentInstructionsDto implements IPaymentInstructionsDto {
+    textAr: string;
+    textEn: string;
+
+    constructor(data?: IPaymentInstructionsDto) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.textAr = _data["textAr"];
+            this.textEn = _data["textEn"];
+        }
+    }
+
+    static fromJS(data: any): PaymentInstructionsDto {
+        data = typeof data === 'object' ? data : {};
+        let result = new PaymentInstructionsDto();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["textAr"] = this.textAr;
+        data["textEn"] = this.textEn;
+        return data;
+    }
+
+    clone(): PaymentInstructionsDto {
+        const json = this.toJSON();
+        let result = new PaymentInstructionsDto();
+        result.init(json);
+        return result;
+    }
+}
+
+export interface IPaymentInstructionsDto {
+    textAr: string;
+    textEn: string;
+}
+
+export class PaymentOptionsDto implements IPaymentOptionsDto {
+    plans: PlanDto[] | undefined;
+    currentPlanId: number | undefined;
+    lowerPlansFrom: string | undefined;
+    monthsToTopUp: number;
+    instructions: PaymentInstructionsDto;
+    isAccountActive: boolean;
+    canSend: boolean;
+    lastRequest: SentPaymentDto;
+
+    constructor(data?: IPaymentOptionsDto) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            if (Array.isArray(_data["plans"])) {
+                this.plans = [] as any;
+                for (let item of _data["plans"])
+                    this.plans.push(PlanDto.fromJS(item));
+            }
+            this.currentPlanId = _data["currentPlanId"];
+            this.lowerPlansFrom = _data["lowerPlansFrom"];
+            this.monthsToTopUp = _data["monthsToTopUp"];
+            this.instructions = _data["instructions"] ? PaymentInstructionsDto.fromJS(_data["instructions"]) : <any>undefined;
+            this.isAccountActive = _data["isAccountActive"];
+            this.canSend = _data["canSend"];
+            this.lastRequest = _data["lastRequest"] ? SentPaymentDto.fromJS(_data["lastRequest"]) : <any>undefined;
+        }
+    }
+
+    static fromJS(data: any): PaymentOptionsDto {
+        data = typeof data === 'object' ? data : {};
+        let result = new PaymentOptionsDto();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        if (Array.isArray(this.plans)) {
+            data["plans"] = [];
+            for (let item of this.plans)
+                data["plans"].push(item.toJSON());
+        }
+        data["currentPlanId"] = this.currentPlanId;
+        data["lowerPlansFrom"] = this.lowerPlansFrom;
+        data["monthsToTopUp"] = this.monthsToTopUp;
+        data["instructions"] = this.instructions ? this.instructions.toJSON() : <any>undefined;
+        data["isAccountActive"] = this.isAccountActive;
+        data["canSend"] = this.canSend;
+        data["lastRequest"] = this.lastRequest ? this.lastRequest.toJSON() : <any>undefined;
+        return data;
+    }
+
+    clone(): PaymentOptionsDto {
+        const json = this.toJSON();
+        let result = new PaymentOptionsDto();
+        result.init(json);
+        return result;
+    }
+}
+
+export interface IPaymentOptionsDto {
+    plans: PlanDto[] | undefined;
+    currentPlanId: number | undefined;
+    lowerPlansFrom: string | undefined;
+    monthsToTopUp: number;
+    instructions: PaymentInstructionsDto;
+    isAccountActive: boolean;
+    canSend: boolean;
+    lastRequest: SentPaymentDto;
+}
+
 export enum PaymentPolicy {
     AtClinic = 0,
     Deposit = 1,
     Full = 2,
+}
+
+export class PaymentRequestDto implements IPaymentRequestDto {
+    status: PaymentRequestStatus;
+    planNameAr: string | undefined;
+    planNameEn: string | undefined;
+    months: number;
+    method: PlatformPaymentMethod;
+    referenceNumber: string | undefined;
+    amount: number;
+    paidOn: string;
+    receiptFileId: string;
+    sentAt: moment.Moment;
+    rejectReason: string | undefined;
+    id: number;
+    rowVersion: string | undefined;
+    doctorName: string | undefined;
+    isFirst: boolean;
+    planId: number;
+    currentPlanId: number | undefined;
+    currentPlanNameAr: string | undefined;
+    currentPlanNameEn: string | undefined;
+    monthsToTopUp: number;
+    expectedAmount: number;
+
+    constructor(data?: IPaymentRequestDto) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.status = _data["status"];
+            this.planNameAr = _data["planNameAr"];
+            this.planNameEn = _data["planNameEn"];
+            this.months = _data["months"];
+            this.method = _data["method"];
+            this.referenceNumber = _data["referenceNumber"];
+            this.amount = _data["amount"];
+            this.paidOn = _data["paidOn"];
+            this.receiptFileId = _data["receiptFileId"];
+            this.sentAt = _data["sentAt"] ? moment(_data["sentAt"].toString()) : <any>undefined;
+            this.rejectReason = _data["rejectReason"];
+            this.id = _data["id"];
+            this.rowVersion = _data["rowVersion"];
+            this.doctorName = _data["doctorName"];
+            this.isFirst = _data["isFirst"];
+            this.planId = _data["planId"];
+            this.currentPlanId = _data["currentPlanId"];
+            this.currentPlanNameAr = _data["currentPlanNameAr"];
+            this.currentPlanNameEn = _data["currentPlanNameEn"];
+            this.monthsToTopUp = _data["monthsToTopUp"];
+            this.expectedAmount = _data["expectedAmount"];
+        }
+    }
+
+    static fromJS(data: any): PaymentRequestDto {
+        data = typeof data === 'object' ? data : {};
+        let result = new PaymentRequestDto();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["status"] = this.status;
+        data["planNameAr"] = this.planNameAr;
+        data["planNameEn"] = this.planNameEn;
+        data["months"] = this.months;
+        data["method"] = this.method;
+        data["referenceNumber"] = this.referenceNumber;
+        data["amount"] = this.amount;
+        data["paidOn"] = this.paidOn;
+        data["receiptFileId"] = this.receiptFileId;
+        data["sentAt"] = this.sentAt ? this.sentAt.toISOString() : <any>undefined;
+        data["rejectReason"] = this.rejectReason;
+        data["id"] = this.id;
+        data["rowVersion"] = this.rowVersion;
+        data["doctorName"] = this.doctorName;
+        data["isFirst"] = this.isFirst;
+        data["planId"] = this.planId;
+        data["currentPlanId"] = this.currentPlanId;
+        data["currentPlanNameAr"] = this.currentPlanNameAr;
+        data["currentPlanNameEn"] = this.currentPlanNameEn;
+        data["monthsToTopUp"] = this.monthsToTopUp;
+        data["expectedAmount"] = this.expectedAmount;
+        return data;
+    }
+
+    clone(): PaymentRequestDto {
+        const json = this.toJSON();
+        let result = new PaymentRequestDto();
+        result.init(json);
+        return result;
+    }
+}
+
+export interface IPaymentRequestDto {
+    status: PaymentRequestStatus;
+    planNameAr: string | undefined;
+    planNameEn: string | undefined;
+    months: number;
+    method: PlatformPaymentMethod;
+    referenceNumber: string | undefined;
+    amount: number;
+    paidOn: string;
+    receiptFileId: string;
+    sentAt: moment.Moment;
+    rejectReason: string | undefined;
+    id: number;
+    rowVersion: string | undefined;
+    doctorName: string | undefined;
+    isFirst: boolean;
+    planId: number;
+    currentPlanId: number | undefined;
+    currentPlanNameAr: string | undefined;
+    currentPlanNameEn: string | undefined;
+    monthsToTopUp: number;
+    expectedAmount: number;
+}
+
+export class PaymentRequestDtoPagedResultDto implements IPaymentRequestDtoPagedResultDto {
+    items: PaymentRequestDto[] | undefined;
+    totalCount: number;
+
+    constructor(data?: IPaymentRequestDtoPagedResultDto) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            if (Array.isArray(_data["items"])) {
+                this.items = [] as any;
+                for (let item of _data["items"])
+                    this.items.push(PaymentRequestDto.fromJS(item));
+            }
+            this.totalCount = _data["totalCount"];
+        }
+    }
+
+    static fromJS(data: any): PaymentRequestDtoPagedResultDto {
+        data = typeof data === 'object' ? data : {};
+        let result = new PaymentRequestDtoPagedResultDto();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        if (Array.isArray(this.items)) {
+            data["items"] = [];
+            for (let item of this.items)
+                data["items"].push(item.toJSON());
+        }
+        data["totalCount"] = this.totalCount;
+        return data;
+    }
+
+    clone(): PaymentRequestDtoPagedResultDto {
+        const json = this.toJSON();
+        let result = new PaymentRequestDtoPagedResultDto();
+        result.init(json);
+        return result;
+    }
+}
+
+export interface IPaymentRequestDtoPagedResultDto {
+    items: PaymentRequestDto[] | undefined;
+    totalCount: number;
+}
+
+export enum PaymentRequestStatus {
+    Pending = 1,
+    Confirmed = 2,
+    Rejected = 3,
 }
 
 export class PermissionDto implements IPermissionDto {
@@ -13758,6 +14563,57 @@ export interface IRejectDocumentInput {
     reason: string;
 }
 
+export class RejectPaymentRequestInput implements IRejectPaymentRequestInput {
+    id: number;
+    rowVersion: string;
+    reason: string;
+
+    constructor(data?: IRejectPaymentRequestInput) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.id = _data["id"];
+            this.rowVersion = _data["rowVersion"];
+            this.reason = _data["reason"];
+        }
+    }
+
+    static fromJS(data: any): RejectPaymentRequestInput {
+        data = typeof data === 'object' ? data : {};
+        let result = new RejectPaymentRequestInput();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["id"] = this.id;
+        data["rowVersion"] = this.rowVersion;
+        data["reason"] = this.reason;
+        return data;
+    }
+
+    clone(): RejectPaymentRequestInput {
+        const json = this.toJSON();
+        let result = new RejectPaymentRequestInput();
+        result.init(json);
+        return result;
+    }
+}
+
+export interface IRejectPaymentRequestInput {
+    id: number;
+    rowVersion: string;
+    reason: string;
+}
+
 export class RejectReviewInput implements IRejectReviewInput {
     id: number;
     rowVersion: string;
@@ -13812,6 +14668,7 @@ export interface IRejectReviewInput {
 export class RenewSubscriptionInput implements IRenewSubscriptionInput {
     subscriptionId: number;
     rowVersion: string;
+    planId: number | undefined;
     payment: PaymentInput;
 
     constructor(data?: IRenewSubscriptionInput) {
@@ -13830,6 +14687,7 @@ export class RenewSubscriptionInput implements IRenewSubscriptionInput {
         if (_data) {
             this.subscriptionId = _data["subscriptionId"];
             this.rowVersion = _data["rowVersion"];
+            this.planId = _data["planId"];
             this.payment = _data["payment"] ? PaymentInput.fromJS(_data["payment"]) : new PaymentInput();
         }
     }
@@ -13845,6 +14703,7 @@ export class RenewSubscriptionInput implements IRenewSubscriptionInput {
         data = typeof data === 'object' ? data : {};
         data["subscriptionId"] = this.subscriptionId;
         data["rowVersion"] = this.rowVersion;
+        data["planId"] = this.planId;
         data["payment"] = this.payment ? this.payment.toJSON() : <any>undefined;
         return data;
     }
@@ -13860,6 +14719,7 @@ export class RenewSubscriptionInput implements IRenewSubscriptionInput {
 export interface IRenewSubscriptionInput {
     subscriptionId: number;
     rowVersion: string;
+    planId: number | undefined;
     payment: PaymentInput;
 }
 
@@ -15342,6 +16202,89 @@ export interface ISendResetCodeBySmsModel {
     reference: string;
     phone: string;
     captchaToken: string | undefined;
+}
+
+export class SentPaymentDto implements ISentPaymentDto {
+    status: PaymentRequestStatus;
+    planNameAr: string | undefined;
+    planNameEn: string | undefined;
+    months: number;
+    method: PlatformPaymentMethod;
+    referenceNumber: string | undefined;
+    amount: number;
+    paidOn: string;
+    receiptFileId: string;
+    sentAt: moment.Moment;
+    rejectReason: string | undefined;
+
+    constructor(data?: ISentPaymentDto) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.status = _data["status"];
+            this.planNameAr = _data["planNameAr"];
+            this.planNameEn = _data["planNameEn"];
+            this.months = _data["months"];
+            this.method = _data["method"];
+            this.referenceNumber = _data["referenceNumber"];
+            this.amount = _data["amount"];
+            this.paidOn = _data["paidOn"];
+            this.receiptFileId = _data["receiptFileId"];
+            this.sentAt = _data["sentAt"] ? moment(_data["sentAt"].toString()) : <any>undefined;
+            this.rejectReason = _data["rejectReason"];
+        }
+    }
+
+    static fromJS(data: any): SentPaymentDto {
+        data = typeof data === 'object' ? data : {};
+        let result = new SentPaymentDto();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["status"] = this.status;
+        data["planNameAr"] = this.planNameAr;
+        data["planNameEn"] = this.planNameEn;
+        data["months"] = this.months;
+        data["method"] = this.method;
+        data["referenceNumber"] = this.referenceNumber;
+        data["amount"] = this.amount;
+        data["paidOn"] = this.paidOn;
+        data["receiptFileId"] = this.receiptFileId;
+        data["sentAt"] = this.sentAt ? this.sentAt.toISOString() : <any>undefined;
+        data["rejectReason"] = this.rejectReason;
+        return data;
+    }
+
+    clone(): SentPaymentDto {
+        const json = this.toJSON();
+        let result = new SentPaymentDto();
+        result.init(json);
+        return result;
+    }
+}
+
+export interface ISentPaymentDto {
+    status: PaymentRequestStatus;
+    planNameAr: string | undefined;
+    planNameEn: string | undefined;
+    months: number;
+    method: PlatformPaymentMethod;
+    referenceNumber: string | undefined;
+    amount: number;
+    paidOn: string;
+    receiptFileId: string;
+    sentAt: moment.Moment;
+    rejectReason: string | undefined;
 }
 
 export class ServiceDto implements IServiceDto {

@@ -84,6 +84,12 @@ export class AppMenu {
                     'Platform.Doctors.ReviewLicense'
                 ),
                 new MenuItem(this.text('Clinics'), '/app/platform/clinics', 'fas fa-hospital', CLINICS_PERMISSIONS),
+                new MenuItem(
+                    this.text('PaymentRequests'),
+                    '/app/platform/payments',
+                    'fas fa-receipt',
+                    'Platform.Payments.Confirm'
+                ),
                 new MenuItem(this.text('PageReports'), '/app/platform/reports', 'fas fa-flag', 'Platform.Doctors.Hide'),
                 new MenuItem(this.text('Plans'), '/app/platform/plans', 'fas fa-tags', 'Platform.Plans'),
                 new MenuItem(

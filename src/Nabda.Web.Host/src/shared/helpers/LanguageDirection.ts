@@ -28,9 +28,12 @@ export function chooseBeforeSignIn(language: string): void {
     sessionStorage.setItem(CHOSEN_BEFORE_SIGN_IN, language);
 }
 
-/** The choice made before signing in, once. */
-export function takeChoiceBeforeSignIn(): string | null {
-    const language = sessionStorage.getItem(CHOSEN_BEFORE_SIGN_IN);
+/** The choice that is still to be saved, if any. */
+export function choiceBeforeSignIn(): string | null {
+    return sessionStorage.getItem(CHOSEN_BEFORE_SIGN_IN);
+}
+
+/** Once it is saved, or the user has chosen again. */
+export function forgetChoiceBeforeSignIn(): void {
     sessionStorage.removeItem(CHOSEN_BEFORE_SIGN_IN);
-    return language;
 }

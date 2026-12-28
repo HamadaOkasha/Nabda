@@ -1,14 +1,18 @@
 import { Injectable, Injector } from '@angular/core';
 import { PlatformLocation, registerLocaleData } from '@angular/common';
-import { HttpClient } from '@angular/common/http';
+import { HttpBackend, HttpClient } from '@angular/common/http';
 import * as moment from 'moment-timezone';
 import { filter as _filter, merge as _merge } from 'lodash-es';
 import { AppConsts } from '@shared/AppConsts';
-import { applyLanguageDirection, rememberLanguage, takeChoiceBeforeSignIn } from '@shared/helpers/LanguageDirection';
+import {
+    applyLanguageDirection,
+    choiceBeforeSignIn,
+    forgetChoiceBeforeSignIn,
+    rememberLanguage,
+} from '@shared/helpers/LanguageDirection';
 import { AppSessionService } from '@shared/session/app-session.service';
 import { environment } from './environments/environment';
 import { AuthSessionService } from '@shared/auth/auth-session.service';
-import { ChangeUserLanguageDto, ProfileServiceProxy } from '@shared/service-proxies/service-proxies';
 
 @Injectable({
     providedIn: 'root',
@@ -146,18 +150,29 @@ export class AppInitializer {
         session.refresh().then(callback, fail);
     }
 
-    /** A language chosen on the sign-in pages becomes the user's own. Without an answer the saved one stays. */
+    /** A language chosen on the sign-in pages becomes the user's own. If that fails, the next start tries again. */
     private saveLanguageChoice(callback: () => void): void {
-        const languageName = abp.auth.getToken() && takeChoiceBeforeSignIn();
-        if (!languageName) {
+        const token = abp.auth.getToken();
+        const languageName = choiceBeforeSignIn();
+        if (!token || !languageName) {
             callback();
             return;
         }
 
-        this._injector
-            .get(ProfileServiceProxy)
-            .changeLanguage(new ChangeUserLanguageDto({ languageName }))
-            .subscribe({ next: callback, error: callback });
+        // No interceptors: they would show an error before the texts for it have arrived
+        new HttpClient(this._injector.get(HttpBackend))
+            .post(
+                `${AppConsts.remoteServiceBaseUrl}/api/services/app/Profile/ChangeLanguage`,
+                { languageName },
+                { headers: { Authorization: `Bearer ${token}` } }
+            )
+            .subscribe({
+                next: () => {
+                    forgetChoiceBeforeSignIn();
+                    callback();
+                },
+                error: callback,
+            });
     }
 
     private getUserConfiguration(fail: (error: unknown) => void, callback: () => void): void {

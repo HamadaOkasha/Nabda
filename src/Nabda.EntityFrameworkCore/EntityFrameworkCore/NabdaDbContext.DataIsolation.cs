@@ -30,6 +30,9 @@ public partial class NabdaDbContext
     private bool IsOwnerAssignmentAllowed =>
         CurrentUnitOfWorkProvider?.Current?.IsFilterEnabled(NabdaDataFilters.AssignOwnerToClinic) == true;
 
+    // ABP writes the state of its own filters into the SQL and into the key of the compiled query (UseAbpQueryCompiler).
+    // The two filters below stay parameters. To write their state into the SQL too, add it to GetCompiledQueryCacheKey,
+    // or a query compiled with the filter off would answer with the rows of other clinics.
     protected override Expression<Func<TEntity, bool>> CreateFilterExpression<TEntity>(ModelBuilder modelBuilder)
     {
         var expression = base.CreateFilterExpression<TEntity>(modelBuilder);

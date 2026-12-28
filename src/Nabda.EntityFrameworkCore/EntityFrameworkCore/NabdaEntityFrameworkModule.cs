@@ -26,6 +26,8 @@ public class NabdaEntityFrameworkModule : AbpModule
 
         if (!SkipDbContextRegistration)
         {
+            // Without it no query can use an index on TenantId, and each one reads the rows of all clinics
+            Configuration.Modules.AbpEfCore().UseAbpQueryCompiler = true;
             Configuration.Modules.AbpEfCore().AddDbContext<NabdaDbContext>(options =>
             {
                 if (options.ExistingConnection != null)

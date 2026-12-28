@@ -118,6 +118,9 @@ public class Appointment : BookedSlot
     /// <summary>When a reminder was sent for the time it has now.</summary>
     public DateTime? RemindedAt { get; set; }
 
+    /// <summary>When the patient was reminded to book the follow-up of this visit.</summary>
+    public DateTime? FollowUpRemindedAt { get; set; }
+
     /// <summary>
     /// When the clinic told the patient that the doctor will be away at the time it has now. Null if it did not yet.
     /// </summary>

@@ -1,4 +1,5 @@
 using Abp.Domain.Repositories;
+using Abp.Runtime.Session;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -6,6 +7,8 @@ using Nabda.Authorization.Users;
 using Nabda.Doctors;
 using Nabda.Geography;
 using Nabda.MultiTenancy;
+using Nabda.Notifications;
+using Nabda.Outbox;
 using Nabda.PublicPages;
 using Nabda.Scheduling;
 using Nabda.Timing;
@@ -206,6 +209,8 @@ public class ClinicActivation_Tests : ApiTestBase
         (await SendAsync(HttpMethod.Get, Services + availability, reception)).IsSuccessStatusCode.ShouldBeFalse();
         (await PortalLoginAsync(receptionPhone)).IsSuccessStatusCode.ShouldBeFalse();
 
+        await ShouldBeToldAsync(clinicToken, staff, userId, applicationId);
+
         // Renewal, then suspension
         await CallAsync(staff, "ClinicActivation/Renew", new
         {
@@ -229,6 +234,44 @@ public class ClinicActivation_Tests : ApiTestBase
     }
 
     /// <summary>For good: the doctor still signs in, reads why, and gets the money back once.</summary>
+    /// <summary>What happened on the way is in the notices of the clinic and of platform staff.</summary>
+    private async Task ShouldBeToldAsync(string doctor, string staff, long userId, int applicationId)
+    {
+        var doctorId = await InUnitOfWorkAsync(services => services.GetRequiredService<IRepository<DoctorApplication>>()
+            .GetAll().Where(a => a.Id == applicationId).Select(a => a.DoctorId).SingleAsync());
+        var tenantId = (await UserInClinicAsync(userId)).TenantId;
+        var messages = (await InUnitOfWorkAsync(services => services.GetRequiredService<IRepository<OutboxMessage, long>>()
+                .GetAll().AsNoTracking().Where(m => m.EventType == StaffNotice.Type).OrderBy(m => m.Id).ToListAsync()))
+            .Where(m => m.TenantId == tenantId ||
+                        JsonSerializer.Deserialize<StaffNotice.Payload>(m.PayloadJson).DoctorId == doctorId);
+        foreach (var message in messages)
+        {
+            using var session = Api.Services.GetRequiredService<IAbpSession>().Use(message.TenantId, null); // As the outbox does
+            await InUnitOfWorkAsync(async services =>
+            {
+                await services.GetRequiredService<StaffNotice>().HandleAsync(message.Id, message.PayloadJson, default);
+                return true;
+            });
+        }
+
+        var all = (await GetAsync(staff, "Notice/GetAll?maxResultCount=100")).GetProperty("items").EnumerateArray()
+            .Where(n => n.GetProperty("targetId").GetInt64() == applicationId).Select(n => Text(n, "kind")).ToList();
+        all.ShouldContain(Notices.ApplicationToReview);
+        all.ShouldContain(Notices.PaymentToCheck);
+        all.ShouldContain(Notices.FinalReviewWaiting);
+        all.ShouldNotContain(Notices.DocumentToReview); // They came with the application
+
+        var clinic = await GetAsync(doctor, "Notice/GetAll?maxResultCount=100");
+        var kinds = clinic.GetProperty("items").EnumerateArray().Select(n => Text(n, "kind")).ToList();
+        kinds.ShouldContain(Notices.NewBooking);
+        kinds.ShouldContain(Notices.NewReceipt);
+        kinds.ShouldContain(Notices.CancelledByPatient);
+        kinds.ShouldNotContain(Notices.ApplicationToReview);
+        // Nothing about who the patient is
+        clinic.GetRawText().ShouldNotContain("سارة");
+        clinic.GetRawText().ShouldNotContain("+201");
+    }
+
     private async Task RejectForGoodAsync(long userId, int applicationId, string phone, string doctor, string staff)
     {
         // As if the final approval had not come yet

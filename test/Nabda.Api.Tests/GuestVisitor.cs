@@ -1,5 +1,7 @@
 using Abp.Dependency;
 using Microsoft.Data.SqlClient;
+using Nabda.Bookings;
+using Nabda.Notifications;
 using Nabda.SqlTests;
 using Shouldly;
 using System;
@@ -277,6 +279,8 @@ public class GuestVisitor
         ShouldLeadTo(await PostAsync("/en/account?handler=Open", account, new() { ["Number"] = number }), "/en/booking/details");
         (await GetAsync("/en/booking/details")).ShouldNotContain("free account");
 
+        await ReadNoticesAsync(number);
+
         var profile = await GetAsync("/en/account/profile");
         ShouldLeadTo(
             await PostAsync("/en/account/profile", profile, new() { ["FullName"] = "Sara <b>Ali" }), "/en/account/profile?saved=true");
@@ -313,6 +317,37 @@ public class GuestVisitor
             await PostAsync("/en/account/login", login, new() { ["Phone"] = _phone, ["Password"] = "Patient-456" }), "/en/account");
     }
 
+    /// <summary>Two are new. Opening one leads to its booking, and the rest are marked at once.</summary>
+    private async Task ReadNoticesAsync(string number)
+    {
+        (await GetAsync("/en/account/notifications")).ShouldContain("There are no notifications yet");
+        var userId = (await IocManager.Instance.Resolve<Nabda.Patients.PatientAccountManager>().FindActiveAsync("+2" + _phone)).Id;
+        foreach (var (message, time) in new[] { (PatientMessage.Confirmed, new TimeOnly(17, 30)), (PatientMessage.FollowUpReminder, (TimeOnly?)null) })
+        {
+            await IocManager.Instance.Resolve<UserNotices>().SendAsync(
+                Random.Shared.NextInt64(1L << 40, 1L << 50), Notices.For(message), null, new[] { userId },
+                new NoticeData(number, new DateOnly(2030, 1, 7), time, "Dr <b>Test"));
+        }
+
+        (await GetAsync("/en/account")).ShouldContain("Notifications (2 new)");
+        var page = await GetAsync("/en/account/notifications");
+        page.ShouldContain("Appointment confirmed");
+        page.ShouldContain("5:30 pm");
+        page.ShouldContain("You can book it until Monday");
+        page.ShouldContain("Dr &lt;b&gt;Test");
+        ShouldLeadTo(await PostAsync("/en/account/notifications?handler=Open", page, new()
+        {
+            ["Id"] = Value(page, "Id"), ["Number"] = number
+        }), "/en/booking/details");
+        (await GetAsync("/en/account")).ShouldContain("Notifications (1 new)");
+        ShouldLeadTo(await PostAsync("/en/account/notifications?handler=Open", page, new()
+        {
+            ["Id"] = Guid.NewGuid().ToString(), ["Number"] = "ABCD2345"
+        }), "/en/account/notifications");
+        ShouldLeadTo(await PostAsync("/en/account/notifications?handler=ReadAll", page, new()), "/en/account/notifications");
+        (await GetAsync("/en/account/notifications")).ShouldNotContain("Mark all as read");
+    }
+
     /// <returns>The page that asks for the password.</returns>
     private async Task<string> ProvePhoneAsync()
     {
@@ -339,6 +374,7 @@ public class GuestVisitor
 
     private async Task ShouldBeSignedOutAsync()
     {
+        ShouldLeadTo(await SendAsync(new HttpRequestMessage(HttpMethod.Get, "/en/account/notifications")), "/en/account/login");
         ShouldLeadTo(await SendAsync(new HttpRequestMessage(HttpMethod.Get, "/en/account")), "/en/account/login");
     }
 

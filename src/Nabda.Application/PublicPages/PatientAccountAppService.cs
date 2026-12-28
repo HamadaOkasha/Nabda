@@ -1,3 +1,4 @@
+using Abp;
 using Abp.Application.Services;
 using Abp.Auditing;
 using Abp.Authorization;
@@ -5,6 +6,7 @@ using Abp.Domain.Uow;
 using Abp.UI;
 using Nabda.Authorization.Login;
 using Nabda.Authorization.Users;
+using Nabda.Notifications;
 using Nabda.Otp;
 using Nabda.Patients;
 using Nabda.Privacy;
@@ -31,6 +33,8 @@ public class PatientAccountAppService : NabdaAppServiceBase, IPatientAccountAppS
     private readonly GuestCodes _codes;
     private readonly OtpManager _otp;
     private readonly PersonalDataRequestManager _requests;
+    private readonly UserNotices _notices;
+    private readonly NoticeReader _noticeReader;
 
     public PatientAccountAppService(
         PatientAccountManager accounts,
@@ -38,7 +42,9 @@ public class PatientAccountAppService : NabdaAppServiceBase, IPatientAccountAppS
         PasswordResetManager passwords,
         GuestCodes codes,
         OtpManager otp,
-        PersonalDataRequestManager requests)
+        PersonalDataRequestManager requests,
+        UserNotices notices,
+        NoticeReader noticeReader)
     {
         _accounts = accounts;
         _bookings = bookings;
@@ -46,6 +52,8 @@ public class PatientAccountAppService : NabdaAppServiceBase, IPatientAccountAppS
         _codes = codes;
         _otp = otp;
         _requests = requests;
+        _notices = notices;
+        _noticeReader = noticeReader;
     }
 
     public async Task<GuestCodeDto> SendCodeAsync(string phone, Guid formKey, bool again = false)
@@ -126,6 +134,24 @@ public class PatientAccountAppService : NabdaAppServiceBase, IPatientAccountAppS
         return new AccountBookingsDto { Page = page, TotalCount = total, Items = items };
     }
 
+    public async Task<AccountNoticesDto> GetNoticesAsync(PatientAccountDto account, int page)
+    {
+        var notices = await _noticeReader.GetAsync(
+            Identify(account), true, (page - 1) * AccountNoticesDto.PageSize, AccountNoticesDto.PageSize);
+
+        return new AccountNoticesDto { Page = page, TotalCount = notices.TotalCount, Items = notices.Items };
+    }
+
+    public Task<int> CountUnreadNoticesAsync(PatientAccountDto account)
+    {
+        return _notices.CountUnreadAsync(Identify(account), true);
+    }
+
+    public Task MarkNoticesReadAsync(PatientAccountDto account, Guid? id)
+    {
+        return _notices.MarkReadAsync(Identify(account), id);
+    }
+
     public Task<bool> LinkAsync(PatientAccountDto account, string number)
     {
         return _accounts.LinkAsync(account.UserId, account.Phone, number);
@@ -134,6 +160,11 @@ public class PatientAccountAppService : NabdaAppServiceBase, IPatientAccountAppS
     public Task<bool> OwnsAsync(PatientAccountDto account, string number)
     {
         return _accounts.OwnsAsync(account.UserId, account.Phone, number);
+    }
+
+    private static UserIdentifier Identify(PatientAccountDto account)
+    {
+        return new UserIdentifier(null, account.UserId);
     }
 
     private static PatientAccountDto ToDto(User user)

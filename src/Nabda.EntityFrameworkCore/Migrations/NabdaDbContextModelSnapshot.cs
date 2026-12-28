@@ -1162,6 +1162,8 @@ namespace Nabda.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("CreationTime");
+
                     b.HasIndex("TenantId");
 
                     b.ToTable("AbpTenantNotifications");
@@ -1193,6 +1195,8 @@ namespace Nabda.Migrations
                         .HasColumnType("bigint");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("CreationTime");
 
                     b.HasIndex("UserId", "State", "CreationTime");
 
@@ -2068,6 +2072,9 @@ namespace Nabda.Migrations
                         .HasColumnType("time(0)");
 
                     b.Property<DateTime?>("EndUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("FollowUpRemindedAt")
                         .HasColumnType("datetime2");
 
                     b.Property<bool>("IsDeleted")

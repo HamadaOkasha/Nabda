@@ -1447,5 +1447,31 @@
     <text name="AbsenceMessageSent" value="أُرسلت الرسالة: {0}" />
     <text name="AbsenceMessageNotSent" value="لم تُرسل رسالة بعد." />
     <text name="AbsenceOffers" value="المواعيد المقترحة:" />
+    <text name="Notifications" value="الإشعارات" />
+    <text name="NotificationsUnread" value="الإشعارات ({0} جديدة)" />
+    <text name="NoNotifications" value="لا توجد إشعارات حتى الآن." />
+    <text name="NotificationNew" value="جديد" />
+    <text name="NotificationSentOn" value="أُرسل في {0}" />
+    <text name="NotificationOpen" value="تفاصيل: {0}، حجز {1}" />
+    <text name="MarkAllRead" value="تحديد الكل كمقروء" />
+    <text name="NoticeBookBy" value="يمكنك حجزها حتى {0}" />
+    <text name="Notice_NewBooking" value="حجز جديد" />
+    <text name="Notice_NewReceipt" value="إيصال جديد للمراجعة" />
+    <text name="Notice_MovedByPatient" value="مريض غيّر موعده" />
+    <text name="Notice_CancelledByPatient" value="مريض ألغى موعده" />
+    <text name="Notice_CancelledByYou" value="ألغيت موعدك" />
+    <text name="Notice_RefundAsked" value="مريض ألغى موعده، ويجب رد المبلغ" />
+    <text name="Notice_ApplicationToReview" value="طلب طبيب جديد للمراجعة" />
+    <text name="Notice_DocumentToReview" value="مستند جديد لطبيب للمراجعة" />
+    <text name="Notice_ProfileChangeToReview" value="تعديلات على صفحة طبيب للمراجعة" />
+    <text name="Notice_PaymentToCheck" value="دفعة اشتراك جديدة للمراجعة" />
+    <text name="Notice_FinalReviewWaiting" value="عيادة تنتظر الموافقة النهائية" />
+    <text name="PatientMessage_PaymentAccepted" value="نبضة: استلمت العيادة المبلغ المدفوع للموعد رقم {0} مع {1} يوم {2} {3}. لمتابعته: {4}" />
+    <text name="PatientMessage_Refunded" value="نبضة: سجّلت العيادة رد مبلغ للموعد رقم {0} مع {1} يوم {2} {3}. لعرض التفاصيل: {4}" />
+    <text name="PatientMessage_FollowUpReminder" value="نبضة: ما زال بإمكانك حجز متابعة لزيارتك رقم {0} مع {1} حتى {2}. للحجز: {3}" />
+    <text name="MessageName_PatientMessage_PaymentAccepted" value="تم استلام المبلغ" />
+    <text name="MessageName_PatientMessage_Refunded" value="تم رد المبلغ" />
+    <text name="MessageName_PatientMessage_FollowUpReminder" value="ما زال حجز المتابعة ممكنًا" />
+    <text name="NewNotification" value="لديك إشعار جديد" />
   </texts>
 </localizationDictionary>

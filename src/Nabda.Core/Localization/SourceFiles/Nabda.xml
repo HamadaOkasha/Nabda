@@ -1447,5 +1447,31 @@
     <text name="AbsenceMessageSent" value="Message sent: {0}" />
     <text name="AbsenceMessageNotSent" value="No message has been sent yet." />
     <text name="AbsenceOffers" value="Suggested times:" />
+    <text name="Notifications" value="Notifications" />
+    <text name="NotificationsUnread" value="Notifications ({0} new)" />
+    <text name="NoNotifications" value="There are no notifications yet." />
+    <text name="NotificationNew" value="New" />
+    <text name="NotificationSentOn" value="Sent on {0}" />
+    <text name="NotificationOpen" value="Details of: {0}, booking {1}" />
+    <text name="MarkAllRead" value="Mark all as read" />
+    <text name="NoticeBookBy" value="You can book it until {0}" />
+    <text name="Notice_NewBooking" value="New booking" />
+    <text name="Notice_NewReceipt" value="New receipt to check" />
+    <text name="Notice_MovedByPatient" value="A patient moved their appointment" />
+    <text name="Notice_CancelledByPatient" value="A patient cancelled their appointment" />
+    <text name="Notice_CancelledByYou" value="You cancelled your appointment" />
+    <text name="Notice_RefundAsked" value="A patient cancelled, and money has to be returned" />
+    <text name="Notice_ApplicationToReview" value="New doctor application to review" />
+    <text name="Notice_DocumentToReview" value="New document of a doctor to review" />
+    <text name="Notice_ProfileChangeToReview" value="Changes to a doctor&#x27;s page to review" />
+    <text name="Notice_PaymentToCheck" value="New subscription payment to check" />
+    <text name="Notice_FinalReviewWaiting" value="A clinic waits for the final approval" />
+    <text name="PatientMessage_PaymentAccepted" value="Nabda: the clinic has received your payment for appointment {0} with {1} on {2} {3}. To follow it: {4}" />
+    <text name="PatientMessage_Refunded" value="Nabda: the clinic has recorded a refund for appointment {0} with {1} on {2} {3}. To see it: {4}" />
+    <text name="PatientMessage_FollowUpReminder" value="Nabda: you can still book a follow-up of your visit {0} with {1} until {2}. To book it: {3}" />
+    <text name="MessageName_PatientMessage_PaymentAccepted" value="Payment received" />
+    <text name="MessageName_PatientMessage_Refunded" value="Money returned" />
+    <text name="MessageName_PatientMessage_FollowUpReminder" value="Follow-up can still be booked" />
+    <text name="NewNotification" value="You have a new notification" />
   </texts>
 </localizationDictionary>

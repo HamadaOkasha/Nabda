@@ -5,6 +5,7 @@ using Nabda.Configuration;
 using Nabda.Bookings;
 using Nabda.Data;
 using Nabda.Doctors;
+using Nabda.FollowUps;
 using Nabda.Outbox;
 using Nabda.Subscriptions;
 using Microsoft.AspNetCore.Hosting;
@@ -38,6 +39,7 @@ namespace Nabda.Web.Host.Startup
                 workers.Add(IocManager.Resolve<OutboxWorker>());
                 workers.Add(IocManager.Resolve<DocumentExpiryWorker>());
                 workers.Add(IocManager.Resolve<AppointmentReminderWorker>());
+                workers.Add(IocManager.Resolve<FollowUpReminderWorker>());
                 workers.Add(IocManager.Resolve<SubscriptionReminderWorker>());
                 workers.Add(IocManager.Resolve<OldRecordsWorker>());
             }

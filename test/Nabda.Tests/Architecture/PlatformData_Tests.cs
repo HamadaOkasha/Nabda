@@ -109,6 +109,7 @@ public class PlatformData_Tests : NabdaTestBase
         (typeof(PhoneBookings), "Counts what a phone has booked, for its limits"),
         (typeof(BookingManager), "Reads the phone of the patient whose appointment moves"),
         (typeof(PatientNotification), "Reads the phone and doctor of the appointment a message is about"),
+        (typeof(StaffNotice), "Finds the staff of the clinic of an appointment, or the platform staff, that a notice is for"),
         (typeof(MessageTexts), "Reads the texts that platform staff have replaced"),
         (typeof(MessageTextAppService), "Needs Platform.NotificationTemplates"),
         (typeof(RevenueReportAppService), "Needs Platform.Reports, and gives only counts and sums"),

@@ -1,4 +1,5 @@
 using Abp.Auditing;
+using Nabda.Notifications.Dto;
 using Nabda.Patients;
 using System;
 using System.Collections.Generic;
@@ -29,6 +30,20 @@ public class RegisterPatientDto
 
     /// <summary>The version of the <see cref="ConsentText"/> that they agreed to.</summary>
     public string ConsentVersion { get; set; }
+}
+
+public class AccountNoticesDto
+{
+    public const int PageSize = 20;
+
+    /// <summary>From 1.</summary>
+    public int Page { get; set; }
+
+    public int TotalCount { get; set; }
+
+    public IReadOnlyList<NoticeDto> Items { get; set; }
+
+    public int PageCount => Math.Max(1, (TotalCount + PageSize - 1) / PageSize);
 }
 
 public class AccountBookingsDto

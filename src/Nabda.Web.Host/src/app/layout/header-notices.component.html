@@ -1,0 +1,8 @@
+<li class="nav-item">
+    <a class="nav-link notices-link" [routerLink]="['/app/notifications']" [attr.aria-label]="label()">
+        <i class="far fa-bell" aria-hidden="true"></i>
+        @if (unread()) {
+            <span class="badge badge-danger" aria-hidden="true">{{ shown() }}</span>
+        }
+    </a>
+</li>

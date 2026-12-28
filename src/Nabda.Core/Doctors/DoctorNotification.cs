@@ -54,6 +54,7 @@ public class DoctorNotification : IOutboxHandler, ITransientDependency
     private readonly MessageTexts _texts;
     private readonly ISettingManager _settings;
     private readonly IUnitOfWorkManager _unitOfWorkManager;
+    private readonly UserNotices _notices;
 
     public record Payload(
         int DoctorId, DoctorMessage Message, DocumentType? DocumentType = null, DateOnly? Date = null);
@@ -67,7 +68,8 @@ public class DoctorNotification : IOutboxHandler, ITransientDependency
         ILocalizationManager localization,
         MessageTexts texts,
         ISettingManager settings,
-        IUnitOfWorkManager unitOfWorkManager)
+        IUnitOfWorkManager unitOfWorkManager,
+        UserNotices notices)
     {
         _doctors = doctors;
         _users = users;
@@ -78,6 +80,7 @@ public class DoctorNotification : IOutboxHandler, ITransientDependency
         _texts = texts;
         _settings = settings;
         _unitOfWorkManager = unitOfWorkManager;
+        _notices = notices;
     }
 
     public string EventType => Type;
@@ -102,7 +105,14 @@ public class DoctorNotification : IOutboxHandler, ITransientDependency
         }
 
         // The account can be gone by now.
-        if (user?.PhoneNumber == null || !await IsStillTrueAsync(payload))
+        if (user == null || !await IsStillTrueAsync(payload))
+        {
+            return;
+        }
+
+        await _notices.SendAsync(messageId, Notices.For(payload.Message), user.TenantId, new[] { user.Id },
+            new NoticeData(Date: payload.Date, Document: payload.DocumentType));
+        if (user.PhoneNumber == null)
         {
             return;
         }

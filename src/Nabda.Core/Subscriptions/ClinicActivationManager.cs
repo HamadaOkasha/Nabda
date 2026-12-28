@@ -15,6 +15,7 @@ using Nabda.Doctors;
 using Nabda.Features;
 using Nabda.Locking;
 using Nabda.MultiTenancy;
+using Nabda.Notifications;
 using Nabda.Outbox;
 using Nabda.Scheduling;
 using Nabda.Staff;
@@ -173,6 +174,8 @@ public class ClinicActivationManager : DomainService
         await _subscriptions.InsertAsync(new Subscription { TenantId = tenant.Id, PlanId = plan.Id });
         await _statusManager.ChangeAsync(application, ApplicationStatus.Completed);
         await TellAsync(doctor, DoctorMessage.ClinicReady);
+        await _outbox.EnqueueAsync(
+            StaffNotice.Type, new StaffNotice.Payload(Notices.FinalReviewWaiting, DoctorId: doctor.Id));
 
         return payment;
     }

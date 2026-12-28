@@ -6,7 +6,6 @@ using Nabda.Patients;
 using Nabda.PublicPages;
 using Nabda.PublicPages.Dto;
 using System;
-using System.Globalization;
 using System.Threading.Tasks;
 
 namespace Nabda.Web.Host.Pages.Account
@@ -17,7 +16,6 @@ namespace Nabda.Web.Host.Pages.Account
     {
         private const string UpcomingKey = "u";
         private const string PreviousKey = "p";
-        private const int MaxPage = 1000;
 
         public IndexModel(
             ILocalizationManager localizationManager,
@@ -37,28 +35,16 @@ namespace Nabda.Web.Host.Pages.Account
 
         public AccountBookingsDto Previous { get; private set; }
 
+        public int UnreadNotices { get; private set; }
+
         public async Task<IActionResult> OnGetAsync()
         {
             return await LoadAsync() ?? await ShowAsync();
         }
 
-        /// <summary>The number goes into the encrypted cookie, not into the address.</summary>
         public async Task<IActionResult> OnPostOpenAsync()
         {
-            var elsewhere = await LoadAsync();
-            if (elsewhere != null)
-            {
-                return elsewhere;
-            }
-
-            if (!await Accounts.OwnsAsync(Account, Number))
-            {
-                return Redirect(HomePath);
-            }
-
-            Open();
-
-            return Redirect($"/{Language}/booking/details");
+            return await LoadAsync() ?? await OpenBookingAsync(Number, HomePath);
         }
 
         /// <summary>One that they booked for someone else with this phone, or under another name.</summary>
@@ -113,26 +99,14 @@ namespace Nabda.Web.Host.Pages.Account
             }
         }
 
-        private void Open()
-        {
-            Cookies.Write(HttpContext, AppointmentAccess.Cookie, new AppointmentAccess
-            {
-                Number = Number.Trim(), Phone = Account.Phone, IsVerified = true, AccountId = Account.UserId
-            }, AppointmentAccess.Lifetime);
-        }
-
         private async Task<IActionResult> ShowAsync()
         {
             Upcoming = await Accounts.GetBookingsAsync(Account, true, ReadPage(UpcomingKey));
             Previous = await Accounts.GetBookingsAsync(Account, false, ReadPage(PreviousKey));
 
-            return Page();
-        }
+            UnreadNotices = await Accounts.CountUnreadNoticesAsync(Account);
 
-        private int ReadPage(string key)
-        {
-            return int.TryParse(Request.Query[key], NumberStyles.None, CultureInfo.InvariantCulture, out var number)
-                   && number >= 1 && number <= MaxPage ? number : 1;
+            return Page();
         }
     }
 }

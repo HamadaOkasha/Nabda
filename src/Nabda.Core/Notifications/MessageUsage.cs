@@ -1,6 +1,7 @@
 using Abp.Application.Features;
 using Abp.Domain.Repositories;
 using Abp.Domain.Services;
+using Abp.Domain.Uow;
 using Microsoft.EntityFrameworkCore;
 using Nabda.Features;
 using Nabda.Timing;
@@ -31,6 +32,15 @@ public class MessageUsage : DomainService
 
         return await (await _logs.GetAllAsync()).CountAsync(l =>
             l.TenantId == tenantId && l.Status == NotificationStatus.Sent && l.CreationTime >= from && l.CreationTime < to);
+    }
+
+    /// <summary>What the plan of a clinic still includes this month. Zero or less if it is used up.</summary>
+    public Task<int> CountLeftAsync(int tenantId, DateTime now)
+    {
+        var today = EgyptTime.Today(now);
+
+        return UnitOfWorkManager.WithUnitOfWorkAsync(async () =>
+            await GetAllowanceAsync(tenantId) - await CountAsync(tenantId, new DateOnly(today.Year, today.Month, 1)));
     }
 
     public async Task<int> GetAllowanceAsync(int tenantId)

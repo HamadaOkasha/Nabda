@@ -216,6 +216,14 @@ public class FollowUpManager : DomainService
                 a.OriginalAppointmentId == originalAppointmentId && !CancelledStatuses.Contains(a.Status)));
     }
 
+    /// <summary>Whether the visit gave follow-ups that are still valid, and none of them was booked.</summary>
+    public async Task<bool> CanRemindAsync(long originalAppointmentId)
+    {
+        var status = await FindAsync(originalAppointmentId);
+
+        return status is { Used: 0 } && EgyptTime.Today(Clock.Now) <= status.Terms.ValidUntil;
+    }
+
     /// <returns>Null if the visit gave none, or its service was deleted since.</returns>
     public async Task<FollowUpTerms> FindTermsAsync(long originalAppointmentId)
     {

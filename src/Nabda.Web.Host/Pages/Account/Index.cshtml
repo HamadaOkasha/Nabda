@@ -7,6 +7,7 @@
 <h1>@Model.Format("PublicAccountHello", Model.Account.FullName)</h1>
 <p class="actions">
     <a class="action primary" href="@PublicSiteAddress.SearchPath(Model.Language)">@Model.L("PublicBook")</a>
+    <a class="action" href="@PublicSiteAddress.AccountPath(Model.Language)/notifications">@(Model.UnreadNotices == 0 ? Model.L("Notifications") : Model.Format("NotificationsUnread", Model.UnreadNotices))</a>
     <a class="action" href="@PublicSiteAddress.AccountPath(Model.Language)/profile">@Model.L("PublicProfile")</a>
 </p>
 <h2>@Model.L("PublicUpcoming")</h2>

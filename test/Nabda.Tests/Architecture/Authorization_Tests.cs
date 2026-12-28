@@ -33,6 +33,7 @@ public class Authorization_Tests
     {
         ("ConfigurationAppService", "Changes the caller's own theme"),
         ("ProfileAppService", "Changes the caller's own language and password"),
+        ("NoticeAppService", "Each caller reads and marks only their own notices"),
         ("FilesController", "The file's category policy decides who may read it"),
         ("DoctorApplicationAppService", "Each caller reaches only the application of their own account; others get 404"),
         ("DoctorPaymentAppService", "Each caller reads only the payments of their own account; others get 404"),

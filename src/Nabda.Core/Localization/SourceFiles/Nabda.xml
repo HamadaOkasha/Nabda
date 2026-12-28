@@ -1028,5 +1028,47 @@
     <text name="PatientMessage_DepositIncomplete" value="Nabda: the clinic received only part of the deposit for appointment {0} with {1} on {2} {3}. To see what is left and send its receipt: {4}" />
     <text name="PublicDepositLeft" value="The clinic received part of the deposit. Transfer the rest and send its receipt here to complete the booking." />
     <text name="PublicNoAccounts" value="The clinic does not show an account now. If you have already transferred the money, send the receipt here. If not, call the clinic first." />
+    <text name="PublicMyAccount" value="Account" />
+    <text name="PublicAccountDescription" value="See your bookings in one place." />
+    <text name="PublicAccountLogin" value="Sign in" />
+    <text name="PublicAccountOptional" value="An account is optional. It shows all your bookings in one place." />
+    <text name="PublicAccountNew" value="New account" />
+    <text name="PublicAccountNewPassword" value="New password" />
+    <text name="PublicAccountStart" value="New account or forgotten password" />
+    <text name="PublicAccountStartHint" value="We send a code to your mobile number, then you choose a password." />
+    <text name="PublicAccountCreate" value="Create the account" />
+    <text name="PublicAccountInvite" value="See all your bookings in one place with a free account" />
+    <text name="PublicAccountHello" value="Hello, {0}" />
+    <text name="PublicAccountStopped" value="This account is stopped" />
+    <text name="PublicAccountStoppedText" value="You can still book without an account. To open this one again, contact us." />
+    <text name="PublicStaySignedIn" value="Keep me signed in. Only on your own device." />
+    <text name="PublicChangePhone" value="Another number" />
+    <text name="PublicYourName" value="Your full name" />
+    <text name="PublicYourNameHint" value="As you write it when you book. Earlier bookings with this name and number will appear in your account." />
+    <text name="PublicSave" value="Save" />
+    <text name="PublicSaved" value="Saved." />
+    <text name="PublicProfile" value="My details" />
+    <text name="PublicProfilePhoneHint" value="For another number, make an account with it." />
+    <text name="PublicChangePassword" value="Change the password" />
+    <text name="PublicChangePasswordHint" value="We send a code to your number first. A new password signs out all your devices." />
+    <text name="PublicSignOut" value="Sign out" />
+    <text name="PublicUpcoming" value="Upcoming bookings" />
+    <text name="PublicPrevious" value="Previous bookings" />
+    <text name="PublicNoUpcoming" value="You have no upcoming bookings." />
+    <text name="PublicNoPrevious" value="You have no previous bookings." />
+    <text name="PublicDetails" value="Details" />
+    <text name="PublicOpenBooking" value="Details of the booking with {0} on {1}" />
+    <text name="PublicAccountAdd" value="Is a booking missing?" />
+    <text name="PublicAccountAddHint" value="Add it with its number, if it was made with your mobile number. You will then see all bookings of the same patient." />
+    <text name="PublicAccountAddButton" value="Add the booking" />
+    <text name="PublicAccountBookingNotFound" value="There is no booking with this number for your mobile number." />
+    <text name="PublicPayment_PendingVerification" value="The clinic is checking your transfer" />
+    <text name="PublicPayment_PartiallyPaid" value="Partly paid" />
+    <text name="PublicPayment_Paid" value="Paid" />
+    <text name="PublicPayment_PartiallyRefunded" value="A part was returned" />
+    <text name="PublicPayment_Refunded" value="Returned" />
+    <text name="PatientProofNotAccepted" value="This request has expired. Ask for a new code." />
+    <text name="PatientAlreadyRegistered" value="This number already has an account. Sign in, or ask for a new password." />
+    <text name="PublicAccountPhoneHint" value="We will send it a code, for example 01012345678" />
   </texts>
 </localizationDictionary>

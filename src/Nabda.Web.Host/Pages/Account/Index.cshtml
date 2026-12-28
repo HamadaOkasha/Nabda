@@ -1,0 +1,34 @@
+@page
+@model Nabda.Web.Host.Pages.Account.IndexModel
+@{
+    var number = Model.FieldError("Number");
+}
+
+<h1>@Model.Format("PublicAccountHello", Model.Account.FullName)</h1>
+<p class="actions">
+    <a class="action primary" href="@PublicSiteAddress.SearchPath(Model.Language)">@Model.L("PublicBook")</a>
+    <a class="action" href="@PublicSiteAddress.AccountPath(Model.Language)/profile">@Model.L("PublicProfile")</a>
+</p>
+<h2>@Model.L("PublicUpcoming")</h2>
+@if (Model.Upcoming.Items.Count == 0)
+{
+    <p>@Model.L("PublicNoUpcoming")</p>
+}
+<partial name="_AccountBookings" model="Model.Upcoming" view-data="@(new ViewDataDictionary(ViewData) { ["Site"] = Model })" />
+<h2>@Model.L("PublicPrevious")</h2>
+@if (Model.Previous.Items.Count == 0)
+{
+    <p>@Model.L("PublicNoPrevious")</p>
+}
+<partial name="_AccountBookings" model="Model.Previous" view-data="@(new ViewDataDictionary(ViewData) { ["Site"] = Model })" />
+<h2>@Model.L("PublicAccountAdd")</h2>
+<p>@Model.L("PublicAccountAddHint")</p>
+<form method="post" class="form">
+    <div class="field">
+        <label for="Number">@Model.L("PublicNumber") <span aria-hidden="true">*</span></label>
+        <input id="Number" name="Number" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="20" dir="ltr" value="@Model.Number" required
+               aria-invalid="@(number == null ? "false" : "true")" aria-describedby="NumberError" />
+        <p class="field-error" id="NumberError">@number</p>
+    </div>
+    <button class="button" asp-page-handler="Add">@Model.L("PublicAccountAddButton")</button>
+</form>

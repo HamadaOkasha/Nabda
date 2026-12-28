@@ -1,0 +1,29 @@
+@page
+@model Nabda.Web.Host.Pages.Account.ProfileModel
+@{
+    var name = Model.FieldError("FullName");
+}
+
+<p><a class="action" href="@PublicSiteAddress.AccountPath(Model.Language)">@Model.L("PublicMyAccount")</a></p>
+<h1>@Model.Title</h1>
+@if (Model.Saved)
+{
+    <p class="notice" role="status">@Model.L("PublicSaved")</p>
+}
+<p>@Model.L("PublicPhone"): <strong><bdi dir="ltr">@Model.LocalPhone(Model.Account.Phone)</bdi></strong></p>
+<p class="hint">@Model.L("PublicProfilePhoneHint")</p>
+<form method="post" class="form">
+    <div class="field">
+        <label for="FullName">@Model.L("PublicYourName") <span aria-hidden="true">*</span></label>
+        <input id="FullName" name="FullName" type="text" autocomplete="name" maxlength="@Nabda.Patients.Patient.MaxNameLength" value="@Model.FullName" required
+               aria-invalid="@(name == null ? "false" : "true")" aria-describedby="FullNameError" />
+        <p class="field-error" id="FullNameError">@name</p>
+    </div>
+    <button class="button primary">@Model.L("PublicSave")</button>
+</form>
+<h2>@Model.L("Password")</h2>
+<p>@Model.L("PublicChangePasswordHint")</p>
+<p class="actions"><a class="action" href="@PublicSiteAddress.AccountPath(Model.Language)/start">@Model.L("PublicChangePassword")</a></p>
+<form method="post" class="actions">
+    <button class="button danger" asp-page-handler="Logout">@Model.L("PublicSignOut")</button>
+</form>

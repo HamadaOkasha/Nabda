@@ -74,6 +74,50 @@ namespace Nabda.Web.Host.Pages
         public bool CanSendBySms { get; set; }
 
         public bool IsVerified { get; set; }
+
+        /// <summary>The account that the appointment was added to, so that it is added once.</summary>
+        public long? AccountId { get; set; }
+    }
+
+    /// <summary>A patient who has signed in. Their account is read again for each page, see <see cref="StampHash"/>.</summary>
+    public class AccountSession
+    {
+        public const string Cookie = "nabda_account";
+
+        public static readonly TimeSpan Lifetime = TimeSpan.FromHours(2);
+
+        /// <summary>If they asked to stay signed in.</summary>
+        public static readonly TimeSpan LongLifetime = TimeSpan.FromDays(30);
+
+        public long UserId { get; set; }
+
+        /// <summary>Of the password that was used. Another password makes the cookie useless.</summary>
+        public string StampHash { get; set; }
+    }
+
+    /// <summary>A phone on its way to a new account or a new password.</summary>
+    public class AccountCode
+    {
+        public const string Cookie = "nabda_account_code";
+
+        public static readonly TimeSpan Lifetime = TimeSpan.FromMinutes(20);
+
+        public string Phone { get; set; }
+
+        public Guid Reference { get; set; }
+
+        public bool CanSendBySms { get; set; }
+
+        /// <summary>Set when the code was right.</summary>
+        public string Proof { get; set; }
+    }
+
+    /// <summary>Tells the owner's browser from a stranger's, see <see cref="Authorization.Login.KnownDeviceManager"/>.</summary>
+    public class AccountDevice
+    {
+        public const string Cookie = "nabda_account_device";
+
+        public string Token { get; set; }
     }
 
     /// <summary>

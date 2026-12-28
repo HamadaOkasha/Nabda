@@ -1,0 +1,35 @@
+@page
+@model Nabda.Web.Host.Pages.Account.LoginModel
+@{
+    var phone = Model.FieldError("Phone");
+    var password = Model.FieldError("Password");
+}
+
+<h1>@Model.Title</h1>
+<p>@Model.L("PublicAccountOptional")</p>
+<partial name="_Problem" model="Model" />
+<p class="hint">@Model.L("PublicRequiredHint")</p>
+<form method="post" class="form">
+    <div class="field">
+        <label for="Phone">@Model.L("PublicPhone") <span aria-hidden="true">*</span></label>
+        <input id="Phone" name="Phone" type="tel" autocomplete="username" maxlength="20" dir="ltr" value="@Model.Phone" required
+               aria-invalid="@(phone == null ? "false" : "true")" aria-describedby="PhoneError" />
+        <p class="field-error" id="PhoneError">@phone</p>
+    </div>
+    <div class="field">
+        <label for="Password">@Model.L("Password") <span aria-hidden="true">*</span></label>
+        <input id="Password" name="Password" type="password" autocomplete="current-password" maxlength="@Abp.Authorization.Users.AbpUserBase.MaxPlainPasswordLength" dir="ltr" required
+               aria-invalid="@(password == null ? "false" : "true")" aria-describedby="PasswordError" />
+        <p class="field-error" id="PasswordError">@password</p>
+    </div>
+    <div class="field">
+        <label class="check">
+            <input name="Remember" type="checkbox" value="true" checked="@Model.Remember" />
+            <span>@Model.L("PublicStaySignedIn")</span>
+        </label>
+    </div>
+    <button class="button primary">@Model.L("PublicAccountLogin")</button>
+</form>
+<h2>@Model.L("PublicAccountNew")</h2>
+<p>@Model.L("PublicAccountStartHint")</p>
+<p class="actions"><a class="action" href="@PublicSiteAddress.AccountPath(Model.Language)/start">@Model.L("PublicAccountStart")</a></p>

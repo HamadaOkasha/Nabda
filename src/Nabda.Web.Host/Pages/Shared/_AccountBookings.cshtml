@@ -1,0 +1,24 @@
+@model Nabda.PublicPages.Dto.AccountBookingsDto
+@{
+    var site = (Nabda.Web.Host.Pages.Account.IndexModel)ViewData["Site"];
+}
+<div class="cards">
+    @foreach (var booking in Model.Items)
+    {
+        <partial name="_AccountBooking" model="booking" view-data="ViewData" />
+    }
+</div>
+@if (Model.PageCount > 1)
+{
+    <nav class="actions pager" aria-label="@site.L(Model == site.Upcoming ? "PublicUpcoming" : "PublicPrevious")">
+        @if (Model.Page > 1)
+        {
+            <a class="action" rel="prev" href="@site.PathOfPage(Model, Model.Page - 1)">@site.L("PublicPreviousPage")</a>
+        }
+        <span>@site.Format("PublicPageOf", Model.Page, Model.PageCount)</span>
+        @if (Model.Page < Model.PageCount)
+        {
+            <a class="action" rel="next" href="@site.PathOfPage(Model, Model.Page + 1)">@site.L("PublicNextPage")</a>
+        }
+    </nav>
+}

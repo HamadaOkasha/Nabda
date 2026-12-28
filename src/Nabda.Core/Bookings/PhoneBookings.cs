@@ -108,20 +108,24 @@ public class PhoneBookings : DomainService
 
     /// <summary>For the patient, who knows both. The caller proves the phone before anything is shown.</summary>
     /// <param name="phone">Normalized.</param>
-    /// <returns>The clinic and the ID, or null if they do not belong together.</returns>
+    /// <returns>Where the appointment is and who it is for, or null if number and phone do not belong together.</returns>
     [UnitOfWork(false)]
-    public virtual async Task<(int TenantId, long Id)?> FindAsync(string number, string phone)
+    public virtual async Task<(int TenantId, long Id, long PatientId)?> FindAsync(string number, string phone)
     {
         number = (number ?? "").Trim().ToUpperInvariant();
 
         using (EveryClinic())
         {
+            var tenantPatients = await _tenantPatients.GetAllAsync();
             var found = await (await OfPhoneAsync(phone))
                 .Where(a => a.Number == number)
-                .Select(a => new { a.TenantId, a.Id })
+                .Select(a => new
+                {
+                    a.TenantId, a.Id, PatientId = tenantPatients.Where(t => t.Id == a.TenantPatientId).Select(t => t.PatientId).First()
+                })
                 .FirstOrDefaultAsync();
 
-            return found == null ? null : (found.TenantId, found.Id);
+            return found == null ? null : (found.TenantId, found.Id, found.PatientId);
         }
     }
 

@@ -1,0 +1,136 @@
+using Abp.Application.Services;
+using Abp.Auditing;
+using Abp.Authorization;
+using Abp.Domain.Uow;
+using Abp.UI;
+using Nabda.Authorization.Login;
+using Nabda.Authorization.Users;
+using Nabda.Otp;
+using Nabda.Patients;
+using Nabda.PublicPages.Dto;
+using Nabda.PublicPages.Guests;
+using Nabda.Validation;
+using System;
+using System.Threading.Tasks;
+
+namespace Nabda.PublicPages;
+
+/// <summary>For the Razor pages only: it is not an API. A code is never sent in a unit of work, so it has none.</summary>
+[RemoteService(false)]
+[AbpAllowAnonymous]
+[DisableAuditing]
+[UnitOfWork(IsDisabled = true)]
+public class PatientAccountAppService : NabdaAppServiceBase, IPatientAccountAppService
+{
+    // One code at a time for a phone, also if the form was sent twice
+    private const string Operation = "account";
+
+    private static readonly OtpPurpose Purpose = PasswordResetManager.GetPurpose(LoginClient.Patient);
+
+    private readonly PatientAccountManager _accounts;
+    private readonly PatientAccountBookings _bookings;
+    private readonly PasswordResetManager _passwords;
+    private readonly GuestCodes _codes;
+    private readonly OtpManager _otp;
+
+    public PatientAccountAppService(
+        PatientAccountManager accounts,
+        PatientAccountBookings bookings,
+        PasswordResetManager passwords,
+        GuestCodes codes,
+        OtpManager otp)
+    {
+        _accounts = accounts;
+        _bookings = bookings;
+        _passwords = passwords;
+        _codes = codes;
+        _otp = otp;
+    }
+
+    public async Task<GuestCodeDto> SendCodeAsync(string phone, bool again = false)
+    {
+        // A waiting code is found by the normalized number
+        if (!PhoneNumbers.TryNormalize(phone, out var normalized))
+        {
+            throw new UserFriendlyException(L("InvalidPhoneNumber"));
+        }
+
+        return again
+            ? await _codes.SendAgainAsync(normalized, Purpose, Operation, null)
+            : await _codes.SendAsync(normalized, Purpose, Operation, null);
+    }
+
+    public async Task<GuestCodeDto> SendBySmsAsync(Guid reference, string phone)
+    {
+        return await _codes.SendBySmsAsync(reference, phone, Purpose, null);
+    }
+
+    public Task<string> VerifyAsync(Guid reference, string phone, string code)
+    {
+        return _otp.VerifyAsync(reference, phone, Purpose, code);
+    }
+
+    public async Task<PatientAccountState> GetStateAsync(string phone)
+    {
+        return PhoneNumbers.TryNormalize(phone, out var normalized)
+            ? await _accounts.GetStateAsync(normalized)
+            : PatientAccountState.None;
+    }
+
+    public async Task<PatientAccountDto> RegisterAsync(RegisterPatientDto input)
+    {
+        return ToDto(await _accounts.RegisterAsync(
+            input.Proof, new PatientDetails(input.FullName, input.ConsentVersion), input.Password));
+    }
+
+    public Task<bool> SetPasswordAsync(string proof, string password)
+    {
+        return _passwords.SetPasswordAsync(proof, LoginClient.Patient, password);
+    }
+
+    public async Task<PatientAccountDto> FindByPhoneAsync(string phone)
+    {
+        return PhoneNumbers.TryNormalize(phone, out var normalized)
+            ? ToDto(await _accounts.FindActiveAsync(normalized))
+            : null;
+    }
+
+    public async Task<PatientAccountDto> FindSignedInAsync(long userId, string stampHash)
+    {
+        return ToDto(await _accounts.FindSignedInAsync(userId, stampHash));
+    }
+
+    public Task RenameAsync(PatientAccountDto account, string fullName)
+    {
+        return _accounts.RenameAsync(account.UserId, fullName);
+    }
+
+    public async Task<AccountBookingsDto> GetBookingsAsync(PatientAccountDto account, bool isUpcoming, int page)
+    {
+        var (total, items) = await _bookings.GetAsync(
+            account.UserId, isUpcoming, (page - 1) * AccountBookingsDto.PageSize, AccountBookingsDto.PageSize);
+
+        return new AccountBookingsDto { Page = page, TotalCount = total, Items = items };
+    }
+
+    public Task<bool> LinkAsync(PatientAccountDto account, string number)
+    {
+        return _accounts.LinkAsync(account.UserId, account.Phone, number);
+    }
+
+    public Task<bool> OwnsAsync(PatientAccountDto account, string number)
+    {
+        return _accounts.OwnsAsync(account.UserId, account.Phone, number);
+    }
+
+    private static PatientAccountDto ToDto(User user)
+    {
+        return user == null ? null : new PatientAccountDto
+        {
+            UserId = user.Id,
+            StampHash = SecretToken.Hash(user.SecurityStamp),
+            FullName = PhoneAccounts.GetName(user),
+            Phone = user.PhoneNumber
+        };
+    }
+}

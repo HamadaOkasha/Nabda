@@ -76,3 +76,7 @@ else if (Model.IsOpen)
 {
     <p>@Model.L("PublicCallToChange")</p>
 }
+@if (!Model.IsInAccount)
+{
+    <p class="hint"><a class="action" href="@PublicSiteAddress.AccountPath(Model.Language)/start">@Model.L("PublicAccountInvite")</a></p>
+}

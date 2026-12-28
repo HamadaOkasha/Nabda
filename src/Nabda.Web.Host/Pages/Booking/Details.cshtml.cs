@@ -22,31 +22,15 @@ namespace Nabda.Web.Host.Pages.Booking
             ILocalizationManager localizationManager,
             PublicSiteAddress address,
             GuestCookies cookies,
-            IGuestAppointmentAppService appointments)
-            : base(localizationManager, address, cookies, appointments)
+            IGuestAppointmentAppService appointments,
+            IPatientAccountAppService accounts)
+            : base(localizationManager, address, cookies, appointments, accounts)
         {
         }
 
         public override string Title => L("PublicTrackTitle");
 
-        public string Status
-        {
-            get
-            {
-                // Written out, so that the test of the texts sees each key
-                switch (Appointment.Status)
-                {
-                    case AppointmentStatus.Pending: return L("PublicStatus_Pending");
-                    case AppointmentStatus.Confirmed: return L("PublicStatus_Confirmed");
-                    case AppointmentStatus.ReschedulingPending: return L("PublicStatus_ReschedulingPending");
-                    case AppointmentStatus.Completed: return L("PublicStatus_Completed");
-                    case AppointmentStatus.CancelledByDoctor: return L("PublicStatus_CancelledByDoctor");
-                    case AppointmentStatus.CancelledByPatient: return L("PublicStatus_CancelledByPatient");
-                    case AppointmentStatus.NoShow: return L("PublicStatus_NoShow");
-                    default: throw new InvalidOperationException($"No text for {Appointment.Status}.");
-                }
-            }
-        }
+        public string Status => StatusText(Appointment.Status);
 
         [BindProperty]
         public ReceiptForm Receipt { get; set; } = new ReceiptForm();

@@ -133,6 +133,8 @@ The pages patients and search engines see are ASP.NET Core Razor Pages in `src/N
 
 **Adding a page.** Put it under `Pages/`, without a language in its `@page` route: it is served under both languages. Derive its model from `PublicPageModel`, which gives the layout its title, description, canonical link and links between the languages. A page gets its data from application services and holds no business rules. Its texts go in both XML files in `Nabda.Core/Localization/SourceFiles`. The language comes from the address only, never from a cookie or the browser.
 
+**Patient accounts** (`Pages/Account`) use an encrypted cookie of their own, `nabda_account`, that only these pages read. It is checked against the user on every request, so a new password or a stopped account ends it at once. It opens nothing in the API.
+
 **Design.** Phones first, with logical CSS properties in `wwwroot/public/site.css`. Touch targets are at least 44px high, form text at least 16px, and nothing depends on hover. The `Content-Security-Policy` allows no script at all, so there are no scripts, inline styles or external fonts.
 
 **Indexing.** Only the `Production` environment may be indexed. In every other one, public responses have `X-Robots-Tag: noindex` and `robots.txt` disallows everything. `ASPNETCORE_ENVIRONMENT` is `Production` when it is not set, so set it on every test server.
@@ -141,6 +143,7 @@ The pages patients and search engines see are ASP.NET Core Razor Pages in `src/N
 | --- | --- | --- |
 | `App:ServerRootAddress` | `https://localhost:44144/` | Where visitors reach the site. Canonical links are built from it, so set it on every server. |
 | `App:Contact:Phone`, `WhatsApp`, `Email` | empty | How visitors reach Nabda, on the contact page. Phone numbers with the country code. What is empty is not shown. |
+| `RateLimiting:PatientAccounts` | 30 per 300 s | Forms sent on the patient account pages per client IP. |
 | `RateLimiting:PageReports` | 20 per hour | Reports of a doctor's page per client IP. Phones on one mobile network can share an address. |
 | `RateLimiting:Pages` | 120 per 60 s | Public page requests per client IP, counted apart from the API's limits. Files are not counted. |
 

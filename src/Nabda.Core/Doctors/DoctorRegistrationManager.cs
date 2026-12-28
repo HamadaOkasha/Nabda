@@ -1,16 +1,14 @@
 using Abp.Domain.Repositories;
 using Abp.Domain.Services;
 using Abp.Domain.Uow;
-using Abp.IdentityFramework;
-using Abp.Authorization.Users;
 using Abp.UI;
 using Microsoft.EntityFrameworkCore;
+using Nabda.Authorization.Login;
 using Nabda.Authorization.Users;
 using Nabda.Locking;
 using Nabda.Otp;
 using Nabda.PublicPages;
 using Nabda.Specialties;
-using System.Collections.Generic;
 using System.Security.Cryptography;
 using System.Threading.Tasks;
 using System.Transactions;
@@ -33,6 +31,7 @@ public class DoctorRegistrationManager : DomainService
     private readonly IRepository<Doctor> _doctors;
     private readonly IRepository<DoctorApplication> _applications;
     private readonly DoctorSlugManager _slugManager;
+    private readonly PhoneAccounts _accounts;
 
     public DoctorRegistrationManager(
         UserManager userManager,
@@ -43,7 +42,8 @@ public class DoctorRegistrationManager : DomainService
         IRepository<Specialty> specialties,
         IRepository<Doctor> doctors,
         IRepository<DoctorApplication> applications,
-        DoctorSlugManager slugManager)
+        DoctorSlugManager slugManager,
+        PhoneAccounts accounts)
     {
         _userManager = userManager;
         _otpManager = otpManager;
@@ -54,6 +54,7 @@ public class DoctorRegistrationManager : DomainService
         _doctors = doctors;
         _applications = applications;
         _slugManager = slugManager;
+        _accounts = accounts;
 
         LocalizationSourceName = NabdaConsts.LocalizationSourceName;
     }
@@ -72,7 +73,7 @@ public class DoctorRegistrationManager : DomainService
     {
         (fullName, var normalizedName) = _applicationManager.CheckName(fullName);
 
-        await CheckPasswordAsync(password);
+        await _accounts.CheckPasswordAsync(password);
 
         using var unitOfWork = UnitOfWorkManager.Begin(new UnitOfWorkOptions
         {
@@ -98,7 +99,8 @@ public class DoctorRegistrationManager : DomainService
             await _appLock.AcquireAsync("DoctorRegistration:" + phone);
             await CheckNotRegisteredAsync(phone);
 
-            user = await CreateUserAsync(phone, fullName, password);
+            // The doctor's real e-mail address is on the profile
+            user = await _accounts.CreateAsync(UserType.Applicant, GetUserName(phone), phone, fullName, password);
 
             var doctor = new Doctor
             {
@@ -119,17 +121,6 @@ public class DoctorRegistrationManager : DomainService
         return user;
     }
 
-    private async Task CheckPasswordAsync(string password)
-    {
-        await _userManager.InitializeOptionsAsync(null);
-
-        foreach (var validator in _userManager.PasswordValidators)
-        {
-            var result = await validator.ValidateAsync(_userManager, new User(), password ?? "");
-            result.CheckErrors(LocalizationManager);
-        }
-    }
-
     private async Task CheckNotRegisteredAsync(string phone)
     {
         var userName = _userManager.NormalizeName(GetUserName(phone));
@@ -145,35 +136,5 @@ public class DoctorRegistrationManager : DomainService
                 throw new UserFriendlyException(L("DoctorAlreadyRegistered"));
             }
         }
-    }
-
-    private async Task<User> CreateUserAsync(string phone, string fullName, string password)
-    {
-        var userName = GetUserName(phone);
-        var names = fullName.Split(' ', 2, System.StringSplitOptions.RemoveEmptyEntries | System.StringSplitOptions.TrimEntries);
-
-        var user = new User
-        {
-            UserType = UserType.Applicant,
-            UserName = userName,
-            Name = Limit(names[0], AbpUserBase.MaxNameLength),
-            Surname = Limit(names[names.Length - 1], AbpUserBase.MaxSurnameLength),
-            PhoneNumber = phone,
-            IsPhoneNumberConfirmed = true,
-            // ABP needs a unique address. The doctor's real one is on the profile.
-            EmailAddress = userName + "@accounts.nabda.invalid",
-            Roles = new List<UserRole>()
-        };
-        user.SetNormalizedNames();
-
-        (await _userManager.CreateAsync(user, password)).CheckErrors(LocalizationManager);
-        await UnitOfWorkManager.Current.SaveChangesAsync(); // Gives the ID
-
-        return user;
-    }
-
-    private static string Limit(string value, int length)
-    {
-        return value.Length > length ? value.Substring(0, length) : value;
     }
 }

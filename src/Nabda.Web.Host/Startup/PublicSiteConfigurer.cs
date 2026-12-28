@@ -36,6 +36,9 @@ namespace Nabda.Web.Host.Startup
             "default-src 'none'; style-src 'self'; img-src 'self'; " +
             "base-uri 'none'; form-action 'self'; frame-ancestors 'none'";
 
+        /// <summary>The pages that check a password or a code, or send one, before anyone is signed in.</summary>
+        private static readonly string[] AccountForms = { "login", "start", "code", "password" };
+
         // Addresses of this application that are not public, besides those of the conventionally routed controllers
         private static readonly string[] OtherPaths =
         {
@@ -303,6 +306,11 @@ namespace Nabda.Web.Host.Startup
                         configuration, "PageReports",
                         context => IsFirstPass(context) && HttpMethods.IsPost(context.Request.Method)
                                    && SiteLanguages.All.Any(l => context.Request.Path.StartsWithSegments($"/{l}/report"))),
+                    RateLimitingConfigurer.CreateIpLimiter(
+                        configuration, "PatientAccounts",
+                        context => IsFirstPass(context) && HttpMethods.IsPost(context.Request.Method)
+                                   && SiteLanguages.All.Any(l => AccountForms.Any(f =>
+                                       context.Request.Path.StartsWithSegments($"/{l}/account/{f}")))),
                     RateLimitingConfigurer.CreateIpLimiter(configuration, "Pages", IsFirstPass))
             };
         }

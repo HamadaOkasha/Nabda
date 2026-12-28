@@ -96,6 +96,8 @@ public class PlatformData_Tests : NabdaTestBase
         (typeof(Nabda.Outbox.Outbox), "Only adds messages"),
         (typeof(OutboxProcessor), "Delivers the messages to their handlers"),
         (typeof(PatientManager), "Finds the patient of a booking by the phone and name that were given"),
+        (typeof(PatientAccountManager), "The account of a proven phone, and the patients that it may see"),
+        (typeof(PatientAccountBookings), "The appointments of the signed-in patient, with the names of their doctors"),
         (typeof(PhoneBookings), "Counts what a phone has booked, for its limits"),
         (typeof(BookingManager), "Reads the phone of the patient whose appointment moves"),
         (typeof(PatientNotification), "Reads the phone and doctor of the appointment a message is about"),

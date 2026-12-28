@@ -88,7 +88,7 @@ public class UserAppService : AsyncCrudAppService<User, UserDto, long, PagedUser
 
         if (!input.IsActive)
         {
-            await _refreshTokenManager.RevokeAllForUserAsync(user.Id, RefreshTokenRevokeReason.UserInactive);
+            await EndSessionsAsync(user);
         }
 
         MapToEntity(input, user);
@@ -120,8 +120,15 @@ public class UserAppService : AsyncCrudAppService<User, UserDto, long, PagedUser
     public async Task DeActivate(EntityDto<long> user)
     {
         var entity = await GetEntityByIdAsync(user.Id);
-        await _refreshTokenManager.RevokeAllForUserAsync(entity.Id, RefreshTokenRevokeReason.UserInactive);
+        await EndSessionsAsync(entity);
         entity.IsActive = false;
+    }
+
+    /// <summary>For good: the new stamp keeps them ended when the user is activated again.</summary>
+    private async Task EndSessionsAsync(User user)
+    {
+        await _refreshTokenManager.RevokeAllForUserAsync(user.Id, RefreshTokenRevokeReason.UserInactive);
+        CheckErrors(await _userManager.UpdateSecurityStampAsync(user));
     }
 
     /// <summary>

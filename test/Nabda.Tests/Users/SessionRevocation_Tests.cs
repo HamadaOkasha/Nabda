@@ -34,11 +34,21 @@ public class SessionRevocation_Tests : NabdaTestBase
         dto.IsActive = false;
         await users.UpdateAsync(dto);
         await users.DeleteAsync(new EntityDto<long>(deleted.Id));
+        await users.Activate(new EntityDto<long>(deactivated.Id));
 
         (await ReasonAsync(deactivated.Id)).ShouldBe(RefreshTokenRevokeReason.UserInactive);
         (await ReasonAsync(updated.Id)).ShouldBe(RefreshTokenRevokeReason.UserInactive);
         (await ReasonAsync(deleted.Id)).ShouldBe(RefreshTokenRevokeReason.UserInactive);
         (await ReasonAsync(untouched.Id)).ShouldBeNull();
+        // Sessions that hold the old stamp stay ended after the activation
+        await UsingDbContextAsync(async context =>
+        {
+            foreach (var before in new[] { deactivated, updated })
+            {
+                (await context.Users.IgnoreQueryFilters().SingleAsync(u => u.Id == before.Id))
+                    .SecurityStamp.ShouldNotBe(before.SecurityStamp);
+            }
+        });
     }
 
     [Fact]

@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, inject, Injector, OnInit } from '@a
 import { AbpModalFooterComponent } from '@shared/components/modal/abp-modal-footer.component';
 import { AbpModalHeaderComponent } from '@shared/components/modal/abp-modal-header.component';
 import { FORM_IMPORTS } from '@shared/forms/form-imports';
-import { today } from '@shared/helpers/dates';
+import { addYears, today } from '@shared/helpers/dates';
 import { LocalizePipe } from '@shared/pipes/localize.pipe';
 import {
     Gender,
@@ -12,7 +12,8 @@ import {
 } from '@shared/service-proxies/service-proxies';
 import { SetupDialog } from '../setup/setup-dialog';
 
-const OLDEST = 120;
+// PatientAge.Max on the server
+const OLDEST = 130;
 
 /** The clinic's own details of a patient. The mobile number belongs to the patient and stays. */
 @Component({
@@ -27,7 +28,7 @@ export class PatientDialogComponent extends SetupDialog implements OnInit {
     readonly Gender = Gender;
     readonly genders = [Gender.Male, Gender.Female];
     readonly today = today();
-    readonly earliest = `${Number(this.today.slice(0, 4)) - OLDEST}${this.today.slice(4)}`;
+    readonly earliest = addYears(this.today, -OLDEST);
     input: Omit<Partial<UpdatePatientDto>, 'init' | 'toJSON' | 'clone'> = {};
     private readonly service = inject(PatientServiceProxy);
 

@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using Nabda.Bookings;
 using Nabda.Otp;
 using Nabda.Patients;
+using Nabda.Text;
 using Shouldly;
 using System;
 using System.Collections.Generic;
@@ -338,6 +339,37 @@ public class GuestBooking_Tests : OpenClinicSqlTestBase
                 Random.Shared.NextInt64(1L << 40, 1L << 50), payload, CancellationToken.None);
             await unitOfWork.CompleteAsync();
         }
+    }
+
+    [Fact]
+    public async Task A_Corrected_Name_Keeps_One_Patient_Under_Both_Names()
+    {
+        var clinic = await CreateOpenClinicAsync();
+        var phone = NewPhone();
+        using (ActFor(clinic))
+        {
+            await ConfirmAsync(await HoldAsync(clinic, 10, phone: phone), patient: Mona with { FullName = "Mona Aly" });
+            await InClinicAsync(clinic, async context =>
+            {
+                var patient = await context.TenantPatients.SingleAsync(p => p.FullName == "Mona Aly");
+                patient.FullName = "Mona Ali";
+                patient.NormalizedName = ArabicText.Normalize(patient.FullName);
+                return await context.SaveChangesAsync();
+            });
+            await Bookings.BookByClinicAsync(Guid.NewGuid(), Choice(clinic, 11), false, phone,
+                Mona with { FullName = "Mona Ali" }, ConsentChannel.Paper);
+            await Bookings.BookByClinicAsync(Guid.NewGuid(), Choice(clinic, 12), false, phone,
+                Mona with { FullName = "Mona Aly" }, ConsentChannel.Paper);
+        }
+
+        (await NumbersAsync(clinic)).ShouldBe(new[] { 1, 2 }); // The base class made number 1
+        var patients = await InClinicAsync(clinic,
+            context => context.Appointments.Select(a => a.TenantPatientId).ToListAsync());
+        patients.Count.ShouldBe(3);
+        patients.Distinct().Count().ShouldBe(1);
+        (await InClinicAsync(clinic, context => context.Patients.Where(p => p.Phone == phone).Select(p => p.FullName).ToListAsync()))
+            .ShouldBe(new[] { "Mona Aly" });
+        (await InClinicAsync(clinic, context => context.PatientConsents.CountAsync(c => c.Phone == phone))).ShouldBe(3);
     }
 
     [Fact]

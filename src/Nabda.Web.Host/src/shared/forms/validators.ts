@@ -10,6 +10,7 @@ import {
     Type,
 } from '@angular/core';
 import { AbstractControl, NG_VALIDATORS, ValidationErrors, Validator } from '@angular/forms';
+import { formatDay } from '@shared/helpers/dates';
 
 const provideValidator = (type: () => Type<Validator>) => ({
     provide: NG_VALIDATORS,
@@ -47,6 +48,54 @@ export class NotBlankValidator implements Validator, OnChanges {
 
     ngOnChanges(): void {
         this.onChange?.();
+    }
+}
+
+/** Angular checks min and max of numbers only, and takes a half-typed day for an empty field. */
+@Directive({
+    selector: 'input[type=date][ngModel], input[type=date][formControlName], input[type=date][formControl]',
+    providers: [provideValidator(() => DayValidator)],
+    standalone: true,
+    host: {
+        '[attr.min]': 'min() || null',
+        '[attr.max]': 'max() || null',
+        '(input)': 'checkTyped()',
+        '(keyup)': 'checkTyped()',
+        '(blur)': 'checkTyped()',
+    },
+})
+export class DayValidator implements Validator, OnChanges {
+    readonly min = input<string>();
+    readonly max = input<string>();
+    private element = inject<ElementRef<HTMLInputElement>>(ElementRef).nativeElement;
+    private wasBad = false;
+    private onChange: () => void;
+
+    validate({ value }: AbstractControl): ValidationErrors | null {
+        this.wasBad = this.element.validity.badInput;
+        // The browser reads a year of two digits as it is: 0026
+        if (this.wasBad || (value && value < '1000')) {
+            return { day: true };
+        }
+        if (value && this.min() && value < this.min()) {
+            return { firstDay: { day: formatDay(this.min()) } };
+        }
+        return value && this.max() && value > this.max() ? { lastDay: { day: formatDay(this.max()) } } : null;
+    }
+
+    registerOnValidatorChange(onChange: () => void): void {
+        this.onChange = onChange;
+    }
+
+    ngOnChanges(): void {
+        this.onChange?.();
+    }
+
+    /** The value stays empty while a day is half typed, so Angular does not look again. */
+    checkTyped(): void {
+        if (this.element.validity.badInput !== this.wasBad) {
+            this.onChange?.();
+        }
     }
 }
 

@@ -4,6 +4,7 @@ import { EqualValidator } from '../directives/equal-validator.directive';
 import { PasswordEyeDirective } from './password-eye.directive';
 import { ValidSubmitDirective } from './valid-submit.directive';
 import {
+    DayValidator,
     EmailFormatValidator,
     MaxCharsValidator,
     MoneyValidator,
@@ -16,6 +17,7 @@ import {
 export {
     ValidSubmitDirective,
     NotBlankValidator,
+    DayValidator,
     MaxCharsValidator,
     MoneyValidator,
     EmailFormatValidator,
@@ -32,6 +34,7 @@ export const FORM_IMPORTS = [
     ReactiveFormsModule,
     ValidSubmitDirective,
     NotBlankValidator,
+    DayValidator,
     MaxCharsValidator,
     MoneyValidator,
     EmailFormatValidator,

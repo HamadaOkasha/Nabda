@@ -89,6 +89,8 @@ public class PlanAppService : NabdaAppServiceBase, IPlanAppService
             throw new UserFriendlyException(L("PlanNameTaken"));
         }
 
+        // Files belong to a record
+        var medicalAttachments = input.MedicalRecords && input.MedicalAttachments;
         plan.Name = plan.DisplayName = nameEn;
         plan.NameAr = nameAr;
         plan.MonthlyPrice = input.MonthlyPrice;
@@ -104,12 +106,12 @@ public class PlanAppService : NabdaAppServiceBase, IPlanAppService
         await _editionManager.SetFeatureValueAsync(
             plan.Id, NabdaFeatures.MedicalRecords, NabdaFeatureProvider.ToText(input.MedicalRecords));
         await _editionManager.SetFeatureValueAsync(
-            plan.Id, NabdaFeatures.MedicalAttachments, NabdaFeatureProvider.ToText(input.MedicalAttachments));
+            plan.Id, NabdaFeatures.MedicalAttachments, NabdaFeatureProvider.ToText(medicalAttachments));
         await CurrentUnitOfWork.SaveChangesAsync();
 
         // The cache has the old limits until this transaction ends
         return PlanDto.From(
             plan, input.MaxBranches, input.MaxReceptionists.Value, input.MaxMonthlyMessages,
-            input.MedicalRecords, input.MedicalAttachments);
+            input.MedicalRecords, medicalAttachments);
     }
 }

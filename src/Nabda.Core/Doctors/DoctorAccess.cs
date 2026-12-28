@@ -90,12 +90,18 @@ public class DoctorAccess : DomainService
     public async Task<int> CheckForWorkAsync(string permission)
     {
         var doctorId = await CheckAsync(permission);
-        if (await _doctors.CountAsync(d => d.Id == doctorId && d.AccountStatus == AccountStatus.Active) == 0)
+        if (!await IsOpenForWorkAsync(doctorId))
         {
             throw new UserFriendlyException(L("ClinicSuspended"));
         }
 
         return doctorId;
+    }
+
+    /// <summary>False for a suspended clinic, which only reads.</summary>
+    public async Task<bool> IsOpenForWorkAsync(int doctorId)
+    {
+        return await _doctors.CountAsync(d => d.Id == doctorId && d.AccountStatus == AccountStatus.Active) > 0;
     }
 
     /// <summary>

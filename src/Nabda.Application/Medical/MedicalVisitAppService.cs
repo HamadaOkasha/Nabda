@@ -85,7 +85,7 @@ public class MedicalVisitAppService : NabdaAppServiceBase, IMedicalVisitAppServi
 
     public async Task<AppointmentVisitDto> GetForAppointmentAsync(EntityDto<long> input)
     {
-        await _doctorAccess.CheckAsync(PermissionNames.Clinic_Medical_View);
+        var doctorId = await _doctorAccess.CheckAsync(PermissionNames.Clinic_Medical_View);
         var appointment = await _appointments.GetAsync(input.Id);
         var patient = await _patients.GetAsync(appointment.TenantPatientId);
         var record = await _recordManager.FindAsync(patient.Id);
@@ -107,6 +107,7 @@ public class MedicalVisitAppService : NabdaAppServiceBase, IMedicalVisitAppServi
             ChronicDiseases = record?.ChronicDiseases,
             CurrentMedications = record?.CurrentMedications,
             CanWrite = await PermissionChecker.IsGrantedAsync(PermissionNames.Clinic_Medical_Edit)
+                && await _doctorAccess.IsOpenForWorkAsync(doctorId)
                 && await _plan.IncludesRecordsAsync() && await _manager.CanWriteAsync(appointment),
             Visit = ToDto(row, branches)
         };
@@ -132,7 +133,7 @@ public class MedicalVisitAppService : NabdaAppServiceBase, IMedicalVisitAppServi
     public async Task VoidAsync(VoidMedicalVisitInput input)
     {
         await _doctorAccess.CheckForWorkAsync(PermissionNames.Clinic_Medical_Edit);
-        await _plan.RequireRecordsAsync();
+        // Also after a smaller plan: a visit of the wrong patient must not stay
         await _manager.VoidAsync(input.Id, input.VersionNumber, input.Reason);
         await _recorder.RecordAsync(Subject, input.Id, SensitiveAccessLog.Update);
     }

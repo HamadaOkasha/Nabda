@@ -31,7 +31,9 @@ export class MedicalVisitsComponent extends PagedPage<MedicalVisitDto> {
     readonly patientId = input.required<number>();
     /** A file was added to a visit. */
     readonly attached = output<void>();
-    readonly canWrite = this.isGranted('Clinic.Medical.Edit') && this.feature.isEnabled('Nabda.MedicalRecords');
+    /** Also after a smaller plan: a visit of the wrong patient must not stay. */
+    readonly canVoid = this.isGranted('Clinic.Medical.Edit');
+    readonly canWrite = this.canVoid && this.feature.isEnabled('Nabda.MedicalRecords');
     readonly canAttach = this.canWrite && this.feature.isEnabled('Nabda.MedicalAttachments');
 
     private readonly service = inject(MedicalVisitServiceProxy);

@@ -287,7 +287,8 @@ For deployment: set `DataProtection__KeysPath` to a folder that survives a resta
 |---|---|
 | Who writes them? | Only the doctor. A receptionist may be allowed to read them, which is never ticked in advance, and the form warns the doctor |
 | Which plans include them? | Writing records: every plan. Files in them: only plans where the platform turns it on. **To decide:** which plans |
-| What happens after a change to a smaller plan? | Everything stays readable and files can still be opened. Only new writing stops |
+| What happens after a change to a smaller plan? | Everything stays readable and files can still be opened. Only new writing stops. A visit written for the wrong patient can still be cancelled |
+| What happens when a clinic corrects a patient's name? | The corrected name and the old one, with the same number, both lead to the same patient and the same medical record in that clinic. Other clinics keep the name written there |
 | Can a visit be deleted? | No. The doctor cancels it with a reason, and the earlier versions stay |
 | Can the patient see them? | Not yet. The spec does not ask for it in this release |
 | When may real patient data be stored? | Only after the conditions of spec 25.1. Uploaded files are **not yet encrypted at rest**, which it requires, and the consent text needs a legal review for medical data |

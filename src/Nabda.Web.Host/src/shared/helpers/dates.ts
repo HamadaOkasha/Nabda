@@ -29,6 +29,13 @@ export function addDays(day: string, count: number): string {
     return date.toISOString().slice(0, 10);
 }
 
+/** 29 February becomes the 28th in a year without it, as on the server. */
+export function addYears(day: string, count: number): string {
+    const year = Number(day.slice(0, 4)) + count;
+    const isLeap = new Date(Date.UTC(year, 1, 29)).getUTCMonth() === 1;
+    return `${year}${day.slice(4) === '-02-29' && !isLeap ? '-02-28' : day.slice(4)}`;
+}
+
 /** Whole days from one day to the other. */
 export function daysBetween(from: string, to: string): number {
     return Math.round((Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / 86400000);

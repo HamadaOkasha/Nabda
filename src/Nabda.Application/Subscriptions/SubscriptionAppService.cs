@@ -59,7 +59,8 @@ public class SubscriptionAppService : NabdaAppServiceBase, ISubscriptionAppServi
             MaxReceptionists = int.Parse(await _featureChecker.GetValueAsync(tenantId, NabdaFeatures.MaxReceptionists)),
             MaxMonthlyMessages = int.Parse(await _featureChecker.GetValueAsync(tenantId, NabdaFeatures.MaxMonthlyMessages)),
             MedicalRecords = await _featureChecker.IsEnabledAsync(tenantId, NabdaFeatures.MedicalRecords),
-            MedicalAttachments = await _featureChecker.IsEnabledAsync(tenantId, NabdaFeatures.MedicalAttachments)
+            MedicalAttachments = await _featureChecker.IsEnabledAsync(tenantId, NabdaFeatures.MedicalRecords)
+                && await _featureChecker.IsEnabledAsync(tenantId, NabdaFeatures.MedicalAttachments)
         };
     }
 }

@@ -141,16 +141,28 @@ public class Medical_Tests : ApiTestBase
         (await SendAsync(HttpMethod.Post, "/api/MedicalUpload/Attachment", clinic.Doctor, FileForm(clinic.PatientId, null, "x")))
             .StatusCode.ShouldBe(Refused);
         await ResultAsync(await SaveRecordAsync(clinic.Doctor, clinic, 1, "Aspirin"));
-        await UpdatePlanAsync(clinic.PlanId, false, false);
+        await ResultAsync(await SaveVisitAsync(clinic.Doctor, clinic, 0, "Wrong patient"));
+        (await UpdatePlanAsync(clinic.PlanId, false, true)).GetProperty("medicalAttachments").GetBoolean()
+            .ShouldBeFalse(); // Files belong to a record
         (await SaveRecordAsync(clinic.Doctor, clinic, 2, "x")).StatusCode.ShouldBe(Refused);
-        (await SaveVisitAsync(clinic.Doctor, clinic, 0, "x")).StatusCode.ShouldBe(Refused);
+        (await SaveVisitAsync(clinic.Doctor, clinic, 1, "x")).StatusCode.ShouldBe(Refused);
         await ShouldReadAsync();
+        var visit = await GetAsync(clinic.Doctor, "MedicalVisit/GetForAppointment?Id=" + clinic.AppointmentId);
+        visit.GetProperty("canWrite").GetBoolean().ShouldBeFalse();
+        await ResultAsync(await PostJsonAsync(clinic.Doctor, "MedicalVisit/Void",
+            new { id = visit.GetProperty("visit").GetProperty("id").GetInt64(), versionNumber = 1, reason = "Wrong patient" }));
 
         await UpdatePlanAsync(clinic.PlanId, true, true);
         await ResultAsync(await SaveRecordAsync(clinic.Doctor, clinic, 2, "Aspirin."));
+        (await CanWriteAsync()).ShouldBeTrue();
         await ExecuteAsync($"UPDATE Doctors SET AccountStatus = {(int)AccountStatus.Suspended} WHERE Id = {clinic.DoctorId}");
         (await SaveRecordAsync(clinic.Doctor, clinic, 3, "x")).StatusCode.ShouldBe(Refused);
+        (await CanWriteAsync()).ShouldBeFalse();
         await ShouldReadAsync();
+
+        async Task<bool> CanWriteAsync() =>
+            (await GetAsync(clinic.Doctor, "MedicalVisit/GetForAppointment?Id=" + clinic.AppointmentId))
+                .GetProperty("canWrite").GetBoolean();
 
         async Task ShouldReadAsync()
         {
@@ -272,11 +284,12 @@ public class Medical_Tests : ApiTestBase
         return await TokenAsync(await PortalLoginAsync(phone));
     }
 
-    private async Task UpdatePlanAsync(int id, bool medicalRecords, bool medicalAttachments)
+    private async Task<JsonElement> UpdatePlanAsync(int id, bool medicalRecords, bool medicalAttachments)
     {
         var name = Guid.NewGuid().ToString("N");
-        (await SendAsync(HttpMethod.Put, Root + "Plan/Update", await TokenAsync(await PortalLoginAsync("admin")),
-            JsonContent.Create(Plan(name, medicalRecords, medicalAttachments, id)))).StatusCode.ShouldBe(HttpStatusCode.OK);
+
+        return await ResultAsync(await SendAsync(HttpMethod.Put, Root + "Plan/Update", await TokenAsync(await PortalLoginAsync("admin")),
+            JsonContent.Create(Plan(name, medicalRecords, medicalAttachments, id))));
     }
 
     private static object Plan(string name, bool medicalRecords, bool medicalAttachments, int id = 0) => new

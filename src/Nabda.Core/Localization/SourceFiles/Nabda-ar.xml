@@ -1356,5 +1356,8 @@
     <text name="NotWritten" value="غير مكتوب" />
     <text name="StaffMedicalWarning" value="سيقرأ هذا الشخص التشخيصات والأدوية والملفات لكل مرضاك. تُسجَّل كل قراءة." />
     <text name="WriteVisit" value="كتابة الزيارة" />
+    <text name="ValidationDay" value="اكتب التاريخ كاملًا: اليوم والشهر والسنة" />
+    <text name="ValidationFirstDay" value="اختر {0} أو يومًا بعده" />
+    <text name="ValidationLastDay" value="اختر {0} أو يومًا قبله" />
   </texts>
 </localizationDictionary>

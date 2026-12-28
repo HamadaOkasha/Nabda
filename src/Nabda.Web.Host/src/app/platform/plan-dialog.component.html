@@ -129,7 +129,8 @@
                 class="custom-control-input"
                 id="medicalRecords"
                 name="medicalRecords"
-                [(ngModel)]="input.medicalRecords" />
+                [(ngModel)]="input.medicalRecords"
+                (ngModelChange)="input.medicalAttachments = $event && input.medicalAttachments" />
             <label class="custom-control-label" for="medicalRecords">{{ 'PlanMedicalRecords' | localize }}</label>
         </div>
         <div class="custom-control custom-checkbox">

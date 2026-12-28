@@ -1356,5 +1356,8 @@
     <text name="NotWritten" value="Not written" />
     <text name="StaffMedicalWarning" value="This person will read the diagnoses, medicines and files of all your patients. Each reading is recorded." />
     <text name="WriteVisit" value="Write the visit" />
+    <text name="ValidationDay" value="Enter a full date: day, month and year" />
+    <text name="ValidationFirstDay" value="Choose {0} or a later day" />
+    <text name="ValidationLastDay" value="Choose {0} or an earlier day" />
   </texts>
 </localizationDictionary>

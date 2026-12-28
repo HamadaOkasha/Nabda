@@ -33,7 +33,7 @@
                             <button type="button" class="btn btn-default" (click)="showVersions(visit)">
                                 {{ 'MedicalVersions' | localize }}
                             </button>
-                            @if (canWrite && !visit.isVoided) {
+                            @if (canVoid && !visit.isVoided) {
                                 <button type="button" class="btn btn-row btn-row-danger" (click)="remove(visit)">
                                     {{ 'VoidVisit' | localize }}
                                 </button>

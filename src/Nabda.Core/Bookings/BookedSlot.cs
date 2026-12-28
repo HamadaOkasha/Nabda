@@ -48,6 +48,9 @@ public abstract class BookedSlot : FullAuditedEntity<long>, IClinicData
     /// <summary>Egyptian pounds, as shown to the patient.</summary>
     public decimal Price { get; set; }
 
+    /// <summary>What the patient has to transfer before the clinic accepts an online booking. Mostly zero.</summary>
+    public decimal DepositDue { get; set; }
+
     [Timestamp]
     public byte[] RowVersion { get; set; }
 

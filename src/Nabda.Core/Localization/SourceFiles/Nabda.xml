@@ -261,7 +261,6 @@
     <text name="BranchCoordinatesIncomplete" value="Give both the latitude and the longitude, or neither." />
     <text name="BranchPhoneInvalid" value="Enter an Egyptian mobile number, or a landline with its area code." />
     <text name="BranchHasAppointments" value="This branch has coming appointments. Pause it instead." />
-    <text name="PaymentPolicyNotAvailable" value="Only payment at the clinic is available now." />
     <text name="ServicePriceInvalid" value="Enter a valid price, with at most two decimals." />
     <text name="ServiceDurationInvalid" value="The duration must be from {0} to {1} minutes." />
     <text name="ServiceBufferInvalid" value="The free time after a visit must be at most {0} minutes." />
@@ -580,7 +579,6 @@
     <text name="ServiceType" value="Type" />
     <text name="ServiceType_Consultation" value="Consultation" />
     <text name="ServiceType_MedicalService" value="Medical service" />
-    <text name="PriceAtClinic" value="Price in pounds, paid at the clinic" />
     <text name="DurationMinutes" value="Length of the visit in minutes" />
     <text name="BufferMinutes" value="Free minutes after the visit" />
     <text name="ServiceDescription" value="Description for patients" />
@@ -943,5 +941,86 @@
     <text name="PublicPrivacy" value="Privacy policy" />
     <text name="PublicPrivacyDescription" value="What Nabda stores when you book, who can see it, and what you can ask for." />
     <text name="PublicAboutNabda" value="About Nabda" />
+    <text name="ServiceDepositInvalid" value="Enter a deposit above 0 and not more than the price, with two decimals at most. Full payment in advance needs a price." />
+    <text name="ClinicPaymentMethodNotAllowed" value="Choose a mobile wallet or InstaPay." />
+    <text name="PaymentAccountsFull" value="You can have {0} accounts at most." />
+    <text name="ClinicPaymentAmountInvalid" value="Enter an amount above 0, with two decimals at most." />
+    <text name="PaymentMoreThanPrice" value="The amount is more than what is left to pay: {0} pounds." />
+    <text name="RefundTooMuch" value="You cannot give back more than what is left of this payment." />
+    <text name="ReceiptNotExpected" value="No receipt is needed for this appointment now. If you have a question, call the clinic." />
+    <text name="PaymentReasonRequired" value="Write the reason." />
+    <text name="PatientMessage_PaymentRejected" value="Nabda: the clinic could not confirm your transfer for appointment {0} with {1} on {2} {3}. To see why and send another receipt: {4}" />
+    <text name="PublicDepositFirst" value="To book this time you transfer {0} first. After you confirm your phone number, we show you where to send it." />
+    <text name="PublicDepositKept" value="If you cancel after that, or do not come, the clinic does not return what you transferred. If the clinic cancels, you get all of it back." />
+    <text name="PublicDepositReturned" value="If the appointment is cancelled, the clinic returns what you transferred." />
+    <text name="PublicServiceDeposit" value="{0} are transferred when you book." />
+    <text name="PublicPayTitle" value="Transfer to complete the booking" />
+    <text name="PublicDepositLabel" value="To transfer now" />
+    <text name="PublicPayUntil" value="The time is kept for you until {0}. It is booked only when you send the receipt here." />
+    <text name="PublicPayLate" value="If you have transferred the money and could not send the receipt in time, call the clinic." />
+    <text name="PublicTransferTo" value="Transfer to" />
+    <text name="PublicWallet" value="Mobile wallet" />
+    <text name="PublicInstaPay" value="InstaPay" />
+    <text name="PublicReceiptTitle" value="After the transfer" />
+    <text name="PublicTransferMethod" value="How did you transfer?" />
+    <text name="PublicTransferAmount" value="The amount you transferred, in pounds" />
+    <text name="PublicTransferReference" value="Reference number of the transfer" />
+    <text name="PublicTransferReferenceHint" value="It is in the message or on the screen that confirmed the transfer." />
+    <text name="PublicReceiptFile" value="Picture of the receipt" />
+    <text name="PublicReceiptFileHint" value="A screenshot or photo (JPG or PNG) or a PDF, up to 5 MB. Only the clinic sees it." />
+    <text name="PublicSendReceipt" value="Send the receipt" />
+    <text name="PublicAmountInvalid" value="Enter the amount in numbers." />
+    <text name="PublicReceiptRequired" value="Choose the picture of the receipt." />
+    <text name="PublicReceiptWaiting" value="We have your receipt, and the time is kept for you. The clinic checks the transfer, then you get a message." />
+    <text name="PublicReceiptRejected" value="The clinic could not confirm your transfer: {0}" />
+    <text name="PublicPaid" value="Paid" />
+    <text name="PublicRefunded" value="Returned to you" />
+    <text name="PublicRefundDue" value="The clinic has to return what you paid. If you have not received it, call the clinic." />
+    <text name="PatientPayments" value="Payments" />
+    <text name="PaymentListFilter_Waiting" value="To check" />
+    <text name="PaymentListFilter_RefundDue" value="To give back" />
+    <text name="PaymentListFilter_All" value="All payments" />
+    <text name="AppointmentPaymentReview_Waiting" value="Not checked yet" />
+    <text name="AppointmentPaymentReview_Accepted" value="Received" />
+    <text name="AppointmentPaymentReview_Rejected" value="Rejected" />
+    <text name="AppointmentPaymentStatus_Unpaid" value="Not paid" />
+    <text name="AppointmentPaymentStatus_PendingVerification" value="Receipt to check" />
+    <text name="AppointmentPaymentStatus_PartiallyPaid" value="Partly paid" />
+    <text name="AppointmentPaymentStatus_Paid" value="Paid" />
+    <text name="AppointmentPaymentStatus_PartiallyRefunded" value="Partly refunded" />
+    <text name="AppointmentPaymentStatus_Refunded" value="Refunded" />
+    <text name="NoPatientPayments" value="There is nothing here now." />
+    <text name="AcceptPayment" value="The money arrived" />
+    <text name="AcceptPaymentOf" value="Payment of {0}" />
+    <text name="AcceptPaymentHint" value="Compare it with the money in your account, and correct what is different. This cannot be undone." />
+    <text name="PaymentAccepted" value="The payment is accepted." />
+    <text name="RejectReceiptHint" value="The patient reads the reason and can send another receipt. The appointment stays until you cancel it." />
+    <text name="RecordPaymentOf" value="New payment of {0}" />
+    <text name="PaymentRecorded" value="The payment is recorded." />
+    <text name="RecordRefund" value="Record a refund" />
+    <text name="RefundOf" value="Money given back to {0}" />
+    <text name="RefundHint" value="Send the money first, then write it here. If you give cash for a transfer, let the patient sign for it and keep the paper." />
+    <text name="RefundRecorded" value="The refund is recorded." />
+    <text name="RefundedAmount" value="Given back: {0}" />
+    <text name="MustRefund" value="You have to give this money back." />
+    <text name="AmountInPounds" value="Amount in pounds" />
+    <text name="PaidOfPrice" value="Paid: {0} of {1}" />
+    <text name="DepositAsked" value="Deposit when booking: {0}" />
+    <text name="ServicePrice" value="Price in pounds" />
+    <text name="HowPatientsPay" value="How do patients who book online pay?" />
+    <text name="PaymentPolicy_AtClinic" value="At the clinic" />
+    <text name="PaymentPolicy_Deposit" value="A deposit when booking" />
+    <text name="PaymentPolicy_Full" value="The full price when booking" />
+    <text name="PaymentPolicyHint" value="They transfer it to your account and send the receipt, and you check it. Add your account in the booking settings: without one, they pay at the clinic." />
+    <text name="DepositAmount" value="Deposit in pounds" />
+    <text name="KeepDepositAfterDeadline" value="Keep the deposit if the patient cancels too late or does not come" />
+    <text name="KeepDepositHint" value="Patients read this before they book. If you cancel, they always get their money back." />
+    <text name="PaymentAccounts" value="Accounts for transfers" />
+    <text name="NewPaymentAccount" value="Add an account" />
+    <text name="EditPaymentAccount" value="Edit the account" />
+    <text name="PaymentAccountNumber" value="Wallet number or InstaPay address" />
+    <text name="PaymentAccountName" value="Name of the account holder" />
+    <text name="NoPaymentAccounts" value="No accounts yet. Until you add one, patients pay at the clinic." />
+    <text name="Hidden" value="Hidden" />
   </texts>
 </localizationDictionary>

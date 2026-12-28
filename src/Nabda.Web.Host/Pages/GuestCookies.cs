@@ -53,6 +53,9 @@ namespace Nabda.Web.Host.Pages
         public string Proof { get; set; }
 
         public DateTime ExpiresAt { get; set; }
+
+        /// <summary>What to transfer before it is booked. Zero for payment at the clinic.</summary>
+        public decimal DepositDue { get; set; }
     }
 
     /// <summary>An appointment that the visitor may see once they enter the code, or has entered it.</summary>

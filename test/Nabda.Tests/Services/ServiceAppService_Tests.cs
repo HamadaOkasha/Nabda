@@ -87,7 +87,11 @@ public class ServiceAppService_Tests : ClinicSetupTestBase
             s => s.BufferMinutes = -1,
             s => s.BufferMinutes = 121,
             s => s.PaymentPolicy = PaymentPolicy.Deposit,
-            s => s.PaymentPolicy = PaymentPolicy.Full,
+            s => { s.PaymentPolicy = PaymentPolicy.Full; s.Price = 0; },
+            s => { s.PaymentPolicy = PaymentPolicy.Full; s.DepositAmount = 10; },
+            s => { s.PaymentPolicy = PaymentPolicy.Deposit; s.DepositAmount = 0; },
+            s => { s.PaymentPolicy = PaymentPolicy.Deposit; s.DepositAmount = 1.005m; },
+            s => { s.PaymentPolicy = PaymentPolicy.Deposit; s.DepositAmount = s.Price + 1; },
             s => s.DepositAmount = 10
         };
 

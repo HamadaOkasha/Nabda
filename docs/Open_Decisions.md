@@ -199,7 +199,7 @@ For deployment: set `DataProtection__KeysPath` to a folder that survives a resta
 |---|---|
 | When is a patient reminded? | Once, 24 hours before (a setting), between 9 in the morning and 9 in the evening. The day before if the appointment has no time |
 | Who gets no reminder? | Someone who booked, moved or was confirmed less than a day before, because they have just had a message |
-| Does the report count what patients paid? | No, payments at the clinic are not recorded. It shows the prices of the completed visits |
+| Does the report count what patients paid? | Not yet. A clinic can record payments since phase 12, but does not have to. It shows the prices of the completed visits |
 
 ## 18. Search and page reports
 
@@ -213,6 +213,20 @@ For deployment: set `DataProtection__KeysPath` to a folder that survives a resta
 | How long are closed reports kept? | One year |
 | How do visitors reach Nabda? | **Needed from the owner:** a phone number, WhatsApp number or email for the contact page (`App:Contact`). Until then the page only tells patients to call the clinic |
 | What is the approved privacy policy? | **Needed before launch.** The text now is temporary, says so, and is not given to search engines |
+
+## 19. Deposits and refunds of patients
+
+| Question | For now |
+|---|---|
+| Who decides about a deposit? | The doctor, for each service: at the clinic, a deposit, or the full price. It is only for patients who book online, and only while the clinic shows an account to send money to |
+| How long does a patient have to pay? | 30 minutes after the code. The appointment is made only with the receipt, so nobody has a booking without one. After the receipt the time stays theirs until the clinic has looked |
+| What if the money was sent and the receipt came too late? | The patient calls. The clinic books by hand and records the payment |
+| Does accepting a payment confirm the appointment? | Yes, if the clinic confirms bookings by itself. If the doctor approves bookings or this service, it still waits for that |
+| What happens after a rejected receipt? | The patient gets a message and can send another, 3 in all. The time stays theirs until the clinic cancels |
+| When does a patient get the money back? | Always when the clinic cancels, and when the patient cancels in time. After the deadline, or if they do not come, as the clinic's setting says and as the patient read before booking. "Keep" is for everything they transferred, also a full price |
+| Cash or the original method? | The original method is suggested, and cash is possible. For cash the patient signs a paper that the clinic keeps. **To decide:** whether a photo of it must be uploaded |
+| Who can record a refund? | The doctor only. Receptionists with the permission can accept, reject and record payments |
+| Does Nabda take part in the transfer? | No. Patients pay the doctor directly |
 
 ## Decided
 

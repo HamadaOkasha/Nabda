@@ -1,0 +1,61 @@
+<form autocomplete="off" (validSubmit)="save()">
+    <abp-modal-header
+        [title]="(account ? 'EditPaymentAccount' : 'NewPaymentAccount') | localize"
+        (onCloseClick)="close()"></abp-modal-header>
+    <div class="modal-body" [attr.inert]="saving() ? '' : null">
+        <div class="form-row">
+            <div class="form-group required col-md-6">
+                <label for="method">{{ 'PaymentMethod' | localize }}</label>
+                <select
+                    class="custom-select"
+                    id="method"
+                    name="method"
+                    required
+                    [(ngModel)]="method"
+                    #methodModel="ngModel"
+                    #methodEl>
+                    @for (option of methods; track option) {
+                        <option [ngValue]="option">
+                            {{ 'PlatformPaymentMethod_' + ClinicPaymentMethod[option] | localize }}
+                        </option>
+                    }
+                </select>
+                <abp-validation-summary [control]="methodModel" [controlEl]="methodEl"></abp-validation-summary>
+            </div>
+            <div class="form-group required col-md-6">
+                <label for="accountNumber">{{ 'PaymentAccountNumber' | localize }}</label>
+                <input
+                    type="text"
+                    class="form-control"
+                    id="accountNumber"
+                    name="accountNumber"
+                    dir="ltr"
+                    required
+                    maxChars="64"
+                    [(ngModel)]="accountNumber"
+                    #numberModel="ngModel"
+                    #numberEl />
+                <abp-validation-summary [control]="numberModel" [controlEl]="numberEl"></abp-validation-summary>
+            </div>
+            <div class="form-group required col-md-6">
+                <label for="accountName">{{ 'PaymentAccountName' | localize }}</label>
+                <input
+                    type="text"
+                    class="form-control"
+                    id="accountName"
+                    name="accountName"
+                    required
+                    maxChars="128"
+                    [(ngModel)]="accountName"
+                    #nameModel="ngModel"
+                    #nameEl />
+                <abp-validation-summary [control]="nameModel" [controlEl]="nameEl"></abp-validation-summary>
+            </div>
+        </div>
+        <div class="custom-control custom-checkbox">
+            <input type="checkbox" class="custom-control-input" id="isActive" name="isActive" [(ngModel)]="isActive" />
+            <label class="custom-control-label" for="isActive">{{ 'ShowToPatients' | localize }}</label>
+        </div>
+    </div>
+    <abp-modal-footer [saving]="saving()" (onCancelClick)="close()"></abp-modal-footer>
+</form>

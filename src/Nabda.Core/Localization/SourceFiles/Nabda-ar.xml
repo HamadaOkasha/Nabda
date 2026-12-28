@@ -261,7 +261,6 @@
     <text name="BranchCoordinatesIncomplete" value="أدخل خط العرض وخط الطول معًا، أو اتركهما." />
     <text name="BranchPhoneInvalid" value="أدخل رقم محمول مصريًا، أو رقمًا أرضيًا مع كود المحافظة." />
     <text name="BranchHasAppointments" value="لهذا الفرع مواعيد قادمة. أوقفه بدلًا من حذفه." />
-    <text name="PaymentPolicyNotAvailable" value="المتاح حاليًا هو الدفع في العيادة فقط." />
     <text name="ServicePriceInvalid" value="أدخل سعرًا صحيحًا، بحد أقصى خانتين عشريتين." />
     <text name="ServiceDurationInvalid" value="يجب أن تكون المدة من {0} إلى {1} دقيقة." />
     <text name="ServiceBufferInvalid" value="يجب ألا يزيد الوقت الفاصل بعد الزيارة على {0} دقيقة." />
@@ -580,7 +579,6 @@
     <text name="ServiceType" value="النوع" />
     <text name="ServiceType_Consultation" value="كشف" />
     <text name="ServiceType_MedicalService" value="خدمة طبية" />
-    <text name="PriceAtClinic" value="السعر بالجنيه، ويُدفع في العيادة" />
     <text name="DurationMinutes" value="مدة الزيارة بالدقائق" />
     <text name="BufferMinutes" value="دقائق فارغة بعد الزيارة" />
     <text name="ServiceDescription" value="وصف للمرضى" />
@@ -943,5 +941,86 @@
     <text name="PublicPrivacy" value="سياسة الخصوصية" />
     <text name="PublicPrivacyDescription" value="ما تحفظه نبضة عند الحجز، ومن يمكنه الاطلاع عليه، وما يمكنك طلبه." />
     <text name="PublicAboutNabda" value="عن نبضة" />
+    <text name="ServiceDepositInvalid" value="اكتب عربونًا أكبر من صفر ولا يزيد على السعر، بحد أقصى رقمين عشريين. الدفع الكامل مقدمًا يحتاج إلى سعر." />
+    <text name="ClinicPaymentMethodNotAllowed" value="اختر محفظة موبايل أو إنستاباي." />
+    <text name="PaymentAccountsFull" value="الحد الأقصى هو {0} حسابات." />
+    <text name="ClinicPaymentAmountInvalid" value="اكتب مبلغًا أكبر من صفر، بحد أقصى رقمين عشريين." />
+    <text name="PaymentMoreThanPrice" value="المبلغ أكبر من المتبقي، وهو {0} جنيه." />
+    <text name="RefundTooMuch" value="لا يمكن رد مبلغ أكبر من المتبقي من هذه الدفعة." />
+    <text name="ReceiptNotExpected" value="لا يحتاج هذا الموعد إلى إيصال الآن. لأي استفسار اتصل بالعيادة." />
+    <text name="PaymentReasonRequired" value="اكتب السبب." />
+    <text name="PatientMessage_PaymentRejected" value="نبضة: لم تتمكن العيادة من تأكيد تحويلك للموعد رقم {0} مع {1} يوم {2} {3}. لمعرفة السبب وإرسال إيصال آخر: {4}" />
+    <text name="PublicDepositFirst" value="لحجز هذا الموعد يلزم تحويل {0} أولًا. بعد تأكيد رقم موبايلك نعرض لك بيانات التحويل." />
+    <text name="PublicDepositKept" value="إذا ألغيت بعد ذلك أو لم تحضر، فلا ترد العيادة المبلغ المحوَّل. وإذا ألغت العيادة الموعد يُرد لك المبلغ كاملًا." />
+    <text name="PublicDepositReturned" value="إذا أُلغي الموعد ترد لك العيادة المبلغ المحوَّل." />
+    <text name="PublicServiceDeposit" value="يُحوَّل {0} عند الحجز." />
+    <text name="PublicPayTitle" value="حوّل لإتمام الحجز" />
+    <text name="PublicDepositLabel" value="المطلوب تحويله الآن" />
+    <text name="PublicPayUntil" value="نحتفظ لك بالموعد حتى {0}. لا يتم الحجز إلا بعد إرسال الإيصال من هذه الصفحة." />
+    <text name="PublicPayLate" value="إذا حوّلت المبلغ ولم تتمكن من إرسال الإيصال في الوقت المحدد، فاتصل بالعيادة." />
+    <text name="PublicTransferTo" value="حوّل إلى" />
+    <text name="PublicWallet" value="محفظة موبايل" />
+    <text name="PublicInstaPay" value="إنستاباي" />
+    <text name="PublicReceiptTitle" value="بعد التحويل" />
+    <text name="PublicTransferMethod" value="كيف حوّلت المبلغ؟" />
+    <text name="PublicTransferAmount" value="المبلغ الذي حوّلته بالجنيه" />
+    <text name="PublicTransferReference" value="رقم عملية التحويل" />
+    <text name="PublicTransferReferenceHint" value="تجده في رسالة تأكيد التحويل أو في شاشة التأكيد." />
+    <text name="PublicReceiptFile" value="صورة الإيصال" />
+    <text name="PublicReceiptFileHint" value="لقطة شاشة أو صورة (JPG أو PNG) أو ملف PDF، بحد أقصى 5 ميجابايت. لا يراها إلا العيادة." />
+    <text name="PublicSendReceipt" value="أرسل الإيصال" />
+    <text name="PublicAmountInvalid" value="اكتب المبلغ بالأرقام." />
+    <text name="PublicReceiptRequired" value="اختر صورة الإيصال." />
+    <text name="PublicReceiptWaiting" value="وصلنا إيصالك، والموعد محجوز لك. تراجع العيادة التحويل ثم تصلك رسالة." />
+    <text name="PublicReceiptRejected" value="لم تتمكن العيادة من تأكيد تحويلك: {0}" />
+    <text name="PublicPaid" value="المدفوع" />
+    <text name="PublicRefunded" value="المُرد لك" />
+    <text name="PublicRefundDue" value="على العيادة أن ترد لك ما دفعته. إذا لم يصلك المبلغ، فاتصل بالعيادة." />
+    <text name="PatientPayments" value="المدفوعات" />
+    <text name="PaymentListFilter_Waiting" value="تحتاج مراجعة" />
+    <text name="PaymentListFilter_RefundDue" value="مبالغ يجب ردها" />
+    <text name="PaymentListFilter_All" value="كل المدفوعات" />
+    <text name="AppointmentPaymentReview_Waiting" value="لم يُراجع بعد" />
+    <text name="AppointmentPaymentReview_Accepted" value="تم الاستلام" />
+    <text name="AppointmentPaymentReview_Rejected" value="مرفوض" />
+    <text name="AppointmentPaymentStatus_Unpaid" value="غير مدفوع" />
+    <text name="AppointmentPaymentStatus_PendingVerification" value="إيصال يحتاج مراجعة" />
+    <text name="AppointmentPaymentStatus_PartiallyPaid" value="مدفوع جزئيًا" />
+    <text name="AppointmentPaymentStatus_Paid" value="مدفوع" />
+    <text name="AppointmentPaymentStatus_PartiallyRefunded" value="تم رد جزء" />
+    <text name="AppointmentPaymentStatus_Refunded" value="تم رد المبلغ" />
+    <text name="NoPatientPayments" value="لا يوجد شيء هنا الآن." />
+    <text name="AcceptPayment" value="وصل المبلغ" />
+    <text name="AcceptPaymentOf" value="دفعة {0}" />
+    <text name="AcceptPaymentHint" value="قارن البيانات بالمبلغ الذي وصل إلى حسابك وصحح أي اختلاف. لا يمكن التراجع بعد ذلك." />
+    <text name="PaymentAccepted" value="تم قبول الدفعة." />
+    <text name="RejectReceiptHint" value="يقرأ المريض السبب ويمكنه إرسال إيصال آخر. يبقى الموعد محجوزًا حتى تلغيه." />
+    <text name="RecordPaymentOf" value="دفعة جديدة من {0}" />
+    <text name="PaymentRecorded" value="تم تسجيل الدفعة." />
+    <text name="RecordRefund" value="سجل رد مبلغ" />
+    <text name="RefundOf" value="رد مبلغ إلى {0}" />
+    <text name="RefundHint" value="رد المبلغ أولًا ثم سجله هنا. إذا رددت تحويلًا نقدًا فاجعل المريض يوقع بالاستلام واحتفظ بالورقة." />
+    <text name="RefundRecorded" value="تم تسجيل رد المبلغ." />
+    <text name="RefundedAmount" value="تم رد: {0}" />
+    <text name="MustRefund" value="يجب رد هذا المبلغ." />
+    <text name="AmountInPounds" value="المبلغ بالجنيه" />
+    <text name="PaidOfPrice" value="المدفوع: {0} من {1}" />
+    <text name="DepositAsked" value="العربون عند الحجز: {0}" />
+    <text name="ServicePrice" value="السعر بالجنيه" />
+    <text name="HowPatientsPay" value="كيف يدفع من يحجز عبر الإنترنت؟" />
+    <text name="PaymentPolicy_AtClinic" value="في العيادة" />
+    <text name="PaymentPolicy_Deposit" value="عربون عند الحجز" />
+    <text name="PaymentPolicy_Full" value="السعر كاملًا عند الحجز" />
+    <text name="PaymentPolicyHint" value="يحوّل المريض المبلغ إلى حسابك ويرسل الإيصال لتراجعه. أضف حسابك في إعدادات الحجز، وبدونه يكون الدفع في العيادة." />
+    <text name="DepositAmount" value="العربون بالجنيه" />
+    <text name="KeepDepositAfterDeadline" value="الاحتفاظ بالعربون إذا ألغى المريض متأخرًا أو لم يحضر" />
+    <text name="KeepDepositHint" value="يقرأ المريض ذلك قبل الحجز. وإذا ألغيت أنت الموعد يُرد له المبلغ دائمًا." />
+    <text name="PaymentAccounts" value="حسابات استقبال التحويلات" />
+    <text name="NewPaymentAccount" value="أضف حسابًا" />
+    <text name="EditPaymentAccount" value="عدّل الحساب" />
+    <text name="PaymentAccountNumber" value="رقم المحفظة أو عنوان إنستاباي" />
+    <text name="PaymentAccountName" value="اسم صاحب الحساب" />
+    <text name="NoPaymentAccounts" value="لا توجد حسابات بعد. حتى تضيف حسابًا يكون الدفع في العيادة." />
+    <text name="Hidden" value="مخفي" />
   </texts>
 </localizationDictionary>

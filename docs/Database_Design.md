@@ -269,7 +269,6 @@ erDiagram
     Appointments ||--o| QueueEntries : "waits in"
     QueueEntries ||--o{ QueueStatusHistories : logs
     Appointments ||--o{ AppointmentPayments : "paid by"
-    AppointmentPayments ||--o{ PaymentReceipts : proves
     AppointmentPayments ||--o{ PaymentVerificationLogs : logs
     AppointmentPayments ||--o{ PaymentRefunds : returns
 ```
@@ -288,10 +287,10 @@ erDiagram
 | `AppointmentStatusHistories` | Clinic | AppointmentId, Action, FromStatus, ToStatus, OldStart, NewStart, Reason, ActorType | Append only |
 | `QueueEntries` | Clinic | AppointmentId, BranchId, ScheduleSessionId, QueueDate, QueueNumber, Status, CheckInTime, CalledTime, StartTime, EndTime, SkippedTime, IsUrgent, UrgentReason, SkipCount, RowVersion | Unique `AppointmentId`. Unique (TenantId, QueueDate, ScheduleSessionId, QueueNumber): a session belongs to one branch. Unique `TenantId` where status is InConsultation |
 | `QueueStatusHistories` | Clinic | QueueEntryId, FromStatus, ToStatus | Append only |
-| `AppointmentPayments` | Clinic | AppointmentId, Method, Type, Amount, Status, ReferenceNumber, RowVersion | Unique (TenantId, Method, ReferenceNumber) where paid |
-| `PaymentReceipts` | Clinic | AppointmentPaymentId, FileId | |
+| `AppointmentPayments` | Clinic | AppointmentId, Method, Amount, Status (Waiting, Accepted, Rejected), ReferenceNumber, ReceiptFileId, SentBy, RejectReason, RowVersion | Unique (TenantId, Method, ReferenceNumber) where accepted. No Type column: the amount, the price and `DepositDue` say it |
+| ~~`PaymentReceipts`~~ | | | Not built: a payment has one receipt, and another receipt is another payment |
 | `PaymentVerificationLogs` | Clinic | AppointmentPaymentId, FromStatus, ToStatus, Reason | Append only |
-| `PaymentRefunds` | Clinic | AppointmentPaymentId, Amount, Method, ReferenceNumber, ReceiptFileId, Reason | Total refunds cannot exceed the payment |
+| `PaymentRefunds` | Clinic | AppointmentPaymentId, Amount, Method, ReferenceNumber, Reason | Append only. Total refunds cannot exceed the payment, checked under the booking lock. The clinic keeps the paper that a patient signs for cash |
 
 Clinic staff never query `Patients` directly. They start from `TenantPatients`, so they cannot see or search patients of other clinics.
 
@@ -309,6 +308,9 @@ Clinic staff never query `Patients` directly. They start from `TenantPatients`, 
 | Source, Type | Online, Reception or WalkIn. Regular, or FollowUp in Release 2 |
 | UsesReservedSlot | Counts against `ClinicReservedSlots` |
 | ServiceName, Price, Duration, CancellationDeadlineHours, KeepDeposit, Requirements | Copies taken at booking time. Later changes by the doctor do not affect them |
+| DepositDue | What the patient had to transfer when they booked. Also on the hold, so that it does not change after they saw it |
+| ConfirmWhenPaid | The clinic confirms by itself, so accepting the payment confirms the appointment |
+| KeepsPayment | Set when it is cancelled for the patient after the deadline and `KeepDeposit` applies. Otherwise the clinic owes the money back |
 | RescheduleCount, RemindedAt, OriginalAppointmentId, RowVersion | |
 
 **Last line of defence against double booking.** This index was tested on SQL Server 2022: it rejected a duplicate, and allowed cancelled bookings and bookings without a time.
@@ -373,5 +375,5 @@ Each group is one migration, reviewed before the next begins.
 | 5 | DoctorDirectoryProfiles, DirectoryLocations, ProfileReports | 8 |
 | 6 | `AbpEditions` plan columns, Subscriptions, SubscriptionPeriods, PlatformPayments, PaymentRequests, `Tenant.DoctorApplicationId`. Later: PlatformRefunds | 9 |
 | 7 | Patients, TenantPatients and PatientConsents (built with guest booking). Later: PersonalDataRequests, DataBreachIncidents | 11 |
-| 8 | ClinicPaymentAccounts, AppointmentPayments, PaymentReceipts, PaymentVerificationLogs, PaymentRefunds | 12 |
+| 8 | ClinicPaymentAccounts, AppointmentPayments, PaymentVerificationLogs, PaymentRefunds | 12 |
 | 9 | QueueEntries and QueueStatusHistories (built with the reception) | 13 |

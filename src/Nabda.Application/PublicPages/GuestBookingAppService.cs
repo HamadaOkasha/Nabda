@@ -9,10 +9,12 @@ using Nabda.Bookings;
 using Nabda.Doctors;
 using Nabda.Otp;
 using Nabda.Patients;
+using Nabda.Payments;
 using Nabda.PublicPages.Dto;
 using Nabda.PublicPages.Guests;
 using Nabda.Validation;
 using System;
+using System.Collections.Generic;
 using System.Globalization;
 using System.Threading.Tasks;
 
@@ -34,6 +36,8 @@ public class GuestBookingAppService : NabdaAppServiceBase, IGuestBookingAppServi
     private readonly OtpManager _otp;
     private readonly BookingManager _bookings;
     private readonly PatientManager _patients;
+    private readonly AppointmentPaymentManager _payments;
+    private readonly GuestPayments _guestPayments;
 
     public GuestBookingAppService(
         PublicDoctorFinder finder,
@@ -41,7 +45,9 @@ public class GuestBookingAppService : NabdaAppServiceBase, IGuestBookingAppServi
         GuestCodes codes,
         OtpManager otp,
         BookingManager bookings,
-        PatientManager patients)
+        PatientManager patients,
+        AppointmentPaymentManager payments,
+        GuestPayments guestPayments)
     {
         _finder = finder;
         _times = times;
@@ -49,6 +55,8 @@ public class GuestBookingAppService : NabdaAppServiceBase, IGuestBookingAppServi
         _otp = otp;
         _bookings = bookings;
         _patients = patients;
+        _payments = payments;
+        _guestPayments = guestPayments;
     }
 
     public async Task<PublicTimesDto> GetTimesAsync(string slug, int branchId, int serviceId, DateOnly? from)
@@ -133,6 +141,7 @@ public class GuestBookingAppService : NabdaAppServiceBase, IGuestBookingAppServi
                 Date = held.Date,
                 Time = held.StartTime,
                 ExpiresAt = held.ExpiresAt,
+                DepositDue = held.DepositDue,
                 Code = code
             };
         }
@@ -165,6 +174,41 @@ public class GuestBookingAppService : NabdaAppServiceBase, IGuestBookingAppServi
             return await _bookings.ConfirmHoldAsync(
                 input.Key, input.PublicId, input.Token, input.Proof,
                 new PatientDetails(input.FullName, input.ConsentVersion, CurrentLanguage));
+        }
+    }
+
+    public async Task<DateTime> StartPaymentAsync(string slug, Guid publicId, string token, string proof)
+    {
+        using (ActFor(await GetOpenAsync(slug)))
+        {
+            return await _bookings.StartPaymentAsync(publicId, token, proof);
+        }
+    }
+
+    public async Task<DateTime?> FindPaymentDeadlineAsync(string slug, Guid publicId, string token)
+    {
+        using (ActFor(await GetOpenAsync(slug)))
+        {
+            return await _bookings.FindPaymentDeadlineAsync(publicId, token);
+        }
+    }
+
+    public async Task<List<GuestPaymentAccountDto>> GetPaymentAccountsAsync(string slug)
+    {
+        using (ActFor(await GetOpenAsync(slug)))
+        {
+            return await _guestPayments.GetAccountsAsync();
+        }
+    }
+
+    public async Task<string> PayAsync(ConfirmTimeDto input, GuestReceiptDto receipt)
+    {
+        using (ActFor(await GetOpenAsync(input.Slug)))
+        {
+            return await _payments.BookAsync(
+                input.Key, input.PublicId, input.Token,
+                new PatientDetails(input.FullName, input.ConsentVersion, CurrentLanguage),
+                new PaidMoney(receipt.Method, receipt.Amount, receipt.ReferenceNumber), receipt.File);
         }
     }
 

@@ -1816,6 +1816,9 @@ namespace Nabda.Migrations
                     b.Property<int>("CancellationDeadlineHours")
                         .HasColumnType("int");
 
+                    b.Property<bool>("ConfirmWhenPaid")
+                        .HasColumnType("bit");
+
                     b.Property<DateTime>("CreationTime")
                         .HasColumnType("datetime2");
 
@@ -1827,6 +1830,10 @@ namespace Nabda.Migrations
 
                     b.Property<DateTime?>("DeletionTime")
                         .HasColumnType("datetime2");
+
+                    b.Property<decimal>("DepositDue")
+                        .HasPrecision(10, 2)
+                        .HasColumnType("decimal(10,2)");
 
                     b.Property<int>("DoctorId")
                         .HasColumnType("int");
@@ -1844,6 +1851,9 @@ namespace Nabda.Migrations
                         .HasColumnType("bit");
 
                     b.Property<bool>("KeepDeposit")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("KeepsPayment")
                         .HasColumnType("bit");
 
                     b.Property<string>("Language")
@@ -1998,6 +2008,10 @@ namespace Nabda.Migrations
 
                     b.Property<DateTime?>("DeletionTime")
                         .HasColumnType("datetime2");
+
+                    b.Property<decimal>("DepositDue")
+                        .HasPrecision(10, 2)
+                        .HasColumnType("decimal(10,2)");
 
                     b.Property<int>("DoctorId")
                         .HasColumnType("int");
@@ -3274,6 +3288,75 @@ namespace Nabda.Migrations
                     b.ToTable("TenantPatients");
                 });
 
+            modelBuilder.Entity("Nabda.Payments.AppointmentPayment", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<decimal>("Amount")
+                        .HasPrecision(10, 2)
+                        .HasColumnType("decimal(10,2)");
+
+                    b.Property<long>("AppointmentId")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime>("CreationTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<long?>("CreatorUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<byte>("Method")
+                        .HasColumnType("tinyint");
+
+                    b.Property<Guid?>("ReceiptFileId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("ReferenceNumber")
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<string>("RejectReason")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<byte>("SentBy")
+                        .HasColumnType("tinyint");
+
+                    b.Property<byte>("Status")
+                        .HasColumnType("tinyint");
+
+                    b.Property<int>("TenantId")
+                        .IsConcurrencyToken()
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ReceiptFileId");
+
+                    b.HasIndex("AppointmentId", "TenantId");
+
+                    b.HasIndex("TenantId", "Method", "ReferenceNumber")
+                        .IsUnique()
+                        .HasDatabaseName("UX_AppointmentPayments_Reference")
+                        .HasFilter("[ReferenceNumber] IS NOT NULL AND [Status] = 2");
+
+                    b.HasIndex("TenantId", "Status", "Id");
+
+                    b.ToTable("AppointmentPayments", t =>
+                        {
+                            t.HasCheckConstraint("CK_AppointmentPayments_Amount", "[Amount] > 0");
+                        });
+                });
+
             modelBuilder.Entity("Nabda.Payments.ClinicPaymentAccount", b =>
                 {
                     b.Property<int>("Id")
@@ -3328,6 +3411,95 @@ namespace Nabda.Migrations
                     b.HasIndex("TenantId");
 
                     b.ToTable("ClinicPaymentAccounts");
+                });
+
+            modelBuilder.Entity("Nabda.Payments.PaymentRefund", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<decimal>("Amount")
+                        .HasPrecision(10, 2)
+                        .HasColumnType("decimal(10,2)");
+
+                    b.Property<long>("AppointmentPaymentId")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime>("CreationTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<long?>("CreatorUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<byte>("Method")
+                        .HasColumnType("tinyint");
+
+                    b.Property<string>("Reason")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<string>("ReferenceNumber")
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<int>("TenantId")
+                        .IsConcurrencyToken()
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TenantId");
+
+                    b.HasIndex("AppointmentPaymentId", "TenantId");
+
+                    b.ToTable("PaymentRefunds", t =>
+                        {
+                            t.HasCheckConstraint("CK_PaymentRefunds_Amount", "[Amount] > 0");
+                        });
+                });
+
+            modelBuilder.Entity("Nabda.Payments.PaymentVerificationLog", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<long>("AppointmentPaymentId")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime>("CreationTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<long?>("CreatorUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<byte?>("FromStatus")
+                        .HasColumnType("tinyint");
+
+                    b.Property<string>("Reason")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<int>("TenantId")
+                        .IsConcurrencyToken()
+                        .HasColumnType("int");
+
+                    b.Property<byte>("ToStatus")
+                        .HasColumnType("tinyint");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TenantId");
+
+                    b.HasIndex("AppointmentPaymentId", "TenantId");
+
+                    b.ToTable("PaymentVerificationLogs");
                 });
 
             modelBuilder.Entity("Nabda.PublicPages.DoctorSlug", b =>
@@ -5009,11 +5181,64 @@ namespace Nabda.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("Nabda.Payments.AppointmentPayment", b =>
+                {
+                    b.HasOne("Nabda.Files.StoredFile", null)
+                        .WithMany()
+                        .HasForeignKey("ReceiptFileId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Nabda.MultiTenancy.Tenant", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Nabda.Bookings.Appointment", null)
+                        .WithMany()
+                        .HasForeignKey("AppointmentId", "TenantId")
+                        .HasPrincipalKey("Id", "TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("Nabda.Payments.ClinicPaymentAccount", b =>
                 {
                     b.HasOne("Nabda.MultiTenancy.Tenant", null)
                         .WithMany()
                         .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Nabda.Payments.PaymentRefund", b =>
+                {
+                    b.HasOne("Nabda.MultiTenancy.Tenant", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Nabda.Payments.AppointmentPayment", null)
+                        .WithMany()
+                        .HasForeignKey("AppointmentPaymentId", "TenantId")
+                        .HasPrincipalKey("Id", "TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Nabda.Payments.PaymentVerificationLog", b =>
+                {
+                    b.HasOne("Nabda.MultiTenancy.Tenant", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Nabda.Payments.AppointmentPayment", null)
+                        .WithMany()
+                        .HasForeignKey("AppointmentPaymentId", "TenantId")
+                        .HasPrincipalKey("Id", "TenantId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });

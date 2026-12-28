@@ -161,6 +161,7 @@ public class ClinicActivation_Tests : ApiTestBase
         page.ShouldNotContain("الاعتماد النهائي لم يكتمل بعد");
 
         await new GuestVisitor(Api).BookAsync(slug);
+        await TakeDepositAsync(clinicToken, serviceId, slug);
 
         // A closed clinic has no page
         await SetClinicOpenAsync(userId, false);
@@ -273,6 +274,69 @@ public class ClinicActivation_Tests : ApiTestBase
             options = await GetAsync(doctor, "DoctorPayment/Get");
             options.GetProperty("canSend").GetBoolean().ShouldBeTrue();
             Text(options.GetProperty("lastRequest"), "rejectReason").ShouldBe("لم يصل المبلغ");
+        }
+    }
+
+    /// <summary>A patient pays a deposit, the clinic cancels, and the money goes back.</summary>
+    private async Task TakeDepositAsync(string clinic, int serviceId, string slug)
+    {
+        async Task SetPolicyAsync(int paymentPolicy, decimal? depositAmount)
+        {
+            (await SendAsync(HttpMethod.Put, Services + "Service/Update", clinic, JsonContent.Create(new
+            {
+                id = serviceId, nameAr = "كشف", type = 1, price = 200, durationMinutes = 15, paymentPolicy, depositAmount,
+                bookingEnabled = true
+            }))).StatusCode.ShouldBe(HttpStatusCode.OK);
+        }
+
+        await SetPolicyAsync(1, 50);
+        (await SendAsync(HttpMethod.Post, Services + "PaymentAccount/Create", clinic,
+            JsonContent.Create(new { method = 3, accountNumber = "x", accountName = "x" }))).IsSuccessStatusCode.ShouldBeFalse();
+        await CallAsync(clinic, "PaymentAccount/Create", new { method = 2, accountNumber = "clinic@instapay", accountName = "Clinic" });
+
+        var visitor = new GuestVisitor(Api);
+        await visitor.PayDepositAsync(slug, "ref 1");
+        var payment = await WaitingPaymentAsync();
+        payment.GetProperty("amount").GetDecimal().ShouldBe(50);
+        Text(payment, "referenceNumber").ShouldBe("REF 1");
+        Text(payment, "patientName").ShouldBe("Huda Ali");
+
+        // The receipt is for this clinic only
+        var file = "/api/files/" + Text(payment, "receiptFileId");
+        (await (await SendAsync(HttpMethod.Get, file, clinic)).Content.ReadAsByteArrayAsync()).ShouldBe(Png);
+        foreach (var other in new[] { (await CreateDoctorAsync()).Token, await StaffWithoutPermissionAsync(), null })
+        {
+            (await SendAsync(HttpMethod.Get, file, other)).IsSuccessStatusCode.ShouldBeFalse();
+            (await SendAsync(HttpMethod.Get, Services + "AppointmentPayment/GetAll", other)).IsSuccessStatusCode.ShouldBeFalse();
+        }
+
+        await CallAsync(clinic, "AppointmentPayment/Reject", new { id = payment.GetProperty("id").GetInt64(), reason = "No money yet" });
+        await visitor.PayAgainAsync("No money yet", "ref 1");
+        payment = await WaitingPaymentAsync();
+        var id = payment.GetProperty("id").GetInt64();
+        await CallAsync(clinic, "AppointmentPayment/Accept", new { id, amount = 50, referenceNumber = "ref 1" });
+        await visitor.ShouldSeeAsync("<dt>Paid</dt><dd>EGP 50");
+
+        var appointmentId = payment.GetProperty("appointmentId").GetInt64();
+        await CallAsync(clinic, "Appointment/Cancel", new { id = appointmentId, isForPatient = false, reason = "Ill" });
+        await visitor.ShouldSeeAsync("The clinic has to return what you paid");
+        (await GetAsync(clinic, "AppointmentPayment/GetAll?filter=2")).GetProperty("totalCount").GetInt32().ShouldBe(1);
+        await CallAsync(clinic, "AppointmentPayment/Refund", new
+        {
+            id, key = Guid.NewGuid(), method = 2, amount = 50, referenceNumber = "back 1", reason = "Cancelled"
+        });
+        await visitor.ShouldSeeAsync("<dt>Returned to you</dt><dd>EGP 50");
+        (await GetAsync(clinic, "AppointmentPayment/GetAll?filter=2")).GetProperty("totalCount").GetInt32().ShouldBe(0);
+        var money = await GetAsync(clinic, "AppointmentPayment/GetOfAppointment?id=" + appointmentId);
+        money.GetProperty("held").GetDecimal().ShouldBe(0);
+        money.GetProperty("payments").GetArrayLength().ShouldBe(2);
+        money.GetProperty("refunds").GetArrayLength().ShouldBe(1);
+
+        await SetPolicyAsync(0, null);
+
+        async Task<JsonElement> WaitingPaymentAsync()
+        {
+            return (await GetAsync(clinic, "AppointmentPayment/GetAll")).GetProperty("items").EnumerateArray().Single();
         }
     }
 

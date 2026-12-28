@@ -1,6 +1,5 @@
 using Abp.Domain.Uow;
 using Abp.Localization;
-using Abp.Timing;
 using Abp.UI;
 using Microsoft.AspNetCore.Mvc;
 using Nabda.Bookings;
@@ -63,10 +62,10 @@ namespace Nabda.Web.Host.Pages.Book
             }
 
             // The form was sent twice, and the first request has booked
-            var number = await FindConfirmedAsync();
-            if (number != null)
+            var next = await FindNextAsync();
+            if (next != null)
             {
-                return Booked(number);
+                return next;
             }
 
             if (NeedsCode)
@@ -80,10 +79,10 @@ namespace Nabda.Web.Host.Pages.Book
                 Pending.Proof = await _bookings.VerifyAsync(Pending.Reference, Pending.Phone, Code);
                 if (Pending.Proof == null)
                 {
-                    number = await WaitForOtherRequestAsync();
-                    if (number != null)
+                    next = await WaitForOtherRequestAsync();
+                    if (next != null)
                     {
-                        return Booked(number);
+                        return next;
                     }
 
                     FieldErrors[nameof(Code)] = L("PublicCodeWrong");
@@ -93,6 +92,12 @@ namespace Nabda.Web.Host.Pages.Book
 
             try
             {
+                if (Pending.DepositDue > 0)
+                {
+                    return ToPayment(await _bookings.StartPaymentAsync(
+                        Pending.Slug, Pending.PublicId, Pending.Token, Pending.Proof));
+                }
+
                 return Booked(await _bookings.ConfirmAsync(new ConfirmTimeDto
                 {
                     Slug = Pending.Slug,
@@ -165,20 +170,31 @@ namespace Nabda.Web.Host.Pages.Book
             return Page();
         }
 
-        private Task<string> FindConfirmedAsync()
+        /// <returns>The appointment or the payment, if the code has already led there, and otherwise null.</returns>
+        private async Task<IActionResult> FindNextAsync()
         {
-            return _bookings.FindConfirmedAsync(Pending.Slug, Pending.PublicId, Pending.Token);
+            var number = await _bookings.FindConfirmedAsync(Pending.Slug, Pending.PublicId, Pending.Token);
+            if (number != null)
+            {
+                return Booked(number);
+            }
+
+            var deadline = Pending.DepositDue == 0
+                ? null
+                : await _bookings.FindPaymentDeadlineAsync(Pending.Slug, Pending.PublicId, Pending.Token);
+
+            return deadline == null ? null : ToPayment(deadline.Value);
         }
 
         /// <summary>After a double click the first request uses the code, and may still be booking.</summary>
-        private async Task<string> WaitForOtherRequestAsync()
+        private async Task<IActionResult> WaitForOtherRequestAsync()
         {
             for (var i = 0; i < ChecksForOtherRequest; i++)
             {
-                var number = await FindConfirmedAsync();
-                if (number != null)
+                var next = await FindNextAsync();
+                if (next != null)
                 {
-                    return number;
+                    return next;
                 }
 
                 await Task.Delay(CheckInterval);
@@ -187,39 +203,28 @@ namespace Nabda.Web.Host.Pages.Book
             return null;
         }
 
+        private IActionResult ToPayment(DateTime deadline)
+        {
+            Pending.ExpiresAt = deadline;
+            Save();
+
+            return Redirect($"/{Language}/book/pay");
+        }
+
         private bool Load()
         {
             Pending = Cookies.Read<PendingBooking>(HttpContext, PendingBooking.Cookie);
             return Pending != null;
         }
 
-        /// <summary>The time is kept no longer because the cookie was written again.</summary>
         private void Save()
         {
-            var left = Pending.ExpiresAt - Clock.Now;
-            if (left > TimeSpan.Zero)
-            {
-                Cookies.Write(HttpContext, PendingBooking.Cookie, Pending, left);
-            }
+            Save(Pending);
         }
 
         private IActionResult Booked(string number)
         {
-            Cookies.Delete(HttpContext, PendingBooking.Cookie);
-            Cookies.Write(HttpContext, AppointmentAccess.Cookie,
-                new AppointmentAccess { Number = number, Phone = Pending.Phone, IsVerified = true }, AppointmentAccess.Lifetime);
-
-            return Redirect($"/{Language}/booking/details");
-        }
-
-        /// <summary>There is no page to go back to: the cookie had its address. It is also gone once it is booked.</summary>
-        private IActionResult Expired()
-        {
-            var access = Cookies.Read<AppointmentAccess>(HttpContext, AppointmentAccess.Cookie);
-
-            return Redirect(access?.IsVerified == true
-                ? $"/{Language}/booking/details"
-                : PublicSiteAddress.TrackingPath(Language));
+            return Booked(number, Pending.Phone);
         }
     }
 }

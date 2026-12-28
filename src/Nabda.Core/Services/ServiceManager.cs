@@ -64,12 +64,6 @@ public class ServiceManager : DomainService
     /// <summary>A new price or duration is for new bookings only.</summary>
     public void Set(Service service, ServiceDetails details)
     {
-        // Patients pay at the clinic until payments are taken (phase 12)
-        if (details.PaymentPolicy != PaymentPolicy.AtClinic || details.DepositAmount != null)
-        {
-            throw new UserFriendlyException(L("PaymentPolicyNotAvailable"));
-        }
-
         // What a procedure asks of the patient cannot be entered yet
         if (details.Type == ServiceType.Procedure)
         {
@@ -79,6 +73,15 @@ public class ServiceManager : DomainService
         if (details.Price < 0 || details.Price > Service.MaxPrice || decimal.Round(details.Price, 2) != details.Price)
         {
             throw new UserFriendlyException(L("ServicePriceInvalid"));
+        }
+
+        var isDeposit = details.PaymentPolicy == PaymentPolicy.Deposit;
+        if (isDeposit != (details.DepositAmount != null) ||
+            isDeposit && (details.DepositAmount <= 0 || details.DepositAmount > details.Price ||
+                          decimal.Round(details.DepositAmount.Value, 2) != details.DepositAmount) ||
+            details.PaymentPolicy == PaymentPolicy.Full && details.Price == 0)
+        {
+            throw new UserFriendlyException(L("ServiceDepositInvalid"));
         }
 
         if (details.DurationMinutes < Service.MinDurationMinutes || details.DurationMinutes > Service.MaxDurationMinutes)

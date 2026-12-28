@@ -112,6 +112,7 @@ public class AppointmentAppService : NabdaAppServiceBase, IAppointmentAppService
             ServiceId = found.ServiceId,
             ServiceName = found.ServiceName,
             Price = found.Price,
+            PaymentStatus = found.PaymentStatus,
             Date = found.Date,
             StartTime = found.StartTime,
             EndTime = found.EndTime,
@@ -203,6 +204,7 @@ public class AppointmentAppService : NabdaAppServiceBase, IAppointmentAppService
     private async Task<IQueryable<AppointmentDto>> QueryAsync(bool seesPhones, string keyword)
     {
         var patients = await _patients.GetAllAsync();
+        var seesPayments = await IsGrantedAsync(PermissionNames.Clinic_Payments_View);
         var name = ArabicText.Normalize(keyword);
         var number = keyword?.Trim().ToUpperInvariant();
         var phone = seesPhones && PhoneNumbers.TryNormalize(keyword, out var normalized) ? normalized : null;
@@ -227,6 +229,7 @@ public class AppointmentAppService : NabdaAppServiceBase, IAppointmentAppService
                 ServiceId = appointment.ServiceId,
                 ServiceName = appointment.ServiceName,
                 Price = appointment.Price,
+                PaymentStatus = seesPayments ? appointment.PaymentStatus : null,
                 Date = appointment.LocalDate,
                 StartTime = appointment.StartTime,
                 EndTime = appointment.EndTime,

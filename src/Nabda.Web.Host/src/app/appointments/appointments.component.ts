@@ -15,6 +15,7 @@ import { LocalizePipe } from '@shared/pipes/localize.pipe';
 import { PrivateSearchListingBase } from '@shared/private-search-listing-base';
 import {
     AppointmentDto,
+    AppointmentPaymentStatus,
     AppointmentDtoPagedResultDto,
     AppointmentServiceProxy,
     AppointmentStatus,
@@ -22,6 +23,7 @@ import {
     BranchServiceProxy,
 } from '@shared/service-proxies/service-proxies';
 import { AppointmentDialogs } from './appointment-dialogs.service';
+import { PAYMENT_BADGES } from '../payments/payment-status';
 import { STATUS_BADGES } from './appointment-status';
 
 /** The last day may be this many days after the first one. */
@@ -61,6 +63,8 @@ export class AppointmentsComponent extends PrivateSearchListingBase<AppointmentD
 
     readonly statuses = Object.values(AppointmentStatus).filter((value) => typeof value === 'number');
     readonly badges = STATUS_BADGES;
+    readonly paymentBadges = PAYMENT_BADGES;
+    readonly AppointmentPaymentStatus = AppointmentPaymentStatus;
     readonly AppointmentStatus = AppointmentStatus;
     readonly canCreate = this.isGranted('Clinic.Appointments.Create');
     protected override readonly filterKeys = ['from', 'to', 'branch', 'status', 'patient'];

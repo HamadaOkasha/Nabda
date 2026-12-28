@@ -19,13 +19,19 @@ public class Files_Tests
 {
     private static readonly byte[] Pdf = Encoding.ASCII.GetBytes("%PDF-1.7\n%%EOF");
 
-    // The one that no policy of the application is for yet
-    private const FileCategory WithoutPolicy = FileCategory.ClinicReceipt;
+    // No policy of the application is for it
+    private const FileCategory WithoutPolicy = (FileCategory)99;
 
     private static Task<StoredFile> SaveAsync(FilesTestHost host, FileCategory category, int? tenantId = null)
     {
-        return host.InUnitOfWorkAsync(ioc => ioc.Resolve<StoredFileManager>()
-            .SaveAsync(new MemoryStream(Pdf), category, new StoredFileOwner { TenantId = tenantId }));
+        return host.InUnitOfWorkAsync(async ioc =>
+        {
+            var file = await ioc.Resolve<StoredFileManager>().SaveAsync(
+                new MemoryStream(Pdf), FileCategory.PlatformReceipt, new StoredFileOwner { TenantId = tenantId });
+            file.Category = category;
+
+            return file;
+        });
     }
 
     private static Task<int> LogCountAsync(FilesTestHost host)

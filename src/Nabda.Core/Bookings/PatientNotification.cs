@@ -27,7 +27,8 @@ public enum PatientMessage : byte
     CancelledByPatient = 3,
     Rescheduled = 4,
     CancelledByClinic = 5,
-    Reminder = 6
+    Reminder = 6,
+    PaymentRejected = 7
 }
 
 /// <summary>

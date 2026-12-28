@@ -26,6 +26,8 @@ import { AuthInterceptor } from '@shared/auth/auth.interceptor';
         ApiServiceProxies.PasswordResetServiceProxy,
         ApiServiceProxies.PatientServiceProxy,
         ApiServiceProxies.PaymentRequestServiceProxy,
+        ApiServiceProxies.PaymentAccountServiceProxy,
+        ApiServiceProxies.AppointmentPaymentServiceProxy,
         ApiServiceProxies.PlanServiceProxy,
         ApiServiceProxies.ProfileServiceProxy,
         ApiServiceProxies.QueueServiceProxy,

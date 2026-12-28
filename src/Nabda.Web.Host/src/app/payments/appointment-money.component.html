@@ -1,0 +1,36 @@
+<h5>{{ 'PatientPayments' | localize }}</h5>
+@if (money(); as m) {
+    <p>
+        {{ 'PaidOfPrice' | localize: ('PriceInPounds' | localize: m.held) : ('PriceInPounds' | localize: m.price) }}
+        @if (m.depositDue > 0) {
+            <br />
+            {{ 'DepositAsked' | localize: ('PriceInPounds' | localize: m.depositDue) }}
+        }
+    </p>
+    @if (m.payments.length) {
+        <ol class="history">
+            @for (payment of m.payments; track payment.id) {
+                <li>
+                    <strong>{{ 'PriceInPounds' | localize: payment.amount }}</strong>
+                    {{ 'PlatformPaymentMethod_' + ClinicPaymentMethod[payment.method] | localize }}
+                    <span class="badge" [class]="badges[payment.status]">
+                        {{ 'AppointmentPaymentReview_' + AppointmentPaymentReview[payment.status] | localize }}
+                    </span>
+                    <span class="text-muted">{{ payment.time | instant }}</span>
+                    @if (payment.rejectReason) {
+                        <div>{{ payment.rejectReason }}</div>
+                    }
+                    @for (refund of refundsOf(payment.id); track refund.id) {
+                        <div>
+                            {{ 'RefundedAmount' | localize: ('PriceInPounds' | localize: refund.amount) }}
+                            <span class="text-muted">{{ refund.time | instant }}</span>
+                            - {{ refund.reason }}
+                        </div>
+                    }
+                </li>
+            }
+        </ol>
+    }
+} @else if (failed()) {
+    <p class="text-danger">{{ 'LoadFailed' | localize }}</p>
+}

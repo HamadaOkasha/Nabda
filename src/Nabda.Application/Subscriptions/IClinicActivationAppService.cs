@@ -14,6 +14,10 @@ public interface IClinicActivationAppService : IApplicationService
 
     Task ApproveAsync(ApproveDoctorInput input);
 
+    Task RejectAsync(RejectDoctorInput input);
+
+    Task RefundAsync(RefundDoctorInput input);
+
     Task RenewAsync(RenewSubscriptionInput input);
 
     Task SuspendAsync(SuspendDoctorInput input);

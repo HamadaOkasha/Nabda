@@ -17,6 +17,8 @@ using Nabda.Payments;
 using Nabda.PublicPages.Dto;
 using Nabda.PublicPages.Guests;
 using Nabda.Scheduling;
+using Nabda.Services;
+using Nabda.Services.Dto;
 using Nabda.Validation;
 using System;
 using System.Linq;
@@ -223,6 +225,7 @@ public class GuestAppointmentAppService : NabdaAppServiceBase, IGuestAppointment
                 Address = branch.Address,
                 BranchPhone = branch.Phone,
                 ServiceName = appointment.ServiceName,
+                Requirements = ProcedureRequirementDto.Of(BookedProcedure.Parse(appointment.Requirements)?.Details),
                 Price = appointment.Price,
                 DepositDue = appointment.DepositDue,
                 KeepDeposit = appointment.KeepDeposit,

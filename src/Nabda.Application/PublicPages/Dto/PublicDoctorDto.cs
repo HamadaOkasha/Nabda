@@ -1,4 +1,5 @@
 using Nabda.Doctors;
+using Nabda.Services.Dto;
 using System;
 using System.Collections.Generic;
 
@@ -90,6 +91,9 @@ public class PublicServiceDto
     public decimal DepositDue { get; set; }
 
     public int DurationMinutes { get; set; }
+
+    /// <summary>Null if it asks nothing of the patient.</summary>
+    public ProcedureRequirementDto Requirements { get; set; }
 
     /// <summary>Null if every branch on the page has it.</summary>
     public List<string> OnlyInBranches { get; set; }

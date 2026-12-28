@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.Mvc;
 using Nabda.Patients;
 using Nabda.PublicPages;
 using Nabda.PublicPages.Dto;
+using Nabda.Services;
 using Nabda.Validation;
 using System;
 using System.Linq;
@@ -54,6 +55,16 @@ namespace Nabda.Web.Host.Pages.Book
         [BindProperty]
         public string Phone { get; set; }
 
+        /// <summary>This and the next two are asked only for a procedure that needs them. As typed.</summary>
+        [BindProperty]
+        public string Age { get; set; }
+
+        [BindProperty]
+        public string Gender { get; set; }
+
+        [BindProperty]
+        public bool HasReferral { get; set; }
+
         /// <summary>The version of the text that was shown next to the box, if it was ticked.</summary>
         [BindProperty]
         public string Consent { get; set; }
@@ -66,6 +77,8 @@ namespace Nabda.Web.Host.Pages.Book
 
         /// <summary>Null if the time is not free any more.</summary>
         public PublicOfferDto Offer { get; private set; }
+
+        public bool AsksAge => ServiceDetails.Requirements?.MinAge != null || ServiceDetails.Requirements?.MaxAge != null;
 
         public string ConsentVersion => ConsentText.CurrentVersion;
 
@@ -117,6 +130,7 @@ namespace Nabda.Web.Host.Pages.Book
                 FieldErrors[nameof(Phone)] = L("InvalidPhoneNumber");
             }
 
+            var answers = ReadAnswers();
             if (Consent != ConsentVersion)
             {
                 FieldErrors[nameof(Consent)] = L("PatientConsentRequired");
@@ -146,6 +160,9 @@ namespace Nabda.Web.Host.Pages.Book
                     Key = Key,
                     FullName = FullName,
                     Phone = Phone,
+                    Age = answers.Age,
+                    Gender = answers.Gender,
+                    HasReferral = answers.HasReferral,
                     ConsentVersion = Consent
                 });
             }
@@ -180,6 +197,34 @@ namespace Nabda.Web.Host.Pages.Book
             }, held.ExpiresAt - Clock.Now);
 
             return Redirect($"/{Language}/book/code");
+        }
+
+        /// <summary>Whether something is missing. Whether the procedure suits the patient is for the booking to say.</summary>
+        private PatientAnswers ReadAnswers()
+        {
+            int? age = null;
+            if (AsksAge)
+            {
+                age = MoneyText.TryParse(Age, out var years) && years % 1 == 0 && years >= 0 &&
+                      years <= ProcedureRequirement.MaxPatientAge ? (int)years : (int?)null;
+                if (age == null)
+                {
+                    FieldErrors[nameof(Age)] = L("PatientAgeRequired");
+                }
+            }
+
+            var gender = Gender == "1" ? Services.Gender.Male : Gender == "2" ? Services.Gender.Female : (Gender?)null;
+            if (ServiceDetails.Requirements?.Gender != null && gender == null)
+            {
+                FieldErrors[nameof(Gender)] = L("PatientGenderRequired");
+            }
+
+            if (ServiceDetails.Requirements?.ReferralRequired == true && !HasReferral)
+            {
+                FieldErrors[nameof(HasReferral)] = L("PatientReferralRequired");
+            }
+
+            return new PatientAnswers(age, gender, HasReferral);
         }
 
         /// <summary>They can still book for someone else.</summary>

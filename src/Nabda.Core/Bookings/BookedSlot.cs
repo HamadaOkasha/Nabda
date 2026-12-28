@@ -51,6 +51,12 @@ public abstract class BookedSlot : FullAuditedEntity<long>, IClinicData
     /// <summary>What the patient has to transfer before the clinic accepts an online booking. Mostly zero.</summary>
     public decimal DepositDue { get; set; }
 
+    /// <summary>
+    /// What the procedure asked when it was booked, as <see cref="Services.BookedProcedure"/> writes it. Null for a
+    /// service that asks nothing.
+    /// </summary>
+    public string Requirements { get; set; }
+
     [Timestamp]
     public byte[] RowVersion { get; set; }
 

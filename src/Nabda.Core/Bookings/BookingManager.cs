@@ -11,6 +11,7 @@ using Nabda.Patients;
 using Nabda.Payments;
 using Nabda.Queue;
 using Nabda.Scheduling;
+using Nabda.Services;
 using Nabda.Timing;
 using Nabda.Validation;
 using System;
@@ -61,6 +62,7 @@ public class BookingManager : DomainService
     private readonly IRepository<ScheduleSession> _sessions;
     private readonly IRepository<AppointmentHold, long> _holds;
     private readonly IRepository<QueueEntry, long> _queue;
+    private readonly ProcedureRules _procedures;
 
     public BookingManager(
         BookingTransaction transaction,
@@ -79,7 +81,8 @@ public class BookingManager : DomainService
         IRepository<Patient, long> people,
         IRepository<ScheduleSession> sessions,
         IRepository<AppointmentHold, long> holds,
-        IRepository<QueueEntry, long> queue)
+        IRepository<QueueEntry, long> queue,
+        ProcedureRules procedures)
     {
         _transaction = transaction;
         _availability = availability;
@@ -98,12 +101,14 @@ public class BookingManager : DomainService
         _sessions = sessions;
         _holds = holds;
         _queue = queue;
+        _procedures = procedures;
         LocalizationSourceName = NabdaConsts.LocalizationSourceName;
     }
 
     /// <summary>Keeps a time for <see cref="AppointmentHold.Lifetime"/> while the patient confirms their phone.</summary>
     /// <param name="key">Chosen by the client for this request. Sent again, it gets the same hold.</param>
-    public async Task<HeldSlot> HoldAsync(Guid key, SlotChoice choice, string phone)
+    /// <param name="answers">What a procedure asks. Checked here, and not again when the hold is confirmed.</param>
+    public async Task<HeldSlot> HoldAsync(Guid key, SlotChoice choice, string phone, PatientAnswers answers = null)
     {
         if (!PhoneNumbers.TryNormalize(phone, out var normalizedPhone))
         {
@@ -111,7 +116,7 @@ public class BookingManager : DomainService
         }
 
         var publicId = await _transaction.RunOnceAsync(
-            new IdempotentRequest("Hold", key, new { choice, normalizedPhone }),
+            new IdempotentRequest("Hold", key, new { choice, normalizedPhone, answers }),
             choice.DoctorId,
             await GetDatesAsync(choice),
             async context =>
@@ -121,6 +126,7 @@ public class BookingManager : DomainService
                 hold.DepositDue = await _deposit.GetAsync(availability.Service);
                 hold.CancellationDeadlineHours = availability.Request.Settings.CancellationDeadlineHours;
                 hold.KeepDeposit = hold.DepositDue > 0 && availability.Request.Settings.KeepDepositAfterDeadline;
+                hold.Requirements = await _procedures.CheckAsync(availability.Service, answers);
                 Fill(hold, choice, slot);
                 await _phoneBookings.CheckNewHoldAsync(context, normalizedPhone);
                 await _holdManager.CreateAsync(context, hold);
@@ -333,6 +339,7 @@ public class BookingManager : DomainService
                 var appointment = NewAppointment(availability,
                     isWalkIn ? AppointmentSource.WalkIn : AppointmentSource.Reception, AppointmentStatus.Confirmed);
                 appointment.Price = availability.Service.Price;
+                appointment.Requirements = await _procedures.CheckAsync(availability.Service, patient.Answers);
                 appointment.Language = patient.Language;
                 appointment.TenantPatientId = await _patients.RegisterAsync(context, normalizedPhone, patient, consent);
                 Fill(appointment, choice, slot);

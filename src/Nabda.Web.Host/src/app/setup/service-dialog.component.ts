@@ -9,7 +9,9 @@ import { LocalizePipe } from '@shared/pipes/localize.pipe';
 import {
     BranchDto,
     CreateServiceDto,
+    Gender,
     PaymentPolicy,
+    ProcedureRequirementDto,
     ServiceDto,
     ServiceServiceProxy,
     ServiceType,
@@ -29,7 +31,7 @@ export class ServiceDialogComponent extends SetupDialog implements OnInit {
     service?: ServiceDto;
     branches: BranchDto[] = [];
 
-    readonly types = [ServiceType.Consultation, ServiceType.MedicalService];
+    readonly types = [ServiceType.Consultation, ServiceType.MedicalService, ServiceType.Procedure];
     readonly ServiceType = ServiceType;
     readonly policies = [PaymentPolicy.AtClinic, PaymentPolicy.Deposit, PaymentPolicy.Full];
     readonly PaymentPolicy = PaymentPolicy;
@@ -38,7 +40,7 @@ export class ServiceDialogComponent extends SetupDialog implements OnInit {
     nameAr = '';
     nameEn = '';
     description = '';
-    type = ServiceType.Consultation;
+    readonly type = signal(ServiceType.Consultation);
     price: number | null = null;
     durationMinutes: number | null = 15;
     bufferMinutes: number | null = 0;
@@ -46,6 +48,11 @@ export class ServiceDialogComponent extends SetupDialog implements OnInit {
     depositAmount: number | null = null;
     needsApproval = false;
     bookingEnabled = true;
+    asked = new ProcedureRequirementDto();
+    /** Null for everyone. */
+    readonly gender = signal<Gender | null>(null);
+    readonly genders = [Gender.Male, Gender.Female];
+    readonly Gender = Gender;
 
     /** Kept after the first save, so that trying again never makes a second service. */
     private id?: number;
@@ -63,7 +70,9 @@ export class ServiceDialogComponent extends SetupDialog implements OnInit {
             this.nameAr = service.nameAr;
             this.nameEn = service.nameEn ?? '';
             this.description = service.description ?? '';
-            this.type = service.type;
+            this.type.set(service.type);
+            this.asked = new ProcedureRequirementDto(service.requirements ?? undefined);
+            this.gender.set(service.requirements?.gender ?? null);
             this.price = service.price;
             this.durationMinutes = service.durationMinutes;
             this.bufferMinutes = service.bufferMinutes;
@@ -97,7 +106,8 @@ export class ServiceDialogComponent extends SetupDialog implements OnInit {
             nameAr: this.nameAr,
             nameEn: this.nameEn || undefined,
             description: this.description || undefined,
-            type: this.type,
+            type: this.type(),
+            requirements: this.type() === ServiceType.Procedure ? this.readRequirements() : undefined,
             price: this.price,
             durationMinutes: this.durationMinutes,
             bufferMinutes: this.bufferMinutes ?? 0,
@@ -125,6 +135,19 @@ export class ServiceDialogComponent extends SetupDialog implements OnInit {
                 )
             )
         );
+    }
+
+    private readRequirements(): ProcedureRequirementDto {
+        const gender = this.gender() ?? undefined;
+
+        return new ProcedureRequirementDto({
+            ...this.asked,
+            minAge: this.asked.minAge ?? undefined,
+            maxAge: this.asked.maxAge ?? undefined,
+            gender,
+            genderReason: gender ? this.asked.genderReason : undefined,
+            referralRequired: !!this.asked.referralRequired,
+        });
     }
 
     private isSame(a: number[], b: number[]): boolean {

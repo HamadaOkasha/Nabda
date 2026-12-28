@@ -419,6 +419,19 @@ form.actions {
     text-align: end;
 }
 
+/* Whole sentences, under their names */
+.summary.long > div {
+    display: block;
+}
+
+.summary.long dt {
+    font-weight: 700;
+}
+
+.summary.long dd {
+    text-align: start;
+}
+
 .times {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr));

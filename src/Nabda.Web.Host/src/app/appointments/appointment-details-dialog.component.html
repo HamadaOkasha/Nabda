@@ -16,6 +16,12 @@
                     </dd>
                 </div>
             }
+            @if (a.patientAge != null) {
+                <div>
+                    <dt>{{ 'PatientAge' | localize }}</dt>
+                    <dd>{{ a.patientAge }}</dd>
+                </div>
+            }
             <div>
                 <dt>{{ 'Status' | localize }}</dt>
                 <dd>
@@ -51,6 +57,10 @@
                 <dd>{{ 'AppointmentSource_' + AppointmentSource[a.source] | localize }}</dd>
             </div>
         </dl>
+        @if (a.requirements) {
+            <h5>{{ 'ProcedureRequirements' | localize }}</h5>
+            <app-procedure-requirements [requirements]="a.requirements"></app-procedure-requirements>
+        }
         @if (seesPayments) {
             <app-appointment-money
                 [appointmentId]="id"

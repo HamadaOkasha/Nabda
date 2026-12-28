@@ -11,6 +11,7 @@ export const CLINICS_PERMISSIONS = [
     'Platform.Payments.Confirm',
     'Platform.Doctors.Approve',
     'Platform.Doctors.Hide',
+    'Platform.Refunds',
     'Platform.Tenants',
 ];
 

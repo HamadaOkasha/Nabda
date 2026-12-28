@@ -141,6 +141,32 @@ public class GuestVisitor
         await HaveAccountAsync(number);
     }
 
+    /// <summary>A procedure says what it asks, and is kept only for a patient whom it suits.</summary>
+    public async Task AskForProcedureAsync(string slug, int branchId, int serviceId)
+    {
+        var sent = CodesSent().Count;
+        (await GetAsync("/ar/doctor/" + slug, isPrivate: false)).ShouldContain("صيام 6 ساعات");
+        var times = await GetAsync($"/ar/book/times/{slug}?branch={branchId}&service={serviceId}");
+        var link = WebUtility.HtmlDecode(Regex.Matches(times, "href=\"(/ar/book/details/[^\"]+)\"").Last().Groups[1].Value);
+        var details = await GetAsync(link);
+        details.ShouldContain("من 18 إلى 40 سنة");
+        details.ShouldContain("سبب طبي");
+
+        var form = new Dictionary<string, string>
+        {
+            ["FullName"] = "سارة محمد", ["Phone"] = _phone, ["Consent"] = Value(details, "Consent")
+        };
+        Regex.Matches(await ReadAsync(await PostAsync(link, details, new(form))), "aria-invalid=\"true\"").Count.ShouldBe(3);
+        form["Age"] = "50";
+        form["Gender"] = "2";
+        form["HasReferral"] = "true";
+        details = await ReadAsync(await PostAsync(link, details, new(form)));
+        details.ShouldContain("غير مناسب لهذا العمر");
+        CodesSent().Count.ShouldBe(sent);
+        ShouldLeadTo(await PostAsync(link, details, new(form) { ["Age"] = "٣٠" }), "/ar/book/code");
+        CodesSent().Count.ShouldBe(sent + 1);
+    }
+
     /// <summary>Makes an account, sees the booking there, forgets the password and signs out.</summary>
     private async Task HaveAccountAsync(string number)
     {

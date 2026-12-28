@@ -1,0 +1,80 @@
+<form autocomplete="off" (validSubmit)="save()">
+    <abp-modal-header [title]="'RecordRefund' | localize" (onCloseClick)="close()"></abp-modal-header>
+    <div class="modal-body" [attr.inert]="saving() ? '' : null">
+        <p>
+            <strong>{{ clinic.doctorName }}</strong>
+        </p>
+        <p>{{ 'RefundDoctorHint' | localize: clinic.refundDue }}</p>
+        <div class="form-row">
+            <div class="form-group required col-md-6">
+                <label for="method">{{ 'PaymentMethod' | localize }}</label>
+                <select
+                    class="custom-select"
+                    id="method"
+                    name="method"
+                    required
+                    [ngModel]="method()"
+                    (ngModelChange)="method.set($event)"
+                    #methodModel="ngModel"
+                    #methodEl>
+                    @for (option of methods; track option) {
+                        <option [ngValue]="option">
+                            {{ 'PlatformPaymentMethod_' + PlatformPaymentMethod[option] | localize }}
+                        </option>
+                    }
+                </select>
+                <abp-validation-summary [control]="methodModel" [controlEl]="methodEl"></abp-validation-summary>
+            </div>
+            <div class="form-group required col-md-6">
+                <label for="refundedOn">{{ 'RefundedOn' | localize }}</label>
+                <input
+                    type="date"
+                    class="form-control"
+                    id="refundedOn"
+                    name="refundedOn"
+                    required
+                    [max]="today"
+                    [(ngModel)]="refundedOn"
+                    #refundedOnModel="ngModel"
+                    #refundedOnEl />
+                <abp-validation-summary [control]="refundedOnModel" [controlEl]="refundedOnEl"></abp-validation-summary>
+            </div>
+            @if (needsReference()) {
+                <div class="form-group required col-md-6">
+                    <label for="referenceNumber">{{ 'TransferReference' | localize }}</label>
+                    <input
+                        type="text"
+                        class="form-control"
+                        id="referenceNumber"
+                        name="referenceNumber"
+                        dir="ltr"
+                        required
+                        maxChars="64"
+                        [(ngModel)]="referenceNumber"
+                        #referenceModel="ngModel"
+                        #referenceEl />
+                    <abp-validation-summary
+                        [control]="referenceModel"
+                        [controlEl]="referenceEl"></abp-validation-summary>
+                </div>
+            }
+        </div>
+        <div class="form-group">
+            <label for="note">{{ 'PaymentNote' | localize }}</label>
+            <textarea
+                class="form-control"
+                id="note"
+                name="note"
+                rows="2"
+                maxChars="500"
+                [(ngModel)]="note"
+                #noteModel="ngModel"
+                #noteEl></textarea>
+            <abp-validation-summary [control]="noteModel" [controlEl]="noteEl"></abp-validation-summary>
+        </div>
+    </div>
+    <abp-modal-footer
+        [saving]="saving()"
+        [saveLabel]="'RecordRefund' | localize"
+        (onCancelClick)="close()"></abp-modal-footer>
+</form>

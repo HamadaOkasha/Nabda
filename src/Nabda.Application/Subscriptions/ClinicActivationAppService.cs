@@ -11,6 +11,7 @@ using Nabda.Subscriptions.Dto;
 using Nabda.Text;
 using Nabda.Timing;
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 
@@ -19,7 +20,8 @@ namespace Nabda.Subscriptions;
 /// <summary>For platform staff, after a doctor has paid outside the system.</summary>
 [AbpAuthorize(
     PermissionNames.Platform_Payments, PermissionNames.Platform_Payments_Confirm,
-    PermissionNames.Platform_Doctors_Approve, PermissionNames.Platform_Doctors_Hide, PermissionNames.Platform_Tenants)]
+    PermissionNames.Platform_Doctors_Approve, PermissionNames.Platform_Doctors_Hide, PermissionNames.Platform_Tenants,
+    PermissionNames.Platform_Refunds)]
 public class ClinicActivationAppService : NabdaAppServiceBase, IClinicActivationAppService
 {
     private readonly ClinicActivationManager _activationManager;
@@ -28,6 +30,8 @@ public class ClinicActivationAppService : NabdaAppServiceBase, IClinicActivation
     private readonly IRepository<Subscription> _subscriptions;
     private readonly IRepository<SubscriptionPlan> _plans;
     private readonly IRepository<PaymentRequest, long> _requests;
+    private readonly IRepository<PlatformPayment, long> _payments;
+    private readonly IRepository<PlatformRefund, long> _refunds;
 
     public ClinicActivationAppService(
         ClinicActivationManager activationManager,
@@ -35,7 +39,9 @@ public class ClinicActivationAppService : NabdaAppServiceBase, IClinicActivation
         IRepository<DoctorApplication> applications,
         IRepository<Subscription> subscriptions,
         IRepository<SubscriptionPlan> plans,
-        IRepository<PaymentRequest, long> requests)
+        IRepository<PaymentRequest, long> requests,
+        IRepository<PlatformPayment, long> payments,
+        IRepository<PlatformRefund, long> refunds)
     {
         _activationManager = activationManager;
         _doctors = doctors;
@@ -43,6 +49,8 @@ public class ClinicActivationAppService : NabdaAppServiceBase, IClinicActivation
         _subscriptions = subscriptions;
         _plans = plans;
         _requests = requests;
+        _payments = payments;
+        _refunds = refunds;
     }
 
     public async Task<PagedResultDto<ClinicDto>> GetAllAsync(GetClinicsInput input)
@@ -68,7 +76,8 @@ public class ClinicActivationAppService : NabdaAppServiceBase, IClinicActivation
             .WhereIf(!string.IsNullOrEmpty(keyword), r => r.doctor.NormalizedName.Contains(keyword))
             .WhereIf(input.Stage == ClinicStage.WaitingForPayment, r => r.subscription == null)
             .WhereIf(input.Stage == ClinicStage.WaitingForApproval, r =>
-                r.subscription != null && r.subscription.PeriodEnd == null)
+                r.subscription.State == SubscriptionState.PendingApproval)
+            .WhereIf(input.Stage == ClinicStage.Rejected, r => r.subscription.State == SubscriptionState.Cancelled)
             .WhereIf(input.Stage == ClinicStage.Active, r => r.subscription.PeriodEnd >= today)
             .WhereIf(input.Stage == ClinicStage.Expired, r => r.subscription.PeriodEnd < today);
 
@@ -80,6 +89,17 @@ public class ClinicActivationAppService : NabdaAppServiceBase, IClinicActivation
             .Where(r => r.Status == PaymentRequestStatus.Pending && doctorIds.Contains(r.DoctorId))
             .Select(r => r.DoctorId)
             .ToListAsync();
+        var rejectedIds = rows.Where(r => r.doctor.VerificationStatus == VerificationStatus.Rejected)
+            .Select(r => r.doctor.Id).ToList();
+        // One payment each, as a rule. If there are more, they are returned one after the other, the oldest first
+        var due = (await _payments.GetAll()
+                .Where(p => rejectedIds.Contains(p.DoctorId) && p.Amount > 0 &&
+                            !_refunds.GetAll().Any(r => r.PlatformPaymentId == p.Id))
+                .OrderBy(p => p.Id)
+                .Select(p => new { p.DoctorId, p.Amount })
+                .ToListAsync())
+            .GroupBy(p => p.DoctorId)
+            .ToDictionary(p => p.Key, p => (decimal?)p.First().Amount);
 
         return new PagedResultDto<ClinicDto>(totalCount, rows.Select(r => new ClinicDto
         {
@@ -100,6 +120,7 @@ public class ClinicActivationAppService : NabdaAppServiceBase, IClinicActivation
             PlanNameAr = r.plan?.NameAr,
             PlanNameEn = r.plan?.Name,
             PeriodEnd = r.subscription?.PeriodEnd,
+            RefundDue = due.GetValueOrDefault(r.doctor.Id),
             MonthsToTopUp = r.subscription == null
                 ? 0 : ClinicActivationManager.GetMonthsToTopUp(r.subscription, today),
             HasPaymentRequest = withRequest.Contains(r.doctor.Id)
@@ -120,6 +141,21 @@ public class ClinicActivationAppService : NabdaAppServiceBase, IClinicActivation
     public virtual Task ApproveAsync(ApproveDoctorInput input)
     {
         return _activationManager.ApproveAsync(input.ApplicationId, input.RowVersion, input.Title);
+    }
+
+    [AbpAuthorize(PermissionNames.Platform_Doctors_Approve)]
+    [UnitOfWork(IsDisabled = true)]
+    public virtual Task RejectAsync(RejectDoctorInput input)
+    {
+        return _activationManager.RejectAsync(input.ApplicationId, input.RowVersion, input.Reason);
+    }
+
+    [AbpAuthorize(PermissionNames.Platform_Refunds)]
+    [UnitOfWork(IsDisabled = true)]
+    public virtual Task RefundAsync(RefundDoctorInput input)
+    {
+        return _activationManager.RefundAsync(
+            input.DoctorId, new RefundDetails(input.Method, input.ReferenceNumber, input.RefundedOn.Value, input.Note));
     }
 
     [AbpAuthorize(PermissionNames.Platform_Payments_Confirm)]
@@ -165,7 +201,8 @@ public class ClinicActivationAppService : NabdaAppServiceBase, IClinicActivation
             return ClinicStage.WaitingForPayment;
         }
 
-        return subscription.PeriodEnd == null ? ClinicStage.WaitingForApproval
+        return subscription.State == SubscriptionState.Cancelled ? ClinicStage.Rejected
+            : subscription.PeriodEnd == null ? ClinicStage.WaitingForApproval
             : subscription.AllowsBooking(today) ? ClinicStage.Active
             : ClinicStage.Expired;
     }

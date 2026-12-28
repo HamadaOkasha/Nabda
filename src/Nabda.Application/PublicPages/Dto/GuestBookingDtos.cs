@@ -1,5 +1,7 @@
 using Nabda.Bookings;
 using Nabda.Payments;
+using Nabda.Services;
+using Nabda.Services.Dto;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -61,6 +63,13 @@ public class HoldTimeDto
     public string FullName { get; set; }
 
     public string Phone { get; set; }
+
+    /// <summary>Asked for a procedure that is not for every age.</summary>
+    public int? Age { get; set; }
+
+    public Gender? Gender { get; set; }
+
+    public bool HasReferral { get; set; }
 
     /// <summary>Null if the patient did not agree.</summary>
     public string ConsentVersion { get; set; }
@@ -168,6 +177,9 @@ public class GuestAppointmentDto
     public string BranchPhone { get; set; }
 
     public string ServiceName { get; set; }
+
+    /// <summary>As they were when it was booked. Null for none.</summary>
+    public ProcedureRequirementDto Requirements { get; set; }
 
     public decimal Price { get; set; }
 

@@ -5,7 +5,10 @@ using Abp.Web.Models;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Nabda.Doctors;
 using Nabda.PublicPages;
+using Nabda.Services;
+using Nabda.Services.Dto;
 using System;
+using System.Collections.Generic;
 using System.Globalization;
 using System.Text.Encodings.Web;
 using System.Text.Json;
@@ -97,6 +100,43 @@ namespace Nabda.Web.Host.Pages
         public string Price(decimal price)
         {
             return price == 0 ? L("PublicFree") : Format("PublicPrice", price.ToString("#,0.##", CultureInfo.CurrentCulture));
+        }
+
+        /// <summary>What a procedure asks, as a name and a text for each thing that it asks.</summary>
+        public IReadOnlyList<KeyValuePair<string, string>> RequirementLines(ProcedureRequirementDto requirements)
+        {
+            var lines = new List<KeyValuePair<string, string>>();
+            void Add(string name, string text)
+            {
+                if (text != null)
+                {
+                    lines.Add(new KeyValuePair<string, string>(L(name), text));
+                }
+            }
+
+            if (requirements == null)
+            {
+                return lines;
+            }
+
+            if (requirements.MinAge != null || requirements.MaxAge != null)
+            {
+                var (key, values) = ProcedureRules.DescribeAges(requirements.MinAge, requirements.MaxAge);
+                Add("ProcedureAges", Format(key, values));
+            }
+
+            if (requirements.Gender != null)
+            {
+                var who = L(requirements.Gender == Gender.Male ? "GenderOnly_Male" : "GenderOnly_Female");
+                Add("ProcedureFor", who + "\n" + requirements.GenderReason);
+            }
+
+            Add("Referral", requirements.ReferralRequired ? L("ReferralNeeded") : null);
+            Add("Preparation", requirements.Preparation);
+            Add("RequiredDocuments", requirements.RequiredDocuments);
+            Add("RequiredTests", requirements.RequiredTests);
+
+            return lines;
         }
 
         /// <summary>With the title that the platform has approved.</summary>

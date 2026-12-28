@@ -207,7 +207,7 @@ stateDiagram-v2
 | `SubscriptionPeriods` | Platform | SubscriptionId, PaymentId, PlanId, StartDate, EndDate | Append only. Unique `PaymentId`: a payment extends the time once |
 | `PlatformPayments` | Platform | DoctorId, PlanId, Months, Method, ReferenceNumber, Amount, ExpectedAmount, PaidOn, Note | Append only. Unique ReferenceNumber, whatever the method, stored without spaces and separators. Recorded by staff, by hand or by confirming a request |
 | `PaymentRequests` | Platform | DoctorId, PlanId, Months, Method, ReferenceNumber, Amount, PaidOn, ReceiptFileId, Status, ReviewedAt, ReviewedByUserId, RejectReason, PaymentId, RowVersion | What a doctor says they transferred. Unique DoctorId while pending: one waits at a time. Unique `PaymentId` |
-| `PlatformRefunds` | Platform | PlatformPaymentId, Amount, Method, ReferenceNumber, Reason | |
+| `PlatformRefunds` | Platform | PlatformPaymentId, Amount, Method, ReferenceNumber, RefundedOn, Note | Append only. Only after a final rejection, always the whole payment, and one for each payment. Unique ReferenceNumber |
 
 Recording the first payment and creating the clinic are one transaction, so a clinic exists completely or not at all and there is no job to retry. The doctor's own account moves to the clinic, with the same phone and password, and all its sessions end.
 
@@ -242,7 +242,7 @@ All **Owned** tables have `OwnerDoctorId` and a nullable `TenantId`. Payment onl
 |---|---|---|---|
 | `Branches` | Owned | Name, Address, GeoUnitId, Latitude, Longitude, Phone, IsActive, InactiveReason, IsPublished | `InactiveReason` separates the doctor's choice from a plan limit |
 | `Services` | Owned | NameAr, NameEn, Description, Type, Price, DurationMinutes, PaymentPolicy, DepositAmount, NeedsApproval, BookingEnabled, IsActive | |
-| `ProcedureRequirements` | Owned | ServiceId (key), MinAge, MaxAge, Gender, ReferralRequired, Preparation, RequiredDocuments, RequiredTests | Only for procedures |
+| `ProcedureRequirements` | Owned | ServiceId (key), MinAge, MaxAge, Gender, GenderReason, ReferralRequired, Preparation, RequiredDocuments, RequiredTests | Only for procedures |
 | `ServiceBranches` | Owned | ServiceId, BranchId | Unique pair |
 | `ScheduleSessions` | Owned | BranchId, DayOfWeek, StartTime, EndTime, Mode, SlotMinutes, Capacity, ClinicReservedSlots, OnlineBookingEnabled, ValidFrom, ValidTo | An extra session is a row where `ValidFrom` equals `ValidTo`. Sessions of one doctor must not overlap, in any branch |
 | `ScheduleBreaks` | Owned | ScheduleSessionId, StartTime, EndTime | Inside the session |
@@ -307,7 +307,8 @@ Clinic staff never query `Patients` directly. They start from `TenantPatients`, 
 | PaymentStatus | Unpaid, PendingVerification, PartiallyPaid, Paid, PartiallyRefunded, Refunded |
 | Source, Type | Online, Reception or WalkIn. Regular, or FollowUp in Release 2 |
 | UsesReservedSlot | Counts against `ClinicReservedSlots` |
-| ServiceName, Price, Duration, CancellationDeadlineHours, KeepDeposit, Requirements | Copies taken at booking time. Later changes by the doctor do not affect them |
+| ServiceName, Price, Duration, CancellationDeadlineHours, KeepDeposit, Requirements | Copies taken at booking time. Later changes by the doctor do not affect them. Requirements is JSON with what the procedure asked and what the patient answered. Also on the hold, where it is checked |
+| ContactedAt, ContactedByUserId | Who told the patient that the doctor will be away. Cleared when the appointment moves |
 | DepositDue, KeepDeposit | What the patient had to transfer when they booked, and whether it is kept after the deadline. Also on the hold with CancellationDeadlineHours, so that nothing changes after they read it |
 | ConfirmWhenPaid | The clinic confirms by itself, so accepting the payment confirms the appointment |
 | KeepsPayment | Set when it is cancelled for the patient after the deadline and `KeepDeposit` applies. Otherwise the clinic owes the money back |
@@ -373,7 +374,7 @@ Each group is one migration, reviewed before the next begins.
 | 3 | Branches, Services, ProcedureRequirements, ServiceBranches | 5 and 6 |
 | 4 | ScheduleSessions, ScheduleBreaks, SessionServices, ScheduleExceptions, DoctorSettings, AppointmentHolds, Appointments, AppointmentStatusHistories | 7 |
 | 5 | DoctorDirectoryProfiles, DirectoryLocations, ProfileReports | 8 |
-| 6 | `AbpEditions` plan columns, Subscriptions, SubscriptionPeriods, PlatformPayments, PaymentRequests, `Tenant.DoctorApplicationId`. Later: PlatformRefunds | 9 |
+| 6 | `AbpEditions` plan columns, Subscriptions, SubscriptionPeriods, PlatformPayments, PaymentRequests, `Tenant.DoctorApplicationId`, PlatformRefunds | 9 |
 | 7 | Patients, TenantPatients and PatientConsents (built with guest booking). Later: PersonalDataRequests, DataBreachIncidents | 11 |
 | 8 | ClinicPaymentAccounts, AppointmentPayments, PaymentVerificationLogs, PaymentRefunds | 12 |
 | 9 | QueueEntries and QueueStatusHistories (built with the reception) | 13 |

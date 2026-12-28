@@ -1,7 +1,10 @@
 using Abp.Application.Services.Dto;
+using Abp.Auditing;
 using Abp.Authorization.Users;
 using Nabda.Dto;
 using Nabda.Patients;
+using Nabda.Services;
+using Nabda.Services.Dto;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
@@ -30,6 +33,7 @@ public class GetAppointmentsDto : PagedRequestDto, IValidatableObject
     /// their whole mobile number.
     /// </summary>
     [StringLength(Patient.MaxNameLength)]
+    [DisableAuditing] // A name or a phone number
     public string Keyword { get; set; }
 
     public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
@@ -41,6 +45,11 @@ public class GetAppointmentsDto : PagedRequestDto, IValidatableObject
                 $"From and To must span at most {MaxDays} days.", new[] { nameof(From), nameof(To) });
         }
     }
+}
+
+public class SetContactedDto : EntityDto<long>
+{
+    public bool IsContacted { get; set; }
 }
 
 public class AppointmentDto : EntityDto<long>
@@ -72,6 +81,9 @@ public class AppointmentDto : EntityDto<long>
     /// <summary>Null for a user who may not see payments.</summary>
     public AppointmentPaymentStatus? PaymentStatus { get; set; }
 
+    /// <summary>When the patient was told that the doctor will be away.</summary>
+    public DateTime? ContactedAt { get; set; }
+
     /// <summary>The Egypt date of the start, or the session date without one.</summary>
     public DateOnly Date { get; set; }
 
@@ -89,6 +101,14 @@ public class AppointmentDto : EntityDto<long>
 public class AppointmentDetailsDto : AppointmentDto
 {
     public List<AppointmentChangeDto> History { get; set; }
+
+    /// <summary>What the procedure asked when it was booked. Null for none.</summary>
+    public ProcedureRequirementDto Requirements { get; set; }
+
+    /// <summary>As they said. Null if it was not asked.</summary>
+    public int? PatientAge { get; set; }
+
+    public Gender? PatientGender { get; set; }
 }
 
 public class AppointmentChangeDto
@@ -141,11 +161,27 @@ public class CreateAppointmentDto
 
     [Required]
     [StringLength(Patient.MaxNameLength)]
+    [DisableAuditing] // The patient has records of their own
     public string FullName { get; set; }
 
     [Required]
     [StringLength(AbpUserBase.MaxPhoneNumberLength)]
+    [DisableAuditing]
     public string PhoneNumber { get; set; }
+
+    /// <summary>Required for a procedure that is not for every age.</summary>
+    [Range(0, ProcedureRequirement.MaxPatientAge)]
+    [DisableAuditing]
+    public int? Age { get; set; }
+
+    /// <summary>Required for a procedure for men or for women only.</summary>
+    [EnumDataType(typeof(Gender))]
+    [DisableAuditing]
+    public Gender? Gender { get; set; }
+
+    /// <summary>Must be true for a procedure that needs a referral.</summary>
+    [DisableAuditing]
+    public bool HasReferral { get; set; }
 
     /// <summary>Of the text that the patient agreed to, from <c>GetConsent</c>.</summary>
     [Required]
@@ -166,6 +202,7 @@ public class CancelAppointmentDto : EntityDto<long>
 
     [Required]
     [StringLength(AppointmentStatusHistory.MaxReasonLength)]
+    [DisableAuditing] // It is in the history
     public string Reason { get; set; }
 }
 

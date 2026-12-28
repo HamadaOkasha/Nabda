@@ -152,10 +152,28 @@ public class DoctorStatusManager : DomainService
         doctor.FinalApprovedAt = Clock.Now;
     }
 
+    /// <summary>
+    /// The final review found that this doctor cannot work with Nabda. It is for good: the account is disabled and cannot
+    /// be activated again. The doctor reads the reason.
+    /// </summary>
+    public void RejectFinally(Doctor doctor, string reason)
+    {
+        if (doctor.FinalApprovedAt != null || doctor.VerificationStatus == VerificationStatus.Rejected)
+        {
+            throw new UserFriendlyException(L("DoctorApplicationStatusChangeNotAllowed"));
+        }
+
+        doctor.AccountStatusReason = CheckReason(reason, true);
+        doctor.AccountStatus = AccountStatus.Disabled;
+        doctor.VerificationStatus = VerificationStatus.Rejected;
+        // Given up, as with a rejected licence, so that it cannot keep the real holder out
+        doctor.LicenseNumber = null;
+    }
+
     /// <summary>A reason is required to suspend.</summary>
     public void ChangeAccount(Doctor doctor, AccountStatus status, string reason = null)
     {
-        if (doctor.AccountStatus == status)
+        if (doctor.AccountStatus == status || doctor.VerificationStatus == VerificationStatus.Rejected)
         {
             throw new UserFriendlyException(L("DoctorAccountStatusChangeNotAllowed"));
         }

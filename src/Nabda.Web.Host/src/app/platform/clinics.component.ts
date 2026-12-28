@@ -15,12 +15,14 @@ import {
     ClinicDtoPagedResultDto,
     ClinicStage,
     ReactivateDoctorInput,
+    RejectDoctorInput,
     SuspendDoctorInput,
     VerificationStatus,
 } from '@shared/service-proxies/service-proxies';
 import { SetupDialogs } from '../setup/setup-dialogs.service';
 import { ApproveDialogComponent } from './approve-dialog.component';
 import { PaymentDialogComponent } from './payment-dialog.component';
+import { RefundDialogComponent } from './refund-dialog.component';
 import { ReasonDialogComponent } from './reason-dialog.component';
 
 /** Doctors whose page was accepted: payment, final approval, renewal, and stopping an account. */
@@ -40,16 +42,19 @@ export class ClinicsComponent extends PagedPage<ClinicDto> {
         ClinicStage.WaitingForApproval,
         ClinicStage.Active,
         ClinicStage.Expired,
+        ClinicStage.Rejected,
     ];
     readonly stageBadges = {
         [ClinicStage.WaitingForPayment]: 'badge-info',
         [ClinicStage.WaitingForApproval]: 'badge-info',
         [ClinicStage.Active]: 'badge-success',
         [ClinicStage.Expired]: 'badge-warning',
+        [ClinicStage.Rejected]: 'badge-danger',
     };
     readonly isArabic = abp.localization.currentLanguage.name === 'ar';
     readonly canPay = this.isGranted('Platform.Payments.Confirm');
     readonly canApprove = this.isGranted('Platform.Doctors.Approve');
+    readonly canRefund = this.isGranted('Platform.Refunds');
     readonly canSuspend = this.isGranted('Platform.Tenants');
     readonly canHide = this.isGranted('Platform.Doctors.Hide');
     readonly canReview = this.isGranted('Platform.Doctors.ReviewLicense');
@@ -91,6 +96,17 @@ export class ClinicsComponent extends PagedPage<ClinicDto> {
 
     approve(clinic: ClinicDto): void {
         this.dialogs.open(ApproveDialogComponent, { clinic }, () => {}).onHidden.subscribe(() => this.reload());
+    }
+
+    reject({ applicationId, applicationRowVersion, doctorName }: ClinicDto): void {
+        const act = (reason: string) =>
+            this.service.reject(new RejectDoctorInput({ applicationId, rowVersion: applicationRowVersion, reason }));
+        const initialState = { heading: this.l('RejectFinallyOf', doctorName), hint: this.l('RejectFinallyHint'), act };
+        this.dialogs.open(ReasonDialogComponent, initialState, () => {}).onHidden.subscribe(() => this.reload());
+    }
+
+    refund(clinic: ClinicDto): void {
+        this.dialogs.open(RefundDialogComponent, { clinic }, () => {}).onHidden.subscribe(() => this.reload());
     }
 
     suspend({ doctorId, doctorName }: ClinicDto): void {

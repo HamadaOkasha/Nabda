@@ -239,6 +239,101 @@ public class ClinicActivation_Tests : PaidClinicSqlTestBase
     }
 
     [Fact]
+    public async Task A_Final_Rejection_Should_Close_The_Clinic_And_Give_The_Payment_Back_Once()
+    {
+        var userId = await PublishedDoctorAsync();
+        var early = await ApplicationAsync(userId);
+        await ShouldBeRefusedAsync(
+            () => Activation.RejectAsync(early.Id, early.RowVersion, "x"), "DoctorApplicationStatusChangeNotAllowed");
+        await ActivateAsync(userId, await PlanAsync());
+        var doctorId = (await DoctorAsync(userId)).Id;
+        var refund = new RefundDetails(PlatformPaymentMethod.InstaPay, "back-" + Guid.NewGuid().ToString("N"), Today, " ");
+        await ShouldBeRefusedAsync(() => Activation.RefundAsync(doctorId, refund), "NothingToRefund");
+
+        // Waiting for a review, with a licence number that nobody else can take meanwhile
+        var wanted = "W" + NewNumber();
+        await InUnitOfWorkAsync(async () =>
+        {
+            (await ContextAsync()).AddRange(
+                new DoctorProfileChange { DoctorId = doctorId, Status = ProfileChangeStatus.Pending, NewLicenseNumber = wanted },
+                new DoctorDocument
+                {
+                    DoctorId = doctorId, Type = DocumentType.PracticeLicense, Number = wanted,
+                    ExpiryDate = Today.AddDays(90), FileId = (await (await ContextAsync()).DoctorDocuments
+                        .FirstAsync(d => d.DoctorId == doctorId && d.Type == DocumentType.PracticeLicense)).FileId
+                });
+        });
+
+        var application = await ApplicationAsync(userId);
+        await ShouldBeRefusedAsync(
+            () => Activation.RejectAsync(application.Id, application.RowVersion, " "), "RejectReasonRequired");
+        var errors = await ParallelAsync(3, _ => ErrorAsync(() => AsReviewerAsync(
+            () => Activation.RejectAsync(application.Id, application.RowVersion, "Not a doctor"))));
+        errors.Count(e => e == null).ShouldBe(1);
+
+        var doctor = await DoctorAsync(userId);
+        (doctor.AccountStatus, doctor.VerificationStatus).ShouldBe((AccountStatus.Disabled, VerificationStatus.Rejected));
+        doctor.AccountStatusReason.ShouldBe("Not a doctor");
+        doctor.LicenseNumber.ShouldBeNull();
+        var subscription = await SubscriptionAsync(doctor.TenantId.Value);
+        subscription.State.ShouldBe(SubscriptionState.Cancelled);
+        (await AllowsBookingAsync(doctor.TenantId.Value)).ShouldBeFalse();
+        (await MessagesAsync(userId)).Last().ShouldBe(DoctorMessage.FinallyRejected);
+
+        await InUnitOfWorkAsync(async () =>
+        {
+            var context = await ContextAsync();
+            (await context.DoctorProfileChanges.SingleAsync(c => c.DoctorId == doctorId)).Status.ShouldBe(ProfileChangeStatus.Rejected);
+            (await context.DoctorDocuments.CountAsync(d => d.DoctorId == doctorId && d.Status == DocumentStatus.Pending)).ShouldBe(0);
+        });
+
+        // For good
+        await ShouldBeRefusedAsync(() => ApproveAsync(userId), "DoctorAccountNotActive");
+        await ShouldBeRefusedAsync(() => Activation.ReactivateAsync(doctorId), "DoctorAccountStatusChangeNotAllowed");
+        await ShouldBeRefusedAsync(() => RenewAsync(subscription), "SubscriptionNotStarted");
+
+        await ShouldBeRefusedAsync(
+            () => Activation.RefundAsync(doctorId, refund with { Method = PlatformPaymentMethod.Free }), "PaymentMethodNotAllowed");
+        await ShouldBeRefusedAsync(
+            () => Activation.RefundAsync(doctorId, refund with { ReferenceNumber = null }), "PaymentReferenceRequired");
+        await ShouldBeRefusedAsync(
+            () => Activation.RefundAsync(doctorId, refund with { RefundedOn = Today.AddDays(1) }), "RefundDateInvalid");
+        errors = await ParallelAsync(3, _ => ErrorAsync(() => AsReviewerAsync(() => Activation.RefundAsync(doctorId, refund))));
+        errors.Count(e => e == null).ShouldBe(1);
+        errors.Where(e => e != null).ShouldAllBe(e => e == Text("NothingToRefund"));
+        await InUnitOfWorkAsync(async () =>
+        {
+            var saved = await (
+                from r in (await ContextAsync()).PlatformRefunds
+                join p in (await ContextAsync()).PlatformPayments on r.PlatformPaymentId equals p.Id
+                where p.DoctorId == doctorId
+                select r).SingleAsync();
+            (saved.Amount, saved.Note, saved.CreatorUserId).ShouldBe((Price, null, ReviewerId));
+        });
+        (await MessagesAsync(userId)).Last().ShouldBe(DoctorMessage.PaymentReturned);
+    }
+
+    [Fact]
+    public async Task Free_Time_Should_Have_Nothing_To_Give_Back_And_An_Approved_Doctor_Cannot_Be_Rejected()
+    {
+        var free = await PublishedDoctorAsync();
+        await ActivateAsync(
+            free, await PlanAsync(), Cash() with { Method = PlatformPaymentMethod.Free, Amount = 0, Note = "Trial" });
+        var application = await ApplicationAsync(free);
+        await Activation.RejectAsync(application.Id, application.RowVersion, "x");
+        var doctorId = (await DoctorAsync(free)).Id;
+        await ShouldBeRefusedAsync(() => Activation.RefundAsync(
+            doctorId, new RefundDetails(PlatformPaymentMethod.Cash, null, Today, null)), "NothingToRefund");
+
+        var approved = await PublishedDoctorAsync();
+        await ActivateAsync(approved, await PlanAsync());
+        await ApproveAsync(approved);
+        application = await ApplicationAsync(approved);
+        await ShouldBeRefusedAsync(() => Activation.RejectAsync(
+            application.Id, application.RowVersion, "x"), "DoctorApplicationStatusChangeNotAllowed");
+    }
+
+    [Fact]
     public async Task A_Renewal_Should_Add_Time_Once_And_Start_Again_After_Expiry()
     {
         var userId = await PublishedDoctorAsync();

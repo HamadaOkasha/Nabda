@@ -375,6 +375,13 @@ public class OtpManager : DomainService
         });
     }
 
+    /// <summary>Whether the right code was already entered: a form that was sent twice, not a wrong code.</summary>
+    public Task<bool> IsVerifiedAsync(Guid reference)
+    {
+        return InTransactionAsync(async () =>
+            await _codes.CountAsync(c => c.PublicId == reference && c.VerifiedAt != null) > 0);
+    }
+
     /// <summary>
     /// Uses up a proof inside the caller's transaction, so a rollback makes it usable again.
     /// </summary>

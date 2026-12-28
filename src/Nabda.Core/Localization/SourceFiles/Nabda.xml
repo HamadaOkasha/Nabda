@@ -282,7 +282,6 @@
     <text name="ScheduleBreakOutsideSession" value="Each break must be inside the session." />
     <text name="ScheduleIncompleteTimes" value="Enter both the start and end times, or neither." />
     <text name="ScheduleSettingOutOfRange" value="A setting is out of range. The cancellation deadline can be up to 48 hours." />
-    <text name="ProcedureNotAvailable">Procedures are not available yet. Choose another type.</text>
     <text name="PleaseTryAgain">Someone else is changing the same data. Please try again.</text>
     <text name="PublicProductName" value="Nabda" />
     <text name="PublicLanguageName" value="English" />
@@ -1070,5 +1069,88 @@
     <text name="PatientProofNotAccepted" value="This request has expired. Ask for a new code." />
     <text name="PatientAlreadyRegistered" value="This number already has an account. Sign in, or ask for a new password." />
     <text name="PublicAccountPhoneHint" value="We will send it a code, for example 01012345678" />
+    <text name="DoctorAwayAppointments" value="Appointments while the doctor is away" />
+    <text name="DoctorAwayHint" value="A leave or closure was saved after these were booked. Tell each patient, then move or cancel the appointment." />
+    <text name="PatientContacted" value="Patient told" />
+    <text name="PatientNotContacted" value="Not told yet" />
+    <text name="MarkContacted" value="I told the patient" />
+    <text name="MarkNotContacted" value="Not told" />
+    <text name="MoveOrCancel" value="Move or cancel" />
+    <text name="NoDoctorAwayAppointments" value="No appointments fall in a leave or closure." />
+    <text name="DoctorAwayCount" value="{0} appointments fall in a leave or closure. Tell the patients." />
+    <text name="DoctorAwayOpen" value="Show them" />
+    <text name="FigureToday" value="Appointments today" />
+    <text name="FigureCancelled" value="Cancelled" />
+    <text name="FigurePending" value="Waiting for approval or deposit" />
+    <text name="FigureNextDays" value="Next 7 days" />
+    <text name="FigureReceipts" value="Receipts to check" />
+    <text name="FigureValue" value="Value of completed visits" />
+    <text name="FigureNewPatients" value="New patients" />
+    <text name="FigureComing" value="Coming" />
+    <text name="FigureThisMonth" value="This month" />
+    <text name="FigureWaiting" value="Waiting for us" />
+    <text name="FigureLicense" value="Licences to review" />
+    <text name="FigureApproval" value="Paid, to approve" />
+    <text name="FigureActive" value="Active subscriptions" />
+    <text name="FigureEnded" value="Ended subscriptions" />
+    <text name="FigureUnpaid" value="Published, not subscribed" />
+    <text name="FigureMonthlyRevenue" value="Monthly revenue" />
+    <text name="FigurePaidThisMonth" value="Paid this month" />
+    <text name="FigureDoctors" value="Registered doctors" />
+    <text name="FigureNewDoctors" value="New this month" />
+    <text name="FigureSuspended" value="Suspended" />
+    <text name="FigurePlans" value="Clinics on each plan" />
+    <text name="Subscriptions" value="Subscriptions" />
+    <text name="FigureDay" value="Today" />
+    <text name="BranchFigures" value="{0} appointments, {1} completed" />
+    <text name="AllPages" value="All pages" />
+    <text name="DoctorMessage_FinallyRejected" value="Nabda: your application was not approved and your page is closed. Sign in to Nabda to read the reason. If you paid, we will return the whole amount." />
+    <text name="DoctorMessage_PaymentReturned" value="Nabda: we have returned your subscription payment in full." />
+    <text name="RefundDateInvalid" value="Enter the day the money was returned, not before the day it was paid and not in the future." />
+    <text name="NothingToRefund" value="There is no payment to return, or it has already been returned." />
+    <text name="ClinicStage_Rejected" value="Rejected" />
+    <text name="RejectFinally" value="Reject for good" />
+    <text name="RejectFinallyOf" value="Reject {0} for good" />
+    <text name="RejectFinallyHint" value="This cannot be undone. The page closes, the doctor cannot take bookings, and the whole payment must be returned. The doctor will read this reason." />
+    <text name="RefundDueAmount" value="To return: {0} EGP" />
+    <text name="RefundDoctorHint" value="Return the whole amount, {0} EGP, then record it here. It is recorded once." />
+    <text name="RefundedOn" value="Day of the refund" />
+    <text name="FigureRefunds" value="Payments to return" />
+    <text name="FinallyRejectedNotice" value="Your application was not approved, and this decision is final." />
+    <text name="ProcedureAgesInvalid" value="Enter ages from 0 to {0}. The lowest age cannot be above the highest." />
+    <text name="ProcedureGenderReasonRequired" value="Write the medical reason for limiting this procedure to men or to women." />
+    <text name="PatientAgeRequired" value="Enter the patient&#x27;s age in years." />
+    <text name="PatientAgeNotAllowed" value="This procedure is not suitable for this age. Allowed ages: {0}." />
+    <text name="PatientGenderRequired" value="Choose whether the patient is a man or a woman." />
+    <text name="PatientGenderMenOnly" value="This procedure is for men only." />
+    <text name="PatientGenderWomenOnly" value="This procedure is for women only." />
+    <text name="PatientReferralRequired" value="This procedure needs a referral from a doctor. Confirm that the patient has one." />
+    <text name="AgesFromTo" value="from {0} to {1} years" />
+    <text name="AgesFrom" value="{0} years and over" />
+    <text name="AgesUpTo" value="up to {0} years" />
+    <text name="ProcedureRequirements" value="Before this procedure" />
+    <text name="ProcedureAges" value="Ages" />
+    <text name="ProcedureFor" value="For" />
+    <text name="Gender_Male" value="Male" />
+    <text name="Gender_Female" value="Female" />
+    <text name="GenderOnly_Male" value="Men only" />
+    <text name="GenderOnly_Female" value="Women only" />
+    <text name="GenderOnly_Anyone" value="Everyone" />
+    <text name="Referral" value="Referral" />
+    <text name="ReferralNeeded" value="A referral from a doctor is required" />
+    <text name="Preparation" value="Preparation" />
+    <text name="RequiredDocuments" value="Documents to bring" />
+    <text name="RequiredTests" value="Tests to do first" />
+    <text name="MinAge" value="Lowest age" />
+    <text name="MaxAge" value="Highest age" />
+    <text name="GenderReason" value="Medical reason" />
+    <text name="GenderReasonHint" value="Patients read this reason." />
+    <text name="ProcedureRequirementsHint" value="Leave empty whatever this procedure does not need. Changes apply to new bookings only." />
+    <text name="PatientAge" value="Patient&#x27;s age in years" />
+    <text name="PatientGender" value="Patient" />
+    <text name="HasReferral" value="The patient has a doctor&#x27;s referral and will bring it" />
+    <text name="ServiceType_Procedure" value="Procedure" />
+    <text name="AppointmentNotAffected" value="The doctor is not away at the time of this appointment now. Refresh the list." />
+    <text name="PublicCodeUsed" value="This code was used, but the booking was not completed. Ask for a new code and try again." />
   </texts>
 </localizationDictionary>

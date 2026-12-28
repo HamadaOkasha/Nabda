@@ -1819,6 +1819,12 @@ namespace Nabda.Migrations
                     b.Property<bool>("ConfirmWhenPaid")
                         .HasColumnType("bit");
 
+                    b.Property<DateTime?>("ContactedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<long?>("ContactedByUserId")
+                        .HasColumnType("bigint");
+
                     b.Property<DateTime>("CreationTime")
                         .HasColumnType("datetime2");
 
@@ -1893,8 +1899,7 @@ namespace Nabda.Migrations
                         .HasColumnType("datetime2");
 
                     b.Property<string>("Requirements")
-                        .HasMaxLength(4000)
-                        .HasColumnType("nvarchar(4000)");
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<int>("RescheduleCount")
                         .HasColumnType("int");
@@ -2061,6 +2066,9 @@ namespace Nabda.Migrations
 
                     b.Property<DateTime?>("ReleasedAt")
                         .HasColumnType("datetime2");
+
+                    b.Property<string>("Requirements")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<byte[]>("RowVersion")
                         .IsConcurrencyToken()
@@ -4084,6 +4092,10 @@ namespace Nabda.Migrations
                     b.Property<byte?>("Gender")
                         .HasColumnType("tinyint");
 
+                    b.Property<string>("GenderReason")
+                        .HasMaxLength(250)
+                        .HasColumnType("nvarchar(250)");
+
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("bit");
 
@@ -4104,19 +4116,19 @@ namespace Nabda.Migrations
                         .HasColumnType("int");
 
                     b.Property<string>("Preparation")
-                        .HasMaxLength(2000)
-                        .HasColumnType("nvarchar(2000)");
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
 
                     b.Property<bool>("ReferralRequired")
                         .HasColumnType("bit");
 
                     b.Property<string>("RequiredDocuments")
-                        .HasMaxLength(2000)
-                        .HasColumnType("nvarchar(2000)");
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
 
                     b.Property<string>("RequiredTests")
-                        .HasMaxLength(2000)
-                        .HasColumnType("nvarchar(2000)");
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
 
                     b.Property<int?>("TenantId")
                         .IsConcurrencyToken()
@@ -4493,6 +4505,56 @@ namespace Nabda.Migrations
                     b.ToTable("PlatformPayments", t =>
                         {
                             t.HasCheckConstraint("CK_PlatformPayments_Amount", "[Amount] >= 0 AND [Months] BETWEEN 1 AND 12");
+                        });
+                });
+
+            modelBuilder.Entity("Nabda.Subscriptions.PlatformRefund", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<decimal>("Amount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<DateTime>("CreationTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<long?>("CreatorUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<byte>("Method")
+                        .HasColumnType("tinyint");
+
+                    b.Property<string>("Note")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<long>("PlatformPaymentId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("ReferenceNumber")
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<DateOnly>("RefundedOn")
+                        .HasColumnType("date");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PlatformPaymentId")
+                        .IsUnique();
+
+                    b.HasIndex("ReferenceNumber")
+                        .IsUnique()
+                        .HasFilter("[ReferenceNumber] IS NOT NULL");
+
+                    b.ToTable("PlatformRefunds", t =>
+                        {
+                            t.HasCheckConstraint("CK_PlatformRefunds_Amount", "[Amount] > 0");
                         });
                 });
 
@@ -5504,6 +5566,15 @@ namespace Nabda.Migrations
                     b.HasOne("Nabda.Subscriptions.SubscriptionPlan", null)
                         .WithMany()
                         .HasForeignKey("PlanId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Nabda.Subscriptions.PlatformRefund", b =>
+                {
+                    b.HasOne("Nabda.Subscriptions.PlatformPayment", null)
+                        .WithMany()
+                        .HasForeignKey("PlatformPaymentId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });

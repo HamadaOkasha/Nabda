@@ -155,8 +155,10 @@ public class ClinicActivation_Tests : ApiTestBase
         clinic = await ClinicAsync(staff, applicationId, stage: 3);
         clinic.GetProperty("periodEnd").GetString().ShouldNotBeNull();
 
-        page = await ShouldHavePageAsync(userId, "للحجز، اتصل بالعيادة", "<p class=\"lead\">أخصائي ");
+        page = await ShouldHavePageAsync(userId, "احجز موعدًا", "<p class=\"lead\">أخصائي ");
         page.ShouldNotContain("الاعتماد النهائي لم يكتمل بعد");
+
+        await new GuestVisitor(Api).BookAsync(slug);
 
         // A closed clinic has no page
         await SetClinicOpenAsync(userId, false);

@@ -1,0 +1,6 @@
+@page
+@model Nabda.Web.Host.Pages.Booking.CodeModel
+
+<h1>@Model.Title</h1>
+<partial name="_CodeForm" model="Model" />
+<p><a class="action" href="@PublicSiteAddress.TrackingPath(Model.Language)">@Model.L("PublicTrackTitle")</a></p>

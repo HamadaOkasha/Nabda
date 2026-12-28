@@ -14,6 +14,7 @@ using Nabda.Files;
 using Nabda.Geography;
 using Nabda.Notifications;
 using Nabda.Otp;
+using Nabda.Patients;
 using Nabda.Outbox;
 using Nabda.PublicPages;
 using Nabda.Specialties;
@@ -82,6 +83,11 @@ public class PlatformData_Tests : NabdaTestBase
         (typeof(OtpManager), "The rules of one-time codes"),
         (typeof(Nabda.Outbox.Outbox), "Only adds messages"),
         (typeof(OutboxProcessor), "Delivers the messages to their handlers"),
+        (typeof(PatientManager), "Finds the patient of a booking by the phone and name that were given"),
+        (typeof(PhoneBookings), "Counts what a phone has booked, for its limits"),
+        (typeof(BookingManager), "Reads the phone of the patient whose appointment moves"),
+        (typeof(PatientNotification), "Reads the phone and doctor of the appointment a message is about"),
+        (typeof(GuestAppointmentAppService), "Shows a patient the appointment whose number and phone they gave"),
         (typeof(BookingTransaction), "Keeps the idempotency records, and checks that the doctor is the clinic's")
     };
 

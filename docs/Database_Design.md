@@ -113,6 +113,7 @@ Rules for using them:
 
 - Never use `IMustHaveTenant` directly on a Nabda entity. Use `IClinicData`.
 - Besides the public pages below, only three places may turn off a filter: the licence review service (`OwnerDoctor`), the patient's own bookings service (`ClinicData`, always with a `PatientId` condition) and the branches' geography usage check (`OwnerDoctor` and ABP's `MayHaveTenant`, returning only whether a unit is in use, so that platform staff cannot delete a used one).
+- `PhoneBookings` turns off `ClinicData` and ABP's `MustHaveTenant` for the limits of one phone number in all clinics. Only counts leave it, and the clinic of an appointment whose number and phone the patient gave.
 - The public doctor page and public booking find the doctor from the page link, then switch to that clinic with `SetTenantId`. `PublicDoctorFinder` turns off `OwnerDoctor` and ABP's `MayHaveTenant` to ask which doctors have a published branch, and returns only doctors. `PublicDoctorAppService` turns off `OwnerDoctor`, because a visitor is no doctor and an unpaid doctor has no clinic yet; every query names the doctor.
 - Do not enable ABP's `UseAbpQueryCompiler` option. Its cache key does not include these filters.
 - Raw SQL bypasses all filters, so it must include the tenant condition itself.
@@ -274,13 +275,13 @@ erDiagram
 
 | Table | Type | Main columns | Rules |
 |---|---|---|---|
-| `Patients` | Platform | UserId, FullName, NormalizedName, Phone, DateOfBirth, Gender, Email, PhoneVerified, GuardianPatientId | `Phone` is indexed but **not** unique, because families share numbers |
-| `ConsentTexts` | Platform | Purpose, Version, TextAr, TextEn, PublishedAt | Never edited after publishing |
-| `PatientConsents` | Platform | PatientId, ConsentTextId, Channel, Phone, OtpCodeId, PaperFileId, GivenByPatientId, GivenAt, WithdrawnAt | Required before any patient data is saved |
+| `Patients` | Platform | UserId, FullName, NormalizedName, Phone, PhoneVerifiedAt. Later, with the first screen that needs them: DateOfBirth, Gender, Email, GuardianPatientId | Index (Phone, NormalizedName). **Not** unique, because families share numbers. A booking finds the patient by phone and name, under a lock on the phone |
+| Consent texts | Files | `Nabda.Core/Patients/Consents`, with the version in `ConsentText` | Never edited after publishing: a new text is a new version |
+| `PatientConsents` | Platform | PatientId, TextVersion, Channel (code or paper), Phone, WithdrawnAt. Later: PaperFileId | One for each booking the patient agreed in, saved with the patient in the transaction of the booking. It names no clinic |
 | `PersonalDataRequests` | Platform | PatientId, Type, Status, DueDate, ClosedAt | Six working days to respond |
 | `DataBreachIncidents` | Platform | DetectedAt, Description, AuthorityNotifiedAt, PeopleNotifiedAt | |
 | `TenantPatients` | Clinic | PatientId, PatientNumber, AdminNotes | Unique (TenantId, PatientId) and (TenantId, PatientNumber) |
-| `ClinicCounters` | Clinic | Name, LastValue | Supplies `PatientNumber`, increased by a single `UPDATE` |
+| ~~`ClinicCounters`~~ | | | Not built: `PatientNumber` is the last number plus one, under a lock for each clinic |
 | `AppointmentHolds` | Clinic | BranchId, ServiceId, ScheduleSessionId, LocalDate, StartTime, EndTime, Phone, TokenHash, ExpiresAt, AppointmentId | Index (TenantId, LocalDate, ExpiresAt) |
 | `Appointments` | Clinic | See below | See below |
 | `AppointmentStatusHistories` | Clinic | AppointmentId, Action, FromStatus, ToStatus, OldStart, NewStart, Reason, ActorType | Append only |
@@ -298,7 +299,8 @@ Clinic staff never query `Patients` directly. They start from `TenantPatients`, 
 | Column | Notes |
 |---|---|
 | Number | Eight random characters without look-alikes such as 0 and O. Unique across the platform. Random, so numbers cannot be guessed |
-| TenantPatientId, PatientId | `PatientId` supports the patient's own list across clinics |
+| TenantPatientId | Foreign key with TenantId. The person, in all clinics, is `TenantPatients.PatientId` |
+| Language | Of the messages to the patient |
 | BranchId, ServiceId, ScheduleSessionId | |
 | LocalDate, StartTime, EndTime, StartUtc | Times are null for daily capacity and walk-in bookings |
 | Status | Pending = 0, Confirmed = 1, ReschedulingPending = 2, Completed = 3, CancelledByDoctor = 4, CancelledByPatient = 5, NoShow = 6 |
@@ -366,9 +368,9 @@ Each group is one migration, reviewed before the next begins.
 | 1 | `UserType`, RefreshTokens, OtpCodes, StoredFiles, OutboxMessages, NotificationTemplates, NotificationLogs, IdempotencyRecords, SensitiveAccessLogs, Specialties, GeoUnits | 2 and 3 |
 | 2 | Doctors, DoctorApplications, DoctorDocuments, DoctorProfileChanges | 4 |
 | 3 | Branches, Services, ProcedureRequirements, ServiceBranches | 5 and 6 |
-| 4 | ScheduleSessions, ScheduleBreaks, SessionServices, ScheduleExceptions, DoctorSettings, Patients, TenantPatients, ClinicCounters, AppointmentHolds, Appointments, AppointmentStatusHistories | 7 |
+| 4 | ScheduleSessions, ScheduleBreaks, SessionServices, ScheduleExceptions, DoctorSettings, AppointmentHolds, Appointments, AppointmentStatusHistories | 7 |
 | 5 | DoctorDirectoryProfiles, DirectoryLocations, ProfileReports | 8 |
 | 6 | `AbpEditions` plan columns, Subscriptions, SubscriptionPeriods, PlatformPayments, `Tenant.DoctorApplicationId`. Later: PlatformRefunds | 9 |
-| 7 | ConsentTexts, PatientConsents, PersonalDataRequests, DataBreachIncidents | 11 |
+| 7 | Patients, TenantPatients and PatientConsents (built with guest booking). Later: PersonalDataRequests, DataBreachIncidents | 11 |
 | 8 | ClinicPaymentAccounts, AppointmentPayments, PaymentReceipts, PaymentVerificationLogs, PaymentRefunds | 12 |
 | 9 | QueueEntries, QueueStatusHistories | 13 |

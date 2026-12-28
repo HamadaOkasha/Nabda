@@ -1,0 +1,237 @@
+using Abp.Dependency;
+using Microsoft.Data.SqlClient;
+using Nabda.SqlTests;
+using Shouldly;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Net;
+using System.Net.Http;
+using System.Security.Cryptography;
+using System.Text.RegularExpressions;
+using System.Threading.Tasks;
+
+namespace Nabda.Api.Tests;
+
+/// <summary>Someone with a phone and a browser that runs no scripts.</summary>
+public class GuestVisitor
+{
+    private readonly ApiFixture _api;
+    private readonly Dictionary<string, string> _cookies = new();
+    private readonly string _phone = "010" + RandomNumberGenerator.GetInt32(100_000_000).ToString("D8");
+
+    public GuestVisitor(ApiFixture api)
+    {
+        _api = api;
+    }
+
+    /// <summary>Books, finds the appointment again, moves it and cancels it.</summary>
+    public async Task BookAsync(string slug)
+    {
+        // The one branch and service are chosen already
+        var times = await GetAsync("/ar/book/times/" + slug);
+        times.ShouldContain("noindex");
+        times.ShouldContain("السبت");
+        var links = Regex.Matches(times, "href=\"(/ar/book/details/[^\"]+)\"").Select(m => WebUtility.HtmlDecode(m.Groups[1].Value)).ToList();
+        links.Count.ShouldBeGreaterThan(10);
+
+        // Everything missing: every field says so, and nothing is sent
+        var details = await GetAsync(links[3]);
+        details.ShouldContain("200 جنيه");
+        details.ShouldContain("نص مؤقت");
+        details.ShouldNotContain("checked");
+        var rejected = await ReadAsync(await PostAsync(links[3], details, new()));
+        Regex.Matches(rejected, "aria-invalid=\"true\"").Count.ShouldBe(3);
+        CodesSent().ShouldBeEmpty();
+
+        var form = new Dictionary<string, string>
+        {
+            ["FullName"] = "سارة محمد", ["Phone"] = _phone, ["Consent"] = Value(details, "Consent")
+        };
+        (await ReadAsync(await PostAsync(links[3], details, new(form) { ["Phone"] = "0101" }))).ShouldContain("رقم موبايل مصري");
+        CodesSent().ShouldBeEmpty();
+
+        // The same form twice keeps one time and sends one code
+        ShouldLeadTo(await PostAsync(links[3], details, form), "/ar/book/code");
+        ShouldLeadTo(await PostAsync(links[3], details, form), "/ar/book/code");
+        CodesSent().Count.ShouldBe(1);
+        _cookies["nabda_booking"].ShouldNotContain(_phone);
+        (await GetAsync("/ar/book/times/" + slug)).ShouldNotContain(WebUtility.HtmlEncode(links[3]));
+
+        // Back to correct the name: their own time is free for them, but not for someone else
+        var again = await GetAsync(links[3]);
+        again.ShouldContain("value=\"سارة محمد\"");
+        again.ShouldNotContain("checked");
+        var own = new Dictionary<string, string>(_cookies);
+        _cookies.Remove("nabda_booking");
+        (await GetAsync(links[3])).ShouldNotContain("name=\"FullName\"");
+        _cookies["nabda_booking"] = own["nabda_booking"];
+
+        // Another time instead: the first is free again, and its form cannot bring it back
+        var code = await GetAsync("/ar/book/code");
+        (await PostAsync("/ar/book/code?handler=Other", code, new())).StatusCode.ShouldBe(HttpStatusCode.Redirect);
+        (await GetAsync("/ar/book/times/" + slug)).ShouldContain(WebUtility.HtmlEncode(links[3]));
+        details = await ReadAsync(await PostAsync(links[3], details, new(form)));
+        details.ShouldContain("انتهت دقائق حجز الموعد لك");
+        details.ShouldContain("سارة محمد");
+        // Too soon for another code, so nothing is kept
+        (await ReadAsync(await PostAsync(links[3], details, new(form)))).ShouldContain("انتظر");
+        (await GetAsync("/ar/book/times/" + slug)).ShouldContain(WebUtility.HtmlEncode(links[3]));
+        await LetTimePassAsync();
+        details = await GetAsync(links[4]);
+        ShouldLeadTo(await PostAsync(links[4], details, new(form)), "/ar/book/code");
+
+        code = await GetAsync("/ar/book/code");
+        code.ShouldContain("سارة محمد");
+        (await ReadAsync(await PostAsync("/ar/book/code", code, new() { ["Code"] = Wrong(CodesSent()[1]) }))).ShouldContain("الرمز غير صحيح");
+        (await ReadAsync(await PostAsync("/ar/book/code?handler=Again", code, new()))).ShouldContain("انتظر");
+        // A double click: both answers lead to the one appointment
+        var right = new Dictionary<string, string> { ["Code"] = CodesSent()[1] };
+        foreach (var booked in await Task.WhenAll(
+                     PostAsync("/ar/book/code", code, right), PostAsync("/ar/book/code", code, right)))
+        {
+            ShouldLeadTo(booked, "/ar/booking/details");
+        }
+
+        ShouldLeadTo(await SendAsync(new HttpRequestMessage(HttpMethod.Get, "/ar/book/code")), "/ar/booking/details");
+
+        var appointment = await GetAsync("/ar/booking/details");
+        appointment.ShouldContain("في انتظار موافقة العيادة");
+        appointment.ShouldContain("سارة محمد");
+        var number = Regex.Match(appointment, "<bdi dir=\"ltr\">([2-9A-Z]{8})</bdi></strong>").Groups[1].Value;
+        number.Length.ShouldBe(8);
+
+        // Another day: only the number and the phone, and nothing before the code
+        _cookies.Clear();
+        await LetTimePassAsync();
+        ShouldLeadTo(await SendAsync(new HttpRequestMessage(HttpMethod.Get, "/en/booking/details")), "/en/booking");
+        ShouldLeadTo(await SendAsync(new HttpRequestMessage(HttpMethod.Get, "/en/booking/move")), "/en/booking");
+        ShouldLeadTo(await SendAsync(new HttpRequestMessage(HttpMethod.Get, "/en/book/code")), "/en/booking");
+        var track = await GetAsync("/en/booking");
+        (await ReadAsync(await PostAsync("/en/booking", track, new() { ["Number"] = number, ["Phone"] = "01000000000" })))
+            .ShouldContain("There is no booking");
+        CodesSent().Count.ShouldBe(2);
+        ShouldLeadTo(
+            await PostAsync("/en/booking", track, new() { ["Number"] = number.ToLowerInvariant(), ["Phone"] = _phone }), "/en/booking/code");
+        CodesSent().Count.ShouldBe(3);
+        ShouldLeadTo(await SendAsync(new HttpRequestMessage(HttpMethod.Get, "/en/booking/details")), "/en/booking");
+        ShouldLeadTo(await PostAsync("/en/booking/details?handler=Cancel", track, new()), "/en/booking");
+        code = await GetAsync("/en/booking/code");
+        (await ReadAsync(await PostAsync("/en/booking/code", code, new() { ["Code"] = Wrong(CodesSent()[2]) }))).ShouldContain("The code is wrong");
+        ShouldLeadTo(await PostAsync("/en/booking/code", code, new() { ["Code"] = CodesSent()[2] }), "/en/booking/details");
+
+        // Moves once
+        appointment = await GetAsync("/en/booking/details");
+        appointment.ShouldContain("/en/booking/move");
+        var move = await GetAsync("/en/booking/move");
+        var slots = Regex.Matches(move, "name=\"Slot\" value=\"([^\"]+)\"").Select(m => m.Groups[1].Value).ToList();
+        ShouldLeadTo(await PostAsync("/en/booking/move", move, new() { ["Slot"] = slots[0] }), "/en/booking/details");
+        appointment = await GetAsync("/en/booking/details");
+        appointment.ShouldContain("5:00 pm");
+        appointment.ShouldNotContain("/en/booking/move");
+        ShouldLeadTo(await SendAsync(new HttpRequestMessage(HttpMethod.Get, "/en/booking/move")), "/en/booking/details");
+
+        // Another site cannot cancel it: the form has a token
+        (await PostAsync("/en/booking/details?handler=Cancel", "", new())).StatusCode.ShouldBe(HttpStatusCode.BadRequest);
+        ShouldLeadTo(await PostAsync("/en/booking/details?handler=Cancel", appointment, new()), "/en/booking/details");
+        appointment = await GetAsync("/en/booking/details");
+        appointment.ShouldContain("Cancelled by the patient");
+        appointment.ShouldNotContain("Yes, cancel it");
+    }
+
+    /// <summary>As if the last code had been sent a while ago.</summary>
+    private async Task LetTimePassAsync()
+    {
+        await using var connection = new SqlConnection(_api.ConnectionString);
+        await connection.OpenAsync();
+        await using var command = new SqlCommand(
+            "UPDATE OtpCodes SET CreationTime = DATEADD(minute, -2, CreationTime) WHERE Phone = @phone", connection);
+        command.Parameters.AddWithValue("@phone", "+2" + _phone);
+        (await command.ExecuteNonQueryAsync()).ShouldBeGreaterThan(0);
+    }
+
+    private List<string> CodesSent()
+    {
+        return IocManager.Instance.Resolve<SmsScript>().Sent
+            .Where(m => m.Recipient == "+2" + _phone)
+            .Select(m => Regex.Match(m.Body, "(?<![0-9])[0-9]{6}(?![0-9])").Value)
+            .Where(c => c != "").ToList();
+    }
+
+    private static string Wrong(string code) => code == "111111" ? "222222" : "111111";
+
+    private static string Value(string html, string name)
+    {
+        return Regex.Match(html, $"name=\"{name}\"[^>]*? value=\"([^\"]*)\"").Groups[1].Value;
+    }
+
+    private static void ShouldLeadTo(HttpResponseMessage response, string path)
+    {
+        // What the page says is wrong, if it was shown again
+        var html = response.Content.ReadAsStringAsync().Result;
+        response.StatusCode.ShouldBe(HttpStatusCode.Redirect,
+            string.Join("; ", Regex.Matches(html, "<p class=\"(problem|field-error)\"[^>]*>([^<]+)<").Select(m => m.Groups[2].Value)));
+        response.Headers.Location.ToString().ShouldBe(path);
+    }
+
+    private async Task<string> GetAsync(string path)
+    {
+        var response = await SendAsync(new HttpRequestMessage(HttpMethod.Get, path));
+        response.Headers.CacheControl.NoStore.ShouldBeTrue();
+
+        return await ReadAsync(response);
+    }
+
+    private static async Task<string> ReadAsync(HttpResponseMessage response)
+    {
+        var html = await response.Content.ReadAsStringAsync();
+        response.StatusCode.ShouldBe(HttpStatusCode.OK, html);
+
+        return html;
+    }
+
+    /// <param name="page">Where the form was, for its hidden fields.</param>
+    private Task<HttpResponseMessage> PostAsync(string path, string page, Dictionary<string, string> fields)
+    {
+        fields = new Dictionary<string, string>(fields);
+        foreach (var name in new[] { "Key", "__RequestVerificationToken" })
+        {
+            fields.TryAdd(name, Value(page, name));
+        }
+
+        return SendAsync(new HttpRequestMessage(HttpMethod.Post, path) { Content = new FormUrlEncodedContent(fields) });
+    }
+
+    private async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request)
+    {
+        if (_cookies.Count > 0)
+        {
+            request.Headers.Add("Cookie", string.Join("; ", _cookies.Select(c => $"{c.Key}={c.Value}")));
+        }
+
+        var response = await _api.Client.SendAsync(request);
+        lock (_cookies)
+        {
+            KeepCookies(response);
+        }
+
+        return response;
+    }
+
+    private void KeepCookies(HttpResponseMessage response)
+    {
+        foreach (var cookie in response.Headers.TryGetValues("Set-Cookie", out var values) ? values : Array.Empty<string>())
+        {
+            var parts = cookie.Split(';')[0].Split('=', 2);
+            if (parts[1] == "")
+            {
+                _cookies.Remove(parts[0]);
+                continue;
+            }
+
+            cookie.ShouldContain("httponly", Case.Insensitive);
+            cookie.ShouldContain("samesite=strict", Case.Insensitive);
+            _cookies[parts[0]] = parts[1];
+        }
+    }
+}

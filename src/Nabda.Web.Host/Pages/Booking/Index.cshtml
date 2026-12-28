@@ -1,0 +1,27 @@
+@page
+@model Nabda.Web.Host.Pages.Booking.IndexModel
+@{
+    var number = Model.FieldError("Number");
+    var phone = Model.FieldError("Phone");
+}
+
+<h1>@Model.Title</h1>
+<p>@Model.Description</p>
+<partial name="_Problem" model="Model" />
+<p class="hint">@Model.L("PublicRequiredHint")</p>
+<form method="post" class="form">
+    <div class="field">
+        <label for="Number">@Model.L("PublicNumber") <span aria-hidden="true">*</span></label>
+        <input id="Number" name="Number" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="20" required dir="ltr" value="@Model.Number"
+               aria-invalid="@(number == null ? "false" : "true")" aria-describedby="NumberError" />
+        <p class="field-error" id="NumberError">@number</p>
+    </div>
+    <div class="field">
+        <label for="Phone">@Model.L("PublicPhone") <span aria-hidden="true">*</span></label>
+        <input id="Phone" name="Phone" type="tel" autocomplete="tel" maxlength="20" required dir="ltr" value="@Model.Phone"
+               aria-invalid="@(phone == null ? "false" : "true")" aria-describedby="PhoneHint PhoneError" />
+        <p class="hint" id="PhoneHint">@Model.L("PublicTrackPhoneHint")</p>
+        <p class="field-error" id="PhoneError">@phone</p>
+    </div>
+    <button class="button primary">@Model.L("PublicContinue")</button>
+</form>

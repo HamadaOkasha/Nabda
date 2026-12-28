@@ -1846,6 +1846,14 @@ namespace Nabda.Migrations
                     b.Property<bool>("KeepDeposit")
                         .HasColumnType("bit");
 
+                    b.Property<string>("Language")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(5)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(5)")
+                        .HasDefaultValue("ar");
+
                     b.Property<DateTime?>("LastModificationTime")
                         .HasColumnType("datetime2");
 
@@ -1913,6 +1921,9 @@ namespace Nabda.Migrations
                         .IsConcurrencyToken()
                         .HasColumnType("int");
 
+                    b.Property<long>("TenantPatientId")
+                        .HasColumnType("bigint");
+
                     b.Property<byte>("Type")
                         .HasColumnType("tinyint");
 
@@ -1938,6 +1949,8 @@ namespace Nabda.Migrations
                         .IsUnique()
                         .HasDatabaseName("UX_Appointments_Slot")
                         .HasFilter("[StartUtc] IS NOT NULL AND [IsDeleted] = 0 AND [Status] IN (0, 1, 3)");
+
+                    b.HasIndex("TenantPatientId", "TenantId");
 
                     b.HasIndex("TenantId", "LocalDate", "Status");
 
@@ -2066,6 +2079,8 @@ namespace Nabda.Migrations
                     b.HasIndex("AppointmentId", "TenantId");
 
                     b.HasIndex("BranchId", "DoctorId");
+
+                    b.HasIndex("Phone", "ExpiresAt");
 
                     b.HasIndex("ScheduleSessionId", "DoctorId");
 
@@ -3108,6 +3123,137 @@ namespace Nabda.Migrations
                         .HasFilter("[ProcessedAt] IS NULL AND [FailedAt] IS NULL");
 
                     b.ToTable("OutboxMessages");
+                });
+
+            modelBuilder.Entity("Nabda.Patients.Patient", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<DateTime>("CreationTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("FullName")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("nvarchar(128)");
+
+                    b.Property<DateTime?>("LastModificationTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("NormalizedName")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("nvarchar(128)");
+
+                    b.Property<string>("Phone")
+                        .IsRequired()
+                        .HasMaxLength(13)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(13)");
+
+                    b.Property<DateTime?>("PhoneVerifiedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<long?>("UserId")
+                        .HasColumnType("bigint");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId");
+
+                    b.HasIndex("Phone", "NormalizedName");
+
+                    b.ToTable("Patients");
+                });
+
+            modelBuilder.Entity("Nabda.Patients.PatientConsent", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<byte>("Channel")
+                        .HasColumnType("tinyint");
+
+                    b.Property<DateTime>("CreationTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<long>("PatientId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("Phone")
+                        .IsRequired()
+                        .HasMaxLength(13)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(13)");
+
+                    b.Property<string>("TextVersion")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(32)");
+
+                    b.Property<DateTime?>("WithdrawnAt")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PatientId");
+
+                    b.ToTable("PatientConsents");
+                });
+
+            modelBuilder.Entity("Nabda.Patients.TenantPatient", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<string>("AdminNotes")
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<DateTime>("CreationTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<long?>("CreatorUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime?>("LastModificationTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<long?>("LastModifierUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long>("PatientId")
+                        .HasColumnType("bigint");
+
+                    b.Property<int>("PatientNumber")
+                        .HasColumnType("int");
+
+                    b.Property<int>("TenantId")
+                        .IsConcurrencyToken()
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PatientId");
+
+                    b.HasIndex("TenantId", "PatientId")
+                        .IsUnique();
+
+                    b.HasIndex("TenantId", "PatientNumber")
+                        .IsUnique();
+
+                    b.ToTable("TenantPatients");
                 });
 
             modelBuilder.Entity("Nabda.Payments.ClinicPaymentAccount", b =>
@@ -4315,6 +4461,13 @@ namespace Nabda.Migrations
                         .HasPrincipalKey("Id", "OwnerDoctorId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+
+                    b.HasOne("Nabda.Patients.TenantPatient", null)
+                        .WithMany()
+                        .HasForeignKey("TenantPatientId", "TenantId")
+                        .HasPrincipalKey("Id", "TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("Nabda.Bookings.AppointmentHold", b =>
@@ -4526,6 +4679,38 @@ namespace Nabda.Migrations
                     b.Navigation("Edition");
 
                     b.Navigation("LastModifierUser");
+                });
+
+            modelBuilder.Entity("Nabda.Patients.Patient", b =>
+                {
+                    b.HasOne("Nabda.Authorization.Users.User", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict);
+                });
+
+            modelBuilder.Entity("Nabda.Patients.PatientConsent", b =>
+                {
+                    b.HasOne("Nabda.Patients.Patient", null)
+                        .WithMany()
+                        .HasForeignKey("PatientId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Nabda.Patients.TenantPatient", b =>
+                {
+                    b.HasOne("Nabda.Patients.Patient", null)
+                        .WithMany()
+                        .HasForeignKey("PatientId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Nabda.MultiTenancy.Tenant", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("Nabda.Payments.ClinicPaymentAccount", b =>

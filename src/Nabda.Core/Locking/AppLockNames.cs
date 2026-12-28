@@ -5,6 +5,12 @@ public static class AppLockNames
     /// <summary>Shared for bookings, exclusive for changes of the doctor's setup.</summary>
     public static string Doctor(int doctorId) => $"Doctor:{doctorId}";
 
+    /// <summary>The patients and bookings of one phone number, in every clinic. After the locks of a booking.</summary>
+    public static string PatientPhone(string phone) => $"Patient:{phone}";
+
+    /// <summary>The numbers a clinic gives its patients. After <see cref="PatientPhone"/>.</summary>
+    public static string PatientNumbers(int tenantId) => $"Patients:{tenantId}";
+
     /// <summary>Shared to start using a geographic unit, exclusive to delete it.</summary>
     public static string GeoUnit(int geoUnitId) => $"GeoUnit:{geoUnitId}";
 }

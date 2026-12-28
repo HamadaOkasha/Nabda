@@ -9,5 +9,8 @@ public enum OtpPurpose
     PasswordReset = 3,
 
     /// <summary>A new password for a patient, whose account is apart from the others with the same phone.</summary>
-    PatientPasswordReset = 4
+    PatientPasswordReset = 4,
+
+    /// <summary>To see, cancel or move an appointment without an account.</summary>
+    BookingAccess = 5
 }

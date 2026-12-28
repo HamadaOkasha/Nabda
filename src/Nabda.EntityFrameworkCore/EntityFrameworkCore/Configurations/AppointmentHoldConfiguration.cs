@@ -20,6 +20,7 @@ public class AppointmentHoldConfiguration : IEntityTypeConfiguration<Appointment
         builder.HasIndex(h => h.PublicId).IsUnique();
         builder.HasIndex(h => new { h.TenantId, h.LocalDate, h.ExpiresAt });
         builder.HasIndex(h => new { h.TenantId, h.StartUtc });
+        builder.HasIndex(h => new { h.Phone, h.ExpiresAt });
 
         builder.ToTable(t =>
         {

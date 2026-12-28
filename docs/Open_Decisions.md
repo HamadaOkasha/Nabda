@@ -155,6 +155,23 @@ These come from the plan for phases 8 and 9. None is needed for the trial.
 | How large may a photo be? | 1 MB after the portal has made it smaller. Location and other hidden data are removed |
 | Can visitors report a page, and can staff hide one? | Not yet. Until then, staff can suspend the doctor |
 
+## 15. Booking without an account
+
+| Question | For now |
+|---|---|
+| How many bookings may one phone number have? | 2 upcoming in all clinics together, and 1 a day with the same doctor. Only online bookings count. All limits are settings |
+| A parent wants to book two children on one day | The second one calls the clinic. If this happens often, raise the daily limit |
+| How long is a time kept while the patient enters the code? | 10 minutes, and at most 2 times for each phone |
+| What happens after 3 missed appointments in 90 days with a doctor? | The next bookings of that phone with that doctor wait for approval |
+| What can a patient change without an account? | With the booking number and a code: cancel, or move the appointment once, until the clinic's deadline |
+| Does a moved appointment need approval again? | No. It keeps its status and price |
+| Does a message name the clinic's branch or the service? | No. Only the doctor, date, time and booking number, because the others can show the specialty |
+| Which questions does the form ask? | Name and mobile number only. Age and gender come when a service needs them |
+| Is there a check against robots? | Not on these pages, which work without JavaScript. The limits on codes for each phone and address protect them |
+| What is the approved consent text? | **Needed before launch.** The text now is temporary and says so |
+
+For deployment: the ASP.NET Core data protection keys must be stored where they survive a restart and are shared by all servers. Otherwise patients lose a booking that they have not confirmed yet.
+
 ## Decided
 
 | Date | Decision |

@@ -330,6 +330,10 @@ public class BookingTransaction : DomainService
             BookingRefusal.KeyReused => L("BookingKeyReused"),
             BookingRefusal.NotAvailable => L("BookingNotAvailable"),
             BookingRefusal.HoldExpired => L("BookingHoldExpired"),
+            BookingRefusal.PhoneNotVerified => L("BookingPhoneNotVerified"),
+            BookingRefusal.TooManyHolds => L("BookingTooManyHolds"),
+            BookingRefusal.TooManyBookings => L("BookingTooManyBookings"),
+            BookingRefusal.ChangeNotAllowed => L("BookingChangeNotAllowed"),
             _ => throw new ArgumentOutOfRangeException(nameof(refusal), refusal, null)
         };
 

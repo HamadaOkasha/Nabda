@@ -36,7 +36,12 @@ public class AppSettingProvider : SettingProvider
             new SettingDefinition(AppSettingNames.OtpPlatformPerDay, "2000"),
             // The alert about few verified codes needs at least this many codes.
             new SettingDefinition(AppSettingNames.OtpAlertMinSample, "20"),
-            new SettingDefinition(AppSettingNames.OtpAlertVerifiedPercent, "30")
+            new SettingDefinition(AppSettingNames.OtpAlertVerifiedPercent, "30"),
+            new SettingDefinition(AppSettingNames.BookingMaxHoldsPerPhone, "2"),
+            new SettingDefinition(AppSettingNames.BookingMaxUpcomingPerPhone, "2"),
+            new SettingDefinition(AppSettingNames.BookingMaxPerDoctorAndDay, "1"),
+            new SettingDefinition(AppSettingNames.BookingNoShowsBeforeApproval, "3"),
+            new SettingDefinition(AppSettingNames.BookingNoShowDays, "90")
         };
     }
 }

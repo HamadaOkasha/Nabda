@@ -15,7 +15,19 @@ public enum BookingRefusal
     /// <summary>Not offered, or not any more: the clinic's setup, the date or the doctor's page says no.</summary>
     NotAvailable,
 
-    HoldExpired
+    HoldExpired,
+
+    /// <summary>The phone was not proven, or not in time.</summary>
+    PhoneNotVerified,
+
+    /// <summary>The phone keeps as many times as it may, for bookings that are not finished.</summary>
+    TooManyHolds,
+
+    /// <summary>The phone has as many bookings as it may, in all clinics or with this doctor on this day.</summary>
+    TooManyBookings,
+
+    /// <summary>Too late for the patient to change it, or already changed. They can call the clinic.</summary>
+    ChangeNotAllowed
 }
 
 public class BookingRefusedException : UserFriendlyException

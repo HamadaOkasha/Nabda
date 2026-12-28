@@ -1,0 +1,52 @@
+@page
+@model Nabda.Web.Host.Pages.Booking.DetailsModel
+@{
+    var appointment = Model.Appointment;
+}
+
+<h1>@Model.Title</h1>
+<partial name="_Problem" model="Model" />
+@if (Model.Message != null)
+{
+    <p class="notice">@Model.Message</p>
+}
+<dl class="summary">
+    <div><dt>@Model.L("PublicNumber")</dt><dd><strong><bdi dir="ltr">@appointment.Number</bdi></strong></dd></div>
+    <div><dt>@Model.L("PublicStatus")</dt><dd>@Model.Status</dd></div>
+    <div><dt>@Model.L("PublicDate")</dt><dd>@Model.Day(appointment.Date)</dd></div>
+    <div><dt>@Model.L("PublicTime")</dt><dd>@Model.TimeOr(appointment.Time, appointment.SessionStart)</dd></div>
+    <div><dt>@Model.L("PublicDoctor")</dt><dd>@appointment.DoctorName</dd></div>
+    <div><dt>@Model.L("PublicBranch")</dt><dd>@appointment.BranchName<br />@appointment.Address</dd></div>
+    <div><dt>@Model.L("PublicService")</dt><dd>@appointment.ServiceName</dd></div>
+    <div><dt>@Model.L("PublicPriceLabel")</dt><dd>@Model.Price(appointment.Price)</dd></div>
+    <div><dt>@Model.L("PublicPatient")</dt><dd>@appointment.PatientName</dd></div>
+</dl>
+<p class="actions">
+    @if (appointment.CanMove)
+    {
+        <a class="action" href="/@Model.Language/booking/move">@Model.L("PublicMoveAppointment")</a>
+    }
+    @if (appointment.BranchPhone != null)
+    {
+        <a class="action" href="tel:@appointment.BranchPhone">@Model.L("PublicCall")&nbsp;<bdi dir="ltr">@Model.LocalPhone(appointment.BranchPhone)</bdi></a>
+    }
+    @if (appointment.DoctorSlug != null)
+    {
+        <a class="action" href="@PublicSiteAddress.DoctorPath(Model.Language, appointment.DoctorSlug)">@Model.L("PublicBackToDoctor")</a>
+    }
+</p>
+@if (appointment.CanCancel)
+{
+    <p>@Model.Policy(appointment.CancellationDeadlineHours)</p>
+    <details class="fold">
+        <summary>@Model.L("PublicCancelAppointment")</summary>
+        <p>@Model.L("PublicCancelQuestion")</p>
+        <form method="post">
+            <button class="button danger" asp-page-handler="Cancel">@Model.L("PublicCancelConfirm")</button>
+        </form>
+    </details>
+}
+else if (Model.IsOpen)
+{
+    <p>@Model.L("PublicCallToChange")</p>
+}

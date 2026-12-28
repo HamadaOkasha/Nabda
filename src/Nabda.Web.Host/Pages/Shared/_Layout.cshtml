@@ -2,7 +2,6 @@
     var view = (Nabda.Web.Host.Pages.PublicPageModel)Model;
     var language = view.Language;
     var other = SiteLanguages.Other(language);
-    var isError = !view.IsIndexable;
 }
 <!DOCTYPE html>
 <html lang="@language" dir="@SiteLanguages.Direction(language)">
@@ -11,7 +10,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>@view.Title | @view.L("PublicProductName")</title>
     <meta name="description" content="@view.Description" />
-    @if (isError)
+    @if (!view.IsIndexable)
     {
         <meta name="robots" content="noindex" />
     }
@@ -47,13 +46,14 @@
         <a class="home-link" href="/@language">
             <img src="~/public/img/logo.svg" alt="@view.L("PublicProductName")" width="139" height="36" />
         </a>
-        <a class="language-link" href="@(isError ? "/" + other : view.PathIn(other))" hreflang="@other" lang="@other">@view.L("PublicLanguageName", other)</a>
+        <a class="language-link" href="@view.PathIn(other)" hreflang="@other" lang="@other">@view.L("PublicLanguageName", other)</a>
     </header>
     <main id="content">
         @RenderBody()
     </main>
     <footer class="site-footer">
         <p>@view.L("PublicProductName")</p>
+        <a class="action" href="@PublicSiteAddress.TrackingPath(language)" rel="nofollow">@view.L("PublicTrackLink")</a>
     </footer>
 </body>
 </html>

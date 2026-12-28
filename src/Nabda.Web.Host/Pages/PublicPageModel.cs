@@ -4,6 +4,7 @@ using Abp.Localization.Sources;
 using Abp.Web.Models;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Nabda.PublicPages;
+using System;
 using System.Globalization;
 
 namespace Nabda.Web.Host.Pages
@@ -73,6 +74,22 @@ namespace Nabda.Web.Host.Pages
         public string Format(string name, params object[] values)
         {
             return string.Format(CultureInfo.CurrentCulture, L(name), values);
+        }
+
+        public string Time(TimeOnly time)
+        {
+            return time.ToString("h:mm tt", CultureInfo.CurrentCulture);
+        }
+
+        public string Price(decimal price)
+        {
+            return price == 0 ? L("PublicFree") : Format("PublicPrice", price.ToString("#,0.##", CultureInfo.CurrentCulture));
+        }
+
+        /// <summary>As people in Egypt write it. The link keeps the international form.</summary>
+        public string LocalPhone(string phone)
+        {
+            return phone.StartsWith("+20", StringComparison.Ordinal) ? "0" + phone.Substring(3) : phone;
         }
     }
 }

@@ -3,6 +3,7 @@ using Abp.Domain.Repositories;
 using Abp.Domain.Services;
 using Abp.UI;
 using Microsoft.EntityFrameworkCore;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Security.Cryptography;
@@ -124,6 +125,21 @@ public class AppointmentManager : DomainService
         await SetStatusAsync(appointment, AppointmentStatus.Confirmed, actor, reason);
     }
 
+    /// <summary>
+    /// Moves an appointment, which the current unit of work tracks and which already has its new time, if that time is
+    /// free. It keeps its status and its price.
+    /// </summary>
+    internal async Task RescheduleAsync(
+        BookingContext context, Appointment appointment, DateTime? oldStart, AppointmentActor actor)
+    {
+        context.RequireLocked(appointment.SessionDate, appointment.StartUtc, appointment.BlockedUntilUtc);
+        await _guard.RequireFreeAsync(context, appointment, appointmentId: appointment.Id);
+
+        appointment.RescheduleCount++;
+        await AddHistoryAsync(
+            appointment, AppointmentAction.Rescheduled, appointment.Status, actor, null, oldStart, appointment.StartUtc);
+    }
+
     private Task SetStatusAsync(Appointment appointment, AppointmentStatus to, AppointmentActor actor, string reason)
     {
         var from = appointment.Status;
@@ -133,7 +149,8 @@ public class AppointmentManager : DomainService
     }
 
     private Task AddHistoryAsync(
-        Appointment appointment, AppointmentAction action, AppointmentStatus? from, AppointmentActor actor, string reason)
+        Appointment appointment, AppointmentAction action, AppointmentStatus? from, AppointmentActor actor, string reason,
+        DateTime? oldStart = null, DateTime? newStart = null)
     {
         return _history.InsertAsync(new AppointmentStatusHistory
         {
@@ -142,6 +159,8 @@ public class AppointmentManager : DomainService
             Action = action,
             FromStatus = from,
             ToStatus = appointment.Status,
+            OldStart = oldStart,
+            NewStart = newStart,
             ActorType = actor,
             Reason = reason
         });

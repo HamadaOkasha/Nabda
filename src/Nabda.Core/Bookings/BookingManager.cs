@@ -5,6 +5,9 @@ using Abp.Timing;
 using Abp.UI;
 using Microsoft.EntityFrameworkCore;
 using Nabda.Authorization.Login;
+using Nabda.Otp;
+using Nabda.Outbox;
+using Nabda.Patients;
 using Nabda.Scheduling;
 using Nabda.Timing;
 using Nabda.Validation;
@@ -23,8 +26,9 @@ public record SlotChoice(
     int DoctorId, int BranchId, int ServiceId, int ScheduleSessionId, DateOnly SessionDate, DateTime? StartUtc);
 
 /// <summary>A time that is kept for a patient. Whoever has the token may confirm or release it.</summary>
+/// <param name="IsLive">False if a repeated request asked for a time that was given back or booked since.</param>
 public record HeldSlot(
-    Guid PublicId, string Token, DateTime ExpiresAt, DateOnly Date, TimeOnly? StartTime, decimal Price);
+    Guid PublicId, string Token, DateTime ExpiresAt, DateOnly Date, TimeOnly? StartTime, decimal Price, bool IsLive = true);
 
 /// <summary>
 /// Books a time of the current clinic, for a patient online or for its staff. Call it outside a unit of work:
@@ -43,6 +47,14 @@ public class BookingManager : DomainService
     private readonly AppointmentManager _appointmentManager;
     private readonly AppointmentHoldManager _holdManager;
     private readonly HoldTokens _tokens;
+    private readonly PhoneBookings _phoneBookings;
+    private readonly PatientManager _patients;
+    private readonly OtpManager _otp;
+    private readonly IOutbox _outbox;
+    private readonly IRepository<Appointment, long> _appointments;
+    private readonly IRepository<TenantPatient, long> _tenantPatients;
+    private readonly IRepository<Patient, long> _people;
+    private readonly IRepository<ScheduleSession> _sessions;
     private readonly IRepository<AppointmentHold, long> _holds;
 
     public BookingManager(
@@ -52,6 +64,14 @@ public class BookingManager : DomainService
         AppointmentManager appointmentManager,
         AppointmentHoldManager holdManager,
         HoldTokens tokens,
+        PhoneBookings phoneBookings,
+        PatientManager patients,
+        OtpManager otp,
+        IOutbox outbox,
+        IRepository<Appointment, long> appointments,
+        IRepository<TenantPatient, long> tenantPatients,
+        IRepository<Patient, long> people,
+        IRepository<ScheduleSession> sessions,
         IRepository<AppointmentHold, long> holds)
     {
         _transaction = transaction;
@@ -60,6 +80,14 @@ public class BookingManager : DomainService
         _appointmentManager = appointmentManager;
         _holdManager = holdManager;
         _tokens = tokens;
+        _phoneBookings = phoneBookings;
+        _patients = patients;
+        _otp = otp;
+        _outbox = outbox;
+        _appointments = appointments;
+        _tenantPatients = tenantPatients;
+        _people = people;
+        _sessions = sessions;
         _holds = holds;
         LocalizationSourceName = NabdaConsts.LocalizationSourceName;
     }
@@ -82,6 +110,7 @@ public class BookingManager : DomainService
                 var (slot, availability) = await RequireAsync(context, choice, SlotChannel.Online);
                 var hold = new AppointmentHold { Phone = normalizedPhone, Price = availability.Service.Price };
                 Fill(hold, choice, slot);
+                await _phoneBookings.CheckNewHoldAsync(context, normalizedPhone);
                 await _holdManager.CreateAsync(context, hold);
 
                 return hold.PublicId.ToString();
@@ -91,15 +120,17 @@ public class BookingManager : DomainService
         var saved = await _transaction.ReadAsync(() => FindHoldAsync(Guid.Parse(publicId)));
 
         return new HeldSlot(
-            saved.PublicId, _tokens.Create(saved.PublicId), saved.ExpiresAt, saved.LocalDate, saved.StartTime, saved.Price);
+            saved.PublicId, _tokens.Create(saved.PublicId), saved.ExpiresAt, saved.LocalDate, saved.StartTime, saved.Price,
+            saved.IsLive(Clock.Now));
     }
 
     /// <summary>
     /// Turns a live hold into an appointment, at the price that was shown. It waits for the clinic's approval unless the
-    /// clinic confirms by itself and the service allows it.
+    /// clinic confirms by itself, the service allows it and the patient came to earlier ones.
     /// </summary>
+    /// <param name="proof">From <see cref="OtpManager.VerifyAsync"/>, for the phone of the hold.</param>
     /// <returns>The number of the appointment.</returns>
-    public async Task<string> ConfirmHoldAsync(Guid key, Guid publicId, string token)
+    public async Task<string> ConfirmHoldAsync(Guid key, Guid publicId, string token, string proof, PatientDetails patient)
     {
         var held = await GetHoldAsync(publicId, token);
 
@@ -115,13 +146,23 @@ public class BookingManager : DomainService
                     throw context.Refuse(BookingRefusal.HoldExpired);
                 }
 
+                if (await _otp.ConsumeAsync(proof, OtpPurpose.Booking) != hold.Phone)
+                {
+                    throw context.Refuse(BookingRefusal.PhoneNotVerified);
+                }
+
+                await _phoneBookings.CheckNewBookingAsync(context, hold.Phone, hold.LocalDate);
                 var choice = new SlotChoice(
                     hold.DoctorId, hold.BranchId, hold.ServiceId, hold.ScheduleSessionId, hold.SessionDate, hold.StartUtc);
                 var (_, availability) = await RequireAsync(context, choice, SlotChannel.Online, hold.Id);
 
-                var confirms = availability.Request.Settings.AutoConfirm && !availability.Service.NeedsApproval;
+                var confirms = availability.Request.Settings.AutoConfirm && !availability.Service.NeedsApproval &&
+                    !await _phoneBookings.NeedsApprovalAsync(context, hold.Phone);
                 var appointment = NewAppointment(availability, AppointmentSource.Online,
                     confirms ? AppointmentStatus.Confirmed : AppointmentStatus.Pending);
+                appointment.Language = patient.Language;
+                appointment.TenantPatientId =
+                    await _patients.RegisterAsync(context, hold.Phone, patient, ConsentChannel.Code);
                 if (hold.StartUtc != null)
                 {
                     // The held time stays, also if the service has become longer or shorter since
@@ -134,8 +175,34 @@ public class BookingManager : DomainService
                     throw context.Refuse(BookingRefusal.HoldExpired);
                 }
 
+                await NotifyAsync(appointment, confirms ? PatientMessage.Confirmed : PatientMessage.Received);
+
                 return appointment.Number;
             });
+    }
+
+    /// <summary>For a confirmation that was sent twice.</summary>
+    /// <returns>The number of the appointment that the hold became, or null.</returns>
+    public async Task<string> FindConfirmedAsync(Guid publicId, string token)
+    {
+        var held = await GetHoldAsync(publicId, token);
+
+        return held.AppointmentId == null
+            ? null
+            : (await _transaction.ReadAsync(() => _appointments.GetAsync(held.AppointmentId.Value))).Number;
+    }
+
+    /// <returns>The ID of the hold, or null if the token is not its own or it belongs to another clinic.</returns>
+    public async Task<long?> FindHoldIdAsync(Guid publicId, string token)
+    {
+        try
+        {
+            return (await GetHoldAsync(publicId, token)).Id;
+        }
+        catch (EntityNotFoundException)
+        {
+            return null;
+        }
     }
 
     /// <summary>Gives the time back. Doing it again changes nothing.</summary>
@@ -148,19 +215,25 @@ public class BookingManager : DomainService
     }
 
     /// <summary>
-    /// Books for a patient who called or came. The caller has checked the permission.
+    /// Books for a patient who called or came. The caller has checked the permission and has the patient's consent.
     /// </summary>
     /// <param name="isWalkIn">In the clinic now: no time, and only in a session of today.</param>
     /// <returns>The number of the appointment.</returns>
-    public async Task<string> BookByClinicAsync(Guid key, SlotChoice choice, bool isWalkIn)
+    public async Task<string> BookByClinicAsync(
+        Guid key, SlotChoice choice, bool isWalkIn, string phone, PatientDetails patient, ConsentChannel consent)
     {
+        if (!PhoneNumbers.TryNormalize(phone, out var normalizedPhone))
+        {
+            throw new UserFriendlyException(L("InvalidPhoneNumber"));
+        }
+
         if (isWalkIn && choice.StartUtc != null)
         {
             throw new ArgumentException("A walk-in has no time.", nameof(choice));
         }
 
         return await _transaction.RunOnceAsync(
-            new IdempotentRequest("ClinicBooking", key, new { choice, isWalkIn }),
+            new IdempotentRequest("ClinicBooking", key, new { choice, isWalkIn, normalizedPhone, patient }),
             choice.DoctorId,
             await GetDatesAsync(choice),
             async context =>
@@ -171,12 +244,126 @@ public class BookingManager : DomainService
                 var appointment = NewAppointment(availability,
                     isWalkIn ? AppointmentSource.WalkIn : AppointmentSource.Reception, AppointmentStatus.Confirmed);
                 appointment.Price = availability.Service.Price;
+                appointment.Language = patient.Language;
+                appointment.TenantPatientId = await _patients.RegisterAsync(context, normalizedPhone, patient, consent);
                 Fill(appointment, choice, slot);
                 await _appointmentManager.CreateAsync(context, appointment, AppointmentActor.Staff);
+                if (!isWalkIn)
+                {
+                    await NotifyAsync(appointment, PatientMessage.Confirmed);
+                }
 
                 return appointment.Number;
             },
             () => LooksTakenAsync(choice, SlotChannel.Clinic));
+    }
+
+    /// <summary>
+    /// The patient cancels, no later than the deadline that they were shown when they booked. Doing it again changes
+    /// nothing. The caller has proven their phone.
+    /// </summary>
+    public async Task CancelByPatientAsync(long appointmentId)
+    {
+        var current = await _transaction.ReadAsync(() => _appointments.GetAsync(appointmentId));
+
+        await _transaction.RunAsync(current.DoctorId, GetDates(current), async context =>
+        {
+            var appointment = await _appointments.GetAsync(appointmentId);
+            if (appointment.Status == AppointmentStatus.CancelledByPatient)
+            {
+                return false;
+            }
+
+            await RequireBeforeDeadlineAsync(context, appointment);
+            await _appointmentManager.ChangeStatusAsync(
+                appointment, AppointmentStatus.CancelledByPatient, AppointmentActor.Patient);
+            await NotifyAsync(appointment, PatientMessage.CancelledByPatient);
+
+            return true;
+        });
+    }
+
+    /// <summary>
+    /// The patient moves the appointment to another free time of the same service and branch, once and no later than the
+    /// deadline. It keeps its number, status and price. The caller has proven their phone.
+    /// </summary>
+    public async Task RescheduleByPatientAsync(
+        Guid key, long appointmentId, int scheduleSessionId, DateOnly sessionDate, DateTime? startUtc)
+    {
+        var current = await _transaction.ReadAsync(() => _appointments.GetAsync(appointmentId));
+        var choice = new SlotChoice(
+            current.DoctorId, current.BranchId, current.ServiceId, scheduleSessionId, sessionDate, startUtc);
+
+        await _transaction.RunOnceAsync(
+            new IdempotentRequest("Reschedule", key, new { appointmentId, choice }),
+            current.DoctorId,
+            GetDates(current).Concat(await GetDatesAsync(choice)).ToList(),
+            async context =>
+            {
+                var appointment = await _appointments.GetAsync(appointmentId);
+                await RequireBeforeDeadlineAsync(context, appointment);
+                var isSame = appointment.ScheduleSessionId == scheduleSessionId &&
+                             appointment.SessionDate == sessionDate && appointment.StartUtc == startUtc;
+                if (appointment.RescheduleCount >= Appointment.MaxPatientReschedules || isSame ||
+                    appointment.Status == AppointmentStatus.ReschedulingPending)
+                {
+                    throw context.Refuse(BookingRefusal.ChangeNotAllowed);
+                }
+
+                // Its old dates are locked too, or another request could be moving it
+                context.RequireLocked(appointment.SessionDate, appointment.StartUtc, appointment.BlockedUntilUtc);
+                var (slot, availability) = await RequireAsync(
+                    context, choice, SlotChannel.Online, appointmentId: appointmentId);
+                CheckWithoutTime(context, choice, false, availability);
+                if (appointment.Source == AppointmentSource.Online)
+                {
+                    await _phoneBookings.CheckNewBookingAsync(
+                        context, await GetPhoneAsync(appointment), slot.Date, appointmentId);
+                }
+
+                var oldStart = appointment.StartUtc;
+                Fill(appointment, choice, slot);
+                appointment.DurationMinutes = availability.Service.DurationMinutes;
+                appointment.BufferMinutes = availability.Service.BufferMinutes;
+                await _appointmentManager.RescheduleAsync(context, appointment, oldStart, AppointmentActor.Patient);
+                await NotifyAsync(appointment, PatientMessage.Rescheduled);
+
+                return appointment.Number;
+            });
+    }
+
+    /// <summary>When the patient has to be there: without a time of their own, when the session starts.</summary>
+    public async Task<DateTime> GetStartAsync(Appointment appointment)
+    {
+        if (appointment.StartUtc != null)
+        {
+            return appointment.StartUtc.Value;
+        }
+
+        var session = await _sessions.FirstOrDefaultAsync(appointment.ScheduleSessionId);
+
+        return EgyptTime.ToUtcBoundary(
+            appointment.SessionDate.ToDateTime(session?.StartTime ?? TimeOnly.MinValue));
+    }
+
+    private async Task RequireBeforeDeadlineAsync(BookingContext context, Appointment appointment)
+    {
+        if (!appointment.IsBeforeDeadline(await GetStartAsync(appointment), context.Now))
+        {
+            throw context.Refuse(BookingRefusal.ChangeNotAllowed);
+        }
+    }
+
+    private async Task<string> GetPhoneAsync(Appointment appointment)
+    {
+        var patient = await _tenantPatients.GetAsync(appointment.TenantPatientId);
+
+        return (await _people.GetAsync(patient.PatientId)).Phone;
+    }
+
+    private Task NotifyAsync(Appointment appointment, PatientMessage message)
+    {
+        return _outbox.EnqueueAsync(PatientNotification.Type, new PatientNotification.Payload(appointment.Id, message));
     }
 
     private static void CheckWithoutTime(
@@ -201,14 +388,14 @@ public class BookingManager : DomainService
     /// enough notice when it was made.
     /// </summary>
     private async Task<(Slot Slot, Availability Availability)> RequireAsync(
-        BookingContext context, SlotChoice choice, SlotChannel channel, long? holdId = null)
+        BookingContext context, SlotChoice choice, SlotChannel channel, long? holdId = null, long? appointmentId = null)
     {
         if (await _eligibility.GetReasonAsync(context.DoctorId, channel, context.Now) != null)
         {
             throw context.Refuse(BookingRefusal.NotAvailable);
         }
 
-        var availability = await _availability.LoadAsync(ToQuery(choice, channel, context.Now, holdId));
+        var availability = await _availability.LoadAsync(ToQuery(choice, channel, context.Now, holdId, appointmentId));
         if (holdId != null)
         {
             availability.Request.Settings.MinNoticeMinutes = 0;
@@ -239,11 +426,12 @@ public class BookingManager : DomainService
     }
 
     /// <summary>A place of the session can be on the day after it starts.</summary>
-    private static AvailabilityQuery ToQuery(SlotChoice choice, SlotChannel channel, DateTime now, long? holdId)
+    private static AvailabilityQuery ToQuery(
+        SlotChoice choice, SlotChannel channel, DateTime now, long? holdId, long? appointmentId = null)
     {
         return new AvailabilityQuery(
             choice.DoctorId, choice.BranchId, choice.ServiceId, choice.SessionDate, choice.SessionDate.AddDays(1),
-            channel, now, holdId);
+            channel, now, holdId, appointmentId);
     }
 
     private async Task<IReadOnlyList<DateOnly>> GetDatesAsync(SlotChoice choice)
@@ -273,9 +461,9 @@ public class BookingManager : DomainService
             choice.SessionDate, start, start.AddMinutes(service.DurationMinutes + service.BufferMinutes));
     }
 
-    private static IReadOnlyList<DateOnly> GetDates(AppointmentHold hold)
+    private static IReadOnlyList<DateOnly> GetDates(BookedSlot booked)
     {
-        return BookingDates.For(hold.SessionDate, hold.StartUtc, hold.BlockedUntilUtc);
+        return BookingDates.For(booked.SessionDate, booked.StartUtc, booked.BlockedUntilUtc);
     }
 
     /// <summary>An unknown hold and a wrong token look the same.</summary>

@@ -61,7 +61,8 @@ public class PublicDoctorAppService : NabdaAppServiceBase, IPublicDoctorAppServi
         _sessions = sessions;
     }
 
-    public async Task<PublicDoctorDto> FindAsync(string slug)
+    [UnitOfWork(false)] // The booking pages have none
+    public virtual async Task<PublicDoctorDto> FindAsync(string slug)
     {
         var page = await ReadAsync(slug);
         if (page?.Branches.Count == 0)
@@ -165,15 +166,18 @@ public class PublicDoctorAppService : NabdaAppServiceBase, IPublicDoctorAppServi
 
         return services
             .Select(s => (Service: s, Branches: branches
-                .Where(b => links.Any(l => l.ServiceId == s.Id && l.BranchId == b.Id)).Select(b => b.Name).ToList()))
+                .Where(b => links.Any(l => l.ServiceId == s.Id && l.BranchId == b.Id)).ToList()))
             .Where(s => s.Branches.Count > 0)
             .Select(s => new PublicServiceDto
             {
+                Id = s.Service.Id,
+                BranchIds = s.Branches.Select(b => b.Id).ToList(),
+                CanBook = s.Service.BookingEnabled,
                 Name = Pick(s.Service.NameAr, s.Service.NameEn),
                 Description = s.Service.Description,
                 Price = s.Service.Price,
                 DurationMinutes = s.Service.DurationMinutes,
-                OnlyInBranches = s.Branches.Count == branches.Count ? null : s.Branches
+                OnlyInBranches = s.Branches.Count == branches.Count ? null : s.Branches.Select(b => b.Name).ToList()
             })
             .ToList();
     }

@@ -1,0 +1,186 @@
+using Abp.Domain.Repositories;
+using Abp.Domain.Services;
+using Abp.Domain.Uow;
+using Abp.UI;
+using Microsoft.EntityFrameworkCore;
+using Nabda.Bookings;
+using Nabda.Queue;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text.Encodings.Web;
+using System.Text.Json;
+using System.Threading.Tasks;
+
+namespace Nabda.Medical;
+
+public record MedicalVisitText(
+    string Complaint,
+    string Diagnosis,
+    string Notes,
+    string Treatment,
+    IReadOnlyList<Medicine> Medicines,
+    string Recommendations,
+    DateOnly? RecommendedFollowUpDate);
+
+public class MedicalVisitManager : DomainService
+{
+    private const int MaxFollowUpDays = 730;
+
+    // Arabic as it is, which takes a third of the space
+    private static readonly JsonSerializerOptions Json = new() { Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
+
+    private readonly MedicalLock _lock;
+    private readonly IRepository<MedicalVisit, long> _visits;
+    private readonly IRepository<MedicalVisitVersion, long> _versions;
+    private readonly IRepository<Appointment, long> _appointments;
+    private readonly IRepository<QueueEntry, long> _entries;
+
+    public MedicalVisitManager(
+        MedicalLock @lock,
+        IRepository<MedicalVisit, long> visits,
+        IRepository<MedicalVisitVersion, long> versions,
+        IRepository<Appointment, long> appointments,
+        IRepository<QueueEntry, long> entries)
+    {
+        _lock = @lock;
+        _visits = visits;
+        _versions = versions;
+        _appointments = appointments;
+        _entries = entries;
+        LocalizationSourceName = NabdaConsts.LocalizationSourceName;
+    }
+
+    public static IReadOnlyList<Medicine> ReadMedicines(string json)
+    {
+        return json == null ? Array.Empty<Medicine>() : JsonSerializer.Deserialize<List<Medicine>>(json, Json);
+    }
+
+    /// <summary>The patient is with the doctor, or has been.</summary>
+    public async Task<bool> CanWriteAsync(Appointment appointment)
+    {
+        return appointment.Status == AppointmentStatus.Completed || await _entries.CountAsync(e =>
+            e.AppointmentId == appointment.Id && e.Status == QueueStatus.InConsultation) > 0;
+    }
+
+    /// <summary>Adds a version. The earlier ones stay.</summary>
+    /// <param name="seenVersion">Which one the doctor had on the screen, or 0.</param>
+    /// <returns>The visit, with the number of the version that counts now.</returns>
+    [UnitOfWork(isTransactional: true)]
+    public virtual async Task<MedicalVisit> SaveAsync(long appointmentId, int seenVersion, MedicalVisitText text)
+    {
+        var appointment = await _appointments.GetAsync(appointmentId);
+        await _lock.TakeAsync(appointment.TenantPatientId);
+        if (!await CanWriteAsync(appointment))
+        {
+            throw new UserFriendlyException(L("MedicalVisitNotStarted"));
+        }
+
+        var visit = await _visits.FirstOrDefaultAsync(v => v.AppointmentId == appointmentId);
+        CheckSeen(visit, seenVersion);
+        var version = new MedicalVisitVersion
+        {
+            Complaint = MedicalLock.Clean(text.Complaint),
+            Diagnosis = MedicalLock.Clean(text.Diagnosis),
+            Notes = MedicalLock.Clean(text.Notes),
+            Treatment = MedicalLock.Clean(text.Treatment),
+            MedicinesJson = WriteMedicines(text.Medicines),
+            Recommendations = MedicalLock.Clean(text.Recommendations),
+            RecommendedFollowUpDate = text.RecommendedFollowUpDate
+        };
+        if (version.Complaint == null && version.Diagnosis == null && version.Notes == null && version.Treatment == null
+            && version.MedicinesJson == null && version.Recommendations == null && version.RecommendedFollowUpDate == null)
+        {
+            throw new UserFriendlyException(L("MedicalVisitEmpty"));
+        }
+
+        if (version.RecommendedFollowUpDate <= appointment.LocalDate
+            || version.RecommendedFollowUpDate > appointment.LocalDate.AddDays(MaxFollowUpDays))
+        {
+            throw new UserFriendlyException(L("FollowUpDateWrong"));
+        }
+
+        if (visit == null)
+        {
+            visit = new MedicalVisit
+            {
+                TenantId = appointment.TenantId, AppointmentId = appointmentId, TenantPatientId = appointment.TenantPatientId
+            };
+            await _visits.InsertAndGetIdAsync(visit);
+        }
+
+        await AddAsync(visit, version);
+
+        return visit;
+    }
+
+    /// <summary>It was written for the wrong patient, for example. What was written stays, crossed out.</summary>
+    [UnitOfWork(isTransactional: true)]
+    public virtual async Task<MedicalVisit> VoidAsync(long id, int seenVersion, string reason)
+    {
+        var visit = await _visits.GetAsync(id);
+        await _lock.TakeAsync(visit.TenantPatientId);
+        // Another request may have changed it before the lock
+        var number = await (await _visits.GetAllAsync()).AsNoTracking()
+            .Where(v => v.Id == id).Select(v => v.VersionNumber).SingleAsync();
+        if (number != seenVersion || visit.VersionNumber != number)
+        {
+            throw new UserFriendlyException(L("MedicalChangedMeanwhile"));
+        }
+
+        if (visit.IsVoided)
+        {
+            return visit;
+        }
+
+        var last = await (await _versions.GetAllAsync()).AsNoTracking()
+            .SingleAsync(v => v.MedicalVisitId == id && v.VersionNumber == visit.VersionNumber);
+        await AddAsync(visit, new MedicalVisitVersion
+        {
+            Complaint = last.Complaint,
+            Diagnosis = last.Diagnosis,
+            Notes = last.Notes,
+            Treatment = last.Treatment,
+            MedicinesJson = last.MedicinesJson,
+            Recommendations = last.Recommendations,
+            RecommendedFollowUpDate = last.RecommendedFollowUpDate,
+            IsVoided = true,
+            VoidReason = reason.Trim()
+        });
+
+        return visit;
+    }
+
+    private void CheckSeen(MedicalVisit visit, int seenVersion)
+    {
+        if ((visit?.VersionNumber ?? 0) != seenVersion)
+        {
+            throw new UserFriendlyException(L("MedicalChangedMeanwhile"));
+        }
+    }
+
+    private async Task AddAsync(MedicalVisit visit, MedicalVisitVersion version)
+    {
+        visit.VersionNumber++;
+        visit.IsVoided = version.IsVoided;
+        visit.RecommendedFollowUpDate = version.IsVoided ? null : version.RecommendedFollowUpDate;
+        version.TenantId = visit.TenantId;
+        version.MedicalVisitId = visit.Id;
+        version.VersionNumber = visit.VersionNumber;
+        await _versions.InsertAsync(version);
+    }
+
+    private string WriteMedicines(IReadOnlyList<Medicine> medicines)
+    {
+        var clean = (medicines ?? Array.Empty<Medicine>())
+            .Select(m => new Medicine(MedicalLock.Clean(m.Name), MedicalLock.Clean(m.Instructions)))
+            .Where(m => m.Name != null || m.Instructions != null)
+            .ToList();
+        if (clean.Any(m => m.Name == null))
+        {
+            throw new UserFriendlyException(L("MedicineNameRequired"));
+        }
+
+        return clean.Count == 0 ? null : JsonSerializer.Serialize(clean, Json);
+    }
+}

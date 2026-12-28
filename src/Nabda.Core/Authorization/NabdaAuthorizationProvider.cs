@@ -41,6 +41,9 @@ public class NabdaAuthorizationProvider : AuthorizationProvider
         CreateClinicPermission(context, PermissionNames.Clinic_Appointments_Confirm);
         CreateClinicPermission(context, PermissionNames.Clinic_Appointments_Cancel);
         CreateClinicPermission(context, PermissionNames.Clinic_Patients_View);
+        CreateClinicPermission(context, PermissionNames.Clinic_Patients_Edit);
+        CreateClinicPermission(context, PermissionNames.Clinic_Medical_View);
+        CreateClinicPermission(context, PermissionNames.Clinic_Medical_Edit);
         CreateClinicPermission(context, PermissionNames.Clinic_Payments_View);
         CreateClinicPermission(context, PermissionNames.Clinic_Payments_Verify);
         CreateClinicPermission(context, PermissionNames.Clinic_Queue);

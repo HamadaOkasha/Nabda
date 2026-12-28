@@ -49,7 +49,7 @@ public class PlanAppService : NabdaAppServiceBase, IPlanAppService
         return await SaveAsync(new SubscriptionPlan(), input);
     }
 
-    /// <summary>A new price counts from the next payment, a new limit at once.</summary>
+    /// <summary>A new price counts from the next payment, a new limit at once. What a clinic has already written stays readable.</summary>
     [AbpAuthorize(PermissionNames.Platform_Plans)]
     public async Task<PlanDto> UpdateAsync(SavePlanInput input)
     {
@@ -101,9 +101,15 @@ public class PlanAppService : NabdaAppServiceBase, IPlanAppService
             plan.Id, NabdaFeatures.MaxReceptionists, input.MaxReceptionists.Value.ToString(CultureInfo.InvariantCulture));
         await _editionManager.SetFeatureValueAsync(
             plan.Id, NabdaFeatures.MaxMonthlyMessages, input.MaxMonthlyMessages.ToString(CultureInfo.InvariantCulture));
+        await _editionManager.SetFeatureValueAsync(
+            plan.Id, NabdaFeatures.MedicalRecords, NabdaFeatureProvider.ToText(input.MedicalRecords));
+        await _editionManager.SetFeatureValueAsync(
+            plan.Id, NabdaFeatures.MedicalAttachments, NabdaFeatureProvider.ToText(input.MedicalAttachments));
         await CurrentUnitOfWork.SaveChangesAsync();
 
         // The cache has the old limits until this transaction ends
-        return PlanDto.From(plan, input.MaxBranches, input.MaxReceptionists.Value, input.MaxMonthlyMessages);
+        return PlanDto.From(
+            plan, input.MaxBranches, input.MaxReceptionists.Value, input.MaxMonthlyMessages,
+            input.MedicalRecords, input.MedicalAttachments);
     }
 }

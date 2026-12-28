@@ -16,6 +16,21 @@ public class PlanLimits : ITransientDependency
         _editionManager = editionManager;
     }
 
+    /// <summary>Whether the plan includes something.</summary>
+    public async Task<bool> IncludesAsync(int planId, string feature)
+    {
+        var value = await _editionManager.GetFeatureValueOrNullAsync(planId, feature);
+
+        return value != null
+            ? bool.Parse(value)
+            : feature switch
+            {
+                NabdaFeatures.MedicalRecords => NabdaFeatureProvider.DefaultMedicalRecords,
+                NabdaFeatures.MedicalAttachments => NabdaFeatureProvider.DefaultMedicalAttachments,
+                _ => throw new ArgumentOutOfRangeException(nameof(feature))
+            };
+    }
+
     public async Task<int> GetAsync(int planId, string feature)
     {
         var value = await _editionManager.GetFeatureValueOrNullAsync(planId, feature);

@@ -30,6 +30,12 @@ public class SavePlanInput : EntityDto
     [Range(0, 100000)]
     public int MaxMonthlyMessages { get; set; } = NabdaFeatureProvider.DefaultMaxMonthlyMessages;
 
+    /// <summary>Whether doctors can write medical records.</summary>
+    public bool MedicalRecords { get; set; } = NabdaFeatureProvider.DefaultMedicalRecords;
+
+    /// <summary>Whether they can add files to them.</summary>
+    public bool MedicalAttachments { get; set; } = NabdaFeatureProvider.DefaultMedicalAttachments;
+
     /// <summary>On sale. Clinics that have the plan keep it either way.</summary>
     public bool IsActive { get; set; } = true;
 
@@ -44,11 +50,18 @@ public class PlanDto : SavePlanInput
             plan,
             await limits.GetAsync(plan.Id, NabdaFeatures.MaxBranches),
             await limits.GetAsync(plan.Id, NabdaFeatures.MaxReceptionists),
-            await limits.GetAsync(plan.Id, NabdaFeatures.MaxMonthlyMessages));
+            await limits.GetAsync(plan.Id, NabdaFeatures.MaxMonthlyMessages),
+            await limits.IncludesAsync(plan.Id, NabdaFeatures.MedicalRecords),
+            await limits.IncludesAsync(plan.Id, NabdaFeatures.MedicalAttachments));
     }
 
     internal static PlanDto From(
-        SubscriptionPlan plan, int maxBranches, int maxReceptionists, int maxMonthlyMessages)
+        SubscriptionPlan plan,
+        int maxBranches,
+        int maxReceptionists,
+        int maxMonthlyMessages,
+        bool medicalRecords,
+        bool medicalAttachments)
     {
         return new PlanDto
         {
@@ -59,6 +72,8 @@ public class PlanDto : SavePlanInput
             MaxBranches = maxBranches,
             MaxReceptionists = maxReceptionists,
             MaxMonthlyMessages = maxMonthlyMessages,
+            MedicalRecords = medicalRecords,
+            MedicalAttachments = medicalAttachments,
             IsActive = plan.IsActive,
             SortOrder = plan.SortOrder
         };

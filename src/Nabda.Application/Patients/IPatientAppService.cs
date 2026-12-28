@@ -8,4 +8,8 @@ namespace Nabda.Patients;
 public interface IPatientAppService : IApplicationService
 {
     Task<PagedResultDto<PatientDto>> GetAllAsync(GetPatientsDto input);
+
+    Task<PatientDetailsDto> GetAsync(EntityDto<long> input);
+
+    Task UpdateAsync(UpdatePatientDto input);
 }

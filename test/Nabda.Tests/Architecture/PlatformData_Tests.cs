@@ -13,6 +13,7 @@ using Nabda.Doctors;
 using Nabda.EntityFrameworkCore;
 using Nabda.Files;
 using Nabda.Geography;
+using Nabda.Medical;
 using Nabda.Monitoring;
 using Nabda.Notifications;
 using Nabda.Otp;
@@ -66,6 +67,8 @@ public class PlatformData_Tests : NabdaTestBase
         (typeof(DoctorProfileChangeManager), "A doctor's own request, found from the signed-in account"),
         (typeof(DocumentExpiryManager), "Reminds of expiring documents, for the worker only"),
         (typeof(SubscriptionReminderManager), "Reminds of subscriptions that end, for the worker only"),
+        (typeof(SensitiveAccessRecorder), "Only adds to the log of who read medical records"),
+        (typeof(MedicalAuthors), "The names of the users of the current clinic, for who may read its medical records"),
         (typeof(OldRecordsCleaner), "Deletes expired requests, tickets, sessions and closed reports and old logs, for the worker only"),
         (typeof(DoctorNotification), "Reads the phone number of the doctor a message is for"),
         (typeof(DoctorStatusManager), "The only way to change a status"),

@@ -15,6 +15,12 @@ public class NabdaFeatureProvider : FeatureProvider
     /// <inheritdoc cref="DefaultMaxBranches"/>
     public const int DefaultMaxMonthlyMessages = 1000;
 
+    /// <inheritdoc cref="DefaultMaxBranches"/>
+    public const bool DefaultMedicalRecords = true;
+
+    /// <inheritdoc cref="DefaultMaxBranches"/>
+    public const bool DefaultMedicalAttachments = false;
+
     public override void SetFeatures(IFeatureDefinitionContext context)
     {
         context.Create(
@@ -34,5 +40,23 @@ public class NabdaFeatureProvider : FeatureProvider
             defaultValue: DefaultMaxMonthlyMessages.ToString(),
             displayName: new LocalizableString("MaxMonthlyMessages", NabdaConsts.LocalizationSourceName),
             inputType: new SingleLineStringInputType(new Abp.Runtime.Validation.NumericValueValidator(0, 100000)));
+
+        context.Create(
+            NabdaFeatures.MedicalRecords,
+            defaultValue: ToText(DefaultMedicalRecords),
+            displayName: new LocalizableString("PlanMedicalRecords", NabdaConsts.LocalizationSourceName),
+            inputType: new CheckboxInputType());
+
+        context.Create(
+            NabdaFeatures.MedicalAttachments,
+            defaultValue: ToText(DefaultMedicalAttachments),
+            displayName: new LocalizableString("PlanMedicalAttachments", NabdaConsts.LocalizationSourceName),
+            inputType: new CheckboxInputType());
+    }
+
+    /// <summary>As ABP compares it.</summary>
+    public static string ToText(bool isOn)
+    {
+        return isOn ? "true" : "false";
     }
 }

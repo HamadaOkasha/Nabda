@@ -14,6 +14,8 @@ namespace Nabda.Auditing;
 public class SensitiveAccessLog : Entity<long>, IHasCreationTime, IAppendOnly
 {
     public const string Download = "Download";
+    public const string View = "View";
+    public const string Update = "Update";
 
     public const int MaxEntityTypeLength = 64;
     public const int MaxEntityIdLength = 64;

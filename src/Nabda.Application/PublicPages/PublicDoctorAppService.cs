@@ -14,6 +14,7 @@ using Nabda.Payments;
 using Nabda.PublicPages.Dto;
 using Nabda.Scheduling;
 using Nabda.Services;
+using Nabda.Services.Dto;
 using Nabda.Specialties;
 using Nabda.Timing;
 using System;
@@ -42,6 +43,7 @@ public class PublicDoctorAppService : NabdaAppServiceBase, IPublicDoctorAppServi
     private readonly IRepository<ServiceBranch> _serviceBranches;
     private readonly ServiceDeposit _deposit;
     private readonly IRepository<ScheduleSession> _sessions;
+    private readonly ProcedureRules _procedures;
 
     public PublicDoctorAppService(
         PublicDoctorFinder finder,
@@ -53,7 +55,8 @@ public class PublicDoctorAppService : NabdaAppServiceBase, IPublicDoctorAppServi
         IRepository<Service> services,
         IRepository<ServiceBranch> serviceBranches,
         ServiceDeposit deposit,
-        IRepository<ScheduleSession> sessions)
+        IRepository<ScheduleSession> sessions,
+        ProcedureRules procedures)
     {
         _finder = finder;
         _reports = reports;
@@ -65,6 +68,7 @@ public class PublicDoctorAppService : NabdaAppServiceBase, IPublicDoctorAppServi
         _serviceBranches = serviceBranches;
         _deposit = deposit;
         _sessions = sessions;
+        _procedures = procedures;
     }
 
     [UnitOfWork(false)] // The booking pages have none
@@ -172,6 +176,8 @@ public class PublicDoctorAppService : NabdaAppServiceBase, IPublicDoctorAppServi
             .Select(l => new { l.ServiceId, l.BranchId })
             .ToListAsync();
 
+        var requirements = await _procedures.GetAsync(services);
+
         // Only a clinic takes bookings, and so deposits
         var deposits = new Dictionary<int, decimal>();
         foreach (var service in services.Where(s => s.TenantId != null && s.BookingEnabled))
@@ -193,6 +199,7 @@ public class PublicDoctorAppService : NabdaAppServiceBase, IPublicDoctorAppServi
                 Price = s.Service.Price,
                 DepositDue = deposits.GetValueOrDefault(s.Service.Id),
                 DurationMinutes = s.Service.DurationMinutes,
+                Requirements = ProcedureRequirementDto.Of(requirements.GetValueOrDefault(s.Service.Id)),
                 OnlyInBranches = s.Branches.Count == branches.Count ? null : s.Branches.Select(b => b.Name).ToList()
             })
             .ToList();

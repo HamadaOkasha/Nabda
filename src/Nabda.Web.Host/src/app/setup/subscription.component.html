@@ -15,7 +15,7 @@
                 @if (s.stage === ClinicStage.Rejected) {
                     <div class="alert alert-danger" role="alert">
                         <strong>{{ 'FinallyRejectedNotice' | localize }}</strong>
-                        <p class="mb-0">{{ s.rejectReason }}</p>
+                        <p class="mb-0" dir="auto">{{ s.rejectReason }}</p>
                     </div>
                 }
                 <div class="card">

@@ -2,6 +2,8 @@ using Abp.Application.Services.Dto;
 using Abp.Authorization.Users;
 using Nabda.Dto;
 using Nabda.Patients;
+using Nabda.Services;
+using Nabda.Services.Dto;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
@@ -97,6 +99,14 @@ public class AppointmentDto : EntityDto<long>
 public class AppointmentDetailsDto : AppointmentDto
 {
     public List<AppointmentChangeDto> History { get; set; }
+
+    /// <summary>What the procedure asked when it was booked. Null for none.</summary>
+    public ProcedureRequirementDto Requirements { get; set; }
+
+    /// <summary>As they said. Null if it was not asked.</summary>
+    public int? PatientAge { get; set; }
+
+    public Gender? PatientGender { get; set; }
 }
 
 public class AppointmentChangeDto
@@ -154,6 +164,17 @@ public class CreateAppointmentDto
     [Required]
     [StringLength(AbpUserBase.MaxPhoneNumberLength)]
     public string PhoneNumber { get; set; }
+
+    /// <summary>Required for a procedure that is not for every age.</summary>
+    [Range(0, ProcedureRequirement.MaxPatientAge)]
+    public int? Age { get; set; }
+
+    /// <summary>Required for a procedure for men or for women only.</summary>
+    [EnumDataType(typeof(Gender))]
+    public Gender? Gender { get; set; }
+
+    /// <summary>Must be true for a procedure that needs a referral.</summary>
+    public bool HasReferral { get; set; }
 
     /// <summary>Of the text that the patient agreed to, from <c>GetConsent</c>.</summary>
     [Required]

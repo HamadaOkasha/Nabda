@@ -59,6 +59,12 @@
                     <abp-validation-summary [control]="serviceModel" [controlEl]="serviceEl"></abp-validation-summary>
                 </div>
             </div>
+            @if (requirements(); as asked) {
+                <div class="alert alert-light border">
+                    <strong>{{ 'ProcedureRequirements' | localize }}</strong>
+                    <app-procedure-requirements [requirements]="asked"></app-procedure-requirements>
+                </div>
+            }
             @if (!walkIn) {
                 <fieldset class="form-group required">
                     <legend class="field-title">{{ 'AppointmentTime' | localize }}</legend>
@@ -104,6 +110,71 @@
                     <abp-validation-summary [control]="phoneModel" [controlEl]="phoneEl"></abp-validation-summary>
                 </div>
             </div>
+            @if (requirements(); as asked) {
+                <div class="form-row">
+                    @if (asksAge()) {
+                        <div class="form-group required col-md-6">
+                            <label for="age">{{ 'PatientAge' | localize }}</label>
+                            <input
+                                type="number"
+                                class="form-control"
+                                id="age"
+                                name="age"
+                                dir="ltr"
+                                wholeNumber
+                                required
+                                [min]="asked.minAge ?? 0"
+                                [max]="asked.maxAge ?? 120"
+                                [(ngModel)]="age"
+                                #ageModel="ngModel"
+                                #ageEl />
+                            <abp-validation-summary [control]="ageModel" [controlEl]="ageEl"></abp-validation-summary>
+                        </div>
+                    }
+                    @if (asked.gender) {
+                        <div class="form-group required col-md-6">
+                            <label for="gender">{{ 'PatientGender' | localize }}</label>
+                            <select
+                                class="custom-select"
+                                id="gender"
+                                name="gender"
+                                required
+                                [(ngModel)]="gender"
+                                #genderModel="ngModel"
+                                #genderEl>
+                                <option [ngValue]="null" disabled>{{ 'Choose' | localize }}</option>
+                                @for (option of genders; track option) {
+                                    <option [ngValue]="option">{{ 'Gender_' + Gender[option] | localize }}</option>
+                                }
+                            </select>
+                            <abp-validation-summary
+                                [control]="genderModel"
+                                [controlEl]="genderEl"></abp-validation-summary>
+                        </div>
+                    }
+                </div>
+                @if (asked.referralRequired) {
+                    <div class="form-group required">
+                        <div class="custom-control custom-checkbox">
+                            <input
+                                type="checkbox"
+                                class="custom-control-input"
+                                id="hasReferral"
+                                name="hasReferral"
+                                required
+                                [(ngModel)]="hasReferral"
+                                #referralModel="ngModel"
+                                #referralEl />
+                            <label class="custom-control-label" for="hasReferral">
+                                <span>{{ 'HasReferral' | localize }}</span>
+                            </label>
+                        </div>
+                        <abp-validation-summary
+                            [control]="referralModel"
+                            [controlEl]="referralEl"></abp-validation-summary>
+                    </div>
+                }
+            }
             <div class="form-group">
                 <label for="language">{{ 'MessageLanguage' | localize }}</label>
                 <select

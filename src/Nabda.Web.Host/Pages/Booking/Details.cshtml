@@ -29,6 +29,11 @@
     }
     <div><dt>@Model.L("PublicPatient")</dt><dd>@appointment.PatientName</dd></div>
 </dl>
+@if (Model.IsOpen && Model.RequirementLines(appointment.Requirements).Count > 0)
+{
+    <h2>@Model.L("ProcedureRequirements")</h2>
+    <partial name="_Requirements" model="Model.RequirementLines(appointment.Requirements)" />
+}
 @if (Model.LastPayment?.Status == Nabda.Payments.AppointmentPaymentReview.Rejected)
 {
     <p class="problem">@Model.Format("PublicReceiptRejected", Model.LastPayment.RejectReason)</p>

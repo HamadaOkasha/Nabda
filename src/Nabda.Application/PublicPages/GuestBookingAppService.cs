@@ -12,6 +12,7 @@ using Nabda.Patients;
 using Nabda.Payments;
 using Nabda.PublicPages.Dto;
 using Nabda.PublicPages.Guests;
+using Nabda.Services;
 using Nabda.Validation;
 using System;
 using System.Collections.Generic;
@@ -114,7 +115,8 @@ public class GuestBookingAppService : NabdaAppServiceBase, IGuestBookingAppServi
         using (ActFor(doctor))
         {
             var held = await _bookings.HoldAsync(input.Key, new SlotChoice(
-                doctor.Id, input.BranchId, input.ServiceId, slot.ScheduleSessionId, slot.SessionDate, slot.StartUtc), phone);
+                doctor.Id, input.BranchId, input.ServiceId, slot.ScheduleSessionId, slot.SessionDate, slot.StartUtc), phone,
+                new PatientAnswers(input.Age, input.Gender, input.HasReferral));
             if (!held.IsLive)
             {
                 throw new UserFriendlyException(L("BookingHoldExpired")); // An old form, sent again

@@ -282,7 +282,6 @@
     <text name="ScheduleBreakOutsideSession" value="يجب أن تقع كل استراحة داخل فترة العمل." />
     <text name="ScheduleIncompleteTimes" value="أدخل وقتي البداية والنهاية معًا، أو اتركهما فارغين." />
     <text name="ScheduleSettingOutOfRange" value="إحدى القيم خارج الحدود المسموحة. أقصى مهلة للإلغاء 48 ساعة." />
-    <text name="ProcedureNotAvailable">الإجراءات غير متاحة حاليًا. اختر نوعًا آخر.</text>
     <text name="PleaseTryAgain">شخص آخر يعدّل نفس البيانات الآن. من فضلك حاول مرة أخرى.</text>
     <text name="PublicProductName" value="نبضة" />
     <text name="PublicLanguageName" value="العربية" />
@@ -1118,5 +1117,38 @@
     <text name="RefundedOn" value="يوم رد المبلغ" />
     <text name="FigureRefunds" value="مبالغ مطلوب ردها" />
     <text name="FinallyRejectedNotice" value="لم يتم اعتماد طلبك، وهذا القرار نهائي." />
+    <text name="ProcedureAgesInvalid" value="أدخل أعمارًا من 0 إلى {0}، ولا يكون الحد الأدنى أكبر من الحد الأقصى." />
+    <text name="ProcedureGenderReasonRequired" value="اكتب السبب الطبي لقصر هذا الإجراء على الرجال أو النساء." />
+    <text name="PatientAgeRequired" value="أدخل عمر المريض بالسنوات." />
+    <text name="PatientAgeNotAllowed" value="هذا الإجراء غير مناسب لهذا العمر. الأعمار المسموحة: {0}." />
+    <text name="PatientGenderRequired" value="اختر هل المريض ذكر أم أنثى." />
+    <text name="PatientGenderMenOnly" value="هذا الإجراء للرجال فقط." />
+    <text name="PatientGenderWomenOnly" value="هذا الإجراء للنساء فقط." />
+    <text name="PatientReferralRequired" value="يحتاج هذا الإجراء إلى خطاب تحويل من طبيب. أكّد وجوده مع المريض." />
+    <text name="AgesFromTo" value="من {0} إلى {1} سنة" />
+    <text name="AgesFrom" value="{0} سنة فأكثر" />
+    <text name="AgesUpTo" value="حتى {0} سنة" />
+    <text name="ProcedureRequirements" value="قبل هذا الإجراء" />
+    <text name="ProcedureAges" value="الأعمار" />
+    <text name="ProcedureFor" value="مناسب لـ" />
+    <text name="Gender_Male" value="ذكر" />
+    <text name="Gender_Female" value="أنثى" />
+    <text name="GenderOnly_Male" value="الرجال فقط" />
+    <text name="GenderOnly_Female" value="النساء فقط" />
+    <text name="GenderOnly_Anyone" value="الجميع" />
+    <text name="Referral" value="التحويل" />
+    <text name="ReferralNeeded" value="يلزم خطاب تحويل من طبيب" />
+    <text name="Preparation" value="التحضير" />
+    <text name="RequiredDocuments" value="المستندات المطلوبة" />
+    <text name="RequiredTests" value="التحاليل والفحوصات المطلوبة" />
+    <text name="MinAge" value="أقل عمر" />
+    <text name="MaxAge" value="أكبر عمر" />
+    <text name="GenderReason" value="السبب الطبي" />
+    <text name="GenderReasonHint" value="سيقرأ المرضى هذا السبب." />
+    <text name="ProcedureRequirementsHint" value="اترك ما لا يحتاجه الإجراء فارغًا. تسري التعديلات على الحجوزات الجديدة فقط." />
+    <text name="PatientAge" value="عمر المريض بالسنوات" />
+    <text name="PatientGender" value="المريض" />
+    <text name="HasReferral" value="مع المريض خطاب تحويل من طبيب وسيحضره معه" />
+    <text name="ServiceType_Procedure" value="إجراء طبي" />
   </texts>
 </localizationDictionary>

@@ -93,6 +93,7 @@ public class AppointmentHoldManager : DomainService
         appointment.DepositDue = hold.DepositDue;
         appointment.CancellationDeadlineHours = hold.CancellationDeadlineHours;
         appointment.KeepDeposit = hold.KeepDeposit;
+        appointment.Requirements = hold.Requirements;
         await _appointments.CreateAsync(context, appointment, actor, null, convertedHoldId: hold.Id);
 
         hold.AppointmentId = appointment.Id;

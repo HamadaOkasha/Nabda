@@ -1,10 +1,13 @@
 using Abp.Domain.Entities;
+using Abp.Localization;
 using Abp.Timing;
+using Abp.UI;
 using Microsoft.EntityFrameworkCore;
 using Nabda.Bookings;
 using Nabda.Branches;
 using Nabda.Doctors;
 using Nabda.Files;
+using Nabda.Patients;
 using Nabda.Scheduling;
 using Nabda.Services;
 using Nabda.Timing;
@@ -146,6 +149,69 @@ public class BookingManager_Tests : OpenClinicSqlTestBase
         await RefusedAsync(BookingRefusal.NotAvailable,
             () => ConfirmAsync(hold));
         await RefusedAsync(BookingRefusal.NotAvailable, () => HoldAsync(clinic, 12));
+    }
+
+    [Fact]
+    public async Task A_Procedure_Should_Be_Booked_Only_For_Whom_It_Suits_And_The_Booking_Keeps_What_It_Asked()
+    {
+        var clinic = await CreateOpenClinicAsync();
+        using var session = ActFor(clinic);
+        await AskAsync(clinic, new ProcedureDetails(18, 60, Gender.Female, "Reason", true, "صيام", null, null));
+        var good = new PatientAnswers(60, Gender.Female, true);
+
+        foreach (var (answers, error) in new (PatientAnswers, string)[]
+                 {
+                     (null, "PatientAgeRequired"),
+                     (good with { Age = null }, "PatientAgeRequired"),
+                     (good with { Age = -1 }, "PatientAgeRequired"),
+                     (good with { Gender = null }, "PatientGenderRequired"),
+                     (good with { Gender = Gender.Male }, "PatientGenderWomenOnly"),
+                     (good with { HasReferral = false }, "PatientReferralRequired")
+                 })
+        {
+            await ShouldSayAsync(error, () => Bookings.HoldAsync(Guid.NewGuid(), Choice(clinic, 10), NewPhone(), answers));
+            await ShouldSayAsync(error, () => ByClinicAsync(answers));
+        }
+
+        foreach (var age in new[] { 17, 61 })
+        {
+            (await Should.ThrowAsync<UserFriendlyException>(() => ByClinicAsync(good with { Age = age })))
+                .Message.ShouldContain("18");
+        }
+
+        (await CountAsync<AppointmentHold>(clinic)).ShouldBe(0);
+        var hold = await Bookings.HoldAsync(Guid.NewGuid(), Choice(clinic, 10), NewPhone(), good);
+
+        // The patient read the old ones, and keeps them
+        await AskAsync(clinic, new ProcedureDetails(null, 20, null, null, false, "new", null, null));
+        var numbers = new[] { await ConfirmAsync(hold), await ByClinicAsync(new PatientAnswers(20, Gender.Male, false)) };
+        var booked = await InClinicAsync(clinic, async context => (await context.Appointments
+            .Where(a => numbers.Contains(a.Number)).OrderBy(a => a.Id).Select(a => a.Requirements).ToListAsync())
+            .Select(BookedProcedure.Parse).ToList());
+        (booked[0].Details.MinAge, booked[0].Details.Preparation).ShouldBe((18, "صيام"));
+        (booked[0].PatientAge, booked[0].PatientGender).ShouldBe((60, Gender.Female));
+        // What was not asked is not kept
+        (booked[1].Details.MaxAge, booked[1].PatientAge, booked[1].PatientGender).ShouldBe((20, 20, null));
+
+        Task<string> ByClinicAsync(PatientAnswers answers) => Bookings.BookByClinicAsync(
+            Guid.NewGuid(), Choice(clinic, 12), false, NewPhone(), Mona with { Answers = answers }, ConsentChannel.Paper);
+    }
+
+    private Task AskAsync(Clinic clinic, ProcedureDetails details)
+    {
+        return InClinicAsync(clinic, async context =>
+        {
+            var service = await context.Services.SingleAsync(s => s.Id == clinic.ServiceId);
+            service.Type = ServiceType.Procedure;
+            await Resolve<ProcedureRules>().SetAsync(service, details);
+            return true;
+        });
+    }
+
+    private async Task ShouldSayAsync(string key, Func<Task> booking)
+    {
+        (await Should.ThrowAsync<UserFriendlyException>(booking)).Message
+            .ShouldBe(Resolve<ILocalizationManager>().GetString(NabdaConsts.LocalizationSourceName, key));
     }
 
     [Fact]

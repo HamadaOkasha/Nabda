@@ -23,17 +23,20 @@ public class ServiceAppService : NabdaAppServiceBase, IServiceAppService
     private readonly IRepository<ServiceBranch> _serviceBranches;
     private readonly ServiceManager _serviceManager;
     private readonly DoctorAccess _doctorAccess;
+    private readonly ProcedureRules _procedures;
 
     public ServiceAppService(
         IRepository<Service> services,
         IRepository<ServiceBranch> serviceBranches,
         ServiceManager serviceManager,
-        DoctorAccess doctorAccess)
+        DoctorAccess doctorAccess,
+        ProcedureRules procedures)
     {
         _services = services;
         _serviceBranches = serviceBranches;
         _serviceManager = serviceManager;
         _doctorAccess = doctorAccess;
+        _procedures = procedures;
     }
 
     public async Task<PagedResultDto<ServiceDto>> GetAllAsync(PagedRequestDto input)
@@ -56,13 +59,17 @@ public class ServiceAppService : NabdaAppServiceBase, IServiceAppService
     {
         var doctorId = await CheckChangeAsync();
 
-        return await ToDtoAsync(await _serviceManager.CreateAsync(doctorId, ToDetails(input, input.BookingEnabled)));
+        var service = await _serviceManager.CreateAsync(doctorId, ToDetails(input, input.BookingEnabled));
+        await CurrentUnitOfWork.SaveChangesAsync();
+
+        return await ToDtoAsync(service);
     }
 
     public async Task<ServiceDto> UpdateAsync(UpdateServiceDto input)
     {
         var service = await GetForChangeAsync(input.Id);
-        _serviceManager.Set(service, ToDetails(input, input.BookingEnabled.Value));
+        await _serviceManager.UpdateAsync(service, ToDetails(input, input.BookingEnabled.Value));
+        await CurrentUnitOfWork.SaveChangesAsync();
 
         return await ToDtoAsync(service);
     }
@@ -118,7 +125,8 @@ public class ServiceAppService : NabdaAppServiceBase, IServiceAppService
     {
         return new ServiceDetails(
             input.NameAr, input.NameEn, input.Description, input.Type, input.Price, input.DurationMinutes,
-            input.BufferMinutes, input.PaymentPolicy, input.DepositAmount, input.NeedsApproval, bookingEnabled);
+            input.BufferMinutes, input.PaymentPolicy, input.DepositAmount, input.NeedsApproval, bookingEnabled,
+            input.Requirements?.ToDetails());
     }
 
     private async Task<ServiceDto> ToDtoAsync(Service service)
@@ -131,6 +139,7 @@ public class ServiceAppService : NabdaAppServiceBase, IServiceAppService
         var ids = services.Select(s => s.Id).ToList();
         var links = (await _serviceBranches.GetAllListAsync(l => ids.Contains(l.ServiceId)))
             .ToLookup(l => l.ServiceId, l => l.BranchId);
+        var requirements = await _procedures.GetAsync(services);
 
         return services.Select(service => new ServiceDto
         {
@@ -147,6 +156,7 @@ public class ServiceAppService : NabdaAppServiceBase, IServiceAppService
             NeedsApproval = service.NeedsApproval,
             BookingEnabled = service.BookingEnabled,
             IsActive = service.IsActive,
+            Requirements = ProcedureRequirementDto.Of(requirements.GetValueOrDefault(service.Id)),
             BranchIds = links[service.Id].OrderBy(id => id).ToList()
         }).ToList();
     }

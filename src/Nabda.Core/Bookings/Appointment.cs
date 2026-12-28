@@ -47,7 +47,6 @@ public enum AppointmentType : byte
 public class Appointment : BookedSlot
 {
     public const int NumberLength = 8;
-    public const int MaxRequirementsLength = 4000;
     public const int MaxLanguageLength = 5;
 
     /// <summary>How often a patient may move an appointment. The clinic may move it again.</summary>
@@ -113,9 +112,6 @@ public class Appointment : BookedSlot
 
     /// <summary>It was cancelled for the patient after the deadline, and <see cref="KeepDeposit"/> applies.</summary>
     public bool KeepsPayment { get; set; }
-
-    [StringLength(MaxRequirementsLength)]
-    public string Requirements { get; set; }
 
     public int RescheduleCount { get; set; }
 

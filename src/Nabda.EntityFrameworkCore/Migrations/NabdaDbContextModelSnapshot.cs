@@ -1899,8 +1899,7 @@ namespace Nabda.Migrations
                         .HasColumnType("datetime2");
 
                     b.Property<string>("Requirements")
-                        .HasMaxLength(4000)
-                        .HasColumnType("nvarchar(4000)");
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<int>("RescheduleCount")
                         .HasColumnType("int");
@@ -2067,6 +2066,9 @@ namespace Nabda.Migrations
 
                     b.Property<DateTime?>("ReleasedAt")
                         .HasColumnType("datetime2");
+
+                    b.Property<string>("Requirements")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<byte[]>("RowVersion")
                         .IsConcurrencyToken()
@@ -4090,6 +4092,10 @@ namespace Nabda.Migrations
                     b.Property<byte?>("Gender")
                         .HasColumnType("tinyint");
 
+                    b.Property<string>("GenderReason")
+                        .HasMaxLength(250)
+                        .HasColumnType("nvarchar(250)");
+
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("bit");
 
@@ -4110,19 +4116,19 @@ namespace Nabda.Migrations
                         .HasColumnType("int");
 
                     b.Property<string>("Preparation")
-                        .HasMaxLength(2000)
-                        .HasColumnType("nvarchar(2000)");
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
 
                     b.Property<bool>("ReferralRequired")
                         .HasColumnType("bit");
 
                     b.Property<string>("RequiredDocuments")
-                        .HasMaxLength(2000)
-                        .HasColumnType("nvarchar(2000)");
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
 
                     b.Property<string>("RequiredTests")
-                        .HasMaxLength(2000)
-                        .HasColumnType("nvarchar(2000)");
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
 
                     b.Property<int?>("TenantId")
                         .IsConcurrencyToken()

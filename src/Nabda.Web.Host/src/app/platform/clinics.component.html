@@ -67,7 +67,7 @@
                                         }
                                     </p>
                                     @if (clinic.accountStatus !== AccountStatus.Active && clinic.accountStatusReason) {
-                                        <p class="text-danger">{{ clinic.accountStatusReason }}</p>
+                                        <p class="text-danger" dir="auto">{{ clinic.accountStatusReason }}</p>
                                     }
                                     @if (clinic.isHidden) {
                                         <p class="text-muted">{{ clinic.hiddenReason }}</p>

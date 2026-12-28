@@ -12,6 +12,8 @@ using Nabda.Bookings.Dto;
 using Nabda.Branches;
 using Nabda.Doctors;
 using Nabda.Patients;
+using Nabda.Services;
+using Nabda.Services.Dto;
 using Nabda.Text;
 using Nabda.Validation;
 using System;
@@ -129,6 +131,9 @@ public class AppointmentAppService : NabdaAppServiceBase, IAppointmentAppService
             })
             .ToListAsync();
 
+        var booked = BookedProcedure.Parse(await _appointments.GetAll()
+            .Where(a => a.Id == input.Id).Select(a => a.Requirements).SingleAsync());
+
         return new AppointmentDetailsDto
         {
             Id = found.Id,
@@ -151,7 +156,10 @@ public class AppointmentAppService : NabdaAppServiceBase, IAppointmentAppService
             ScheduleSessionId = found.ScheduleSessionId,
             SessionDate = found.SessionDate,
             RescheduleCount = found.RescheduleCount,
-            History = history
+            History = history,
+            Requirements = ProcedureRequirementDto.Of(booked?.Details),
+            PatientAge = booked?.PatientAge,
+            PatientGender = booked?.PatientGender
         };
     }
 
@@ -183,7 +191,9 @@ public class AppointmentAppService : NabdaAppServiceBase, IAppointmentAppService
                 ToUtc(input.StartUtc)),
             input.IsWalkIn,
             input.PhoneNumber,
-            new PatientDetails(input.FullName, input.ConsentVersion, input.Language),
+            new PatientDetails(
+                input.FullName, input.ConsentVersion, input.Language,
+                new PatientAnswers(input.Age, input.Gender, input.HasReferral)),
             ConsentChannel.Paper);
 
         return await _transaction.ReadAsync(async () =>

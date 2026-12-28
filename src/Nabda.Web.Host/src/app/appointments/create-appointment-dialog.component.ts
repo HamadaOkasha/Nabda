@@ -1,6 +1,7 @@
 import {
     ChangeDetectionStrategy,
     Component,
+    computed,
     EventEmitter,
     inject,
     Injector,
@@ -24,6 +25,7 @@ import {
     BranchDto,
     BranchServiceProxy,
     CreateAppointmentDto,
+    Gender,
     Int64EntityDto,
     PatientConsentDto,
     QueueServiceProxy,
@@ -31,6 +33,7 @@ import {
     ServiceServiceProxy,
     SlotDto,
 } from '@shared/service-proxies/service-proxies';
+import { ProcedureRequirementsComponent } from './procedure-requirements.component';
 import { SlotPickerComponent } from './slot-picker.component';
 
 export interface WalkInSession {
@@ -50,6 +53,7 @@ export interface WalkInSession {
         AbpModalHeaderComponent,
         AbpModalFooterComponent,
         LocalizePipe,
+        ProcedureRequirementsComponent,
         PulseLoaderComponent,
         SlotPickerComponent,
     ],
@@ -68,11 +72,20 @@ export class CreateAppointmentDialogComponent extends AppComponentBase implement
     readonly serviceId = signal<number>(undefined);
     readonly slot = signal<SlotDto | null>(null);
     readonly slotMissing = signal(false);
+    readonly requirements = computed(
+        () => this.services().find((service) => service.id === this.serviceId())?.requirements
+    );
+    readonly asksAge = computed(() => this.requirements()?.minAge != null || this.requirements()?.maxAge != null);
+    readonly Gender = Gender;
+    readonly genders = [Gender.Male, Gender.Female];
     readonly isArabic = abp.localization.currentLanguage.name === 'ar';
 
     fullName = '';
     phoneNumber = '';
     language = 'ar';
+    age: number | null = null;
+    gender: Gender | null = null;
+    hasReferral = false;
     agreed = false;
     consent: PatientConsentDto;
 
@@ -132,6 +145,9 @@ export class CreateAppointmentDialogComponent extends AppComponentBase implement
             isWalkIn: !!this.walkIn,
             fullName: this.fullName,
             phoneNumber: this.phoneNumber,
+            age: this.asksAge() ? this.age : undefined,
+            gender: this.requirements()?.gender ? this.gender : undefined,
+            hasReferral: !!this.requirements()?.referralRequired && this.hasReferral,
             consentVersion: this.consent.version,
             language: this.language,
         };

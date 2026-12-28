@@ -1,0 +1,47 @@
+@let r = requirements();
+<dl class="facts">
+    @if (r.minAge != null || r.maxAge != null) {
+        <div>
+            <dt>{{ 'ProcedureAges' | localize }}</dt>
+            <dd>
+                @if (r.maxAge == null) {
+                    {{ 'AgesFrom' | localize: r.minAge }}
+                } @else if (r.minAge == null) {
+                    {{ 'AgesUpTo' | localize: r.maxAge }}
+                } @else {
+                    {{ 'AgesFromTo' | localize: r.minAge : r.maxAge }}
+                }
+            </dd>
+        </div>
+    }
+    @if (r.gender) {
+        <div>
+            <dt>{{ 'ProcedureFor' | localize }}</dt>
+            <dd>{{ 'GenderOnly_' + Gender[r.gender] | localize }} ({{ r.genderReason }})</dd>
+        </div>
+    }
+    @if (r.referralRequired) {
+        <div>
+            <dt>{{ 'Referral' | localize }}</dt>
+            <dd>{{ 'ReferralNeeded' | localize }}</dd>
+        </div>
+    }
+    @if (r.preparation) {
+        <div>
+            <dt>{{ 'Preparation' | localize }}</dt>
+            <dd dir="auto">{{ r.preparation }}</dd>
+        </div>
+    }
+    @if (r.requiredDocuments) {
+        <div>
+            <dt>{{ 'RequiredDocuments' | localize }}</dt>
+            <dd dir="auto">{{ r.requiredDocuments }}</dd>
+        </div>
+    }
+    @if (r.requiredTests) {
+        <div>
+            <dt>{{ 'RequiredTests' | localize }}</dt>
+            <dd dir="auto">{{ r.requiredTests }}</dd>
+        </div>
+    }
+</dl>

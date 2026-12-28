@@ -164,6 +164,7 @@ public class ClinicActivation_Tests : ApiTestBase
         await TakeDepositAsync(clinicToken, serviceId, slug);
         await ShouldHaveDashboardsAsync(clinicToken, staff, name);
         await BeAwayAsync(clinicToken, branchId, serviceId);
+        await AskOfPatientsAsync(clinicToken, branchId, slug);
 
         // A closed clinic has no page
         await SetClinicOpenAsync(userId, false);
@@ -259,6 +260,17 @@ public class ClinicActivation_Tests : ApiTestBase
     }
 
     /// <summary>A leave over a booked day: the clinic tells the patient, and cancels.</summary>
+    private async Task AskOfPatientsAsync(string clinic, int branchId, string slug)
+    {
+        var requirements = new { minAge = 18, maxAge = 40, gender = 2, genderReason = "سبب طبي", referralRequired = true, preparation = "صيام 6 ساعات" };
+        var made = await CallAsync(clinic, "Service/Create", new { nameAr = "منظار", type = 3, price = 900, durationMinutes = 15, requirements });
+        made.GetProperty("requirements").GetProperty("maxAge").GetInt32().ShouldBe(40);
+        await CallAsync(clinic, "Service/SetBranches", new { id = Id(made), branchIds = new[] { branchId } });
+
+        await new GuestVisitor(Api).AskForProcedureAsync(slug, branchId, Id(made));
+        await CallAsync(clinic, "Service/Deactivate", new { id = Id(made) });
+    }
+
     private async Task BeAwayAsync(string clinic, int branchId, int serviceId)
     {
         // One of these days is the clinic's

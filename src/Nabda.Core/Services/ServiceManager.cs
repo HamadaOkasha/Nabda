@@ -24,7 +24,8 @@ public record ServiceDetails(
     PaymentPolicy PaymentPolicy,
     decimal? DepositAmount,
     bool NeedsApproval,
-    bool BookingEnabled);
+    bool BookingEnabled,
+    ProcedureDetails Requirements = null);
 
 /// <summary>
 /// The rules of the services. Call the methods that change one only after
@@ -36,6 +37,7 @@ public class ServiceManager : DomainService
     private readonly IRepository<ServiceBranch> _serviceBranches;
     private readonly IRepository<Branch> _branches;
     private readonly IAffectedAppointments _affectedAppointments;
+    private readonly ProcedureRules _procedures;
 
     public IAbpSession AbpSession { get; set; } = NullAbpSession.Instance;
 
@@ -43,12 +45,14 @@ public class ServiceManager : DomainService
         IRepository<Service> services,
         IRepository<ServiceBranch> serviceBranches,
         IRepository<Branch> branches,
-        IAffectedAppointments affectedAppointments)
+        IAffectedAppointments affectedAppointments,
+        ProcedureRules procedures)
     {
         _services = services;
         _serviceBranches = serviceBranches;
         _branches = branches;
         _affectedAppointments = affectedAppointments;
+        _procedures = procedures;
         LocalizationSourceName = NabdaConsts.LocalizationSourceName;
     }
 
@@ -57,19 +61,20 @@ public class ServiceManager : DomainService
         var service = new Service { OwnerDoctorId = doctorId, TenantId = AbpSession.TenantId };
         Set(service, details);
         await _services.InsertAndGetIdAsync(service);
+        await _procedures.SetAsync(service, details.Requirements);
 
         return service;
     }
 
-    /// <summary>A new price or duration is for new bookings only.</summary>
-    public void Set(Service service, ServiceDetails details)
+    /// <summary>A new price, duration or requirement is for new bookings only.</summary>
+    public async Task UpdateAsync(Service service, ServiceDetails details)
     {
-        // What a procedure asks of the patient cannot be entered yet
-        if (details.Type == ServiceType.Procedure)
-        {
-            throw new UserFriendlyException(L("ProcedureNotAvailable"));
-        }
+        Set(service, details);
+        await _procedures.SetAsync(service, details.Requirements);
+    }
 
+    private void Set(Service service, ServiceDetails details)
+    {
         if (details.Price < 0 || details.Price > Service.MaxPrice || decimal.Round(details.Price, 2) != details.Price)
         {
             throw new UserFriendlyException(L("ServicePriceInvalid"));

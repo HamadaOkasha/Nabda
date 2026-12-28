@@ -2,7 +2,7 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-Nabda is a multi-tenant ASP.NET Core (net10.0) API with an Angular 21 client, built on **ASP.NET Boilerplate** (`Abp.*` 10.5.2 with Module Zero). This is not ABP.IO: `Volo.Abp.*` packages, docs and samples do not apply. Doctors are the tenants. The shared parts exist (data isolation, notifications, one-time codes, private files, logins); clinic features are being added in the order of section 9 of the development plan.
+Nabda is a multi-tenant ASP.NET Core (net10.0) API with an Angular 21 client, built on **ASP.NET Boilerplate** (`Abp.*` 10.5.2 with Module Zero). This is not ABP.IO: `Volo.Abp.*` packages, docs and samples do not apply. Doctors are the tenants. The features of the trial release (section 9 of the development plan) exist: registration and review, clinic setup, booking, reception, reminders and the monthly report.
 
 [README.md](README.md) holds the ABP conventions, a tested "add a feature" walkthrough, and links to the framework docs by topic. Read it before adding an entity, app service, permission, setting or background job.
 
@@ -46,6 +46,7 @@ Dependencies: `Web.Host → Web.Core → Application + EntityFrameworkCore → C
 - **Configuration** is `appsettings.json`, then `appsettings.{Environment}.json`, environment variables, and user secrets (Development only). The connection string is in `appsettings.Development.json` of both `Web.Host` and `Migrator`, so keep the two in step.
 - **Texts** need a key in both `Nabda-ar.xml` (the default language) and `Nabda.xml`. Texts that users see say "doctor", never "tenant"; code keeps `Tenant`.
 - **Time** is stored in UTC. Clinic days and hours are in Egypt time, so convert them instead of using the UTC date.
+- **Portal screens** (`src/app`) are standalone, zoneless components with signals. Pages extend `LoadedPage` or `PagedPage` (`shared/`), dialogs extend `SetupDialog`. Forms import `FORM_IMPORTS`, and `yarn check:forms` checks their rules. Routes and menu items carry the same permission as the service; `forApplicant` opens a page to a doctor whose clinic is not open yet. Names and phone numbers of patients never go into the address.
 - **Where code goes:** models in `Nabda.Core`, services in `Nabda.Application`, API code in `Nabda.Web.Core`, the front end (Angular portal and public Razor Pages) in `Nabda.Web.Host`. Do not add projects for these.
 - **Required secrets** are never in source: `Encryption:PassPhrase` and `Authentication:JwtBearer:SecurityKey` (32 characters or more), plus `App:InitialAdminPassword` while an admin user has to be created. The app refuses to start without them. README has the setup steps.
 

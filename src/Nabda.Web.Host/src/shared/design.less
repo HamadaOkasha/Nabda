@@ -302,6 +302,28 @@ label:not(.form-check-label):not(.custom-file-label) {
     border-radius: @radius-lg;
     box-shadow: 0 20px 50px fade(@ink, 22%);
 }
+// A long dialog fits the window: its title and buttons stay, and the middle scrolls
+.modal-content {
+    max-height: calc(100vh - 3.5rem);
+    max-height: calc(100dvh - 3.5rem); // Phones: without the browser's own bars
+
+    // The dialog's component, and its form when it has one
+    > *:not(.modal-header, .modal-body, .modal-footer),
+    > * > form {
+        display: flex;
+        flex-direction: column;
+        min-height: 0;
+    }
+    .modal-body {
+        min-height: 0;
+        overflow-y: auto;
+    }
+    .modal-footer,
+    abp-modal-header,
+    abp-modal-footer {
+        flex-shrink: 0;
+    }
+}
 .modal-header,
 .modal-footer {
     border-color: @line;
@@ -1309,6 +1331,7 @@ label:not(.form-check-label):not(.custom-file-label) {
     gap: 0.5rem;
     > * {
         margin: 0;
+        padding-inline: 0.5rem; // All four on one row of the large dialog
     }
 }
 

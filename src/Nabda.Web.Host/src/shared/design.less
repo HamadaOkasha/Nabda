@@ -1182,6 +1182,11 @@ label:not(.form-check-label):not(.custom-file-label) {
     align-items: center;
     justify-content: space-between;
     gap: 0.75rem;
+
+    // Bootstrap's clearfix of a card header would count as a third item, and push the button to the middle
+    &::after {
+        display: none;
+    }
 }
 .page-actions {
     display: flex;

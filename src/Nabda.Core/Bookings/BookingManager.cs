@@ -8,6 +8,7 @@ using Nabda.Authorization.Login;
 using Nabda.Otp;
 using Nabda.Outbox;
 using Nabda.Patients;
+using Nabda.Payments;
 using Nabda.Queue;
 using Nabda.Scheduling;
 using Nabda.Timing;
@@ -29,7 +30,8 @@ public record SlotChoice(
 /// <summary>A time that is kept for a patient. Whoever has the token may confirm or release it.</summary>
 /// <param name="IsLive">False if a repeated request asked for a time that was given back or booked since.</param>
 public record HeldSlot(
-    Guid PublicId, string Token, DateTime ExpiresAt, DateOnly Date, TimeOnly? StartTime, decimal Price, bool IsLive = true);
+    Guid PublicId, string Token, DateTime ExpiresAt, DateOnly Date, TimeOnly? StartTime, decimal Price,
+    decimal DepositDue, bool IsLive = true);
 
 /// <summary>
 /// Books a time of the current clinic, for a patient online or for its staff. Call it outside a unit of work:
@@ -52,6 +54,7 @@ public class BookingManager : DomainService
     private readonly PatientManager _patients;
     private readonly OtpManager _otp;
     private readonly IOutbox _outbox;
+    private readonly ServiceDeposit _deposit;
     private readonly IRepository<Appointment, long> _appointments;
     private readonly IRepository<TenantPatient, long> _tenantPatients;
     private readonly IRepository<Patient, long> _people;
@@ -70,6 +73,7 @@ public class BookingManager : DomainService
         PatientManager patients,
         OtpManager otp,
         IOutbox outbox,
+        ServiceDeposit deposit,
         IRepository<Appointment, long> appointments,
         IRepository<TenantPatient, long> tenantPatients,
         IRepository<Patient, long> people,
@@ -87,6 +91,7 @@ public class BookingManager : DomainService
         _patients = patients;
         _otp = otp;
         _outbox = outbox;
+        _deposit = deposit;
         _appointments = appointments;
         _tenantPatients = tenantPatients;
         _people = people;
@@ -113,6 +118,9 @@ public class BookingManager : DomainService
             {
                 var (slot, availability) = await RequireAsync(context, choice, SlotChannel.Online);
                 var hold = new AppointmentHold { Phone = normalizedPhone, Price = availability.Service.Price };
+                hold.DepositDue = await _deposit.GetAsync(availability.Service);
+                hold.CancellationDeadlineHours = availability.Request.Settings.CancellationDeadlineHours;
+                hold.KeepDeposit = hold.DepositDue > 0 && availability.Request.Settings.KeepDepositAfterDeadline;
                 Fill(hold, choice, slot);
                 await _phoneBookings.CheckNewHoldAsync(context, normalizedPhone);
                 await _holdManager.CreateAsync(context, hold);
@@ -125,16 +133,91 @@ public class BookingManager : DomainService
 
         return new HeldSlot(
             saved.PublicId, _tokens.Create(saved.PublicId), saved.ExpiresAt, saved.LocalDate, saved.StartTime, saved.Price,
-            saved.IsLive(Clock.Now));
+            saved.DepositDue, saved.IsLive(Clock.Now));
+    }
+
+    /// <summary>
+    /// The phone is proven, and the patient now has <see cref="AppointmentHold.ExtendedLifetime"/> to transfer the deposit
+    /// and send the receipt. Doing it again changes nothing. The limits of the phone are checked here, before any money is
+    /// sent.
+    /// </summary>
+    /// <param name="proof">As in <see cref="ConfirmHoldAsync"/>.</param>
+    /// <returns>Until when the time is kept.</returns>
+    public async Task<DateTime> StartPaymentAsync(Guid publicId, string token, string proof)
+    {
+        var held = await GetHoldAsync(publicId, token);
+
+        await _transaction.RunAsync(held.DoctorId, GetDates(held), async context =>
+        {
+            var hold = await FindHoldAsync(publicId);
+            if (!hold.IsLive(context.Now))
+            {
+                throw context.Refuse(BookingRefusal.HoldExpired);
+            }
+
+            if (hold.ExtendedAt != null)
+            {
+                return false;
+            }
+
+            if (await _otp.ConsumeAsync(proof, OtpPurpose.Booking) != hold.Phone)
+            {
+                throw context.Refuse(BookingRefusal.PhoneNotVerified);
+            }
+
+            await _phoneBookings.CheckNewBookingAsync(context, hold.Phone, hold.LocalDate);
+
+            return await _holdManager.TryExtendForReceiptAsync(context, hold.Id);
+        });
+
+        return (await _transaction.ReadAsync(() => FindHoldAsync(publicId))).ExpiresAt;
+    }
+
+    /// <returns>Until when a receipt can be sent for the hold, or null if none is awaited.</returns>
+    public async Task<DateTime?> FindPaymentDeadlineAsync(Guid publicId, string token)
+    {
+        var hold = await GetHoldAsync(publicId, token);
+
+        return hold.ExtendedAt != null && hold.IsLive(Clock.Now) ? hold.ExpiresAt : null;
     }
 
     /// <summary>
     /// Turns a live hold into an appointment, at the price that was shown. It waits for the clinic's approval unless the
-    /// clinic confirms by itself, the service allows it and the patient came to earlier ones.
+    /// clinic confirms by itself, the service allows it and the patient came to earlier ones. A hold with a deposit is
+    /// refused: see <see cref="AppointmentPaymentManager.BookAsync"/>.
     /// </summary>
     /// <param name="proof">From <see cref="OtpManager.VerifyAsync"/>, for the phone of the hold.</param>
     /// <returns>The number of the appointment.</returns>
-    public async Task<string> ConfirmHoldAsync(Guid key, Guid publicId, string token, string proof, PatientDetails patient)
+    public Task<string> ConfirmHoldAsync(Guid key, Guid publicId, string token, string proof, PatientDetails patient)
+    {
+        return ConfirmHoldAsync(key, publicId, token, patient, async (context, hold) =>
+        {
+            if (hold.DepositDue > 0)
+            {
+                throw context.Refuse(BookingRefusal.NotAvailable);
+            }
+
+            if (await _otp.ConsumeAsync(proof, OtpPurpose.Booking) != hold.Phone)
+            {
+                throw context.Refuse(BookingRefusal.PhoneNotVerified);
+            }
+
+            await _phoneBookings.CheckNewBookingAsync(context, hold.Phone, hold.LocalDate);
+        }, null);
+    }
+
+    /// <param name="pay">Saves the receipt of the new appointment, in the same transaction.</param>
+    internal Task<string> ConfirmPaidHoldAsync(
+        Guid key, Guid publicId, string token, PatientDetails patient, Func<Appointment, Task> pay)
+    {
+        return ConfirmHoldAsync(key, publicId, token, patient, (context, hold) => hold.ExtendedAt == null
+            ? throw context.Refuse(BookingRefusal.PhoneNotVerified)
+            : Task.CompletedTask, pay);
+    }
+
+    private async Task<string> ConfirmHoldAsync(
+        Guid key, Guid publicId, string token, PatientDetails patient, Func<BookingContext, AppointmentHold, Task> check,
+        Func<Appointment, Task> pay)
     {
         var held = await GetHoldAsync(publicId, token);
 
@@ -150,20 +233,17 @@ public class BookingManager : DomainService
                     throw context.Refuse(BookingRefusal.HoldExpired);
                 }
 
-                if (await _otp.ConsumeAsync(proof, OtpPurpose.Booking) != hold.Phone)
-                {
-                    throw context.Refuse(BookingRefusal.PhoneNotVerified);
-                }
-
-                await _phoneBookings.CheckNewBookingAsync(context, hold.Phone, hold.LocalDate);
+                await check(context, hold);
                 var choice = new SlotChoice(
                     hold.DoctorId, hold.BranchId, hold.ServiceId, hold.ScheduleSessionId, hold.SessionDate, hold.StartUtc);
                 var (_, availability) = await RequireAsync(context, choice, SlotChannel.Online, hold.Id);
 
-                var confirms = availability.Request.Settings.AutoConfirm && !availability.Service.NeedsApproval &&
+                var needsNoDoctor = availability.Request.Settings.AutoConfirm && !availability.Service.NeedsApproval;
+                var confirms = needsNoDoctor && pay == null &&
                     !await _phoneBookings.NeedsApprovalAsync(context, hold.Phone);
                 var appointment = NewAppointment(availability, AppointmentSource.Online,
                     confirms ? AppointmentStatus.Confirmed : AppointmentStatus.Pending);
+                appointment.ConfirmWhenPaid = needsNoDoctor && pay != null;
                 appointment.Language = patient.Language;
                 appointment.TenantPatientId =
                     await _patients.RegisterAsync(context, hold.Phone, patient, ConsentChannel.Code);
@@ -177,6 +257,11 @@ public class BookingManager : DomainService
                 if (!await _holdManager.TryConvertAsync(context, hold.Id, appointment, AppointmentActor.Patient))
                 {
                     throw context.Refuse(BookingRefusal.HoldExpired);
+                }
+
+                if (pay != null)
+                {
+                    await pay(appointment);
                 }
 
                 await NotifyAsync(appointment, confirms ? PatientMessage.Confirmed : PatientMessage.Received);
@@ -362,12 +447,15 @@ public class BookingManager : DomainService
             }
 
             await RequireNotPresentAsync(context, appointmentId, isPatient: false);
+            var start = await GetStartAsync(appointment);
+            appointment.KeepsPayment =
+                isForPatient && appointment.KeepDeposit && !appointment.IsBeforeDeadline(start, context.Now);
             await _appointmentManager.ChangeStatusAsync(
                 appointment,
                 isForPatient ? AppointmentStatus.CancelledByPatient : AppointmentStatus.CancelledByDoctor,
                 AppointmentActor.Staff,
                 reason);
-            if (await GetStartAsync(appointment) > context.Now)
+            if (start > context.Now)
             {
                 await NotifyAsync(
                     appointment, isForPatient ? PatientMessage.CancelledByPatient : PatientMessage.CancelledByClinic);
@@ -575,7 +663,8 @@ public class BookingManager : DomainService
             choice.SessionDate, start, start.AddMinutes(service.DurationMinutes + service.BufferMinutes));
     }
 
-    private static IReadOnlyList<DateOnly> GetDates(BookedSlot booked)
+    /// <summary>Whose locks a change of this appointment or hold needs.</summary>
+    internal static IReadOnlyList<DateOnly> GetDates(BookedSlot booked)
     {
         return BookingDates.For(booked.SessionDate, booked.StartUtc, booked.BlockedUntilUtc);
     }
@@ -608,8 +697,7 @@ public class BookingManager : DomainService
             ServiceName = service.NameAr,
             DurationMinutes = service.DurationMinutes,
             BufferMinutes = service.BufferMinutes,
-            CancellationDeadlineHours = settings.CancellationDeadlineHours,
-            KeepDeposit = settings.KeepDepositAfterDeadline
+            CancellationDeadlineHours = settings.CancellationDeadlineHours
         };
     }
 

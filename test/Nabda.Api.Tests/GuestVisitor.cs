@@ -139,7 +139,80 @@ public class GuestVisitor
         appointment.ShouldNotContain("Yes, cancel it");
     }
 
-    /// <summary>As if the last code had been sent a while ago.</summary>
+    /// <summary>Books a time that needs a deposit of 50 pounds, as far as the receipt.</summary>
+    public async Task PayDepositAsync(string slug, string reference)
+    {
+        (await GetAsync("/en/doctor/" + slug, isPrivate: false)).ShouldContain("EGP 50");
+        var times = await GetAsync("/en/book/times/" + slug);
+        var link = WebUtility.HtmlDecode(Regex.Matches(times, "href=\"(/en/book/details/[^\"]+)\"")[7].Groups[1].Value);
+        var details = await GetAsync(link);
+        details.ShouldContain("you transfer EGP 50 first");
+        ShouldLeadTo(await PostAsync(link, details, new()
+        {
+            ["FullName"] = "Huda Ali", ["Phone"] = _phone, ["Consent"] = Value(details, "Consent")
+        }), "/en/book/code");
+
+        // No payment page before the code
+        ShouldLeadTo(await SendAsync(new HttpRequestMessage(HttpMethod.Get, "/en/book/pay")), "/en/book/code");
+        var code = await GetAsync("/en/book/code");
+        var right = new Dictionary<string, string> { ["Code"] = CodesSent().Single() };
+        foreach (var next in await Task.WhenAll(
+                     PostAsync("/en/book/code", code, right), PostAsync("/en/book/code", code, right)))
+        {
+            ShouldLeadTo(next, "/en/book/pay");
+        }
+
+        var pay = await GetAsync("/en/book/pay");
+        pay.ShouldContain("clinic@instapay");
+        pay.ShouldNotContain("[P"); // A missing text
+        Value(pay, "Receipt.Amount").ShouldBe("50");
+        var rejected = await ReadAsync(await SendReceiptAsync("/en/book/pay", pay, "", "x", null));
+        Regex.Matches(rejected, "aria-invalid=\"true\"").Count.ShouldBe(3);
+        rejected = await ReadAsync(await SendReceiptAsync("/en/book/pay", pay, reference, "50", new byte[] { 1, 2, 3 }));
+        rejected.ShouldContain("class=\"problem\"");
+
+        // Arabic digits, and a double click
+        foreach (var booked in await Task.WhenAll(
+                     SendReceiptAsync("/en/book/pay", pay, reference, "٥٠", ApiTestBase.Png),
+                     SendReceiptAsync("/en/book/pay", pay, reference, "٥٠", ApiTestBase.Png)))
+        {
+            ShouldLeadTo(booked, "/en/booking/details");
+        }
+
+        (await GetAsync("/en/booking/details")).ShouldContain("We have your receipt");
+    }
+
+    /// <summary>After the clinic has rejected the first receipt.</summary>
+    public async Task PayAgainAsync(string reason, string reference)
+    {
+        const string page = "/en/booking/details";
+        var appointment = await GetAsync(page);
+        appointment.ShouldContain(reason);
+        ShouldLeadTo(await SendReceiptAsync(page + "?handler=Receipt", appointment, reference, "50", ApiTestBase.Png), page);
+        (await GetAsync(page)).ShouldNotContain("type=\"file\"");
+    }
+
+    public async Task ShouldSeeAsync(string text)
+    {
+        (await GetAsync("/en/booking/details")).ShouldContain(text);
+    }
+
+    private Task<HttpResponseMessage> SendReceiptAsync(string path, string page, string reference, string amount, byte[] file)
+    {
+        var form = new MultipartFormDataContent
+        {
+            { new StringContent("InstaPay"), "Receipt.Method" }, { new StringContent(amount), "Receipt.Amount" },
+            { new StringContent(reference), "Receipt.Reference" },
+            { new StringContent(Value(page, "__RequestVerificationToken")), "__RequestVerificationToken" }
+        };
+        if (file != null)
+        {
+            form.Add(new ByteArrayContent(file), "Receipt.File", "receipt.png");
+        }
+
+        return SendAsync(new HttpRequestMessage(HttpMethod.Post, path) { Content = form });
+    }
+
     /// <summary>Reports a page, after two forms that are not complete.</summary>
     public async Task ReportAsync(string slug, string details)
     {
@@ -159,6 +232,7 @@ public class GuestVisitor
         (await GetAsync(path + "?sent=true")).ShouldContain("We have received your report");
     }
 
+    /// <summary>As if the last code had been sent a while ago.</summary>
     private async Task LetTimePassAsync()
     {
         await using var connection = new SqlConnection(_api.ConnectionString);
@@ -193,10 +267,13 @@ public class GuestVisitor
         response.Headers.Location.ToString().ShouldBe(path);
     }
 
-    private async Task<string> GetAsync(string path)
+    private async Task<string> GetAsync(string path, bool isPrivate = true)
     {
         var response = await SendAsync(new HttpRequestMessage(HttpMethod.Get, path));
-        response.Headers.CacheControl.NoStore.ShouldBeTrue();
+        if (isPrivate)
+        {
+            response.Headers.CacheControl.NoStore.ShouldBeTrue();
+        }
 
         return await ReadAsync(response);
     }

@@ -90,6 +90,9 @@ public class AppointmentHoldManager : DomainService
         appointment.BlockedUntilUtc = hold.BlockedUntilUtc;
         appointment.UsesReservedSlot = hold.UsesReservedSlot;
         appointment.Price = hold.Price;
+        appointment.DepositDue = hold.DepositDue;
+        appointment.CancellationDeadlineHours = hold.CancellationDeadlineHours;
+        appointment.KeepDeposit = hold.KeepDeposit;
         await _appointments.CreateAsync(context, appointment, actor, null, convertedHoldId: hold.Id);
 
         hold.AppointmentId = appointment.Id;

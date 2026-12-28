@@ -20,7 +20,7 @@ public class StoredFileDownload_Tests : FileStorage_TestBase
     [Fact]
     public async Task A_Category_Without_A_Policy_Should_Be_Closed()
     {
-        var file = await SaveAsync(Pdf);
+        var file = await SaveWithoutPolicyAsync(Pdf);
         AddPolicy(FileCategory.ProfileImage, allow: true); // Another category
 
         (await Manager.OpenForDownloadAsync(file.Id, UserId, null)).ShouldBeNull();
@@ -30,8 +30,8 @@ public class StoredFileDownload_Tests : FileStorage_TestBase
     [Fact]
     public async Task The_Policy_Should_Decide()
     {
-        var file = await SaveAsync(Pdf);
-        AddPolicy(FileCategory.ClinicReceipt, allow: false);
+        var file = await SaveWithoutPolicyAsync(Pdf);
+        AddPolicy(WithoutPolicy, allow: false);
 
         (await Manager.OpenForDownloadAsync(file.Id, UserId, null)).ShouldBeNull();
         (await LogCountAsync()).ShouldBe(0);
@@ -40,9 +40,9 @@ public class StoredFileDownload_Tests : FileStorage_TestBase
     [Fact]
     public async Task Two_Policies_For_A_Category_Should_Close_It()
     {
-        var file = await SaveAsync(Pdf);
-        AddPolicy(FileCategory.ClinicReceipt, allow: true);
-        AddPolicy(FileCategory.ClinicReceipt, allow: true);
+        var file = await SaveWithoutPolicyAsync(Pdf);
+        AddPolicy(WithoutPolicy, allow: true);
+        AddPolicy(WithoutPolicy, allow: true);
 
         (await Manager.OpenForDownloadAsync(file.Id, UserId, null)).ShouldBeNull();
     }
@@ -50,8 +50,8 @@ public class StoredFileDownload_Tests : FileStorage_TestBase
     [Fact]
     public async Task An_Allowed_Download_Should_Be_Logged()
     {
-        var file = await SaveAsync(Jpeg);
-        AddPolicy(FileCategory.ClinicReceipt, allow: true);
+        var file = await SaveWithoutPolicyAsync(Jpeg);
+        AddPolicy(WithoutPolicy, allow: true);
 
         var download = await Manager.OpenForDownloadAsync(file.Id, UserId, 1);
 
@@ -77,8 +77,8 @@ public class StoredFileDownload_Tests : FileStorage_TestBase
     [Fact]
     public async Task Another_Tenants_File_Should_Be_Refused_Even_If_The_Policy_Allows()
     {
-        var file = await SaveAsync(Pdf, tenantId: 2);
-        AddPolicy(FileCategory.ClinicReceipt, allow: true);
+        var file = await SaveWithoutPolicyAsync(Pdf, tenantId: 2);
+        AddPolicy(WithoutPolicy, allow: true);
 
         (await Manager.OpenForDownloadAsync(file.Id, UserId, 1)).ShouldBeNull();
         (await LogCountAsync()).ShouldBe(0);
@@ -87,7 +87,7 @@ public class StoredFileDownload_Tests : FileStorage_TestBase
     [Fact]
     public async Task An_Unknown_File_Should_Return_Nothing()
     {
-        AddPolicy(FileCategory.ClinicReceipt, allow: true);
+        AddPolicy(WithoutPolicy, allow: true);
 
         (await Manager.OpenForDownloadAsync(Guid.NewGuid(), UserId, null)).ShouldBeNull();
         (await LogCountAsync()).ShouldBe(0);
@@ -96,8 +96,8 @@ public class StoredFileDownload_Tests : FileStorage_TestBase
     [Fact]
     public async Task Nothing_Should_Be_Returned_When_The_Log_Cannot_Be_Written()
     {
-        var file = await SaveAsync(Pdf);
-        AddPolicy(FileCategory.ClinicReceipt, allow: true);
+        var file = await SaveWithoutPolicyAsync(Pdf);
+        AddPolicy(WithoutPolicy, allow: true);
         var log = Substitute.For<IRepository<SensitiveAccessLog, long>>();
         log.InsertAsync(Arg.Any<SensitiveAccessLog>())
             .Returns<Task<SensitiveAccessLog>>(_ => throw new InvalidOperationException("log is down"));

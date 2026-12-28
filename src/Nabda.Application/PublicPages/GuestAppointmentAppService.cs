@@ -13,6 +13,7 @@ using Nabda.Data;
 using Nabda.Doctors;
 using Nabda.Otp;
 using Nabda.Patients;
+using Nabda.Payments;
 using Nabda.PublicPages.Dto;
 using Nabda.PublicPages.Guests;
 using Nabda.Scheduling;
@@ -38,6 +39,10 @@ public class GuestAppointmentAppService : NabdaAppServiceBase, IGuestAppointment
     private readonly BookingTransaction _transaction;
     private readonly PublicDoctorFinder _finder;
     private readonly BookingEligibility _eligibility;
+    private readonly AppointmentPaymentManager _payments;
+    private readonly GuestPayments _guestPayments;
+    private readonly IRepository<AppointmentPayment, long> _paid;
+    private readonly IRepository<PaymentRefund, long> _refunds;
     private readonly IRepository<Appointment, long> _appointments;
     private readonly IRepository<TenantPatient, long> _tenantPatients;
     private readonly IRepository<Doctor> _doctors;
@@ -53,6 +58,10 @@ public class GuestAppointmentAppService : NabdaAppServiceBase, IGuestAppointment
         BookingTransaction transaction,
         PublicDoctorFinder finder,
         BookingEligibility eligibility,
+        AppointmentPaymentManager payments,
+        GuestPayments guestPayments,
+        IRepository<AppointmentPayment, long> paid,
+        IRepository<PaymentRefund, long> refunds,
         IRepository<Appointment, long> appointments,
         IRepository<TenantPatient, long> tenantPatients,
         IRepository<Doctor> doctors,
@@ -67,6 +76,10 @@ public class GuestAppointmentAppService : NabdaAppServiceBase, IGuestAppointment
         _transaction = transaction;
         _finder = finder;
         _eligibility = eligibility;
+        _payments = payments;
+        _guestPayments = guestPayments;
+        _paid = paid;
+        _refunds = refunds;
         _appointments = appointments;
         _tenantPatients = tenantPatients;
         _doctors = doctors;
@@ -105,7 +118,24 @@ public class GuestAppointmentAppService : NabdaAppServiceBase, IGuestAppointment
 
         using (AbpSession.Use(found.Value.TenantId, null))
         {
-            return await _transaction.ReadAsync(() => ReadAsync(found.Value.Id));
+            var appointment = await _transaction.ReadAsync(() => ReadAsync(found.Value.Id));
+            if (await _transaction.ReadAsync(async () =>
+                await _payments.CanSendReceiptAsync(await _appointments.GetAsync(found.Value.Id))))
+            {
+                appointment.PaymentAccounts = await _guestPayments.GetAccountsAsync();
+            }
+
+            return appointment;
+        }
+    }
+
+    public async Task SendReceiptAsync(string number, string phone, GuestReceiptDto receipt)
+    {
+        var found = await RequireAsync(number, phone);
+        using (AbpSession.Use(found.TenantId, null))
+        {
+            await _payments.SendReceiptAsync(
+                found.Id, new PaidMoney(receipt.Method, receipt.Amount, receipt.ReferenceNumber), receipt.File);
         }
     }
 
@@ -171,6 +201,9 @@ public class GuestAppointmentAppService : NabdaAppServiceBase, IGuestAppointment
         var appointment = await _appointments.GetAsync(id);
         var patient = await _tenantPatients.GetAsync(appointment.TenantPatientId);
         var doctor = await _doctors.GetAsync(appointment.DoctorId);
+        var payments = await _paid.GetAll().AsNoTracking()
+            .Where(p => p.AppointmentId == id).OrderBy(p => p.Id).ToListAsync();
+        var paymentIds = payments.Select(p => p.Id).ToList();
         // Also a branch or session that is gone by now
         using (CurrentUnitOfWork.DisableFilter(AbpDataFilters.SoftDelete))
         {
@@ -189,6 +222,17 @@ public class GuestAppointmentAppService : NabdaAppServiceBase, IGuestAppointment
                 BranchPhone = branch.Phone,
                 ServiceName = appointment.ServiceName,
                 Price = appointment.Price,
+                DepositDue = appointment.DepositDue,
+                KeepDeposit = appointment.KeepDeposit,
+                Payments = payments.Select(p => new GuestPaymentDto
+                {
+                    Status = p.Status,
+                    Amount = p.Amount,
+                    RejectReason = p.RejectReason
+                }).ToList(),
+                Refunded = await _refunds.GetAll()
+                    .Where(r => paymentIds.Contains(r.AppointmentPaymentId)).SumAsync(r => r.Amount),
+                OwesRefund = await _appointments.GetAll().Where(Appointment.OwesRefund).AnyAsync(a => a.Id == id),
                 Date = appointment.LocalDate,
                 Time = appointment.StartTime,
                 SessionStart = session.StartTime,

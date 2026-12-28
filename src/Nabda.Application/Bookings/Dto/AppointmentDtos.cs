@@ -69,6 +69,9 @@ public class AppointmentDto : EntityDto<long>
 
     public decimal Price { get; set; }
 
+    /// <summary>Null for a user who may not see payments.</summary>
+    public AppointmentPaymentStatus? PaymentStatus { get; set; }
+
     /// <summary>The Egypt date of the start, or the session date without one.</summary>
     public DateOnly Date { get; set; }
 

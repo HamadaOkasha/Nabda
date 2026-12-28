@@ -22,7 +22,15 @@ else
         <div><dt>@Model.L("PublicService")</dt><dd>@Model.ServiceDetails.Name</dd></div>
         <div><dt>@Model.L("PublicPriceLabel")</dt><dd>@Model.Price(Model.Offer.Price)</dd></div>
     </dl>
-    <p>@Model.L("PublicPayAtClinic") @Model.Policy(Model.Offer.CancellationDeadlineHours)</p>
+    @if (Model.Offer.DepositDue > 0)
+    {
+        <p class="notice">@Model.Format("PublicDepositFirst", Model.Price(Model.Offer.DepositDue))</p>
+        <p>@Model.Policy(Model.Offer.CancellationDeadlineHours) @Model.DepositPolicy(Model.Offer.KeepDeposit)</p>
+    }
+    else
+    {
+        <p>@Model.L("PublicPayAtClinic") @Model.Policy(Model.Offer.CancellationDeadlineHours)</p>
+    }
     <p><a class="action" href="@Model.TimesPath">@Model.L("PublicOtherTime")</a></p>
 
     <h2>@Model.L("PublicYourDetails")</h2>

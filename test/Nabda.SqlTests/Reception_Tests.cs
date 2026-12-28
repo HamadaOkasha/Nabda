@@ -219,11 +219,14 @@ public class Reception_Tests : OpenClinicSqlTestBase, IDisposable
         (await AppointmentAsync(clinic, missed)).Status.ShouldBe(AppointmentStatus.Confirmed);
 
         await Bookings.CancelByClinicAsync(later, true, "Called");
+        await InClinicAsync(clinic, async context =>
+            (await context.Appointments.SingleAsync(a => a.Id == left)).KeepDeposit = true);
         SetTime(12, 16);
         (await CloseAsync()).ShouldBe(new ClosedSession(1, 1, 1));
         (await CloseAsync()).ShouldBe(new ClosedSession(0, 0, 0));
         (await AppointmentAsync(clinic, missed)).Status.ShouldBe(AppointmentStatus.NoShow);
         (await AppointmentAsync(clinic, left)).Status.ShouldBe(AppointmentStatus.CancelledByPatient);
+        (await AppointmentAsync(clinic, left)).KeepsPayment.ShouldBeTrue(); // Like someone who did not come
 
         // They came after all, on the same day only
         SetTime(13, 0);

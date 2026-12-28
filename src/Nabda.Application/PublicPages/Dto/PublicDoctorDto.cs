@@ -86,6 +86,9 @@ public class PublicServiceDto
     /// <summary>Egyptian pounds.</summary>
     public decimal Price { get; set; }
 
+    /// <summary>What has to be transferred to book it. Zero for payment at the clinic.</summary>
+    public decimal DepositDue { get; set; }
+
     public int DurationMinutes { get; set; }
 
     /// <summary>Null if every branch on the page has it.</summary>

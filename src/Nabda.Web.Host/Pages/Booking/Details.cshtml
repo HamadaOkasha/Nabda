@@ -19,8 +19,28 @@
     <div><dt>@Model.L("PublicBranch")</dt><dd>@appointment.BranchName<br />@appointment.Address</dd></div>
     <div><dt>@Model.L("PublicService")</dt><dd>@appointment.ServiceName</dd></div>
     <div><dt>@Model.L("PublicPriceLabel")</dt><dd>@Model.Price(appointment.Price)</dd></div>
+    @if (Model.Paid > 0)
+    {
+        <div><dt>@Model.L("PublicPaid")</dt><dd>@Model.Price(Model.Paid)</dd></div>
+    }
+    @if (appointment.Refunded > 0)
+    {
+        <div><dt>@Model.L("PublicRefunded")</dt><dd>@Model.Price(appointment.Refunded)</dd></div>
+    }
     <div><dt>@Model.L("PublicPatient")</dt><dd>@appointment.PatientName</dd></div>
 </dl>
+@if (Model.LastPayment?.Status == Nabda.Payments.AppointmentPaymentReview.Rejected)
+{
+    <p class="problem">@Model.Format("PublicReceiptRejected", Model.LastPayment.RejectReason)</p>
+}
+@if (appointment.OwesRefund)
+{
+    <p class="notice">@Model.L("PublicRefundDue")</p>
+}
+@if (appointment.PaymentAccounts != null)
+{
+    <partial name="_ReceiptForm" model="Model.ReceiptView" />
+}
 <p class="actions">
     @if (appointment.CanMove)
     {
@@ -37,7 +57,13 @@
 </p>
 @if (appointment.CanCancel)
 {
-    <p>@Model.Policy(appointment.CancellationDeadlineHours)</p>
+    <p>
+        @Model.Policy(appointment.CancellationDeadlineHours)
+        @if (appointment.DepositDue > 0)
+        {
+            @Model.DepositPolicy(appointment.KeepDeposit)
+        }
+    </p>
     <details class="fold">
         <summary>@Model.L("PublicCancelAppointment")</summary>
         <p>@Model.L("PublicCancelQuestion")</p>

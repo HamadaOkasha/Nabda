@@ -23,6 +23,9 @@ public interface IGuestAppointmentAppService : IApplicationService
     /// <returns>Null if there is no such appointment.</returns>
     Task<GuestAppointmentDto> FindAsync(string number, string phone);
 
+    /// <summary>Another receipt, while <see cref="GuestAppointmentDto.PaymentAccounts"/> says that one is awaited.</summary>
+    Task SendReceiptAsync(string number, string phone, GuestReceiptDto receipt);
+
     Task CancelAsync(string number, string phone);
 
     /// <returns>Null if the appointment cannot be moved.</returns>

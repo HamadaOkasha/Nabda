@@ -51,6 +51,11 @@
                 <dd>{{ 'AppointmentSource_' + AppointmentSource[a.source] | localize }}</dd>
             </div>
         </dl>
+        @if (seesPayments) {
+            <app-appointment-money
+                [appointmentId]="id"
+                (loaded)="leftToPay.set($event.price - $event.held)"></app-appointment-money>
+        }
         <h5>{{ 'AppointmentHistory' | localize }}</h5>
         <ol class="history">
             @for (change of a.history; track $index) {
@@ -81,8 +86,13 @@
         <div class="text-center"><app-pulse-loader></app-pulse-loader></div>
     }
 </div>
-@if (appointment() && isOpen()) {
+@if (appointment() && (isOpen() || canPay())) {
     <div class="modal-footer appointment-actions">
+        @if (canPay()) {
+            <button type="button" class="btn btn-default" [disabled]="saving()" (click)="goTo('pay')">
+                {{ 'RecordPayment' | localize }}
+            </button>
+        }
         @if (appointment().status === AppointmentStatus.Pending && isGranted('Clinic.Appointments.Confirm')) {
             <button type="button" class="btn btn-primary" [disabled]="saving()" (click)="confirm()">
                 @if (saving()) {
@@ -91,12 +101,12 @@
                 {{ 'ConfirmAppointment' | localize }}
             </button>
         }
-        @if (isGranted('Clinic.Appointments.Edit')) {
+        @if (isOpen() && isGranted('Clinic.Appointments.Edit')) {
             <button type="button" class="btn btn-default" [disabled]="saving()" (click)="goTo('move')">
                 {{ 'MoveAppointment' | localize }}
             </button>
         }
-        @if (isGranted('Clinic.Appointments.Cancel')) {
+        @if (isOpen() && isGranted('Clinic.Appointments.Cancel')) {
             <button type="button" class="btn btn-row btn-row-danger" [disabled]="saving()" (click)="goTo('cancel')">
                 {{ 'CancelAppointment' | localize }}
             </button>

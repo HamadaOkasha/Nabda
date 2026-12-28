@@ -1,6 +1,8 @@
 using Nabda.Bookings;
+using Nabda.Payments;
 using System;
 using System.Collections.Generic;
+using System.IO;
 
 namespace Nabda.PublicPages.Dto;
 
@@ -34,6 +36,11 @@ public class PublicOfferDto
     public PublicSlotDto Slot { get; set; }
 
     public decimal Price { get; set; }
+
+    /// <summary>What the patient has to transfer now. Zero if they pay at the clinic.</summary>
+    public decimal DepositDue { get; set; }
+
+    public bool KeepDeposit { get; set; }
 
     public int CancellationDeadlineHours { get; set; }
 }
@@ -76,6 +83,9 @@ public class HeldTimeDto
     /// <summary>Earlier than usual if the same form was sent again.</summary>
     public DateTime ExpiresAt { get; set; }
 
+    /// <summary>As in <see cref="PublicOfferDto"/>. Then the code leads to the payment, and not yet to an appointment.</summary>
+    public decimal DepositDue { get; set; }
+
     public GuestCodeDto Code { get; set; }
 }
 
@@ -95,6 +105,38 @@ public class ConfirmTimeDto
     public string FullName { get; set; }
 
     public string ConsentVersion { get; set; }
+}
+
+/// <summary>A transfer that the patient has made, with its receipt.</summary>
+public class GuestReceiptDto
+{
+    public ClinicPaymentMethod Method { get; set; }
+
+    public decimal Amount { get; set; }
+
+    public string ReferenceNumber { get; set; }
+
+    /// <summary>Can be read again from its start.</summary>
+    public Stream File { get; set; }
+}
+
+/// <summary>Where to send the money.</summary>
+public class GuestPaymentAccountDto
+{
+    public ClinicPaymentMethod Method { get; set; }
+
+    public string AccountNumber { get; set; }
+
+    public string AccountName { get; set; }
+}
+
+public class GuestPaymentDto
+{
+    public AppointmentPaymentReview Status { get; set; }
+
+    public decimal Amount { get; set; }
+
+    public string RejectReason { get; set; }
 }
 
 /// <summary>A code that is on its way.</summary>
@@ -128,6 +170,22 @@ public class GuestAppointmentDto
     public string ServiceName { get; set; }
 
     public decimal Price { get; set; }
+
+    public decimal DepositDue { get; set; }
+
+    /// <summary>Oldest first.</summary>
+    public List<GuestPaymentDto> Payments { get; set; }
+
+    /// <summary>What the clinic gave back so far.</summary>
+    public decimal Refunded { get; set; }
+
+    /// <summary>Whether the clinic still has to give money back.</summary>
+    public bool OwesRefund { get; set; }
+
+    /// <summary>Where to send the money. Null if no receipt is awaited.</summary>
+    public List<GuestPaymentAccountDto> PaymentAccounts { get; set; }
+
+    public bool KeepDeposit { get; set; }
 
     public DateOnly Date { get; set; }
 

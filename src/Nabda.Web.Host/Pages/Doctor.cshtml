@@ -96,6 +96,10 @@
                             {
                                 <p class="hint">@Model.Format("PublicOnlyIn", string.Join(Model.L("PublicListSeparator"), service.OnlyInBranches))</p>
                             }
+                            @if (service.DepositDue > 0)
+                            {
+                                <p class="hint">@Model.Format("PublicServiceDeposit", Model.Price(service.DepositDue))</p>
+                            }
                         </div>
                         <span class="price">@Model.Price(service.Price)</span>
                     </li>

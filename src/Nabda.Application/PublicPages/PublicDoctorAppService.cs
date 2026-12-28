@@ -10,6 +10,7 @@ using Nabda.Data;
 using Nabda.Doctors;
 using Nabda.Files;
 using Nabda.Geography;
+using Nabda.Payments;
 using Nabda.PublicPages.Dto;
 using Nabda.Scheduling;
 using Nabda.Services;
@@ -39,6 +40,7 @@ public class PublicDoctorAppService : NabdaAppServiceBase, IPublicDoctorAppServi
     private readonly IRepository<Branch> _branches;
     private readonly IRepository<Service> _services;
     private readonly IRepository<ServiceBranch> _serviceBranches;
+    private readonly ServiceDeposit _deposit;
     private readonly IRepository<ScheduleSession> _sessions;
 
     public PublicDoctorAppService(
@@ -50,6 +52,7 @@ public class PublicDoctorAppService : NabdaAppServiceBase, IPublicDoctorAppServi
         IRepository<Branch> branches,
         IRepository<Service> services,
         IRepository<ServiceBranch> serviceBranches,
+        ServiceDeposit deposit,
         IRepository<ScheduleSession> sessions)
     {
         _finder = finder;
@@ -60,6 +63,7 @@ public class PublicDoctorAppService : NabdaAppServiceBase, IPublicDoctorAppServi
         _branches = branches;
         _services = services;
         _serviceBranches = serviceBranches;
+        _deposit = deposit;
         _sessions = sessions;
     }
 
@@ -168,6 +172,13 @@ public class PublicDoctorAppService : NabdaAppServiceBase, IPublicDoctorAppServi
             .Select(l => new { l.ServiceId, l.BranchId })
             .ToListAsync();
 
+        // Only a clinic takes bookings, and so deposits
+        var deposits = new Dictionary<int, decimal>();
+        foreach (var service in services.Where(s => s.TenantId != null && s.BookingEnabled))
+        {
+            deposits[service.Id] = await _deposit.GetAsync(service);
+        }
+
         return services
             .Select(s => (Service: s, Branches: branches
                 .Where(b => links.Any(l => l.ServiceId == s.Id && l.BranchId == b.Id)).ToList()))
@@ -180,6 +191,7 @@ public class PublicDoctorAppService : NabdaAppServiceBase, IPublicDoctorAppServi
                 Name = PublicNames.Pick(s.Service.NameAr, s.Service.NameEn),
                 Description = s.Service.Description,
                 Price = s.Service.Price,
+                DepositDue = deposits.GetValueOrDefault(s.Service.Id),
                 DurationMinutes = s.Service.DurationMinutes,
                 OnlyInBranches = s.Branches.Count == branches.Count ? null : s.Branches.Select(b => b.Name).ToList()
             })

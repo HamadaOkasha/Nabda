@@ -1,6 +1,10 @@
 using Abp.Localization;
+using Abp.Timing;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;
 using Nabda.PublicPages;
+using Nabda.PublicPages.Dto;
+using Nabda.Validation;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -41,6 +45,69 @@ namespace Nabda.Web.Host.Pages
             return FieldErrors.TryGetValue(name, out var error) ? error : null;
         }
 
+        /// <summary>The time is kept no longer because the cookie was written again.</summary>
+        protected void Save(PendingBooking pending)
+        {
+            var left = pending.ExpiresAt - Clock.Now;
+            if (left > TimeSpan.Zero)
+            {
+                Cookies.Write(HttpContext, PendingBooking.Cookie, pending, left);
+            }
+        }
+
+        /// <summary>The visitor has proven the phone, so they see the appointment without another code.</summary>
+        protected IActionResult Booked(string number, string phone)
+        {
+            Cookies.Delete(HttpContext, PendingBooking.Cookie);
+            Cookies.Write(HttpContext, AppointmentAccess.Cookie,
+                new AppointmentAccess { Number = number, Phone = phone, IsVerified = true }, AppointmentAccess.Lifetime);
+
+            return Redirect($"/{Language}/booking/details");
+        }
+
+        /// <summary>There is no page to go back to: the cookie had its address. It is also gone once it is booked.</summary>
+        protected IActionResult Expired()
+        {
+            var access = Cookies.Read<AppointmentAccess>(HttpContext, AppointmentAccess.Cookie);
+
+            return Redirect(access?.IsVerified == true
+                ? $"/{Language}/booking/details"
+                : PublicSiteAddress.TrackingPath(Language));
+        }
+
+        /// <summary>Checks the form of a transfer. What is wrong is in <see cref="FieldErrors"/>.</summary>
+        /// <returns>Null if something is wrong. The caller disposes the file.</returns>
+        protected GuestReceiptDto Read(ReceiptForm form)
+        {
+            Require(nameof(form.Reference), form.Reference);
+            Require(nameof(form.Amount), form.Amount);
+            if (!FieldErrors.ContainsKey(nameof(form.Amount)) &&
+                (!MoneyText.TryParse(form.Amount, out var amount) || amount <= 0))
+            {
+                FieldErrors[nameof(form.Amount)] = L("PublicAmountInvalid");
+            }
+
+            if (form.File == null)
+            {
+                FieldErrors[nameof(form.File)] = L("PublicReceiptRequired");
+            }
+
+            if (FieldErrors.Count > 0)
+            {
+                return null;
+            }
+
+            MoneyText.TryParse(form.Amount, out amount);
+
+            return new GuestReceiptDto
+            {
+                Method = form.Method,
+                Amount = amount,
+                ReferenceNumber = form.Reference,
+                File = form.File.OpenReadStream()
+            };
+        }
+
         protected void Require(string name, string value)
         {
             if (string.IsNullOrWhiteSpace(value))
@@ -58,6 +125,12 @@ namespace Nabda.Web.Host.Pages
         public string TimeOr(TimeOnly? time, TimeOnly sessionStart)
         {
             return time == null ? Format("PublicWithoutTimeShort", Time(sessionStart)) : Time(time.Value);
+        }
+
+        /// <summary>What happens to a deposit when the appointment is cancelled.</summary>
+        public string DepositPolicy(bool isKept)
+        {
+            return L(isKept ? "PublicDepositKept" : "PublicDepositReturned");
         }
 
         public string Policy(int hours)

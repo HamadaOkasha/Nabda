@@ -54,6 +54,13 @@ import { CLINICS_PERMISSIONS } from './layout/app-menu';
                         canActivate: [AppRouteGuard],
                     },
                     {
+                        path: 'payments',
+                        loadComponent: () =>
+                            import('./payments/clinic-payments.component').then((m) => m.ClinicPaymentsComponent),
+                        data: { permission: 'Clinic.Payments.View' },
+                        canActivate: [AppRouteGuard],
+                    },
+                    {
                         path: 'report',
                         loadComponent: () =>
                             import('./reports/monthly-report.component').then((m) => m.MonthlyReportComponent),

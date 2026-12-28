@@ -1,4 +1,5 @@
 using Castle.MicroKernel.Registration;
+using Microsoft.EntityFrameworkCore;
 using Nabda.Files;
 using System;
 using System.IO;
@@ -31,10 +32,22 @@ public abstract class FileStorage_TestBase : NabdaTestBase
         return Directory.Exists(Root) ? Directory.GetFiles(Root, "*", SearchOption.AllDirectories) : Array.Empty<string>();
     }
 
+    /// <summary>No policy of the application is for it.</summary>
+    protected const FileCategory WithoutPolicy = (FileCategory)99;
+
     protected async Task<StoredFile> SaveAsync(
-        byte[] content, FileCategory category = FileCategory.ClinicReceipt, int? tenantId = null)
+        byte[] content, FileCategory category = FileCategory.PlatformReceipt, int? tenantId = null)
     {
         return await Manager.SaveAsync(new MemoryStream(content), category, new StoredFileOwner { TenantId = tenantId });
+    }
+
+    protected async Task<StoredFile> SaveWithoutPolicyAsync(byte[] content, int? tenantId = null)
+    {
+        var saved = await SaveAsync(content, tenantId: tenantId);
+        await UsingDbContextAsync(async context =>
+            (await context.StoredFiles.SingleAsync(f => f.Id == saved.Id)).Category = WithoutPolicy);
+
+        return saved;
     }
 
     public override void Dispose()

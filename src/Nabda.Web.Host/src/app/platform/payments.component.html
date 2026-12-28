@@ -28,7 +28,7 @@
                                 <div>
                                     <strong>{{ request.doctorName }}</strong>
                                     @if (request.status === PaymentRequestStatus.Pending) {
-                                        <span class="badge badge-info">
+                                        <span class="badge mx-1 badge-info">
                                             {{ (request.isFirst ? 'FirstPayment' : 'RenewalPayment') | localize }}
                                         </span>
                                     }

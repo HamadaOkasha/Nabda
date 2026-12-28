@@ -14,7 +14,7 @@ namespace Nabda.Web.Host.Pages.Book
     [UnitOfWork(IsDisabled = true)]
     public class CodeModel : CodePageModel
     {
-        private const int ChecksForOtherRequest = 5;
+        private const int ChecksForOtherRequest = 30;
 
         private static readonly TimeSpan CheckInterval = TimeSpan.FromMilliseconds(300);
 
@@ -79,7 +79,8 @@ namespace Nabda.Web.Host.Pages.Book
                 Pending.Proof = await _bookings.VerifyAsync(Pending.Reference, Pending.Phone, Code);
                 if (Pending.Proof == null)
                 {
-                    next = await WaitForOtherRequestAsync();
+                    // Only a code that was right is worth waiting for
+                    next = await _bookings.IsCodeUsedAsync(Pending.Reference) ? await WaitForOtherRequestAsync() : null;
                     if (next != null)
                     {
                         return next;

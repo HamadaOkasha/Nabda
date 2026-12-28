@@ -29,6 +29,9 @@ public interface IGuestBookingAppService : IApplicationService
     /// <returns>The proof to confirm with, or null if the code is wrong or too old.</returns>
     Task<string> VerifyAsync(Guid reference, string phone, string code);
 
+    /// <summary>Whether the right code was entered before, by a request that may still be booking.</summary>
+    Task<bool> IsCodeUsedAsync(Guid reference);
+
     /// <summary>For a time with a deposit, instead of <see cref="ConfirmAsync"/>. Doing it again changes nothing.</summary>
     /// <returns>Until when the time is kept for the transfer.</returns>
     Task<DateTime> StartPaymentAsync(string slug, Guid publicId, string token, string proof);

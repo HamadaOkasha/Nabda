@@ -144,9 +144,8 @@ public class GuestVisitor
     /// <summary>A procedure says what it asks, and is kept only for a patient whom it suits.</summary>
     public async Task AskForProcedureAsync(string slug, int branchId, int serviceId)
     {
-        await LetTimePassAsync();
         var sent = CodesSent().Count;
-        (await GetAsync("/ar/doctor/" + slug)).ShouldContain("صيام 6 ساعات");
+        (await GetAsync("/ar/doctor/" + slug, isPrivate: false)).ShouldContain("صيام 6 ساعات");
         var times = await GetAsync($"/ar/book/times/{slug}?branch={branchId}&service={serviceId}");
         var link = WebUtility.HtmlDecode(Regex.Matches(times, "href=\"(/ar/book/details/[^\"]+)\"").Last().Groups[1].Value);
         var details = await GetAsync(link);

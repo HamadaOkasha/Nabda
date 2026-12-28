@@ -168,6 +168,8 @@ public class GuestBookingAppService : NabdaAppServiceBase, IGuestBookingAppServi
         return _otp.VerifyAsync(reference, phone, OtpPurpose.Booking, code);
     }
 
+    public Task<bool> IsCodeUsedAsync(Guid reference) => _otp.IsVerifiedAsync(reference);
+
     public async Task<string> ConfirmAsync(ConfirmTimeDto input)
     {
         var doctor = await GetOpenAsync(input.Slug);

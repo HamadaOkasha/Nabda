@@ -1,5 +1,10 @@
 <h5>{{ 'PatientPayments' | localize }}</h5>
 @if (money(); as m) {
+    @if (m.price > 0) {
+        <div class="paid-bar" aria-hidden="true">
+            <span [style.width.%]="(100 * m.held) / m.price"></span>
+        </div>
+    }
     <p>
         {{ 'PaidOfPrice' | localize: ('PriceInPounds' | localize: m.held) : ('PriceInPounds' | localize: m.price) }}
         @if (m.depositDue > 0) {

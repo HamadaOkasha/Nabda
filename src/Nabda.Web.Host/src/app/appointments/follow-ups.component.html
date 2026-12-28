@@ -3,7 +3,7 @@
 }
 @if (followUps()?.validUntil; as validUntil) {
     <h5>{{ 'FollowUps' | localize }}</h5>
-    <dl class="facts">
+    <dl class="facts facts-grid">
         <div>
             <dt>{{ 'FollowUpsLeft' | localize }}</dt>
             <dd>{{ 'CountOf' | localize: followUps().remaining : followUps().maxCount }}</dd>

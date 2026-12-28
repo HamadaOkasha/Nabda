@@ -88,6 +88,9 @@
             <a class="btn btn-default btn-block" routerLink="/account/register">
                 {{ 'RegisterAsDoctor' | localize }}
             </a>
+            @if (website) {
+                <a class="btn btn-link btn-block" [href]="website">{{ 'BackToWebsite' | localize }}</a>
+            }
         </form>
     }
 </div>

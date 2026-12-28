@@ -1,5 +1,6 @@
 import { Component, Injector, ChangeDetectorRef } from '@angular/core';
 import { AppComponentBase } from '@shared/app-component-base';
+import { AppConsts } from '@shared/AppConsts';
 import { accountModuleAnimation } from '@shared/animations/routerTransition';
 import { AppAuthService } from '@shared/auth/app-auth.service';
 import { RouterLink } from '@angular/router';
@@ -14,6 +15,7 @@ import { LoginResultModel, PortalLoginModel, SelectClinicModel } from '@shared/s
     imports: [...FORM_IMPORTS, RouterLink, LocalizePipe],
 })
 export class LoginComponent extends AppComponentBase {
+    readonly website = AppConsts.publicHomeUrl;
     submitting = false;
     model = new PortalLoginModel({ login: '', password: '', rememberMe: false, deviceName: undefined });
     /** Set when the password fits several accounts: the second step. */

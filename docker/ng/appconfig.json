@@ -1,6 +1,7 @@
 {
     "remoteServiceBaseUrl": "http://localhost:44144",
     "appBaseUrl": "http://localhost:4144",
+    "publicSiteUrl": "http://localhost:44144",
     "localeMappings": [
         { "from": "pt-BR", "to": "pt" },
         { "from": "zh-CN", "to": "zh" },

@@ -1,6 +1,8 @@
 export class AppConsts {
     static remoteServiceBaseUrl: string;
     static appBaseUrl: string;
+    /** Where patients book. Empty if the configuration does not say. */
+    static publicSiteUrl = '';
 
     static readonly timeZone = 'Africa/Cairo';
 
@@ -23,6 +25,13 @@ export class AppConsts {
     /** The bare base address is the public site when the API serves the client, so the portal never goes there. */
     static get loginUrl(): string {
         return `${AppConsts.appBaseUrl.replace(/\/$/, '')}/account/login`;
+    }
+
+    /** Null if it is not known, or if it is this very address, which would go round in circles. */
+    static get publicHomeUrl(): string | null {
+        const site = AppConsts.publicSiteUrl.replace(/\/$/, '');
+        const language = document.documentElement.lang === 'en' ? 'en' : 'ar';
+        return site && new URL(site).origin !== location.origin ? `${site}/${language}` : null;
     }
 
     static get homeUrl(): string {

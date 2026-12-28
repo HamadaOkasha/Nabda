@@ -336,7 +336,7 @@ For deployment: set `DataProtection__KeysPath` to a folder that survives a resta
 | How long are they kept? | 90 days |
 | Can a user turn some off? | No. **To decide:** whether that is needed |
 | Do patients pay with messages for "payment received" and "money returned"? | Patients with an account read them there, and no message is sent. Others get one phone message, which counts for the clinic's plan |
-| When is a patient reminded of a follow-up? | Once, from 3 days before the date the doctor advised, or before the last day. Between 9:00 and 21:00, not if one is booked, and not when the clinic has used up its messages. The text gives only the last day, not that the doctor advised a date |
+| When is a patient reminded of a follow-up? | Once, from 3 days before the date the doctor advised, or before the last day. Between 9:00 and 21:00, not if one is booked, not when the clinic has used up its messages, and only if the site offers the follow-up at that moment. Clinics that take follow-ups only through reception send none. The text gives only the last day, not that the doctor advised a date |
 | Does a guest who registers later see older notifications? | No. Their bookings are in the account |
 | Does the doctor keep the notifications from before the clinic opened? | No. They were about the application, which shows its state itself |
 

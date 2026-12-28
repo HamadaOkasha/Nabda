@@ -53,6 +53,7 @@ public class FollowUpManager : DomainService
     private readonly IRepository<Branch> _branches;
     private readonly IRepository<Service> _services;
     private readonly IRepository<MedicalVisit, long> _visits;
+    private readonly BookingEligibility _eligibility;
 
     public IAbpSession AbpSession { get; set; } = NullAbpSession.Instance;
 
@@ -65,7 +66,8 @@ public class FollowUpManager : DomainService
         IRepository<Appointment, long> appointments,
         IRepository<Branch> branches,
         IRepository<Service> services,
-        IRepository<MedicalVisit, long> visits)
+        IRepository<MedicalVisit, long> visits,
+        BookingEligibility eligibility)
     {
         _appLock = appLock;
         _features = features;
@@ -76,6 +78,7 @@ public class FollowUpManager : DomainService
         _branches = branches;
         _services = services;
         _visits = visits;
+        _eligibility = eligibility;
         LocalizationSourceName = NabdaConsts.LocalizationSourceName;
     }
 
@@ -216,12 +219,30 @@ public class FollowUpManager : DomainService
                 a.OriginalAppointmentId == originalAppointmentId && !CancelledStatuses.Contains(a.Status)));
     }
 
-    /// <summary>Whether the visit gave follow-ups that are still valid, and none of them was booked.</summary>
-    public async Task<bool> CanRemindAsync(long originalAppointmentId)
+    /// <summary>Where the patient can book a follow-up of this visit on the site now.</summary>
+    /// <returns>Empty if they cannot.</returns>
+    public async Task<List<Branch>> FindOnlineBranchesAsync(Appointment original, FollowUpStatus status)
     {
-        var status = await FindAsync(originalAppointmentId);
+        var now = Clock.Now;
+        if (status?.CanBook(EgyptTime.Today(now)) != true || !status.Terms.OnlineBookingEnabled ||
+            await _eligibility.GetReasonAsync(original.DoctorId, SlotChannel.Online, now) != null)
+        {
+            return new List<Branch>();
+        }
 
-        return status is { Used: 0 } && EgyptTime.Today(Clock.Now) <= status.Terms.ValidUntil;
+        return await (await _branches.GetAllAsync()).AsNoTracking()
+            .Where(b => status.Terms.BranchIds.Contains(b.Id) && b.IsActive && b.IsPublished).OrderBy(b => b.Id).ToListAsync();
+    }
+
+    /// <summary>
+    /// Whether to remind the patient: they have booked none, can still do it on the site, and today is not the last day.
+    /// </summary>
+    public async Task<bool> CanRemindAsync(Appointment original)
+    {
+        var status = await FindAsync(original.Id);
+
+        return status is { Used: 0 } && EgyptTime.Today(Clock.Now) < status.Terms.ValidUntil &&
+               (await FindOnlineBranchesAsync(original, status)).Count > 0;
     }
 
     /// <returns>Null if the visit gave none, or its service was deleted since.</returns>

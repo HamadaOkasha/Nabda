@@ -69,6 +69,7 @@ public class PatientNotification : IOutboxHandler, ITransientDependency
     private readonly FollowUpManager _followUps;
     private readonly UserNotices _notices;
     private readonly UserManager _userManager;
+    private readonly MessageUsage _usage;
 
     public record Payload(long AppointmentId, PatientMessage Message);
 
@@ -85,7 +86,8 @@ public class PatientNotification : IOutboxHandler, ITransientDependency
         AbsenceRecords absences,
         FollowUpManager followUps,
         UserNotices notices,
-        UserManager userManager)
+        UserManager userManager,
+        MessageUsage usage)
     {
         _appointments = appointments;
         _sessions = sessions;
@@ -100,6 +102,7 @@ public class PatientNotification : IOutboxHandler, ITransientDependency
         _followUps = followUps;
         _notices = notices;
         _userManager = userManager;
+        _usage = usage;
     }
 
     public string EventType => Type;
@@ -134,7 +137,8 @@ public class PatientNotification : IOutboxHandler, ITransientDependency
             PatientMessage.Rescheduled => !IsPast(appointment),
             // Also after its time: the patient still has to choose
             PatientMessage.DoctorAway => appointment.Status == AppointmentStatus.ReschedulingPending,
-            PatientMessage.FollowUpReminder => await _followUps.CanRemindAsync(appointment.Id),
+            PatientMessage.FollowUpReminder =>
+                AppointmentReminders.IsPolite(Clock.Now) && await _followUps.CanRemindAsync(appointment),
             _ => true
         };
         if (!isTrue)
@@ -157,6 +161,13 @@ public class PatientNotification : IOutboxHandler, ITransientDependency
             {
                 return; // No reason to pay for a message
             }
+        }
+
+        // Others may have been sent since it was queued. Nobody waits for a reminder, so it does not exceed the plan.
+        if (payload.Message is PatientMessage.Reminder or PatientMessage.FollowUpReminder &&
+            await _usage.CountLeftAsync(appointment.TenantId, Clock.Now) <= 0)
+        {
+            return;
         }
 
         var language = CultureInfo.GetCultureInfo(appointment.Language);

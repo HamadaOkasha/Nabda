@@ -363,15 +363,8 @@ public class GuestAppointmentAppService : NabdaAppServiceBase, IGuestAppointment
     private async Task<GuestFollowUpDto> FindFollowUpAsync(Appointment original, int? branchId)
     {
         var status = await _followUps.FindAsync(original.Id);
-        if (status?.CanBook(EgyptTime.Today(Clock.Now)) != true || !status.Terms.OnlineBookingEnabled ||
-            await _eligibility.GetReasonAsync(original.DoctorId, SlotChannel.Online, Clock.Now) != null)
-        {
-            return null;
-        }
-
-        var branches = await _branches.GetAll()
-            .Where(b => status.Terms.BranchIds.Contains(b.Id) && b.IsActive && b.IsPublished).OrderBy(b => b.Id)
-            .Select(b => new GuestBranchDto { Id = b.Id, Name = b.Name, Address = b.Address }).ToListAsync();
+        var branches = (await _followUps.FindOnlineBranchesAsync(original, status))
+            .ConvertAll(b => new GuestBranchDto { Id = b.Id, Name = b.Name, Address = b.Address });
         if (branches.Count == 0)
         {
             return null;

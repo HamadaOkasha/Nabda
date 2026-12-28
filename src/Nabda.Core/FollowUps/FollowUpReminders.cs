@@ -69,11 +69,21 @@ public class FollowUpReminders : DomainService
         var count = 0;
         foreach (var clinic in (await FindAsync(EgyptTime.Today(now))).GroupBy(c => c.TenantId, c => c.AppointmentId))
         {
-            foreach (var id in clinic.Take(await _usage.CountLeftAsync(clinic.Key, now)))
+            var left = await _usage.CountLeftAsync(clinic.Key, now);
+            foreach (var id in clinic)
             {
+                if (left <= 0)
+                {
+                    break;
+                }
+
                 try
                 {
-                    count += await RemindAsync(clinic.Key, id, now) ? 1 : 0;
+                    if (await RemindAsync(clinic.Key, id, now))
+                    {
+                        count++;
+                        left--;
+                    }
                 }
                 catch (Exception exception)
                 {
@@ -118,7 +128,7 @@ public class FollowUpReminders : DomainService
         using var unitOfWork = UnitOfWorkManager.Begin();
         await _appLock.AcquireAsync(AppLockNames.FollowUp(appointmentId), BookingTransaction.LockTimeout);
         var visit = await _appointments.GetAsync(appointmentId);
-        if (visit.FollowUpRemindedAt != null || !await _followUps.CanRemindAsync(appointmentId))
+        if (visit.FollowUpRemindedAt != null || !await _followUps.CanRemindAsync(visit))
         {
             return false;
         }

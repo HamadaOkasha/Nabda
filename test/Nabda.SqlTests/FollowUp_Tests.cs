@@ -310,6 +310,52 @@ public class FollowUp_Tests : OpenClinicSqlTestBase, IDisposable
         (await RemindersAsync(clinic, cancelled)).ShouldBe(1);
     }
 
+    [Fact]
+    public async Task Nobody_Should_Be_Reminded_Of_What_The_Site_Does_Not_Offer()
+    {
+        var clinic = await CreateOpenClinicAsync();
+        long byPhone, visit;
+        using (ActFor(clinic))
+        {
+            await SetPolicyAsync(clinic, p => p);
+            (byPhone, _) = await CompleteAsync(clinic, 10);
+            (visit, _) = await CompleteAsync(clinic, 11);
+            await SetPolicyAsync(clinic, p => p with { OnlineBookingEnabled = false });
+        }
+
+        SetTime(Monday.AddDays(12), 12, 0);
+        await RemindAsync();
+        (await RemindersAsync(clinic, byPhone)).ShouldBe(0);
+
+        using (ActFor(clinic))
+        {
+            await SetPolicyAsync(clinic, p => p);
+        }
+
+        await SetPublishedAsync(false);
+        await RemindAsync();
+        (await RemindersAsync(clinic, visit)).ShouldBe(0);
+
+        // Possible again, and one message is left of the plan: only one of the two is told
+        await SetPublishedAsync(true);
+        await InClinicAsync(clinic, context =>
+        {
+            context.AddRange(Enumerable.Range(0, Nabda.Features.NabdaFeatureProvider.DefaultMaxMonthlyMessages - 1)
+                .Select(_ => new Nabda.Notifications.NotificationLog
+                {
+                    TenantId = clinic.TenantId, Channel = Nabda.Notifications.NotificationChannel.Sms, Provider = "test",
+                    MaskedPhone = "x", Status = Nabda.Notifications.NotificationStatus.Sent, CreationTime = Clock.Now,
+                    AttemptedAt = Clock.Now, AttemptId = Guid.NewGuid()
+                }));
+            return Task.FromResult(true);
+        });
+        await RemindAsync();
+        (await RemindersAsync(clinic, byPhone) + await RemindersAsync(clinic, visit)).ShouldBe(1);
+
+        Task SetPublishedAsync(bool isPublished) => InClinicAsync(clinic, async context =>
+            (await context.Branches.SingleAsync()).IsPublished = isPublished);
+    }
+
     private Task RemindAsync() => Resolve<FollowUpReminders>().RunAsync();
 
     private Task<int> RemindersAsync(Clinic clinic, long visit)

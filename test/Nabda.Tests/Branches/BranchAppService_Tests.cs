@@ -301,13 +301,16 @@ public class BranchAppService_Tests : ClinicSetupTestBase
         await RefusedAsync(() => Service.DeleteAsync(id));
     }
 
-    [Fact]
-    public async Task A_Receptionist_With_Appointments_View_Should_Only_Read()
+    [Theory]
+    [InlineData(PermissionNames.Clinic_Appointments_View)]
+    [InlineData(PermissionNames.Clinic_Queue)]
+    public async Task A_Receptionist_Should_Only_Read(string permission)
     {
         ActAsOwner(paid: true);
         var branch = await CreateAsync("b");
-        AbpSession.UserId = AddUser(UserType.Receptionist, 1, PermissionNames.Clinic_Appointments_View);
+        AbpSession.UserId = AddUser(UserType.Receptionist, 1, permission);
 
+        (await Service.GetAllAsync(new PagedRequestDto())).TotalCount.ShouldBe(1);
         (await Service.GetAsync(new EntityDto(branch.Id))).Name.ShouldBe("b");
         await RefusedAsync(() => Service.DeleteAsync(new EntityDto(branch.Id)));
     }

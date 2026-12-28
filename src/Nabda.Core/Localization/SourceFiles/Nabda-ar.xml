@@ -824,5 +824,8 @@
     <text name="AllCountries" value="كل الدول" />
     <text name="ShowWhatIsInside" value="عرض ما بداخلها" />
     <text name="NothingFound" value="لم يتم العثور على شيء." />
+    <text name="ValidationMoney" value="استخدم رقمين عشريين على الأكثر" />
+    <text name="ApplicationNotSent" value="لم يُرسل الطلب لأن هناك شيئًا ناقصًا. تعرض الصفحة الآن ما هو مطلوب." />
+    <text name="StartAgain" value="البدء من جديد برقم الموبايل" />
   </texts>
 </localizationDictionary>

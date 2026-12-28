@@ -80,7 +80,7 @@ export class ServiceDialogComponent extends SetupDialog implements OnInit {
 
     override close(): void {
         super.close();
-        if (!this.service && this.id) {
+        if (!this.saving() && !this.service && this.id) {
             // Made, but its branches were not saved
             this.onSave.emit();
         }

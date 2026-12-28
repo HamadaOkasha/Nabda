@@ -5,6 +5,7 @@ import { ValidSubmitDirective } from './valid-submit.directive';
 import {
     EmailFormatValidator,
     MaxCharsValidator,
+    MoneyValidator,
     NotBlankValidator,
     PhoneFormatValidator,
     WholeNumberValidator,
@@ -15,6 +16,7 @@ export {
     ValidSubmitDirective,
     NotBlankValidator,
     MaxCharsValidator,
+    MoneyValidator,
     EmailFormatValidator,
     PhoneFormatValidator,
     WholeNumberValidator,
@@ -29,6 +31,7 @@ export const FORM_IMPORTS = [
     ValidSubmitDirective,
     NotBlankValidator,
     MaxCharsValidator,
+    MoneyValidator,
     EmailFormatValidator,
     PhoneFormatValidator,
     WholeNumberValidator,

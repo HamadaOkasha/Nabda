@@ -110,12 +110,16 @@ export class QueueComponent extends AppComponentBase implements OnInit {
         this.branchService
             .getAll(100, 0)
             .pipe(takeUntilDestroyed(this.destroyRef))
-            .subscribe((result) => {
-                this.branches.set(result.items);
-                // A remembered branch may be gone
-                if (this.branchId() && !result.items.some((branch) => branch.id === this.branchId())) {
-                    this.setBranch(undefined);
-                }
+            .subscribe({
+                next: (result) => {
+                    this.branches.set(result.items);
+                    // A remembered branch may be gone
+                    if (this.branchId() && !result.items.some((branch) => branch.id === this.branchId())) {
+                        this.setBranch(undefined);
+                    }
+                },
+                // Without the list there is no way to choose another branch
+                error: () => this.setBranch(undefined),
             });
     }
 

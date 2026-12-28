@@ -120,7 +120,11 @@ public class RefreshTokenManager : DomainService
         });
 
         // A repeated request gets a token of its own, and does not make the window longer
-        if (!isRepeated)
+        if (isRepeated)
+        {
+            Logger.Info($"A refresh token of user {current.UserId} was used again within the time for retries.");
+        }
+        else
         {
             current.RevokedAt = now;
             current.RevokeReason = RefreshTokenRevokeReason.Rotated;

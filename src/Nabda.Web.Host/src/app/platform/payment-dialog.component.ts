@@ -45,7 +45,8 @@ export class PaymentDialogComponent extends SetupDialog implements OnInit {
     readonly amount = signal<number | null>(null);
     readonly expected = computed(() => {
         const plan = this.plans()?.find((p) => p.id === this.planId());
-        return plan && this.months() ? plan.monthlyPrice * this.months() : null;
+        // In piastres, because 299.9 * 3 is not exactly 899.7 here
+        return plan && this.months() ? (Math.round(plan.monthlyPrice * 100) * this.months()) / 100 : null;
     });
     readonly isFree = computed(() => this.method() === PlatformPaymentMethod.Free);
     readonly needsReference = computed(

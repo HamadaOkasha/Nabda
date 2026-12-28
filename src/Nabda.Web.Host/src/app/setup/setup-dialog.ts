@@ -1,4 +1,4 @@
-import { DestroyRef, Directive, EventEmitter, inject, Injector, signal } from '@angular/core';
+import { DestroyRef, Directive, EventEmitter, HostListener, inject, Injector, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { BsModalRef } from 'ngx-bootstrap/modal';
 import { Observable } from 'rxjs';
@@ -18,8 +18,12 @@ export abstract class SetupDialog extends AppComponentBase {
         super(injector);
     }
 
+    /** Not while saving: the server would go on, and the list would not show what it did. */
+    @HostListener('document:keydown.escape')
     close(): void {
-        this.bsModalRef.hide();
+        if (!this.saving()) {
+            this.bsModalRef.hide();
+        }
     }
 
     /** Stays open when it fails or when the user changes their mind. */
@@ -33,7 +37,7 @@ export abstract class SetupDialog extends AppComponentBase {
             .subscribe({
                 next: () => {
                     this.notify.success(this.l(message));
-                    this.close();
+                    this.bsModalRef.hide();
                     this.onSave.emit();
                 },
                 error: () => {},

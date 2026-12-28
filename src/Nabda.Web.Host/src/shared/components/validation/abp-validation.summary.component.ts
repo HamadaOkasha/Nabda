@@ -59,6 +59,10 @@ export class AbpValidationSummaryComponent extends AppComponentBase implements O
             localizationKey: 'ValidationWhole',
         },
         {
+            name: 'money',
+            localizationKey: 'ValidationMoney',
+        },
+        {
             name: 'min',
             localizationKey: 'ValidationMin',
             propertyKey: 'min',

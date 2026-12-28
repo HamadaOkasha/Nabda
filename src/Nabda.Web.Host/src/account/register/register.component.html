@@ -179,6 +179,9 @@
                     {{ 'CreateAccount' | localize }}
                 </button>
             </div>
+            <button type="button" class="btn btn-link btn-block" (click)="restart()">
+                {{ 'StartAgain' | localize }}
+            </button>
         </form>
     }
     <a class="btn btn-link btn-block" routerLink="/account/login">{{ 'BackToLogin' | localize }}</a>

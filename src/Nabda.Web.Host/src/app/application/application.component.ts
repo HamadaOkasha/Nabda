@@ -158,7 +158,10 @@ export class ApplicationComponent extends LoadedPage<Data> {
     }
 
     requestPublish(): void {
-        this.run(this.service.requestPublish(), 'ApplicationSent');
+        // Something may have gone missing since the page was loaded, such as the only branch
+        this.run(this.service.requestPublish(), ({ submitted }) =>
+            submitted ? this.notify.success(this.l('ApplicationSent')) : this.message.warn(this.l('ApplicationNotSent'))
+        );
     }
 
     askForChange(): void {
@@ -178,13 +181,13 @@ export class ApplicationComponent extends LoadedPage<Data> {
                 agreement,
             })),
             tap(({ application }) => {
+                const { fullName, specialtyId } = application;
+                const reviewed = { fullName, specialtyId, requestedTitle: application.requestedTitle ?? null };
                 if (!this.profile()) {
-                    this.profile.set(
-                        UpdateDoctorProfileInput.fromJS({
-                            ...application,
-                            requestedTitle: application.requestedTitle ?? null,
-                        })
-                    );
+                    this.profile.set(UpdateDoctorProfileInput.fromJS({ ...application, ...reviewed }));
+                } else if (this.isPublished(application)) {
+                    // Not typed here any more: they change when the platform accepts a request
+                    this.profile.update((typed) => UpdateDoctorProfileInput.fromJS({ ...typed, ...reviewed }));
                 }
             })
         );

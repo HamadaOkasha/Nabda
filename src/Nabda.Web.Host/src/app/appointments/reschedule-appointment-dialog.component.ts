@@ -14,7 +14,7 @@ import { AbpModalFooterComponent } from '@shared/components/modal/abp-modal-foot
 import { AbpModalHeaderComponent } from '@shared/components/modal/abp-modal-header.component';
 import { injectDialogLoad } from '@shared/components/loader/dialog-load';
 import { FORM_IMPORTS } from '@shared/forms/form-imports';
-import { RequestKey } from '@shared/helpers/request-key';
+import { isAnswerLost, RequestKey } from '@shared/helpers/request-key';
 import { ClockPipe, DayPipe } from '@shared/pipes/dates.pipe';
 import { LocalizePipe } from '@shared/pipes/localize.pipe';
 import {
@@ -96,9 +96,11 @@ export class RescheduleAppointmentDialogComponent extends AppComponentBase imple
                     this.bsModalRef.hide();
                     this.onSave.emit();
                 },
-                error: () => {
+                error: (error) => {
                     this.saving.set(false);
-                    this.picker()?.reload();
+                    if (!isAnswerLost(error)) {
+                        this.picker()?.reload();
+                    }
                 },
             });
     }

@@ -1,7 +1,7 @@
 import { DestroyRef, Directive, inject, Injector, OnInit, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { EMPTY, Observable, Subject } from 'rxjs';
-import { catchError, finalize, switchMap } from 'rxjs/operators';
+import { catchError, finalize, switchMap, tap } from 'rxjs/operators';
 import { AppComponentBase } from '@shared/app-component-base';
 
 /** A page that loads all it shows at once, and loads it again after each change. */
@@ -41,7 +41,7 @@ export abstract class LoadedPage<T> extends AppComponentBase implements OnInit {
     }
 
     /** One change at a time. A failed one may have changed something too, so the page loads either way. */
-    protected run(action: Observable<unknown>, message = 'SavedSuccessfully'): void {
+    protected run<R>(action: Observable<R>, message: string | ((result: R) => void) = 'SavedSuccessfully'): void {
         if (this.busy()) {
             return;
         }
@@ -55,25 +55,35 @@ export abstract class LoadedPage<T> extends AppComponentBase implements OnInit {
                 takeUntilDestroyed(this.destroyed)
             )
             .subscribe({
-                next: () => this.notify.success(this.l(message)),
+                next: (result) =>
+                    typeof message === 'string' ? this.notify.success(this.l(message)) : message(result),
                 // The HTTP layer has already told the user
                 error: () => {},
             });
     }
 
-    /** Unlike a change of the list, what was typed stays when it could not be saved. */
+    /**
+     * Unlike a change of the list, what was typed stays when it could not be saved. Busy until the page has loaded again,
+     * because that replaces what is in the form.
+     */
     protected saveForm(action: Observable<unknown>): void {
         this.busy.set(true);
         action
             .pipe(
+                tap(() => this.notify.success(this.l('SavedSuccessfully'))),
+                switchMap(() =>
+                    this.load().pipe(
+                        catchError(() => {
+                            this.failed.set(true);
+                            return EMPTY;
+                        })
+                    )
+                ),
                 finalize(() => this.busy.set(false)),
                 takeUntilDestroyed(this.destroyed)
             )
             .subscribe({
-                next: () => {
-                    this.notify.success(this.l('SavedSuccessfully'));
-                    this.reload();
-                },
+                next: (data) => this.data.set(data),
                 error: () => {},
             });
     }

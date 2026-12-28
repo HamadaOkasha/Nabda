@@ -113,6 +113,20 @@ export class PhoneFormatValidator implements Validator {
     }
 }
 
+/** Pounds and piastres. */
+@Directive({
+    selector: '[money][ngModel], [money][formControlName], [money][formControl]',
+    providers: [provideValidator(() => MoneyValidator)],
+    standalone: true,
+})
+export class MoneyValidator implements Validator {
+    validate({ value }: AbstractControl): ValidationErrors | null {
+        return value == null || value === '' || Number(Number(value).toFixed(2)) === Number(value)
+            ? null
+            : { money: true };
+    }
+}
+
 /** For numbers that the server keeps without a fraction. */
 @Directive({
     selector: '[wholeNumber][ngModel], [wholeNumber][formControlName], [wholeNumber][formControl]',

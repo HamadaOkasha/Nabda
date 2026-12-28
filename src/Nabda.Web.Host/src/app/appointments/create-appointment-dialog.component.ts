@@ -17,7 +17,7 @@ import { AbpModalHeaderComponent } from '@shared/components/modal/abp-modal-head
 import { injectDialogLoad } from '@shared/components/loader/dialog-load';
 import { PulseLoaderComponent } from '@shared/components/loader/pulse-loader.component';
 import { FORM_IMPORTS } from '@shared/forms/form-imports';
-import { RequestKey } from '@shared/helpers/request-key';
+import { isAnswerLost, RequestKey } from '@shared/helpers/request-key';
 import { LocalizePipe } from '@shared/pipes/localize.pipe';
 import {
     AppointmentServiceProxy,
@@ -139,10 +139,13 @@ export class CreateAppointmentDialogComponent extends AppComponentBase implement
         this.saving.set(true);
         this.appointments.create(new CreateAppointmentDto({ ...content, key: this.key.for(content) })).subscribe({
             next: (appointment) => this.finish(appointment.id),
-            error: () => {
+            error: (error) => {
                 this.saving.set(false);
-                // Someone else may have taken the time
-                this.picker()?.reload();
+                // Someone else may have taken the time. After a lost answer it may be this booking that took it, so the
+                // choice stays, and trying again cannot book twice
+                if (!isAnswerLost(error)) {
+                    this.picker()?.reload();
+                }
             },
         });
     }

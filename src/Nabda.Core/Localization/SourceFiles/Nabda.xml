@@ -824,5 +824,8 @@
     <text name="AllCountries" value="All countries" />
     <text name="ShowWhatIsInside" value="Show what is inside" />
     <text name="NothingFound" value="Nothing was found." />
+    <text name="ValidationMoney" value="Use two decimals at most" />
+    <text name="ApplicationNotSent" value="The application was not sent, because something is missing. The page now shows what is needed." />
+    <text name="StartAgain" value="Start again with the phone number" />
   </texts>
 </localizationDictionary>

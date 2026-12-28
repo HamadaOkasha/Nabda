@@ -55,6 +55,11 @@ public class PlanAppService : NabdaAppServiceBase, IPlanAppService
 
     private async Task<PlanDto> SaveAsync(SubscriptionPlan plan, SavePlanInput input)
     {
+        if (decimal.Round(input.MonthlyPrice, 2) != input.MonthlyPrice)
+        {
+            throw new UserFriendlyException(L("ValidationMoney"));
+        }
+
         var nameEn = input.NameEn.Trim();
         var nameAr = input.NameAr.Trim();
         if (await _plans.GetAll().AnyAsync(p => p.Id != plan.Id && (p.Name == nameEn || p.NameAr == nameAr)))

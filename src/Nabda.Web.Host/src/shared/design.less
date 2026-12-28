@@ -1443,9 +1443,14 @@ label:not(.form-check-label):not(.custom-file-label) {
         margin-top: 0.5rem;
     }
 }
-.setup-form {
-    max-width: 48rem;
-    margin-inline: 0 auto;
+// What the page is about, and beside it what goes with it. One below the other where there is no room
+.page-split {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    column-gap: 1rem;
+    @media (min-width: 1200px) {
+        grid-template-columns: minmax(0, 5fr) minmax(0, 3fr);
+    }
 }
 .break-row {
     display: grid;
@@ -1694,6 +1699,35 @@ label:not(.form-check-label):not(.custom-file-label) {
         white-space: pre-line;
     }
 }
+// Each value below its name, as many beside each other as fit
+.facts-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 12rem), 1fr));
+    gap: 1rem 1.5rem;
+    > div {
+        display: block;
+        padding: 0;
+    }
+    > .is-wide {
+        grid-column: 1 / -1;
+    }
+    dd {
+        margin: 0;
+    }
+}
+.photo-facts {
+    display: grid;
+    gap: 1.25rem 1.5rem;
+    img {
+        width: 7rem;
+        height: 7rem;
+        border-radius: 50%;
+        object-fit: cover;
+    }
+    @media (min-width: 768px) {
+        grid-template-columns: auto minmax(0, 1fr);
+    }
+}
 // Shown with the lines it was written with
 .typed-text {
     overflow-wrap: anywhere;
@@ -1704,6 +1738,7 @@ label:not(.form-check-label):not(.custom-file-label) {
 }
 .plan-list {
     display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
     gap: 0.75rem;
     list-style: none;
     margin: 0 0 1rem;

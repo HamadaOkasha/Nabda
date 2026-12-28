@@ -1288,5 +1288,7 @@
     <text name="BreachClosed" value="Closed" />
     <text name="DataRequestPersonNotFound" value="No patient has this name and mobile number. Ask how the name was written when they booked." />
     <text name="AuditUserDeleted" value="Account deleted" />
+    <text name="PublicClinicLogin" value="Clinic login" />
+    <text name="BackToWebsite" value="Nabda website" />
   </texts>
 </localizationDictionary>

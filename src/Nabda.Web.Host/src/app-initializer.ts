@@ -61,9 +61,16 @@ export class AppInitializer {
                             .catch(fail);
                     });
 
-                this.getApplicationConfig(appBaseUrl, fail, () =>
-                    this.restoreSession(fail, () => this.saveLanguageChoice(loadUser))
-                );
+                this.getApplicationConfig(appBaseUrl, fail, () => {
+                    // The bare address is for everyone. Doctors and receptionists start at /account/login
+                    const website = AppConsts.publicHomeUrl;
+                    if (website && location.pathname === AppConsts.appBaseHref) {
+                        location.replace(website);
+                        return;
+                    }
+
+                    this.restoreSession(fail, () => this.saveLanguageChoice(loadUser));
+                });
             });
         };
     }
@@ -222,6 +229,7 @@ export class AppInitializer {
             error: fail,
             next: (response) => {
                 AppConsts.appBaseUrl = response.appBaseUrl;
+                AppConsts.publicSiteUrl = response.publicSiteUrl ?? '';
                 AppConsts.remoteServiceBaseUrl = response.remoteServiceBaseUrl;
                 AppConsts.localeMappings = response.localeMappings;
 

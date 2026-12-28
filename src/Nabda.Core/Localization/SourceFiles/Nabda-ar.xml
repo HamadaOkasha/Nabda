@@ -1288,5 +1288,7 @@
     <text name="BreachClosed" value="مغلق" />
     <text name="DataRequestPersonNotFound" value="لا يوجد مريض بهذا الاسم ورقم الموبايل. اسأل كيف كُتب الاسم عند الحجز." />
     <text name="AuditUserDeleted" value="حساب محذوف" />
+    <text name="PublicClinicLogin" value="دخول العيادات" />
+    <text name="BackToWebsite" value="موقع نبضة" />
   </texts>
 </localizationDictionary>

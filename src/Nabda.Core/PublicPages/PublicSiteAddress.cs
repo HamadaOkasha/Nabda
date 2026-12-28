@@ -13,12 +13,16 @@ public class PublicSiteAddress
     {
         Root = root.TrimEnd('/');
         DoctorRegistration = portalRoot.TrimEnd('/') + "/account/register";
+        ClinicLogin = portalRoot.TrimEnd('/') + "/account/login";
     }
 
     public string Root { get; }
 
     /// <summary>The whole address, because the portal can be on another host.</summary>
     public string DoctorRegistration { get; }
+
+    /// <summary>Where doctors and receptionists sign in.</summary>
+    public string ClinicLogin { get; }
 
     public static string AboutPath(string language) => $"/{language}/about";
 

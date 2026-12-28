@@ -57,6 +57,9 @@ namespace Nabda.Web.Host.Pages
         /// <summary>In the portal, which can be on another host.</summary>
         public string DoctorRegistration => _address.DoctorRegistration;
 
+        /// <inheritdoc cref="DoctorRegistration"/>
+        public string ClinicLogin => _address.ClinicLogin;
+
         public string L(string name)
         {
             return _texts.GetString(name);

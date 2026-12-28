@@ -17,6 +17,9 @@ const SIGNED_OUT = 'signed-out';
     providedIn: 'root',
 })
 export class AuthSessionService {
+    /** On the offline pages, which belong to whoever has unlocked them: they stay when a session ends or changes. */
+    isIndependent = false;
+
     private _accessToken: string;
     private _encryptedAccessToken: string;
     private _userId: number;
@@ -37,6 +40,10 @@ export class AuthSessionService {
 
     get accessToken(): string {
         return this._accessToken;
+    }
+
+    get userId(): number {
+        return this._userId;
     }
 
     get encryptedAccessToken(): string {
@@ -71,8 +78,10 @@ export class AuthSessionService {
     /** Forgets the token and starts over, which lands on the login page. */
     end(): void {
         clearTimeout(this._timer);
-        this._accessToken = this._encryptedAccessToken = null;
-        location.href = AppConsts.loginUrl;
+        this._accessToken = this._encryptedAccessToken = this._userId = null;
+        if (!this.isIndependent) {
+            location.href = AppConsts.loginUrl;
+        }
     }
 
     /**
@@ -87,7 +96,7 @@ export class AuthSessionService {
             const response = await this.post<{ result: LoginResultModel }>('Refresh');
 
             // Someone else signed in from another tab: nothing on this page belongs to them
-            if (this._userId && response.result.userId !== this._userId) {
+            if (!this.isIndependent && this._userId && response.result.userId !== this._userId) {
                 this.end();
                 return new Promise<boolean>(() => {});
             }

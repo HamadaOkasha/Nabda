@@ -19,6 +19,9 @@ public class OfflinePackageDto
 
     public int LateAfterMinutes { get; set; }
 
+    /// <summary>What the user may do offline. It is checked again when the work arrives.</summary>
+    public List<string> Permissions { get; set; }
+
     public List<OfflineSessionDto> Sessions { get; set; }
 
     public List<OfflineAppointmentDto> Appointments { get; set; }
@@ -85,6 +88,9 @@ public class OfflineAppointmentDto : QueueItemDto
     public decimal? Price { get; set; }
 
     public decimal? Paid { get; set; }
+
+    /// <summary>The last day that can be advised for a follow-up. Of today and for the doctor only.</summary>
+    public DateOnly? LastFollowUpDate { get; set; }
 }
 
 public class OfflineServiceDto

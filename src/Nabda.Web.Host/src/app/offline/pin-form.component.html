@@ -1,0 +1,67 @@
+<form autocomplete="off" (validSubmit)="save()">
+    <p>{{ 'PinHint' | localize }}</p>
+    <div [attr.inert]="saving() ? '' : null">
+        <div class="form-group required">
+            <label for="currentPassword">{{ 'YourPassword' | localize }}</label>
+            <input
+                type="password"
+                class="form-control"
+                id="currentPassword"
+                name="password"
+                dir="ltr"
+                autocomplete="current-password"
+                required
+                maxChars="128"
+                [(ngModel)]="password"
+                #passwordModel="ngModel"
+                #passwordEl />
+            <abp-validation-summary [control]="passwordModel" [controlEl]="passwordEl"></abp-validation-summary>
+        </div>
+        <div class="form-row">
+            <div class="form-group required col-sm-6">
+                <label for="newPin">{{ 'NewPin' | localize }}</label>
+                <input
+                    type="password"
+                    class="form-control"
+                    id="newPin"
+                    name="pin"
+                    dir="ltr"
+                    inputmode="numeric"
+                    autocomplete="off"
+                    required
+                    pattern="[0-9]{6}"
+                    maxChars="6"
+                    [(ngModel)]="pin"
+                    #pinModel="ngModel"
+                    #pinEl />
+                <abp-validation-summary
+                    [control]="pinModel"
+                    [controlEl]="pinEl"
+                    [customValidationErrors]="patternError"></abp-validation-summary>
+            </div>
+            <div class="form-group required col-sm-6">
+                <label for="repeatedPin">{{ 'RepeatPin' | localize }}</label>
+                <input
+                    type="password"
+                    class="form-control"
+                    id="repeatedPin"
+                    name="repeated"
+                    dir="ltr"
+                    inputmode="numeric"
+                    autocomplete="off"
+                    required
+                    maxChars="6"
+                    validateEqual="pin"
+                    reverse="false"
+                    [(ngModel)]="repeated"
+                    #repeatedModel="ngModel"
+                    #repeatedEl />
+                <abp-validation-summary [control]="repeatedModel" [controlEl]="repeatedEl"></abp-validation-summary>
+            </div>
+        </div>
+    </div>
+    @if (error()) {
+        <p class="text-danger" role="alert">{{ error() }}</p>
+    }
+    <button type="submit" class="btn btn-primary" [disabled]="saving()">{{ 'SavePin' | localize }}</button>
+</form>

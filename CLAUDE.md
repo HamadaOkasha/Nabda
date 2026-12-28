@@ -47,6 +47,7 @@ Dependencies: `Web.Host → Web.Core → Application + EntityFrameworkCore → C
 - **Texts** need a key in both `Nabda-ar.xml` (the default language) and `Nabda.xml`. Texts that users see say "doctor", never "tenant"; code keeps `Tenant`.
 - **Time** is stored in UTC. Clinic days and hours are in Egypt time, so convert them instead of using the UTC date.
 - **Portal screens** (`src/app`) are standalone, zoneless components with signals. Pages extend `LoadedPage` or `PagedPage` (`shared/`), dialogs extend `SetupDialog`. Forms import `FORM_IMPORTS`, and `yarn check:forms` checks their rules. Routes and menu items carry the same permission as the service; `forApplicant` opens a page to a doctor whose clinic is not open yet. Names and phone numbers of patients never go into the address.
+- **Offline mode** (`/offline`, `src/shared/offline`, `Offline/` in Core and Application): a change to the queue, bookings, payments or visit notes must also hold for work that is sent later. See "Working without internet" in README. The service worker is in production builds only.
 - **Where code goes:** models in `Nabda.Core`, services in `Nabda.Application`, API code in `Nabda.Web.Core`, the front end (Angular portal and public Razor Pages) in `Nabda.Web.Host`. Do not add projects for these.
 - **Required secrets** are never in source: `Encryption:PassPhrase` and `Authentication:JwtBearer:SecurityKey` (32 characters or more), plus `App:InitialAdminPassword` while an admin user has to be created. The app refuses to start without them. README has the setup steps.
 

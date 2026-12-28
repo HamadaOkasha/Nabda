@@ -1493,5 +1493,152 @@
     <text name="SyncChooseNotes" value="Choose which notes should count." />
     <text name="SyncNotYours" value="You are not allowed to decide about this." />
     <text name="SyncCannotApply" value="This cannot be applied as it is. Enter it where it belongs, then close it with a reason." />
+    <text name="ConnectionLost" value="There is no connection to Nabda." />
+    <text name="OpenOfflineMode" value="Work without internet" />
+    <text name="OfflineMode" value="Work without internet" />
+    <text name="WorkOffline" value="Offline devices" />
+    <text name="WorkOfflineHint" value="A device that the doctor has approved keeps today&#x27;s list and the next days in encrypted form. When the internet goes down, go on working there. What you did is sent when the internet is back." />
+    <text name="ThisDevice" value="This device" />
+    <text name="OfflineNotSupported" value="This browser cannot keep data safely without internet. Use an up-to-date Chrome or Edge, and not a private window." />
+    <text name="DeviceOfAnotherClinic" value="This browser is registered for another clinic. Use another browser for this clinic, or let the other clinic revoke the device first." />
+    <text name="RegisterDeviceHint" value="Register only a device that belongs to the clinic. The doctor then approves it." />
+    <text name="DeviceName" value="Device name" />
+    <text name="DeviceNameExample" value="Reception computer" />
+    <text name="RegisterDevice" value="Register this device" />
+    <text name="DeviceApproveBelow" value="The device waits for your approval. Approve it in the list below." />
+    <text name="DeviceWaitsForDoctor" value="The device waits for the doctor&#x27;s approval." />
+    <text name="CheckAgain" value="Check again" />
+    <text name="DeviceReleasedToday" value="You finished on this device for today. Its data are no longer updated." />
+    <text name="DeviceReady" value="Ready to work without internet. Data from {0}." />
+    <text name="OfflineNothingDownloaded" value="Nothing has been downloaded to this device yet. It happens by itself while Nabda is open with internet." />
+    <text name="DownloadAgain" value="Go on with this device" />
+    <text name="FinishForToday" value="Finish for today" />
+    <text name="ChangePin" value="Change PIN" />
+    <text name="ClinicDevices" value="Devices of the clinic" />
+    <text name="RegisteredByAt" value="Registered by {0}, {1}" />
+    <text name="DeviceBooks" value="Books without internet" />
+    <text name="LastContactAt" value="Last contact: {0}" />
+    <text name="DeviceMayBeOffline" value="It may be working without internet now." />
+    <text name="DeviceWipedAt" value="Its data were deleted on {0}" />
+    <text name="DeviceNotWiped" value="Its data are deleted the next time it has internet." />
+    <text name="DevicePending" value="Work not sent yet: {0}" />
+    <text name="StopWaiting" value="Stop waiting for it" />
+    <text name="StopWaitingQuestion" value="Open the places of the branch again without waiting for &quot;{0}&quot;? Bookings it made in the meantime may then need a decision." />
+    <text name="RevokeDevice" value="Revoke" />
+    <text name="RevokeDeviceQuestion" value="Revoke &quot;{0}&quot;? Its data are deleted the next time it has internet." />
+    <text name="RevokeDeviceWithWorkQuestion" value="&quot;{0}&quot; still has work that was not sent: {1}. Work that cannot be sent is lost. Revoke the device anyway?" />
+    <text name="NoDevices" value="No device is registered yet." />
+    <text name="DeviceStatus_Pending" value="Waiting for approval" />
+    <text name="DeviceStatus_Approved" value="Approved" />
+    <text name="DeviceStatus_Revoked" value="Revoked" />
+    <text name="ApproveDeviceHint" value="Whoever works on this device can see the names and phone numbers of the patients there without internet." />
+    <text name="DeviceCanBook" value="This device may book without internet" />
+    <text name="DeviceCanBookHint" value="Only one device of a branch can. While it is without internet, the clinic&#x27;s own places are kept for it, and the website goes on booking its places." />
+    <text name="PinHint" value="Choose a PIN of 6 digits. It opens your work on this device when there is no internet. Do not share it." />
+    <text name="YourPassword" value="Your Nabda password" />
+    <text name="NewPin" value="New PIN" />
+    <text name="RepeatPin" value="Repeat the PIN" />
+    <text name="SavePin" value="Save the PIN" />
+    <text name="PinPattern" value="Enter 6 digits." />
+    <text name="PinTooEasy" value="This PIN is too easy to guess. Choose another." />
+    <text name="Pin" value="PIN" />
+    <text name="PinWrong" value="Wrong PIN. Tries left: {0}" />
+    <text name="PinLost" value="The PIN was entered wrongly too often, or it must be set again. Your work is still here." />
+    <text name="PinForgotten" value="Forgot the PIN?" />
+    <text name="PinNeedsInternet" value="A new PIN can be set only with internet." />
+    <text name="SignInAsUser" value="Sign in to Nabda as {0}, then your work is sent." />
+    <text name="OfflineWorkCannotBeOpened" value="The work saved on this device could not be opened." />
+    <text name="SavedOnThisDevice" value="Saved on this device" />
+    <text name="OfflineSaveFailed" value="It could not be saved on this device. Write it on paper, then try again." />
+    <text name="CashPayment" value="Cash payment" />
+    <text name="RemainingAmount" value="Remaining: {0} EGP" />
+    <text name="PaidInFull" value="Paid in full" />
+    <text name="OfflineRecordHint" value="Only what was downloaded to this device. Older visits may be missing." />
+    <text name="NoVisitsOnDevice" value="No visits on this device" />
+    <text name="OfflinePlacesHint" value="Without internet you can book only the places kept for the clinic." />
+    <text name="NoOfflinePlaces" value="There is no place left that this device can book without internet." />
+    <text name="NoAppointmentsThisDay" value="No appointments on this day" />
+    <text name="NoSessionsAhead" value="No sessions in the next days" />
+    <text name="OfflineUnsendable" value="Not sent" />
+    <text name="OfflineUnsendableHint" value="Nabda could not read these. Enter them again where they belong, then delete them here." />
+    <text name="OfflineUnsentHint" value="This is saved on this device and is sent when the internet is back." />
+    <text name="OfflineAllSent" value="Everything was sent." />
+    <text name="Sending" value="Sending..." />
+    <text name="SendNow" value="Send now" />
+    <text name="OfflineOperationType_CheckIn" value="Check-in" />
+    <text name="OfflineOperationType_Call" value="Call to the doctor" />
+    <text name="OfflineOperationType_Skip" value="Did not answer" />
+    <text name="OfflineOperationType_Leave" value="Patient left" />
+    <text name="OfflineOperationType_ReturnToWaiting" value="Back to waiting" />
+    <text name="OfflineOperationType_SetUrgent" value="Urgent case" />
+    <text name="OfflineOperationType_Start" value="Start of the visit" />
+    <text name="OfflineOperationType_Finish" value="End of the visit" />
+    <text name="OfflineOperationType_Book" value="Booking" />
+    <text name="OfflineOperationType_CashPayment" value="Cash payment" />
+    <text name="OfflineOperationType_SaveVisit" value="Visit notes" />
+    <text name="OfflineOperationType_RecordViewed" value="Medical record opened" />
+    <text name="DiscardOfflineQuestion" value="Delete this from the device? It was not saved in Nabda." />
+    <text name="NextDays" value="Next days" />
+    <text name="UnsentWork" value="Not sent yet" />
+    <text name="OfflineClockWrong" value="The clock of this device is wrong. Correct it, or connect to the internet, to go on." />
+    <text name="OfflineExpired" value="The data on this device are older than 24 hours. Connect to the internet to go on." />
+    <text name="LeaveOfflineQuestion" value="Work not sent yet: {0}. It stays on this device and is sent later. Go back to Nabda?" />
+    <text name="Connected" value="Connected" />
+    <text name="NoInternet" value="No internet" />
+    <text name="LockNow" value="Lock" />
+    <text name="BackToNabda" value="Back to Nabda" />
+    <text name="OfflineNotSetUp" value="This device is not set up to work without internet." />
+    <text name="SetUpThisDevice" value="Set up this device" />
+    <text name="WhoAreYou" value="Who are you?" />
+    <text name="UnsentCount" value="Not sent: {0}" />
+    <text name="OfflineRefused" value="Nabda does not accept work from this device now. Your work stays here. Please tell the doctor." />
+    <text name="OfflineNeedsDecision" value="Could not be applied and needs a decision: {0}" />
+    <text name="Decide" value="Decide" />
+    <text name="OfflineDataFrom" value="Data from {0}" />
+    <text name="SyncConflicts" value="Needs a decision" />
+    <text name="SyncConflict" value="Offline work to decide" />
+    <text name="SyncConflictsHint" value="This was done without internet, but something had changed in the meantime. Nothing was lost: decide here what should count." />
+    <text name="SyncOpen" value="To decide" />
+    <text name="SyncClosed" value="Decided" />
+    <text name="NoSyncConflicts" value="Nothing here" />
+    <text name="SyncConflictStatus_Open" value="To decide" />
+    <text name="SyncConflictStatus_Applied" value="Applied" />
+    <text name="SyncConflictStatus_Dismissed" value="Dismissed" />
+    <text name="SyncReason_None" value="It could not be applied." />
+    <text name="SyncReason_Superseded" value="Someone changed this in the meantime." />
+    <text name="SyncReason_Refused" value="Nabda&#x27;s rules did not allow it." />
+    <text name="SyncReason_DependsOnConflict" value="It waits for a decision about something before it." />
+    <text name="SyncReason_DeviceRevoked" value="The device had been revoked." />
+    <text name="SyncReason_DeviceNotAllowed" value="The device was not allowed to do this." />
+    <text name="SyncReason_PermissionMissing" value="The user no longer had the permission." />
+    <text name="SyncReason_TooOld" value="It was sent too late to be applied by itself." />
+    <text name="SyncReason_Invalid" value="What was sent is not complete or not valid." />
+    <text name="SyncReason_NotFound" value="What it belongs to no longer exists." />
+    <text name="SyncReason_Failed" value="An error occurred while it was applied." />
+    <text name="DoneOffline" value="{0}, on &quot;&#x2068;{1}&#x2069;&quot;, {2}" />
+    <text name="AppointmentNow" value="The appointment now" />
+    <text name="BookedOfflineFor" value="Booked for" />
+    <text name="DecisionBy" value="Reason given by {0}" />
+    <text name="NotesOffline" value="Written without internet" />
+    <text name="NotesOnServer" value="Saved in Nabda" />
+    <text name="ChooseAnotherTime" value="Choose another time, or try again as it was" />
+    <text name="ChooseNotesHint" value="Choose what should count. The other text stays in the history of the visit." />
+    <text name="BookAtChosenTime" value="Book at the chosen time" />
+    <text name="AdmitPatient" value="Add to the queue as a new visit" />
+    <text name="AdmitPatientHint" value="The patient is here, but the appointment was cancelled or moved. This makes a new appointment for the same patient." />
+    <text name="KeepOfflineNotes" value="Keep the offline text" />
+    <text name="KeepServerNotes" value="Keep what is in Nabda" />
+    <text name="MergeNotes" value="Merge both" />
+    <text name="CorrectNotes" value="Correct, then save" />
+    <text name="ApplyNow" value="Apply now" />
+    <text name="DismissConflict" value="Do not apply" />
+    <text name="DismissNote" value="Why is it not applied?" />
+    <text name="SyncApplied" value="Applied: {0}" />
+    <text name="SyncRestWaits" value="The rest still needs a decision" />
+    <text name="SyncDismissed" value="It was closed and not applied." />
+    <text name="OfflineShort" value="Offline" />
+    <text name="UnsentOnThisDevice" value="Work you did without internet is still only on this device: {0}" />
+    <text name="EnterPinToSend" value="Enter your PIN to send it" />
+    <text name="DeviceClosesPlaces" value="The clinic&#x27;s places in its branch are closed to other staff until it is back." />
   </texts>
 </localizationDictionary>

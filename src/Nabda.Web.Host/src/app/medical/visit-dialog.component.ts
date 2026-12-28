@@ -9,6 +9,7 @@ import { DayPipe } from '@shared/pipes/dates.pipe';
 import { LocalizePipe } from '@shared/pipes/localize.pipe';
 import {
     AppointmentVisitDto,
+    ISaveMedicalVisitInput,
     MedicalVisitServiceProxy,
     MedicineDto,
     SaveMedicalVisitInput,
@@ -57,8 +58,8 @@ export class VisitDialogComponent extends TypedDialog implements OnInit {
     firstFollowUp = '';
     lastFollowUp = '';
 
+    protected readonly load = injectDialogLoad();
     private nextKey = 0;
-    private readonly load = injectDialogLoad();
     private readonly service = inject(MedicalVisitServiceProxy);
 
     constructor(injector: Injector) {
@@ -66,18 +67,7 @@ export class VisitDialogComponent extends TypedDialog implements OnInit {
     }
 
     ngOnInit(): void {
-        this.load(this.service.getForAppointment(this.appointmentId), (context) => {
-            const { visit } = context;
-            for (const key of Object.keys(this.texts) as (keyof typeof this.texts)[]) {
-                this.texts[key] = visit[key] ?? '';
-            }
-            this.medicines.set((visit.medicines ?? []).map((m) => this.rowOf(m)));
-            this.followUpDate = visit.recommendedFollowUpDate ?? '';
-            this.firstFollowUp = addDays(visit.date, 1);
-            this.lastFollowUp = context.lastFollowUpDate;
-            this.remember();
-            this.context.set(context);
-        });
+        this.load(this.service.getForAppointment(this.appointmentId), (context) => this.show(context));
     }
 
     addMedicine(): void {
@@ -91,18 +81,30 @@ export class VisitDialogComponent extends TypedDialog implements OnInit {
     /** If someone else saved meanwhile, the server refuses, and what was typed stays here to be copied. */
     save(): void {
         this.submit(
-            this.service.save(
-                new SaveMedicalVisitInput({
-                    ...this.texts,
-                    medicines: this.medicines().map(
-                        ({ name, instructions }) => new MedicineDto({ name, instructions })
-                    ),
-                    recommendedFollowUpDate: this.followUpDate || undefined,
-                    appointmentId: this.appointmentId,
-                    versionNumber: this.context().visit.versionNumber,
-                })
-            )
+            this.service.save(new SaveMedicalVisitInput({ ...this.written(), appointmentId: this.appointmentId }))
         );
+    }
+
+    protected show(context: AppointmentVisitDto): void {
+        const { visit } = context;
+        for (const key of Object.keys(this.texts) as (keyof typeof this.texts)[]) {
+            this.texts[key] = visit[key] ?? '';
+        }
+        this.medicines.set((visit.medicines ?? []).map((m) => this.rowOf(m)));
+        this.followUpDate = visit.recommendedFollowUpDate ?? '';
+        this.firstFollowUp = addDays(visit.date, 1);
+        this.lastFollowUp = context.lastFollowUpDate;
+        this.remember();
+        this.context.set(context);
+    }
+
+    protected written(): Omit<ISaveMedicalVisitInput, 'appointmentId'> {
+        return {
+            ...this.texts,
+            medicines: this.medicines().map(({ name, instructions }) => new MedicineDto({ name, instructions })),
+            recommendedFollowUpDate: this.followUpDate || undefined,
+            versionNumber: this.context().visit.versionNumber,
+        };
     }
 
     protected typed(): string {

@@ -1,0 +1,164 @@
+<div class="offline-page">
+    <header class="offline-header">
+        <img src="assets/img/logo-white.svg" [alt]="'AppName' | localize" width="116" height="30" />
+        <span class="badge" [class]="work.isOnline() ? 'badge-success' : 'badge-warning'" role="status">
+            {{ (work.isOnline() ? 'Connected' : 'NoInternet') | localize }}
+        </span>
+        @if (session.isOpen()) {
+            <span class="offline-user">{{ session.user().name }}</span>
+            <button type="button" class="btn btn-default" (click)="lock()">
+                <i class="fas fa-lock" aria-hidden="true"></i>
+                {{ 'LockNow' | localize }}
+            </button>
+        }
+        @if (work.isOnline()) {
+            <button type="button" class="btn btn-default" (click)="leave()">{{ 'BackToNabda' | localize }}</button>
+        }
+    </header>
+
+    <main class="container-fluid p-3">
+        <h1 class="h4">{{ 'OfflineMode' | localize }}</h1>
+        @if (isReady() && !session.users().length) {
+            <div class="card">
+                <div class="card-body">
+                    <p>{{ 'OfflineNotSetUp' | localize }}</p>
+                    <a class="btn btn-primary" [href]="devicesUrl">{{ 'SetUpThisDevice' | localize }}</a>
+                </div>
+            </div>
+        } @else if (isReady() && !session.isOpen()) {
+            <div class="card offline-lock">
+                <div class="card-body">
+                    @if (session.users().length > 1) {
+                        <div class="offline-users" role="group" [attr.aria-label]="'WhoAreYou' | localize">
+                            @for (user of session.users(); track user.userId) {
+                                <button
+                                    type="button"
+                                    class="btn btn-default"
+                                    [class.active]="user.userId === userId()"
+                                    [attr.aria-pressed]="user.userId === userId()"
+                                    (click)="choose(user.userId)">
+                                    {{ user.name }}
+                                    @if (session.waiting()[user.userId]; as count) {
+                                        <span class="badge badge-warning">{{ 'UnsentCount' | localize: count }}</span>
+                                    }
+                                </button>
+                            }
+                        </div>
+                    } @else {
+                        <p>
+                            <strong>{{ session.users()[0].name }}</strong>
+                            @if (session.waiting()[session.users()[0].userId]; as count) {
+                                <span class="badge badge-warning mx-1">{{ 'UnsentCount' | localize: count }}</span>
+                            }
+                        </p>
+                    }
+                    @if (chosen(); as user) {
+                        @if (!user.pin) {
+                            <p class="alert alert-warning">{{ 'PinLost' | localize }}</p>
+                        }
+                        @if (!user.pin || isSettingPin()) {
+                            @if (work.isOnline()) {
+                                <app-pin-form
+                                    [userId]="user.userId"
+                                    [name]="user.name"
+                                    (done)="pinSaved()"></app-pin-form>
+                            } @else {
+                                <p>{{ 'PinNeedsInternet' | localize }}</p>
+                            }
+                            @if (user.pin) {
+                                <button type="button" class="btn btn-link" (click)="isSettingPin.set(false)">
+                                    {{ 'Cancel' | localize }}
+                                </button>
+                            }
+                        } @else {
+                            <form autocomplete="off" (validSubmit)="unlock()">
+                                <div class="form-group required">
+                                    <label for="pin">{{ 'Pin' | localize }}</label>
+                                    <input
+                                        type="password"
+                                        class="form-control"
+                                        id="pin"
+                                        name="pin"
+                                        dir="ltr"
+                                        inputmode="numeric"
+                                        autocomplete="off"
+                                        required
+                                        maxChars="6"
+                                        [(ngModel)]="pin"
+                                        #pinModel="ngModel"
+                                        #pinEl />
+                                    <abp-validation-summary
+                                        [control]="pinModel"
+                                        [controlEl]="pinEl"></abp-validation-summary>
+                                </div>
+                                @if (isWrong()) {
+                                    <p class="text-danger" role="alert">
+                                        {{ 'PinWrong' | localize: 5 - user.pin.wrong }}
+                                    </p>
+                                }
+                                <button type="submit" class="btn btn-primary" [disabled]="isUnlocking()">
+                                    {{ 'Unlock' | localize }}
+                                </button>
+                                <button type="button" class="btn btn-link" (click)="isSettingPin.set(true)">
+                                    {{ 'PinForgotten' | localize }}
+                                </button>
+                            </form>
+                        }
+                    }
+                </div>
+            </div>
+        } @else if (session.isOpen()) {
+            @if (work.problem() === 'signIn' || work.problem() === 'otherUser') {
+                <div class="alert alert-warning" role="alert">
+                    {{ 'SignInAsUser' | localize: session.user().name }}
+                    <a class="btn btn-default" [href]="loginUrl" target="_blank" rel="noopener">
+                        {{ 'LogIn' | localize }}
+                    </a>
+                </div>
+            } @else if (work.problem()) {
+                <p class="alert alert-warning" role="alert">{{ 'OfflineRefused' | localize }}</p>
+            }
+            @if (session.user().refused) {
+                <div class="alert alert-warning" role="alert">
+                    {{ 'OfflineNeedsDecision' | localize: session.user().refused }}
+                    @if (work.isOnline()) {
+                        <a
+                            class="btn btn-default"
+                            [href]="conflictsUrl"
+                            target="_blank"
+                            rel="noopener">
+                            {{ 'Decide' | localize }}
+                        </a>
+                    }
+                </div>
+            }
+            <nav class="offline-tabs" [attr.aria-label]="'OfflineMode' | localize">
+                @for (item of tabs; track item.key) {
+                    <button
+                        type="button"
+                        class="btn btn-default"
+                        [class.active]="tab() === item.key"
+                        [attr.aria-pressed]="tab() === item.key"
+                        (click)="tab.set(item.key)">
+                        {{ item.label | localize }}
+                        @if (item.key === 'pending' && work.unsent().length) {
+                            <span class="badge badge-warning">{{ work.unsent().length }}</span>
+                        }
+                    </button>
+                }
+            </nav>
+            @if (tab() === 'pending') {
+                <app-offline-pending></app-offline-pending>
+            } @else if (obstacle()) {
+                <p class="alert alert-warning" role="alert">{{ obstacle() | localize }}</p>
+            } @else {
+                <p class="text-muted">{{ 'OfflineDataFrom' | localize: issuedAt() }}</p>
+                @if (tab() === 'today') {
+                    <app-offline-today></app-offline-today>
+                } @else {
+                    <app-offline-days></app-offline-days>
+                }
+            }
+        }
+    </main>
+</div>

@@ -1,0 +1,31 @@
+<form autocomplete="off" (validSubmit)="save()">
+    <abp-modal-header [title]="'CashPayment' | localize" (onCloseClick)="close()"></abp-modal-header>
+    <div class="modal-body" [attr.inert]="saving() ? '' : null">
+        <p>
+            <strong>{{ item.patientName }}</strong>
+            @if (remaining != null) {
+                <br />
+                {{ 'RemainingAmount' | localize: remaining }}
+            }
+        </p>
+        <div class="form-group required">
+            <label for="cashAmount">{{ 'AmountInPounds' | localize }}</label>
+            <input
+                type="number"
+                class="form-control"
+                id="cashAmount"
+                name="amount"
+                dir="ltr"
+                money
+                required
+                min="0.01"
+                step="any"
+                [max]="remaining ?? 1000000"
+                [(ngModel)]="amount"
+                #amountModel="ngModel"
+                #amountEl />
+            <abp-validation-summary [control]="amountModel" [controlEl]="amountEl"></abp-validation-summary>
+        </div>
+    </div>
+    <abp-modal-footer [saving]="saving()" (onCancelClick)="close()"></abp-modal-footer>
+</form>

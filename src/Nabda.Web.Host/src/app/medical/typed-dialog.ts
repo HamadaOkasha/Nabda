@@ -11,11 +11,15 @@ export abstract class TypedDialog extends SetupDialog {
         super(injector);
     }
 
+    protected get isTyped(): boolean {
+        return this.typed() !== this.before;
+    }
+
     override close(): void {
         if (this.saving() || this.isAsking) {
             return;
         }
-        if (this.typed() === this.before) {
+        if (!this.isTyped) {
             super.close();
             return;
         }

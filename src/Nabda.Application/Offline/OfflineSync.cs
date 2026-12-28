@@ -9,6 +9,7 @@ using Microsoft.EntityFrameworkCore;
 using Nabda.Authorization;
 using Nabda.Bookings;
 using Nabda.Doctors;
+using Nabda.Medical;
 using Nabda.Offline.Dto;
 using Nabda.Timing;
 using System;
@@ -114,6 +115,11 @@ public class OfflineSync : DomainService, ITransientDependency
         catch (EntityNotFoundException)
         {
             return await RefuseAsync(row, SyncResult.Rejected, SyncReason.NotFound, null);
+        }
+        catch (ChangedMeanwhileException)
+        {
+            return await RefuseAsync(
+                row, SyncResult.Conflict, SyncReason.Superseded, await FindAppointmentAsync(operation));
         }
         catch (UserFriendlyException exception) when (!IsTemporary(exception))
         {

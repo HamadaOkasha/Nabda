@@ -2,7 +2,7 @@
 
 **Status:** Approved on 26 December 2026
 **Stack:** ASP.NET Boilerplate 10.5.2, EF Core 9, SQL Server
-**Scope:** Phases 1 to 13, and medical records, follow-ups, emergency absence and notifications of Release 2. Offline tables are designed when their phase starts. Section 9 has what exists for Release 2.
+**Scope:** Phases 1 to 13, and medical records, follow-ups, emergency absence, notifications and offline work of Release 2. Section 9 has what exists for Release 2.
 
 "Spec 5.4" refers to the Master Specification v2.6. Decisions D1 to D9 are in [Technical_Audit_and_Architecture.md](Technical_Audit_and_Architecture.md).
 
@@ -390,7 +390,11 @@ OTP messages are the exception to the outbox. The code is sent directly after th
   - `EmergencyClosureAppointments`: one row for each appointment it touched, with the old place, when the patient was told, the outcome, who decided and the new place. An appointment has at most one open row, which a unique index keeps. The patient's answer of the spec (EmergencyPatientResponses) is in this row, because there is only one.
   - `EmergencyRescheduleOffers`: the times suggested to the patient. Rows are only added.
   - Recording takes the doctor's lock alone, so no booking can come in between. Bookings share that lock.
-- **Offline:** `ClinicReservedSlots` and `IdempotencyRecords` exist. Device and sync tables are added later.
+- **Offline:** the browser keeps its own encrypted copy. The server keeps which browsers may, and what each of them sent.
+  - `RegisteredDevices`: a browser of the clinic, with its public key, status, branch, the code in front of its queue numbers, and whether it may book. Only one approved device of a branch may. `PackageIssuedAt`, `LastContactAt` and `PendingCount` tell whether it may be working without internet now; `IgnoredCount` is the part of the pending work that the doctor does not want to wait for.
+  - `SyncOperations`: one row for each thing that was done offline, append only. The ID that the device gave it is unique, so the same work sent again is not done again. It is written in the transaction of the change itself.
+  - `SyncConflicts`: what could not be applied, with all that was sent, until someone decides. `IsMedical` marks what only those who may read records see.
+  - `QueueEntries.OfflineNumber`: the number that a patient got from a device offline, starting with the code of the device. It is shown as F1001 instead of `QueueNumber`.
 
 ## 10. Build order
 

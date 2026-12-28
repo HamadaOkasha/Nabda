@@ -158,7 +158,7 @@ public class MedicalVisitManager : DomainService
             .Where(v => v.Id == id).Select(v => v.VersionNumber).SingleAsync();
         if (number != seenVersion || visit.VersionNumber != number)
         {
-            throw new UserFriendlyException(L("MedicalChangedMeanwhile"));
+            throw new ChangedMeanwhileException(L("MedicalChangedMeanwhile"));
         }
 
         if (visit.IsVoided)
@@ -193,7 +193,7 @@ public class MedicalVisitManager : DomainService
     {
         if ((visit?.VersionNumber ?? 0) != seenVersion)
         {
-            throw new UserFriendlyException(L("MedicalChangedMeanwhile"));
+            throw new ChangedMeanwhileException(L("MedicalChangedMeanwhile"));
         }
     }
 

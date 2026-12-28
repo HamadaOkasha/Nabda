@@ -20867,6 +20867,7 @@ export class OfflineAppointmentDto implements IOfflineAppointmentDto {
     startUtc: moment.Moment | undefined;
     price: number | undefined;
     paid: number | undefined;
+    lastFollowUpDate: string | undefined;
 
     constructor(data?: IOfflineAppointmentDto) {
         if (data) {
@@ -20905,6 +20906,7 @@ export class OfflineAppointmentDto implements IOfflineAppointmentDto {
             this.startUtc = _data["startUtc"] ? moment(_data["startUtc"].toString()) : <any>undefined;
             this.price = _data["price"];
             this.paid = _data["paid"];
+            this.lastFollowUpDate = _data["lastFollowUpDate"];
         }
     }
 
@@ -20943,6 +20945,7 @@ export class OfflineAppointmentDto implements IOfflineAppointmentDto {
         data["startUtc"] = this.startUtc ? this.startUtc.toISOString() : <any>undefined;
         data["price"] = this.price;
         data["paid"] = this.paid;
+        data["lastFollowUpDate"] = this.lastFollowUpDate;
         return data;
     }
 
@@ -20981,6 +20984,7 @@ export interface IOfflineAppointmentDto {
     startUtc: moment.Moment | undefined;
     price: number | undefined;
     paid: number | undefined;
+    lastFollowUpDate: string | undefined;
 }
 
 export enum OfflineOperationType {
@@ -21002,6 +21006,7 @@ export class OfflinePackageDto implements IOfflinePackageDto {
     issuedAt: moment.Moment;
     today: string;
     lateAfterMinutes: number;
+    permissions: string[] | undefined;
     sessions: OfflineSessionDto[] | undefined;
     appointments: OfflineAppointmentDto[] | undefined;
     services: OfflineServiceDto[] | undefined;
@@ -21023,6 +21028,11 @@ export class OfflinePackageDto implements IOfflinePackageDto {
             this.issuedAt = _data["issuedAt"] ? moment(_data["issuedAt"].toString()) : <any>undefined;
             this.today = _data["today"];
             this.lateAfterMinutes = _data["lateAfterMinutes"];
+            if (Array.isArray(_data["permissions"])) {
+                this.permissions = [] as any;
+                for (let item of _data["permissions"])
+                    this.permissions.push(item);
+            }
             if (Array.isArray(_data["sessions"])) {
                 this.sessions = [] as any;
                 for (let item of _data["sessions"])
@@ -21064,6 +21074,11 @@ export class OfflinePackageDto implements IOfflinePackageDto {
         data["issuedAt"] = this.issuedAt ? this.issuedAt.toISOString() : <any>undefined;
         data["today"] = this.today;
         data["lateAfterMinutes"] = this.lateAfterMinutes;
+        if (Array.isArray(this.permissions)) {
+            data["permissions"] = [];
+            for (let item of this.permissions)
+                data["permissions"].push(item);
+        }
         if (Array.isArray(this.sessions)) {
             data["sessions"] = [];
             for (let item of this.sessions)
@@ -21105,6 +21120,7 @@ export interface IOfflinePackageDto {
     issuedAt: moment.Moment;
     today: string;
     lateAfterMinutes: number;
+    permissions: string[] | undefined;
     sessions: OfflineSessionDto[] | undefined;
     appointments: OfflineAppointmentDto[] | undefined;
     services: OfflineServiceDto[] | undefined;

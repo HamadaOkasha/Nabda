@@ -1,12 +1,17 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, model, signal } from '@angular/core';
 import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
-import { EMPTY, of } from 'rxjs';
+import { EMPTY, Observable, of } from 'rxjs';
 import { catchError, switchMap } from 'rxjs/operators';
 import { PulseLoaderComponent } from '@shared/components/loader/pulse-loader.component';
 import { addDays, today } from '@shared/helpers/dates';
 import { ClockPipe, DayPipe } from '@shared/pipes/dates.pipe';
 import { LocalizePipe } from '@shared/pipes/localize.pipe';
-import { AvailabilityServiceProxy, SlotChannel, SlotDto } from '@shared/service-proxies/service-proxies';
+import {
+    AvailabilityDto,
+    AvailabilityServiceProxy,
+    SlotChannel,
+    SlotDto,
+} from '@shared/service-proxies/service-proxies';
 
 const DAYS = 14;
 
@@ -26,6 +31,8 @@ export class SlotPickerComponent {
     readonly originalAppointmentId = input<number>();
     /** The appointment that moves, whose own time is free for it. */
     readonly movedAppointmentId = input<number>();
+    /** Without internet: the times that can be given away, instead of asking the server. */
+    readonly offered = input<SlotDto[] | null>(null);
     readonly slot = model<SlotDto | null>(null);
 
     readonly from = signal(today());
@@ -44,19 +51,23 @@ export class SlotPickerComponent {
         serviceId: this.serviceId(),
         from: this.from(),
         attempt: this.attempt(),
+        offered: this.offered(),
     }));
     private readonly availability = inject(AvailabilityServiceProxy);
 
     constructor() {
         toObservable(this.request)
             .pipe(
-                switchMap(({ branchId, serviceId, from }) => {
+                switchMap(({ branchId, serviceId, from, offered }): Observable<Partial<AvailabilityDto> | null> => {
                     this.slot.set(null);
                     this.slots.set([]);
                     this.failed.set(false);
                     if (!branchId || !serviceId) {
                         this.loading.set(false);
                         return of(null);
+                    }
+                    if (offered) {
+                        return of({ slots: offered });
                     }
 
                     this.loading.set(true);

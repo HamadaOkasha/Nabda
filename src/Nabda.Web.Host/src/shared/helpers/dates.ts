@@ -13,14 +13,14 @@ function format(date: Date, options: Intl.DateTimeFormatOptions): string {
     return new Intl.DateTimeFormat(locale(), options).format(date);
 }
 
-/** Today in Egypt, such as "2026-12-31". */
-export function today(): string {
+/** The day in Egypt, today unless another moment is given, such as "2026-12-31". */
+export function today(now = new Date()): string {
     return new Intl.DateTimeFormat('en-CA', {
         timeZone: EGYPT,
         year: 'numeric',
         month: '2-digit',
         day: '2-digit',
-    }).format(new Date());
+    }).format(now);
 }
 
 export function addDays(day: string, count: number): string {

@@ -257,7 +257,7 @@ public class Offline_Tests : OpenClinicSqlTestBase, IDisposable
         // The second counts on the first, so it must not land on top of what someone else wrote
         results.Select(r => (r.Result, r.Reason)).ShouldBe(new (SyncResult?, SyncReason)[]
         {
-            (SyncResult.Conflict, SyncReason.Refused), (SyncResult.Conflict, SyncReason.DependsOnConflict),
+            (SyncResult.Conflict, SyncReason.Superseded), (SyncResult.Conflict, SyncReason.DependsOnConflict),
             (SyncResult.Applied, SyncReason.None)
         });
         using (Use(reception))
@@ -610,6 +610,8 @@ public class Offline_Tests : OpenClinicSqlTestBase, IDisposable
         await PackageAsync(doctor);
         (mine.Records.Single().PatientId, mine.Records.Single().Allergies).ShouldBe((next, "Penicillin"));
         mine.Places.ShouldBeNull(); // Not the booking device
+        mine.Appointments.Single().LastFollowUpDate.ShouldNotBeNull();
+        mine.Permissions.ShouldContain(PermissionNames.Clinic_Medical_Edit);
         (await LogAsync(clinic, doctor.UserId)).ShouldBe(new[] { "MedicalRecord Download" });
         var theirs = await PackageAsync(reception);
         theirs.Records.ShouldBeNull();
@@ -623,6 +625,8 @@ public class Offline_Tests : OpenClinicSqlTestBase, IDisposable
         (limited.Records, limited.Places).ShouldBe((null, null));
         limited.Appointments.Single().PatientPhone.ShouldBeNull();
         limited.Appointments.Single().Price.ShouldBeNull();
+        limited.Appointments.Single().LastFollowUpDate.ShouldBeNull();
+        limited.Permissions.ShouldBe(new[] { PermissionNames.Clinic_Queue });
 
         SetTime(9, 0, Monday.AddDays(-3));
         (await PackageAsync(doctor)).Records.ShouldBeEmpty(); // Their patient comes in three days

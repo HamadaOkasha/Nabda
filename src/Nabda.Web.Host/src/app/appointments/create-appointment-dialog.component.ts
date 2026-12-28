@@ -6,6 +6,7 @@ import {
     inject,
     Injector,
     OnInit,
+    Signal,
     signal,
     viewChild,
 } from '@angular/core';
@@ -26,6 +27,7 @@ import {
     BranchServiceProxy,
     CreateAppointmentDto,
     Gender,
+    ICreateAppointmentDto,
     Int64EntityDto,
     PatientConsentDto,
     QueueServiceProxy,
@@ -76,6 +78,8 @@ export class CreateAppointmentDialogComponent extends AppComponentBase implement
         () => this.services().find((service) => service.id === this.serviceId())?.requirements
     );
     readonly asksAge = computed(() => this.requirements()?.minAge != null || this.requirements()?.maxAge != null);
+    /** The times to choose from, if the server cannot be asked. */
+    readonly offered: Signal<SlotDto[] | null> = signal(null);
     readonly Gender = Gender;
     readonly genders = [Gender.Male, Gender.Female];
     readonly isArabic = abp.localization.currentLanguage.name === 'ar';
@@ -89,6 +93,8 @@ export class CreateAppointmentDialogComponent extends AppComponentBase implement
     agreed = false;
     consent: PatientConsentDto;
 
+    protected allServices: ServiceDto[] = [];
+
     private readonly key = new RequestKey();
     private readonly load = injectDialogLoad();
     private readonly picker = viewChild(SlotPickerComponent);
@@ -96,7 +102,6 @@ export class CreateAppointmentDialogComponent extends AppComponentBase implement
     private readonly queue = inject(QueueServiceProxy);
     private readonly branchService = inject(BranchServiceProxy);
     private readonly serviceService = inject(ServiceServiceProxy);
-    private allServices: ServiceDto[] = [];
 
     constructor(injector: Injector) {
         super(injector);
@@ -109,15 +114,12 @@ export class CreateAppointmentDialogComponent extends AppComponentBase implement
                 this.serviceService.getAll(100, 0),
                 this.appointments.getConsent(),
             ]),
-            ([branches, services, consent]) => {
-                this.branches.set(branches.items.filter((branch) => branch.isActive));
-                this.allServices = services.items.filter((service) => service.isActive);
-                this.consent = consent;
-                this.setBranch(
-                    this.walkIn?.branchId ?? (this.branches().length === 1 ? this.branches()[0].id : undefined)
-                );
-                this.loading.set(false);
-            }
+            ([branches, services, consent]) =>
+                this.show(
+                    branches.items.filter((branch) => branch.isActive),
+                    services.items.filter((service) => service.isActive),
+                    consent
+                )
         );
     }
 
@@ -136,7 +138,8 @@ export class CreateAppointmentDialogComponent extends AppComponentBase implement
             return;
         }
 
-        const content = {
+        this.saving.set(true);
+        this.book({
             branchId: this.branchId(),
             serviceId: this.serviceId(),
             scheduleSessionId: this.walkIn?.scheduleSessionId ?? slot.scheduleSessionId,
@@ -150,9 +153,18 @@ export class CreateAppointmentDialogComponent extends AppComponentBase implement
             hasReferral: !!this.requirements()?.referralRequired && this.hasReferral,
             consentVersion: this.consent.version,
             language: this.language,
-        };
+        });
+    }
 
-        this.saving.set(true);
+    protected show(branches: BranchDto[], services: ServiceDto[], consent: PatientConsentDto): void {
+        this.branches.set(branches);
+        this.allServices = services;
+        this.consent = consent;
+        this.setBranch(this.walkIn?.branchId ?? (branches.length === 1 ? branches[0].id : undefined));
+        this.loading.set(false);
+    }
+
+    protected book(content: Omit<ICreateAppointmentDto, 'key'>): void {
         this.appointments.create(new CreateAppointmentDto({ ...content, key: this.key.for(content) })).subscribe({
             next: (appointment) => this.finish(appointment.id),
             error: (error) => {

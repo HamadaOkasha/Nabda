@@ -2,7 +2,7 @@ import { NgModule } from '@angular/core';
 import { RouterModule } from '@angular/router';
 import { AppRouteGuard } from '@shared/auth/auth-route-guard';
 import { AppComponent } from './app.component';
-import { CLINICS_PERMISSIONS } from './layout/app-menu';
+import { CLINICS_PERMISSIONS, OFFLINE_PERMISSIONS } from './layout/app-menu';
 
 @NgModule({
     imports: [
@@ -64,6 +64,19 @@ import { CLINICS_PERMISSIONS } from './layout/app-menu';
                         path: 'absences/:id',
                         loadComponent: () => import('./absences/absence.component').then((m) => m.AbsenceComponent),
                         data: { permission: 'Clinic.Schedule' },
+                        canActivate: [AppRouteGuard],
+                    },
+                    {
+                        path: 'devices',
+                        loadComponent: () => import('./devices/devices.component').then((m) => m.DevicesComponent),
+                        data: { permission: OFFLINE_PERMISSIONS },
+                        canActivate: [AppRouteGuard],
+                    },
+                    {
+                        path: 'sync-conflicts',
+                        loadComponent: () =>
+                            import('./sync-conflicts/sync-conflicts.component').then((m) => m.SyncConflictsComponent),
+                        data: { permission: OFFLINE_PERMISSIONS },
                         canActivate: [AppRouteGuard],
                     },
                     {

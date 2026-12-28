@@ -42,7 +42,11 @@ public class QueueManager : DomainService
             {
                 QueueStatus.InConsultation, QueueStatus.Skipped, QueueStatus.Left, QueueStatus.Waiting
             },
-            [QueueStatus.Skipped] = new[] { QueueStatus.Called, QueueStatus.InConsultation, QueueStatus.Left },
+            [QueueStatus.Skipped] = new[]
+            {
+                // They are here after all
+                QueueStatus.Called, QueueStatus.InConsultation, QueueStatus.Left, QueueStatus.Waiting
+            },
             // Back to waiting if the wrong patient was started
             [QueueStatus.InConsultation] = new[] { QueueStatus.Completed, QueueStatus.Waiting },
             // They came back

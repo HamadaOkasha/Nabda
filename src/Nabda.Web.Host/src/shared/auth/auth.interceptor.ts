@@ -1,9 +1,20 @@
-import { HttpErrorResponse, HttpEvent, HttpHandler, HttpInterceptor, HttpRequest } from '@angular/common/http';
+import {
+    HttpErrorResponse,
+    HttpEvent,
+    HttpHandler,
+    HttpInterceptor,
+    HttpRequest,
+    HttpResponse,
+} from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { EMPTY, Observable, from, throwError } from 'rxjs';
-import { catchError, switchMap } from 'rxjs/operators';
+import { catchError, switchMap, tap } from 'rxjs/operators';
 import { AppConsts } from '@shared/AppConsts';
 import { AuthSessionService } from './auth-session.service';
+
+/** What the offline copy of the day contains. */
+const CLINIC_WORK =
+    /\/api\/services\/app\/(Queue|Appointment|AppointmentPayment|FollowUp|MedicalRecord|MedicalVisit)\//;
 
 /**
  * Sends cookies to the logins only, and repeats a request once when its access token had expired.
@@ -21,6 +32,11 @@ export class AuthInterceptor implements HttpInterceptor {
         const sentToken = this._session.accessToken;
 
         return next.handle(request).pipe(
+            tap((event) => {
+                if (event instanceof HttpResponse && request.method !== 'GET' && CLINIC_WORK.test(request.url)) {
+                    abp.event.trigger('nabda.clinicChanged');
+                }
+            }),
             catchError((error: HttpErrorResponse) => {
                 // A page says itself that it could not load
                 if (error.status === 0 && request.method !== 'GET') {

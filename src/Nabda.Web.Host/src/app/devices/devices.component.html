@@ -1,0 +1,176 @@
+<div [@routerTransition]>
+    <section class="content-header">
+        <div class="container-fluid page-title">
+            <h1>{{ 'WorkOffline' | localize }}</h1>
+        </div>
+    </section>
+    <section class="content px-2 pb-3">
+        <div class="container-fluid">
+            <p>{{ 'WorkOfflineHint' | localize }}</p>
+            <div class="card">
+                <div class="card-body" [attr.inert]="working() ? '' : null">
+                    <h2 class="h5">{{ 'ThisDevice' | localize }}</h2>
+                    @if (!isSupported) {
+                        <p class="mb-0">{{ 'OfflineNotSupported' | localize }}</p>
+                    } @else if (device.isOfAnother()) {
+                        <p class="mb-0">{{ 'DeviceOfAnotherClinic' | localize }}</p>
+                    } @else if (!device.record()) {
+                        <p>{{ 'RegisterDeviceHint' | localize }}</p>
+                        <form autocomplete="off" (validSubmit)="register()">
+                            <div class="form-group required">
+                                <label for="deviceName">{{ 'DeviceName' | localize }}</label>
+                                <input
+                                    type="text"
+                                    class="form-control"
+                                    id="deviceName"
+                                    name="name"
+                                    required
+                                    maxChars="60"
+                                    [placeholder]="'DeviceNameExample' | localize"
+                                    [(ngModel)]="name"
+                                    #nameModel="ngModel"
+                                    #nameEl />
+                                <abp-validation-summary
+                                    [control]="nameModel"
+                                    [controlEl]="nameEl"></abp-validation-summary>
+                            </div>
+                            <button type="submit" class="btn btn-primary" [disabled]="working()">
+                                {{ 'RegisterDevice' | localize }}
+                            </button>
+                        </form>
+                    } @else if (device.record().status === DeviceStatus.Pending) {
+                        <p>
+                            <strong>{{ device.record().name }}</strong>
+                        </p>
+                        <p>{{ (canManage ? 'DeviceApproveBelow' : 'DeviceWaitsForDoctor') | localize }}</p>
+                        <button type="button" class="btn btn-default" (click)="refresh()">
+                            {{ 'CheckAgain' | localize }}
+                        </button>
+                    } @else if (device.isApproved() && hasPin() !== null) {
+                        <p>
+                            <strong>{{ device.record().name }}</strong>
+                        </p>
+                        @if (!hasPin() || isSettingPin()) {
+                            <app-pin-form [userId]="userId" [name]="userName" (done)="pinSaved()"></app-pin-form>
+                        } @else {
+                            @if (isReleased) {
+                                <p>{{ 'DeviceReleasedToday' | localize }}</p>
+                            } @else if (issuedAt()) {
+                                <p>{{ 'DeviceReady' | localize: issuedAt() }}</p>
+                            } @else {
+                                <p>{{ 'OfflineNothingDownloaded' | localize }}</p>
+                            }
+                            <div class="page-actions justify-content-start">
+                                <button type="button" class="btn btn-primary" (click)="open()">
+                                    {{ 'OpenOfflineMode' | localize }}
+                                </button>
+                                @if (isReleased) {
+                                    <button type="button" class="btn btn-default" (click)="resume()">
+                                        {{ 'DownloadAgain' | localize }}
+                                    </button>
+                                } @else {
+                                    <button type="button" class="btn btn-default" (click)="release()">
+                                        {{ 'FinishForToday' | localize }}
+                                    </button>
+                                }
+                                <button type="button" class="btn btn-default" (click)="isSettingPin.set(true)">
+                                    {{ 'ChangePin' | localize }}
+                                </button>
+                            </div>
+                        }
+                    }
+                </div>
+            </div>
+
+            @if (canManage) {
+                <div class="card table-wrapper">
+                    <div class="card-header">
+                        <h2 class="h5 mb-0">{{ 'ClinicDevices' | localize }}</h2>
+                    </div>
+                    <app-page-state [loaded]="!!data()" [failed]="failed()" (retry)="reload()"></app-page-state>
+                    @if (data()) {
+                        <ul class="setup-list" [attr.inert]="busy() ? '' : null">
+                            @for (item of data().items; track item.id) {
+                                <li class="row-line">
+                                    <div>
+                                        <strong>{{ item.name }}</strong>
+                                        <span class="badge mx-1" [class]="badges[item.status]">
+                                            {{ 'DeviceStatus_' + DeviceStatus[item.status] | localize }}
+                                        </span>
+                                        <p class="text-muted mb-0">
+                                            {{
+                                                'RegisteredByAt'
+                                                    | localize: item.registeredBy : (item.registeredAt | instant)
+                                            }}
+                                        </p>
+                                        @if (item.status === DeviceStatus.Approved) {
+                                            <p class="mb-0">
+                                                {{ item.branchName ?? ('AllBranches' | localize) }}
+                                                @if (item.canBook) {
+                                                    ·
+                                                    {{ 'DeviceBooks' | localize }}
+                                                }
+                                            </p>
+                                            @if (item.lastContactAt) {
+                                                <p class="text-muted mb-0">
+                                                    {{ 'LastContactAt' | localize: (item.lastContactAt | instant) }}
+                                                </p>
+                                            }
+                                            @if (item.mayBeOffline) {
+                                                <p class="text-danger mb-0">
+                                                    {{ 'DeviceMayBeOffline' | localize }}
+                                                    @if (item.canBook) {
+                                                        {{ 'DeviceClosesPlaces' | localize }}
+                                                    }
+                                                </p>
+                                            }
+                                        } @else if (item.status === DeviceStatus.Revoked) {
+                                            <p class="text-muted mb-0">
+                                                {{
+                                                    item.wipedAt
+                                                        ? ('DeviceWipedAt' | localize: (item.wipedAt | instant))
+                                                        : ('DeviceNotWiped' | localize)
+                                                }}
+                                            </p>
+                                        }
+                                        @if (item.pendingCount && item.status !== DeviceStatus.Pending) {
+                                            <p class="text-danger mb-0">
+                                                {{ 'DevicePending' | localize: item.pendingCount }}
+                                            </p>
+                                        }
+                                    </div>
+                                    @if (item.status !== DeviceStatus.Revoked) {
+                                        <div class="page-actions">
+                                            <button type="button" class="btn btn-default" (click)="approve(item)">
+                                                {{
+                                                    (item.status === DeviceStatus.Pending ? 'Approve' : 'Edit')
+                                                        | localize
+                                                }}
+                                            </button>
+                                            @if (item.mayBeOffline || item.pendingCount) {
+                                                <button
+                                                    type="button"
+                                                    class="btn btn-default"
+                                                    (click)="stopWaiting(item)">
+                                                    {{ 'StopWaiting' | localize }}
+                                                </button>
+                                            }
+                                            <button
+                                                type="button"
+                                                class="btn btn-row btn-row-danger"
+                                                (click)="revoke(item)">
+                                                {{ 'RevokeDevice' | localize }}
+                                            </button>
+                                        </div>
+                                    }
+                                </li>
+                            } @empty {
+                                <li class="empty-state">{{ 'NoDevices' | localize }}</li>
+                            }
+                        </ul>
+                    }
+                </div>
+            }
+        </div>
+    </section>
+</div>

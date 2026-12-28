@@ -1367,7 +1367,7 @@ label:not(.form-check-label):not(.custom-file-label) {
     padding: 0;
     li {
         display: grid;
-        grid-template-columns: 2.75rem minmax(0, 1fr) auto;
+        grid-template-columns: minmax(2.75rem, auto) minmax(0, 1fr) auto;
         align-items: center;
         gap: 0.5rem 0.75rem;
         padding: 0.625rem 0;
@@ -1386,9 +1386,11 @@ label:not(.form-check-label):not(.custom-file-label) {
 .queue-number {
     display: grid;
     place-items: center;
-    width: 2.75rem;
+    min-width: 2.75rem;
     height: 2.75rem;
-    border-radius: 50%;
+    // Numbers given without internet are longer, such as F1001
+    padding-inline: 0.4rem;
+    border-radius: 1.375rem;
     background-color: @canvas;
     font-size: 1.15rem;
     font-weight: 600;
@@ -1425,7 +1427,7 @@ label:not(.form-check-label):not(.custom-file-label) {
 }
 @media (max-width: 767.98px) {
     .queue-list li {
-        grid-template-columns: 2.75rem minmax(0, 1fr);
+        grid-template-columns: minmax(2.75rem, auto) minmax(0, 1fr);
     }
     .queue-actions {
         grid-column: 1 / -1;
@@ -1945,4 +1947,41 @@ label:not(.form-check-label):not(.custom-file-label) {
         position: absolute;
         top: 0.125rem;
     }
+}
+
+// Offline pages. They have a frame of their own, as the menu of the portal leads to pages that need the server
+.offline-page {
+    min-height: 100vh;
+    background-color: @canvas;
+}
+.offline-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 0.75rem;
+    padding: 0.5rem 1rem;
+    background-color: @nabda-active;
+    color: #fff;
+}
+.offline-user {
+    margin-inline-start: auto;
+    overflow-wrap: anywhere;
+}
+.offline-lock {
+    max-width: 32rem;
+    margin-inline: auto;
+}
+.offline-users,
+.offline-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+}
+
+// The one of several buttons that is chosen
+.btn-default.active {
+    border-color: @nabda-primary;
+    background-color: @nabda-100;
+    color: @nabda-active;
 }

@@ -2,6 +2,17 @@
     <app-header></app-header>
     <sidebar></sidebar>
     <div class="content-wrapper">
+        @if (offline.shouldOffer()) {
+            <div class="alert alert-warning m-2" role="alert">
+                {{ 'ConnectionLost' | localize }}
+                <a class="btn btn-default" href="offline">{{ 'OpenOfflineMode' | localize }}</a>
+            </div>
+        } @else if (offline.unsent()) {
+            <div class="alert alert-warning m-2" role="status">
+                {{ 'UnsentOnThisDevice' | localize: offline.unsent() }}
+                <a class="btn btn-default" href="offline">{{ 'EnterPinToSend' | localize }}</a>
+            </div>
+        }
         <router-outlet></router-outlet>
     </div>
     <app-footer></app-footer>

@@ -12,6 +12,7 @@ import {
     SelectClinicModel,
     TokenAuthServiceProxy,
 } from '@shared/service-proxies/service-proxies';
+import { OfflineKeeper } from '@shared/offline/offline-keeper';
 import { AuthSessionService } from './auth-session.service';
 
 @Injectable()
@@ -19,7 +20,8 @@ export class AppAuthService {
     constructor(
         private _tokenAuthService: TokenAuthServiceProxy,
         private _registrationService: DoctorRegistrationServiceProxy,
-        private _session: AuthSessionService
+        private _session: AuthSessionService,
+        private _keeper: OfflineKeeper
     ) {}
 
     /** Signs in, unless the password fits several accounts and one of them has to be chosen first. */
@@ -39,7 +41,8 @@ export class AppAuthService {
         );
     }
 
-    logout(): void {
+    async logout(): Promise<void> {
+        await this._keeper.leave();
         this._session.logout().catch(() => {
             abp.message.error(
                 abp.localization.localize('LogoutFailed', AppConsts.localization.defaultLocalizationSourceName)
@@ -61,7 +64,7 @@ export class AppAuthService {
         }
 
         const initialUrl = UrlHelper.initialUrl;
-        const askedForPage = /\/app(\/|$)/.test(new URL(initialUrl).pathname);
+        const askedForPage = /\/(app|offline)(\/|$)/.test(new URL(initialUrl).pathname);
         location.href = askedForPage ? initialUrl : AppConsts.homeUrl;
     }
 }

@@ -1,0 +1,32 @@
+{
+    "$schema": "./node_modules/@angular/service-worker/config/schema.json",
+    "index": "/index.html",
+    "navigationUrls": ["/app", "/app/**", "/account", "/account/**", "/offline", "/offline/**"],
+    "navigationRequestStrategy": "freshness",
+    "assetGroups": [
+        {
+            "name": "app",
+            "installMode": "prefetch",
+            "updateMode": "prefetch",
+            "resources": {
+                "files": [
+                    "/index.html",
+                    "/manifest.json",
+                    "/favicon.ico",
+                    "/*.css",
+                    "/*.js",
+                    "/media/**",
+                    "/assets/**",
+                    "!/assets/appconfig*.json"
+                ]
+            }
+        }
+    ],
+    "dataGroups": [
+        {
+            "name": "configuration",
+            "urls": ["/assets/appconfig*.json"],
+            "cacheConfig": { "strategy": "freshness", "maxSize": 3, "maxAge": "365d", "timeout": "5s" }
+        }
+    ]
+}

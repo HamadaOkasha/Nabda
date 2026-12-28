@@ -32,6 +32,12 @@ public class OfflinePackages : ITransientDependency
 
     private const int LastVisits = 3;
 
+    private static readonly string[] OfflinePermissions =
+    {
+        PermissionNames.Clinic_Queue, PermissionNames.Clinic_Appointments_Create, PermissionNames.Clinic_Payments_Verify,
+        PermissionNames.Clinic_Medical_Edit
+    };
+
     private readonly DoctorAccess _doctorAccess;
     private readonly IPermissionChecker _permissions;
     private readonly ClinicPatients _patients;
@@ -39,6 +45,7 @@ public class OfflinePackages : ITransientDependency
     private readonly ProcedureRules _procedures;
     private readonly MedicalPlan _plan;
     private readonly MedicalRecordManager _recordManager;
+    private readonly MedicalVisitManager _visitManager;
     private readonly SensitiveAccessRecorder _recorder;
     private readonly IRepository<Appointment, long> _appointments;
     private readonly IRepository<QueueEntry, long> _entries;
@@ -58,6 +65,7 @@ public class OfflinePackages : ITransientDependency
         ProcedureRules procedures,
         MedicalPlan plan,
         MedicalRecordManager recordManager,
+        MedicalVisitManager visitManager,
         SensitiveAccessRecorder recorder,
         IRepository<Appointment, long> appointments,
         IRepository<QueueEntry, long> entries,
@@ -76,6 +84,7 @@ public class OfflinePackages : ITransientDependency
         _procedures = procedures;
         _plan = plan;
         _recordManager = recordManager;
+        _visitManager = visitManager;
         _recorder = recorder;
         _appointments = appointments;
         _entries = entries;
@@ -131,9 +140,18 @@ public class OfflinePackages : ITransientDependency
             IssuedAt = now,
             Today = today,
             LateAfterMinutes = (await _settings.FirstOrDefaultAsync(s => true) ?? new DoctorSettings()).LateAfterMinutes,
+            Permissions = new List<string>(),
             Sessions = days,
             Appointments = appointments
         };
+        foreach (var permission in OfflinePermissions)
+        {
+            if (await _permissions.IsGrantedAsync(permission))
+            {
+                package.Permissions.Add(permission);
+            }
+        }
+
         if (device.CanBook && await _permissions.IsGrantedAsync(PermissionNames.Clinic_Appointments_Create))
         {
             await AddPlacesAsync(package, doctorId, device.BranchId.Value, now, today, to);
@@ -142,10 +160,18 @@ public class OfflinePackages : ITransientDependency
         // Only a doctor can have this permission, while others may be allowed to read records online
         if (await _permissions.IsGrantedAsync(PermissionNames.Clinic_Medical_Edit) && await _plan.IncludesRecordsAsync())
         {
-            var patientIds = appointments
+            var ofToday = appointments
                 .Where(a => days.Any(d => d.IsToday && d.ScheduleSessionId == a.ScheduleSessionId && d.Date == a.SessionDate))
-                .Select(a => a.PatientId).Distinct().ToList();
-            package.Records = await GetRecordsAsync(patientIds, branches, now);
+                .ToList();
+            package.Records = await GetRecordsAsync(
+                ofToday.Select(a => a.PatientId).Distinct().ToList(), branches, now);
+            foreach (var appointment in ofToday)
+            {
+                appointment.LastFollowUpDate = await _visitManager.GetLastFollowUpDateAsync(
+                    await _appointments.GetAsync(appointment.AppointmentId),
+                    package.Records.Single(r => r.PatientId == appointment.PatientId).Visits
+                        .FirstOrDefault(v => v.AppointmentId == appointment.AppointmentId)?.RecommendedFollowUpDate);
+            }
         }
 
         return package;

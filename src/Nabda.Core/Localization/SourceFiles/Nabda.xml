@@ -1070,5 +1070,40 @@
     <text name="PatientProofNotAccepted" value="This request has expired. Ask for a new code." />
     <text name="PatientAlreadyRegistered" value="This number already has an account. Sign in, or ask for a new password." />
     <text name="PublicAccountPhoneHint" value="We will send it a code, for example 01012345678" />
+    <text name="DoctorAwayAppointments" value="Appointments while the doctor is away" />
+    <text name="DoctorAwayHint" value="A leave or closure was saved after these were booked. Tell each patient, then move or cancel the appointment." />
+    <text name="PatientContacted" value="Patient told" />
+    <text name="PatientNotContacted" value="Not told yet" />
+    <text name="MarkContacted" value="I told the patient" />
+    <text name="MarkNotContacted" value="Not told" />
+    <text name="MoveOrCancel" value="Move or cancel" />
+    <text name="NoDoctorAwayAppointments" value="No appointments fall in a leave or closure." />
+    <text name="DoctorAwayCount" value="{0} appointments fall in a leave or closure. Tell the patients." />
+    <text name="DoctorAwayOpen" value="Show them" />
+    <text name="FigureToday" value="Appointments today" />
+    <text name="FigureCancelled" value="Cancelled" />
+    <text name="FigurePending" value="Waiting for approval or deposit" />
+    <text name="FigureNextDays" value="Next 7 days" />
+    <text name="FigureReceipts" value="Receipts to check" />
+    <text name="FigureValue" value="Value of completed visits" />
+    <text name="FigureNewPatients" value="New patients" />
+    <text name="FigureComing" value="Coming" />
+    <text name="FigureThisMonth" value="This month" />
+    <text name="FigureWaiting" value="Waiting for us" />
+    <text name="FigureLicense" value="Licences to review" />
+    <text name="FigureApproval" value="Paid, to approve" />
+    <text name="FigureActive" value="Active subscriptions" />
+    <text name="FigureEnded" value="Ended subscriptions" />
+    <text name="FigureUnpaid" value="Published, not subscribed" />
+    <text name="FigureMonthlyRevenue" value="Monthly revenue" />
+    <text name="FigurePaidThisMonth" value="Paid this month" />
+    <text name="FigureDoctors" value="Registered doctors" />
+    <text name="FigureNewDoctors" value="New this month" />
+    <text name="FigureSuspended" value="Suspended" />
+    <text name="FigurePlans" value="Clinics on each plan" />
+    <text name="Subscriptions" value="Subscriptions" />
+    <text name="FigureDay" value="Today" />
+    <text name="BranchFigures" value="{0} appointments, {1} completed" />
+    <text name="AllPages" value="All pages" />
   </texts>
 </localizationDictionary>

@@ -1070,5 +1070,40 @@
     <text name="PatientProofNotAccepted" value="انتهت صلاحية هذا الطلب. اطلب رمزًا جديدًا." />
     <text name="PatientAlreadyRegistered" value="هذا الرقم له حساب بالفعل. سجّل الدخول أو اطلب كلمة مرور جديدة." />
     <text name="PublicAccountPhoneHint" value="سنرسل إليه رمزًا، مثال: 01012345678" />
+    <text name="DoctorAwayAppointments" value="مواعيد في غياب الطبيب" />
+    <text name="DoctorAwayHint" value="هذه المواعيد حُجزت قبل تسجيل الإجازة أو الإغلاق. بلّغ كل مريض، ثم غيّر الموعد أو ألغِه." />
+    <text name="PatientContacted" value="تم إبلاغ المريض" />
+    <text name="PatientNotContacted" value="لم يُبلَّغ بعد" />
+    <text name="MarkContacted" value="أبلغت المريض" />
+    <text name="MarkNotContacted" value="لم يتم الإبلاغ" />
+    <text name="MoveOrCancel" value="تغيير أو إلغاء" />
+    <text name="NoDoctorAwayAppointments" value="لا توجد مواعيد في وقت إجازة أو إغلاق." />
+    <text name="DoctorAwayCount" value="مواعيد تقع في إجازة أو إغلاق: {0}. بلّغ المرضى." />
+    <text name="DoctorAwayOpen" value="عرض المواعيد" />
+    <text name="FigureToday" value="مواعيد اليوم" />
+    <text name="FigureCancelled" value="ملغاة" />
+    <text name="FigurePending" value="في انتظار الموافقة أو المقدم" />
+    <text name="FigureNextDays" value="خلال 7 أيام" />
+    <text name="FigureReceipts" value="إيصالات تنتظر المراجعة" />
+    <text name="FigureValue" value="قيمة الزيارات المكتملة" />
+    <text name="FigureNewPatients" value="مرضى جدد" />
+    <text name="FigureComing" value="القادم" />
+    <text name="FigureThisMonth" value="هذا الشهر" />
+    <text name="FigureWaiting" value="في انتظارنا" />
+    <text name="FigureLicense" value="تراخيص تنتظر المراجعة" />
+    <text name="FigureApproval" value="دفعوا وينتظرون الاعتماد" />
+    <text name="FigureActive" value="اشتراكات سارية" />
+    <text name="FigureEnded" value="اشتراكات منتهية" />
+    <text name="FigureUnpaid" value="صفحة منشورة بدون اشتراك" />
+    <text name="FigureMonthlyRevenue" value="الدخل الشهري" />
+    <text name="FigurePaidThisMonth" value="المدفوع هذا الشهر" />
+    <text name="FigureDoctors" value="الأطباء المسجلون" />
+    <text name="FigureNewDoctors" value="الجدد هذا الشهر" />
+    <text name="FigureSuspended" value="الموقوفون" />
+    <text name="FigurePlans" value="العيادات في كل باقة" />
+    <text name="Subscriptions" value="الاشتراكات" />
+    <text name="FigureDay" value="اليوم" />
+    <text name="BranchFigures" value="المواعيد: {0}، المكتملة: {1}" />
+    <text name="AllPages" value="كل الصفحات" />
   </texts>
 </localizationDictionary>

@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, inject, Injector } from '@angular/core';
 import { AbpModalFooterComponent } from '@shared/components/modal/abp-modal-footer.component';
 import { AbpModalHeaderComponent } from '@shared/components/modal/abp-modal-header.component';
+import { Router } from '@angular/router';
 import { ConfirmedChange } from '@shared/confirmed-change';
 import { FORM_IMPORTS } from '@shared/forms/form-imports';
 import { today } from '@shared/helpers/dates';
@@ -37,11 +38,21 @@ export class ExceptionDialogComponent extends SetupDialog {
     endTime = '';
     reason = '';
 
+    /** How many appointments the user agreed to. */
+    private affected = 0;
+
+    private readonly router = inject(Router);
     private readonly service = inject(ScheduleExceptionServiceProxy);
     private readonly confirmed = inject(ConfirmedChange);
 
     constructor(injector: Injector) {
         super(injector);
+        // Someone has to tell those patients
+        this.onSave.subscribe(() => {
+            if (this.affected && this.isGranted('Clinic.Appointments.View')) {
+                this.router.navigate(['/app/appointments/doctor-away']);
+            }
+        });
     }
 
     setFrom(day: string): void {
@@ -53,8 +64,9 @@ export class ExceptionDialogComponent extends SetupDialog {
 
     save(): void {
         this.submit(
-            this.confirmed.save((confirmedAppointmentCount) =>
-                this.service.create(
+            this.confirmed.save((confirmedAppointmentCount) => {
+                this.affected = confirmedAppointmentCount;
+                return this.service.create(
                     new CreateScheduleExceptionDto({
                         type: this.type,
                         branchId: this.branchId,
@@ -66,8 +78,8 @@ export class ExceptionDialogComponent extends SetupDialog {
                         reason: this.reason || undefined,
                         confirmedAppointmentCount,
                     })
-                )
-            )
+                );
+            })
         );
     }
 }

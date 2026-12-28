@@ -159,6 +159,8 @@ public class AppointmentManager : DomainService
 
         appointment.RescheduleCount++;
         appointment.RemindedAt = null;
+        appointment.ContactedAt = null;
+        appointment.ContactedByUserId = null;
         await AddHistoryAsync(
             appointment, AppointmentAction.Rescheduled, from, actor, null, oldStart, appointment.StartUtc);
     }

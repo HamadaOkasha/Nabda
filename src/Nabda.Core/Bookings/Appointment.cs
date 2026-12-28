@@ -122,6 +122,13 @@ public class Appointment : BookedSlot
     /// <summary>When a reminder was sent for the time it has now.</summary>
     public DateTime? RemindedAt { get; set; }
 
+    /// <summary>
+    /// When the clinic told the patient that the doctor will be away at the time it has now. Null if it did not yet.
+    /// </summary>
+    public DateTime? ContactedAt { get; set; }
+
+    public long? ContactedByUserId { get; set; }
+
     public long? OriginalAppointmentId { get; set; }
 
     /// <summary>They came without an appointment. One that the clinic has moved since is an appointment like any other.</summary>

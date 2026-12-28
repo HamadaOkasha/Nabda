@@ -99,6 +99,22 @@
                         </div>
                     </div>
                 </div>
+                @if (r.branches.length > 1) {
+                    <div class="card">
+                        <h2 class="card-header">{{ 'Branches' | localize }}</h2>
+                        <ul class="setup-list">
+                            @for (branch of r.branches; track $index) {
+                                <li class="row-line">
+                                    <strong>{{ branch.name || ('DeletedBranch' | localize) }}</strong>
+                                    <span>
+                                        {{ 'BranchFigures' | localize: branch.total : branch.completed }} -
+                                        {{ 'PriceInPounds' | localize: branch.completedValue }}
+                                    </span>
+                                </li>
+                            }
+                        </ul>
+                    </div>
+                }
             } @else {
                 <div class="text-center p-4"><app-pulse-loader></app-pulse-loader></div>
             }

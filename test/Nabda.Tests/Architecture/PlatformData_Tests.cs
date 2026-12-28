@@ -17,6 +17,7 @@ using Nabda.Otp;
 using Nabda.Patients;
 using Nabda.Outbox;
 using Nabda.PublicPages;
+using Nabda.Reports;
 using Nabda.Specialties;
 using Nabda.Staff;
 using Nabda.Subscriptions;
@@ -54,6 +55,7 @@ public class PlatformData_Tests : NabdaTestBase
         (typeof(PaymentRequestAppService), "Needs Platform.Payments.Confirm"),
         (typeof(DoctorPaymentAppService), "The plans, and the payments of the doctor of the signed-in account"),
         (typeof(PlatformReceiptFileAccessPolicy), "Checks who may read a receipt"),
+        (typeof(PlatformDashboardAppService), "Needs Platform.Dashboard, and gives only counts and sums"),
         (typeof(PlanAppService), "Needs Platform.Plans or Platform.Payments.Confirm"),
         (typeof(SubscriptionAppService), "The subscription of the caller's own clinic"),
         (typeof(SubscriptionStatus), "Whether the clinic that is asked about may take bookings"),

@@ -43,6 +43,11 @@ public class GetAppointmentsDto : PagedRequestDto, IValidatableObject
     }
 }
 
+public class SetContactedDto : EntityDto<long>
+{
+    public bool IsContacted { get; set; }
+}
+
 public class AppointmentDto : EntityDto<long>
 {
     public string Number { get; set; }
@@ -71,6 +76,9 @@ public class AppointmentDto : EntityDto<long>
 
     /// <summary>Null for a user who may not see payments.</summary>
     public AppointmentPaymentStatus? PaymentStatus { get; set; }
+
+    /// <summary>When the patient was told that the doctor will be away.</summary>
+    public DateTime? ContactedAt { get; set; }
 
     /// <summary>The Egypt date of the start, or the session date without one.</summary>
     public DateOnly Date { get; set; }

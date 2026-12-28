@@ -162,6 +162,8 @@ public class ClinicActivation_Tests : ApiTestBase
 
         await new GuestVisitor(Api).BookAsync(slug);
         await TakeDepositAsync(clinicToken, serviceId, slug);
+        await ShouldHaveDashboardsAsync(clinicToken, staff, name);
+        await BeAwayAsync(clinicToken, branchId, serviceId);
 
         // A closed clinic has no page
         await SetClinicOpenAsync(userId, false);
@@ -184,6 +186,10 @@ public class ClinicActivation_Tests : ApiTestBase
         })).GetProperty("id").GetInt64();
         var reception = await TokenAsync(await PortalLoginAsync(receptionPhone));
         await GetAsync(reception, availability);
+        var home = await GetAsync(reception, "Dashboard/GetClinic");
+        home.GetProperty("appointments").ValueKind.ShouldBe(JsonValueKind.Object);
+        home.GetProperty("figures").ValueKind.ShouldBe(JsonValueKind.Null);
+        home.GetProperty("waitingReceipts").ValueKind.ShouldBe(JsonValueKind.Null);
         (await SendAsync(HttpMethod.Get, Services + "Staff/GetAll", reception)).StatusCode.ShouldBe(HttpStatusCode.Forbidden);
         (await SendAsync(HttpMethod.Get, Services + "Subscription/Get", reception)).StatusCode.ShouldBe(HttpStatusCode.Forbidden);
         (await SendAsync(HttpMethod.Get, Services + "DoctorPayment/Get", reception)).StatusCode.ShouldBe(HttpStatusCode.NotFound);
@@ -216,6 +222,80 @@ public class ClinicActivation_Tests : ApiTestBase
         var tenantId = (await UserInClinicAsync(userId)).TenantId;
         (await SendAsync(HttpMethod.Delete, Services + "Tenant/Delete?id=" + tenantId, staff)).IsSuccessStatusCode.ShouldBeFalse();
         (await GetAsync(clinicToken, "Subscription/Get")).GetProperty("stage").GetInt32().ShouldBe(3);
+    }
+
+    /// <summary>After one booking that the patient cancelled and one that the clinic did.</summary>
+    private async Task ShouldHaveDashboardsAsync(string clinic, string staff, string planName)
+    {
+        var home = await GetAsync(clinic, "Dashboard/GetClinic");
+        var day = home.GetProperty("appointments");
+        foreach (var count in new[] { "today", "pending", "nextDays", "withoutDoctor" })
+        {
+            day.GetProperty(count).GetInt32().ShouldBe(0, count);
+        }
+
+        home.GetProperty("waitingReceipts").GetInt32().ShouldBe(0);
+        home.GetProperty("figures").GetProperty("patients").GetInt32().ShouldBe(2);
+        home.GetProperty("figures").GetProperty("newPatientsThisMonth").GetInt32().ShouldBe(2);
+        home.GetProperty("figures").GetProperty("valueThisMonth").GetDecimal().ShouldBe(0);
+        (await GetAsync(clinic, "Appointment/GetWithoutDoctor")).GetProperty("items").GetArrayLength().ShouldBe(0);
+
+        // Nabda sees its own business. Other tests add to it.
+        var platform = await GetAsync(staff, "PlatformDashboard/Get");
+        platform.GetProperty("plans").EnumerateArray().Single(p => Text(p, "nameEn") == planName)
+            .GetProperty("count").GetInt32().ShouldBe(1);
+        platform.GetProperty("activeSubscriptions").GetInt32().ShouldBeGreaterThan(0);
+        platform.GetProperty("monthlyRevenue").GetDecimal().ShouldBeGreaterThanOrEqualTo(300.5m);
+        platform.GetProperty("newDoctorsThisMonth").GetInt32().ShouldBeGreaterThan(0);
+
+        foreach (var (token, path) in new[]
+                 {
+                     (clinic, "PlatformDashboard/Get"), (await StaffWithoutPermissionAsync(), "PlatformDashboard/Get"),
+                     (staff, "Dashboard/GetClinic"), (await StaffWithoutPermissionAsync(), "Dashboard/GetClinic")
+                 })
+        {
+            (await SendAsync(HttpMethod.Get, Services + path, token)).StatusCode.ShouldBe(HttpStatusCode.Forbidden);
+        }
+    }
+
+    /// <summary>A leave over a booked day: the clinic tells the patient, and cancels.</summary>
+    private async Task BeAwayAsync(string clinic, int branchId, int serviceId)
+    {
+        // One of these days is the clinic's
+        var slot = (await GetAsync(clinic, $"Availability/Get?branchId={branchId}&serviceId={serviceId}" +
+                $"&from={DateTime.UtcNow.AddDays(2):yyyy-MM-dd}&to={DateTime.UtcNow.AddDays(8):yyyy-MM-dd}&channel=1"))
+            .GetProperty("slots").EnumerateArray()
+            .First(s => s.GetProperty("reason").ValueKind == JsonValueKind.Null);
+        var id = (await CallAsync(clinic, "Appointment/Create", new
+        {
+            key = Guid.NewGuid(), branchId, serviceId, scheduleSessionId = slot.GetProperty("scheduleSessionId").GetInt32(),
+            sessionDate = Text(slot, "sessionDate"), startUtc = Text(slot, "startUtc"), fullName = "نور علي",
+            phoneNumber = NewPhone(), consentVersion = Text(await GetAsync(clinic, "Appointment/GetConsent"), "version"), language = "ar"
+        })).GetProperty("id").GetInt64();
+        async Task<JsonElement> ListedAsync() => (await GetAsync(clinic, "Appointment/GetWithoutDoctor")).GetProperty("items");
+        (await ListedAsync()).GetArrayLength().ShouldBe(0);
+
+        var date = Text(slot, "sessionDate");
+        object Leave(int confirmedAppointmentCount) => new { type = 0, fromDate = date, toDate = date, confirmedAppointmentCount };
+        (await CallAsync(clinic, "ScheduleException/Create", Leave(0))).GetProperty("saved").GetBoolean().ShouldBeFalse();
+        (await CallAsync(clinic, "ScheduleException/Create", Leave(1))).GetProperty("saved").GetBoolean().ShouldBeTrue();
+        (await GetAsync(clinic, "Dashboard/GetClinic")).GetProperty("appointments").GetProperty("withoutDoctor").GetInt32().ShouldBe(1);
+
+        async Task<string> ContactedAsync(bool isContacted)
+        {
+            await CallAsync(clinic, "Appointment/SetContacted", new { id, isContacted });
+            var item = (await ListedAsync()).EnumerateArray().ShouldHaveSingleItem();
+            item.GetProperty("id").GetInt64().ShouldBe(id);
+            return item.GetProperty("contactedAt").GetString();
+        }
+
+        var first = await ContactedAsync(true);
+        first.ShouldNotBeNull();
+        (await ContactedAsync(true)).ShouldBe(first); // Keeps who was first
+        (await ContactedAsync(false)).ShouldBeNull();
+
+        await CallAsync(clinic, "Appointment/Cancel", new { id, isForPatient = false, reason = "Away" });
+        (await ListedAsync()).GetArrayLength().ShouldBe(0);
     }
 
     /// <summary>The doctor sends a receipt twice, because the first one is rejected.</summary>

@@ -4,6 +4,7 @@ using Abp.Domain.Entities;
 using Abp.Domain.Repositories;
 using Abp.Domain.Uow;
 using Abp.Linq.Extensions;
+using Abp.Timing;
 using Abp.UI;
 using Microsoft.EntityFrameworkCore;
 using Nabda.Authorization;
@@ -35,6 +36,7 @@ public class AppointmentAppService : NabdaAppServiceBase, IAppointmentAppService
     private readonly BookingTransaction _transaction;
     private readonly DoctorAccess _doctorAccess;
     private readonly ClinicPatients _patients;
+    private readonly AffectedAppointments _affected;
     private readonly IRepository<Appointment, long> _appointments;
     private readonly IRepository<AppointmentStatusHistory, long> _history;
     private readonly IRepository<Branch> _branches;
@@ -44,6 +46,7 @@ public class AppointmentAppService : NabdaAppServiceBase, IAppointmentAppService
         BookingTransaction transaction,
         DoctorAccess doctorAccess,
         ClinicPatients patients,
+        AffectedAppointments affected,
         IRepository<Appointment, long> appointments,
         IRepository<AppointmentStatusHistory, long> history,
         IRepository<Branch> branches)
@@ -52,6 +55,7 @@ public class AppointmentAppService : NabdaAppServiceBase, IAppointmentAppService
         _transaction = transaction;
         _doctorAccess = doctorAccess;
         _patients = patients;
+        _affected = affected;
         _appointments = appointments;
         _history = history;
         _branches = branches;
@@ -75,6 +79,33 @@ public class AppointmentAppService : NabdaAppServiceBase, IAppointmentAppService
             .ToListAsync();
 
         return new PagedResultDto<AppointmentDto>(totalCount, items);
+    }
+
+    [AbpAuthorize(PermissionNames.Clinic_Appointments_View)]
+    public async Task<ListResultDto<AppointmentDto>> GetWithoutDoctorAsync()
+    {
+        await _doctorAccess.CheckAsync(PermissionNames.Clinic_Appointments_View);
+        var ids = (await _affected.GetWithoutDoctorAsync()).Select(a => a.Id).ToList();
+        var items = await (await QueryAsync(await IsGrantedAsync(PermissionNames.Clinic_Patients_View), null))
+            .Where(a => ids.Contains(a.Id))
+            .OrderBy(a => a.Date).ThenBy(a => a.StartTime).ThenBy(a => a.Id)
+            .ToListAsync();
+
+        return new ListResultDto<AppointmentDto>(items);
+    }
+
+    [AbpAuthorize(PermissionNames.Clinic_Appointments_Edit)]
+    public async Task SetContactedAsync(SetContactedDto input)
+    {
+        await _doctorAccess.CheckAsync(PermissionNames.Clinic_Appointments_Edit);
+        var appointment = await _appointments.GetAsync(input.Id);
+        if (input.IsContacted == (appointment.ContactedAt != null))
+        {
+            return; // Keeps who did it first
+        }
+
+        appointment.ContactedAt = input.IsContacted ? Clock.Now : null;
+        appointment.ContactedByUserId = input.IsContacted ? AbpSession.UserId : null;
     }
 
     [AbpAuthorize(PermissionNames.Clinic_Appointments_View)]
@@ -113,6 +144,7 @@ public class AppointmentAppService : NabdaAppServiceBase, IAppointmentAppService
             ServiceName = found.ServiceName,
             Price = found.Price,
             PaymentStatus = found.PaymentStatus,
+            ContactedAt = found.ContactedAt,
             Date = found.Date,
             StartTime = found.StartTime,
             EndTime = found.EndTime,
@@ -230,6 +262,7 @@ public class AppointmentAppService : NabdaAppServiceBase, IAppointmentAppService
                 ServiceName = appointment.ServiceName,
                 Price = appointment.Price,
                 PaymentStatus = seesPayments ? appointment.PaymentStatus : null,
+                ContactedAt = appointment.ContactedAt,
                 Date = appointment.LocalDate,
                 StartTime = appointment.StartTime,
                 EndTime = appointment.EndTime,

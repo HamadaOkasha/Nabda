@@ -168,6 +168,34 @@ public class BookingData_Tests : BookingSqlTestBase
         {
             FromDate = Monday, ToDate = Monday, StartTime = new TimeOnly(12, 15), EndTime = new TimeOnly(13, 0)
         }), noon, untimed);
+
+        async Task ShouldBeWithoutDoctor(Clinic of, params string[] expected)
+        {
+            var found = await InClinicAsync(of, _ => Resolve<AffectedAppointments>().GetWithoutDoctorAsync());
+            found.Select(a => a.Number).ShouldBe(expected, ignoreOrder: true);
+        }
+
+        Task LeaveAsync(Action<ScheduleException> set) => InClinicAsync(clinic, context =>
+        {
+            var leave = new ScheduleException
+            {
+                TenantId = clinic.TenantId, OwnerDoctorId = clinic.DoctorId, FromDate = Monday, ToDate = Monday
+            };
+            set(leave);
+            context.Add(leave);
+            return Task.FromResult(true);
+        });
+
+        // Saved ones, together. One that is over, or for another branch, takes nothing.
+        await LeaveAsync(e => (e.FromDate, e.ToDate) = (past, past));
+        await ShouldBeWithoutDoctor(clinic);
+        await LeaveAsync(e => (e.StartTime, e.EndTime) = (new TimeOnly(12, 15), new TimeOnly(13, 0)));
+        await ShouldBeWithoutDoctor(clinic, noon, untimed);
+        await LeaveAsync(e => (e.FromDate, e.ToDate) = (Monday.AddDays(7), Monday.AddDays(8)));
+        await ShouldBeWithoutDoctor(clinic, noon, untimed, nextWeek);
+        await LeaveAsync(e => (e.FromDate, e.ToDate) = (today.AddDays(-1), today));
+        await ShouldBeWithoutDoctor(clinic, noon, untimed, nextWeek, lastNight);
+        await ShouldBeWithoutDoctor(other);
     }
 
     private static async Task ShouldFailOnAsync(string name, Func<Task> save)

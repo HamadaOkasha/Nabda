@@ -1819,6 +1819,12 @@ namespace Nabda.Migrations
                     b.Property<bool>("ConfirmWhenPaid")
                         .HasColumnType("bit");
 
+                    b.Property<DateTime?>("ContactedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<long?>("ContactedByUserId")
+                        .HasColumnType("bigint");
+
                     b.Property<DateTime>("CreationTime")
                         .HasColumnType("datetime2");
 

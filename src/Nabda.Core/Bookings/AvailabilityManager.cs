@@ -17,9 +17,8 @@ using System.Threading.Tasks;
 namespace Nabda.Bookings;
 
 /// <param name="WithoutHoldId">The hold that is being confirmed, which does not stand in its own way.</param>
-/// <param name="WithoutAppointmentId">The same, for an appointment that moves.</param>
 /// <param name="WithoutAppointmentId">
-/// The one that is moved. If an absence of the doctor took its time, it can go further ahead, and to times of a service
+/// The one that is moved, which does not stand in its own way either. If an absence of the doctor took its time, it can go further ahead, and to times of a service
 /// that is not booked online.
 /// </param>
 /// <param name="IgnoresAbsences">For a time whose deposit the patient may have sent already.</param>

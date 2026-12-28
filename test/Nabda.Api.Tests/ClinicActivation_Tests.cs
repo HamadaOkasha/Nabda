@@ -662,11 +662,11 @@ public class ClinicActivation_Tests : ApiTestBase
             .Select(s => Text(s, "date") + Text(s, "startTime")).ToList();
         places.ShouldNotBeEmpty();
         places.ShouldNotContain(Text(online, "date") + Text(online, "startTime"));
-        await BeAwayAsync(doctor, online.GetProperty("id").GetInt64(), visitor);
+        await BeAwayAsync(doctor, reception, online.GetProperty("id").GetInt64(), visitor);
     }
 
     /// <summary>The doctor is away twice: first the patient takes another time, then none.</summary>
-    private async Task BeAwayAsync(string doctor, long appointmentId, GuestVisitor visitor)
+    private async Task BeAwayAsync(string doctor, string reception, long appointmentId, GuestVisitor visitor)
     {
         var first = await RecordAsync();
         await visitor.ChooseAfterAbsenceAsync();
@@ -688,6 +688,9 @@ public class ClinicActivation_Tests : ApiTestBase
         (await SendAsync(HttpMethod.Get, get, await StaffWithoutPermissionAsync())).StatusCode.ShouldBe(HttpStatusCode.Forbidden);
         (await SendAsync(HttpMethod.Get, get, null)).StatusCode.ShouldBe(HttpStatusCode.Unauthorized);
         (await SendAsync(HttpMethod.Get, get, (await CreateDoctorAsync()).Token)).IsSuccessStatusCode.ShouldBeFalse();
+
+        // The reception works with its own list, which does not tell the reason
+        (await SendAsync(HttpMethod.Get, get, reception)).StatusCode.ShouldBe(HttpStatusCode.Forbidden);
 
         // The whole day of the appointment. The first answer only counts, and the last request is sent twice
         async Task<int> RecordAsync()

@@ -509,7 +509,7 @@ public class BookingManager : DomainService
 
     /// <summary>
     /// The clinic moves an open appointment to another free time of the same service, in any branch. An appointment that
-    /// had lost its time is confirmed with it, and otherwise the status stays.
+    /// had lost its time gets back the status it had before, and otherwise the status stays.
     /// </summary>
     public async Task RescheduleByClinicAsync(
         Guid key, long appointmentId, int branchId, int scheduleSessionId, DateOnly sessionDate, DateTime? startUtc)

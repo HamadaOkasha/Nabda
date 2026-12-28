@@ -240,11 +240,65 @@ public class EmergencyAbsence_Tests : OpenClinicSqlTestBase, IDisposable
         await SaveAsync(clinic, WholeMonday);
         var first = await EventAsync(clinic);
         await SaveAsync(clinic, Day(At(Monday, 8).StartUtc, At(Monday, 11).StartUtc));
+        await InClinicAsync(clinic, c => c.Appointments.ExecuteUpdateAsync(s => s.SetProperty(a => a.ContactedAt, Monday.ToDateTime(default))));
 
         (await Absences.EndAsync(clinic.DoctorId, first, null)).ShouldBe(0);
         (await StatusAsync(clinic, id)).ShouldBe(AppointmentStatus.ReschedulingPending);
         await RefusedAsync(BookingRefusal.NotAvailable, () => BookByClinicAsync(Choice(clinic, 10, 30)));
         await BookByClinicAsync(Choice(clinic, 11));
+
+        // Only the second one still stood in the way
+        var second = await InClinicAsync(clinic, c => c.EmergencyClosureEvents.Where(e => e.Id != first).Select(e => e.Id).SingleAsync());
+        (await Absences.EndAsync(clinic.DoctorId, second, null)).ShouldBe(1);
+        var restored = await AppointmentAsync(clinic, id);
+        (restored.Status, restored.ContactedAt).ShouldBe((AppointmentStatus.Confirmed, null));
+    }
+
+    [Fact]
+    public async Task A_Time_That_Someone_Else_Reaches_Into_Is_Not_Given_Back_And_The_Absence_Still_Ends()
+    {
+        var clinic = await CreateOpenClinicAsync();
+        using var session = ActFor(clinic);
+        var id = await BookedAsync(clinic, 10);
+        await SaveAsync(clinic, Day(At(Monday, 8).StartUtc, At(Monday, 10, 10).StartUtc));
+        // The visit was longer when it was booked than the service is now
+        await InClinicAsync(clinic, c => c.Appointments.ExecuteUpdateAsync(s => s
+            .SetProperty(a => a.EndUtc, At(Monday, 10, 45).StartUtc).SetProperty(a => a.BlockedUntilUtc, At(Monday, 10, 45).StartUtc)));
+        await BookByClinicAsync(Choice(clinic, 10, 30));
+
+        (await Absences.EndAsync(clinic.DoctorId, await EventAsync(clinic), null)).ShouldBe(0);
+        (await StatusAsync(clinic, id)).ShouldBe(AppointmentStatus.ReschedulingPending);
+    }
+
+    [Fact]
+    public async Task No_One_Walks_In_While_The_Doctor_Is_Away()
+    {
+        var clinic = await CreateOpenClinicAsync();
+        using var session = ActFor(clinic);
+        var walkIn = new SlotChoice(clinic.DoctorId, clinic.BranchId, clinic.ServiceId, clinic.SessionId, Monday, null);
+        SetTime(Monday, 11, 0);
+        await SaveAsync(clinic, Day(null, At(Monday, 12).StartUtc));
+
+        SetTime(Monday, 11, 30);
+        await RefusedAsync(BookingRefusal.NotAvailable, () => BookByClinicAsync(walkIn, true));
+        SetTime(Monday, 12, 0);
+        await BookByClinicAsync(walkIn, true);
+    }
+
+    [Fact]
+    public async Task Absences_One_After_Another_Leave_Times_To_Choose()
+    {
+        var clinic = await CreateOpenClinicAsync((_, settings) => settings.MaxDaysAhead = 10);
+        using var session = ActFor(clinic);
+        SetTime(Monday, 8, 0);
+        var id = await BookedAsync(clinic, 10);
+        await SaveAsync(clinic, Day(null, At(Monday.AddDays(30), 0).StartUtc));
+        await SaveAsync(clinic, Day(At(Monday.AddDays(31), 0).StartUtc, At(Monday.AddDays(60), 0).StartUtc));
+
+        var day = Monday.AddDays(63);
+        await Bookings.ChooseAfterAbsenceAsync(
+            Guid.NewGuid(), id, clinic.BranchId, clinic.SessionId, day, At(day, 10).StartUtc);
+        (await StatusAsync(clinic, id)).ShouldBe(AppointmentStatus.Confirmed);
     }
 
     [Fact]

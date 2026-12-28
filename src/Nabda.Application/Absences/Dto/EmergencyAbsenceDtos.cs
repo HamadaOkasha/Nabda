@@ -25,7 +25,7 @@ public class CreateEmergencyAbsenceDto
     [Required]
     public DateOnly? ToDate { get; set; }
 
-    /// <summary>Null for the end of the day.</summary>
+    /// <summary>Null, or midnight, for the end of the day.</summary>
     public TimeOnly? ToTime { get; set; }
 
     /// <summary>With <see cref="ScheduleSessionIds"/> what it is about. Without any, everything.</summary>
@@ -136,6 +136,7 @@ public class AbsenceAppointmentDto
 {
     public long AppointmentId { get; set; }
 
+    /// <summary>Null for a user who may not see appointments.</summary>
     public string PatientName { get; set; }
 
     public AbsencePlaceDto Old { get; set; }

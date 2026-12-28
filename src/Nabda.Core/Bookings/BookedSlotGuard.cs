@@ -84,9 +84,19 @@ public class BookedSlotGuard : DomainService
     internal async Task RequireFreeAsync(
         BookingContext context, BookedSlot row, long? appointmentId = null, long? convertedHoldId = null)
     {
+        if (await IsTakenAsync(context, row, appointmentId, convertedHoldId))
+        {
+            throw context.SlotTaken();
+        }
+    }
+
+    /// <summary>The rule of <see cref="RequireFreeAsync"/>, for who only asks.</summary>
+    internal async Task<bool> IsTakenAsync(
+        BookingContext context, BookedSlot row, long? appointmentId = null, long? convertedHoldId = null)
+    {
         if (row.StartUtc == null)
         {
-            return;
+            return false;
         }
 
         var doctorId = context.DoctorId;
@@ -99,14 +109,9 @@ public class BookedSlotGuard : DomainService
             .AnyAsync(a => a.DoctorId == doctorId && a.Id != appointmentId &&
                            a.StartUtc > earliest && a.StartUtc < end && a.BlockedUntilUtc > start);
 
-        taken = taken || await (await _holds.GetAllAsync())
+        return taken || await (await _holds.GetAllAsync())
             .Where(AppointmentHold.LiveAt(context.Now))
             .AnyAsync(h => h.DoctorId == doctorId && h.Id != convertedHoldId &&
                            h.StartUtc > earliest && h.StartUtc < end && h.BlockedUntilUtc > start);
-
-        if (taken)
-        {
-            throw context.SlotTaken();
-        }
     }
 }

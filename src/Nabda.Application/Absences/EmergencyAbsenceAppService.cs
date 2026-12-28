@@ -176,15 +176,18 @@ public class EmergencyAbsenceAppService : NabdaAppServiceBase, IEmergencyAbsence
     /// <summary>Without a time, or at midnight, the day is over.</summary>
     private static DateTime ToEndUtc(DateOnly date, TimeOnly? time)
     {
-        return time == null && date < ScheduleSession.MaxDate
+        var isWholeDay = time == null || time == TimeOnly.MinValue;
+
+        return isWholeDay && date < ScheduleSession.MaxDate
             ? ToUtc(date.AddDays(1), TimeOnly.MinValue)
-            : ToUtc(date, time ?? TimeOnly.MaxValue);
+            : ToUtc(date, isWholeDay ? TimeOnly.MaxValue : time.Value);
     }
 
     private async Task<List<AbsenceAppointmentDto>> ToDtosAsync(
         List<EmergencyClosureAppointment> rows, Dictionary<int, string> branches, IReadOnlyDictionary<long, string> names)
     {
         var ids = rows.ConvertAll(r => r.AppointmentId);
+        var seesPatients = await IsGrantedAsync(PermissionNames.Clinic_Appointments_View);
         var seesPayments = await IsGrantedAsync(PermissionNames.Clinic_Payments_View);
         var appointments = await (
                 from appointment in _appointments.GetAll()
@@ -201,7 +204,7 @@ public class EmergencyAbsenceAppService : NabdaAppServiceBase, IEmergencyAbsence
         return rows.ConvertAll(r => new AbsenceAppointmentDto
         {
             AppointmentId = r.AppointmentId,
-            PatientName = appointments[r.AppointmentId].FullName,
+            PatientName = seesPatients ? appointments[r.AppointmentId].FullName : null,
             Old = new AbsencePlaceDto { BranchName = branches[r.OldBranchId], Date = r.OldDate, StartTime = r.OldStartTime },
             NotifiedAt = r.NotifiedAt,
             ContactedAt = r.ContactedAt,

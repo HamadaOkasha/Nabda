@@ -21,6 +21,9 @@ public class AbsenceRecords : DomainService
     /// <summary>Of one appointment. Someone who keeps looking does not fill the table.</summary>
     private const int MaxOffers = 30;
 
+    /// <summary>Absences with no more than a weekend between them are one for a patient who looks for a time.</summary>
+    private const int MaxDaysBetween = 2;
+
     private readonly IRepository<EmergencyClosureEvent> _events;
     private readonly IRepository<EmergencyClosureTarget> _targets;
     private readonly IRepository<EmergencyClosureAppointment, long> _rows;
@@ -91,15 +94,32 @@ public class AbsenceRecords : DomainService
         return _rows.FirstOrDefaultAsync(r => r.AppointmentId == appointmentId && r.Outcome == null);
     }
 
-    /// <returns>When the absence ends that took the time of this appointment, or null if there is none.</returns>
+    /// <returns>
+    /// When the doctor is back after the absence that took the time of this appointment, and after those that follow it
+    /// closely. Null if it did not lose its time.
+    /// </returns>
     public async Task<DateTime?> FindOpenEndAsync(long appointmentId)
     {
-        return await (
+        var open = await (
                 from row in await _rows.GetAllAsync()
                 join absence in await _events.GetAllAsync() on row.EventId equals absence.Id
                 where row.AppointmentId == appointmentId && row.Outcome == null
-                select (DateTime?)absence.EndUtc)
+                select new { absence.EndUtc, row.OldBranchId })
             .FirstOrDefaultAsync();
+        if (open == null)
+        {
+            return null;
+        }
+
+        var end = open.EndUtc;
+        var later = (await GetPeriodsAsync(end, DateTime.MaxValue)).Values
+            .Where(p => p.BranchIds.Count == 0 || p.BranchIds.Contains(open.OldBranchId)).OrderBy(p => p.FromUtc);
+        foreach (var period in later.TakeWhile(p => p.FromUtc <= end.AddDays(MaxDaysBetween)))
+        {
+            end = period.ToUtc > end ? period.ToUtc : end;
+        }
+
+        return end;
     }
 
     /// <summary>

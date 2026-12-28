@@ -38,6 +38,7 @@ public class EmergencyAbsenceManager : DomainService
     private readonly BookingTransaction _transaction;
     private readonly AbsenceRecords _records;
     private readonly AppointmentManager _appointmentManager;
+    private readonly BookedSlotGuard _guard;
     private readonly AvailabilityManager _availability;
     private readonly BookingManager _bookings;
     private readonly QueueManager _queueManager;
@@ -57,6 +58,7 @@ public class EmergencyAbsenceManager : DomainService
         BookingTransaction transaction,
         AbsenceRecords records,
         AppointmentManager appointmentManager,
+        BookedSlotGuard guard,
         AvailabilityManager availability,
         BookingManager bookings,
         QueueManager queueManager,
@@ -73,6 +75,7 @@ public class EmergencyAbsenceManager : DomainService
         _transaction = transaction;
         _records = records;
         _appointmentManager = appointmentManager;
+        _guard = guard;
         _availability = availability;
         _bookings = bookings;
         _queueManager = queueManager;
@@ -174,7 +177,8 @@ public class EmergencyAbsenceManager : DomainService
             await CurrentUnitOfWork.SaveChangesAsync();
 
             var restored = 0;
-            foreach (var row in await _rows.GetAllListAsync(r => r.EventId == eventId && r.Outcome == null))
+            // Also what an earlier absence took, if only this one still stood in the way
+            foreach (var row in await _rows.GetAllListAsync(r => r.Outcome == null))
             {
                 restored += await TryRestoreAsync(context, row) ? 1 : 0;
             }
@@ -187,13 +191,15 @@ public class EmergencyAbsenceManager : DomainService
     {
         var appointment = await _appointments.GetAsync(row.AppointmentId);
         if (appointment.IsWalkIn || await _bookings.GetStartAsync(appointment) <= context.Now ||
-            !await IsFreeAsync(context, appointment))
+            !await IsFreeAsync(context, appointment) || await _guard.IsTakenAsync(context, appointment, appointment.Id))
         {
             return false;
         }
 
         await _appointmentManager.ConfirmRescheduledAsync(
             context, appointment.Id, AppointmentActor.Staff, to: row.ResumeStatus);
+        // They were told of another time than the one they have now
+        (appointment.ContactedAt, appointment.ContactedByUserId) = (null, null);
         _records.Close(row, AbsenceOutcome.Restored, AppointmentActor.Staff, context.Now, appointment);
         // The next one must see that this time is taken
         await CurrentUnitOfWork.SaveChangesAsync();

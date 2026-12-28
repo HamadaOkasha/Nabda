@@ -81,7 +81,7 @@
                             <li class="row-line">
                                 <div>
                                     <strong>
-                                        <bdi>{{ appointment.patientName }}</bdi>
+                                        <bdi>{{ appointment.patientName || ('Patient' | localize) }}</bdi>
                                     </strong>
                                     @if (appointment.outcome) {
                                         <span class="badge mx-1" [class]="outcomeBadges[appointment.outcome]">

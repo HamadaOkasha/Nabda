@@ -91,7 +91,10 @@ public class QueueAppService : NabdaAppServiceBase, IQueueAppService
                 .Where(e => e.Status == QueueStatus.InConsultation)
                 .Select(e => new OpenConsultationDto
                 {
-                    Id = e.Id, Date = e.QueueDate, ScheduleSessionId = e.ScheduleSessionId, QueueNumber = e.QueueNumber
+                    Id = e.Id,
+                    Date = e.QueueDate,
+                    ScheduleSessionId = e.ScheduleSessionId,
+                    QueueNumber = e.DisplayNumber
                 })
                 .FirstOrDefaultAsync(),
             Sessions = sessions.Select(s => new QueueSessionDto
@@ -236,26 +239,32 @@ public class QueueAppService : NabdaAppServiceBase, IQueueAppService
 
     private static QueueItemDto ToDto(Appointment appointment, string patientName, QueueEntry entry)
     {
-        return new QueueItemDto
-        {
-            AppointmentId = appointment.Id,
-            AppointmentNumber = appointment.Number,
-            AppointmentStatus = appointment.Status,
-            Source = appointment.Source,
-            Type = appointment.Type,
-            PatientName = patientName,
-            ServiceName = appointment.ServiceName,
-            StartTime = appointment.StartTime,
-            EntryId = entry?.Id,
-            QueueNumber = entry?.QueueNumber,
-            Status = entry?.Status,
-            CheckInTime = entry?.CheckInTime,
-            CalledTime = entry?.CalledTime,
-            VisitStartTime = entry?.StartTime,
-            VisitEndTime = entry?.Status == QueueStatus.Completed ? entry.EndTime : null,
-            IsUrgent = entry?.IsUrgent == true,
-            UrgentReason = entry?.UrgentReason,
-            SkipCount = entry?.SkipCount ?? 0
-        };
+        var dto = new QueueItemDto();
+        Fill(dto, appointment, patientName, entry);
+
+        return dto;
+    }
+
+    /// <param name="entry">Null if the patient has not come.</param>
+    internal static void Fill(QueueItemDto dto, Appointment appointment, string patientName, QueueEntry entry)
+    {
+        dto.AppointmentId = appointment.Id;
+        dto.AppointmentNumber = appointment.Number;
+        dto.AppointmentStatus = appointment.Status;
+        dto.Source = appointment.Source;
+        dto.Type = appointment.Type;
+        dto.PatientName = patientName;
+        dto.ServiceName = appointment.ServiceName;
+        dto.StartTime = appointment.StartTime;
+        dto.EntryId = entry?.Id;
+        dto.QueueNumber = entry?.DisplayNumber;
+        dto.Status = entry?.Status;
+        dto.CheckInTime = entry?.CheckInTime;
+        dto.CalledTime = entry?.CalledTime;
+        dto.VisitStartTime = entry?.StartTime;
+        dto.VisitEndTime = entry?.Status == QueueStatus.Completed ? entry.EndTime : null;
+        dto.IsUrgent = entry?.IsUrgent == true;
+        dto.UrgentReason = entry?.UrgentReason;
+        dto.SkipCount = entry?.SkipCount ?? 0;
     }
 }

@@ -20,6 +20,8 @@ public class QueueEntryConfiguration : IEntityTypeConfiguration<QueueEntry>
 
         builder.HasIndex(e => e.AppointmentId).IsUnique();
         builder.HasIndex(e => new { e.TenantId, e.QueueDate, e.ScheduleSessionId, e.QueueNumber }).IsUnique();
+        builder.HasIndex(e => new { e.TenantId, e.QueueDate, e.ScheduleSessionId, e.OfflineNumber }).IsUnique()
+            .HasFilter("[OfflineNumber] IS NOT NULL");
         // A clinic is one doctor, who sees one patient at a time
         builder.HasIndex(e => e.TenantId).IsUnique()
             .HasDatabaseName("IX_QueueEntries_InConsultation")

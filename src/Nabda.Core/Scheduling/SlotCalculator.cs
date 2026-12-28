@@ -65,6 +65,24 @@ public static class SlotCalculator
                (channel == SlotChannel.Clinic || sessionBookings.Count(b => !b.UsesReservedSlot) < limit - reserved);
     }
 
+    /// <summary>
+    /// Whether an available place is one of those that patients cannot book. In a session with times someone without one
+    /// also takes such a place, so that the places can run out before the times do.
+    /// </summary>
+    public static bool IsClinicPlace(SlotRequest request, Slot slot)
+    {
+        return slot.UsesReservedSlot &&
+               CountFreeClinicPlaces(
+                   request, request.Sessions.Single(s => s.Id == slot.ScheduleSessionId), slot.SessionDate) > 0;
+    }
+
+    /// <summary>How many of the places that are kept for the clinic are left in the session of this date.</summary>
+    public static int CountFreeClinicPlaces(SlotRequest request, ScheduleSession session, DateOnly date)
+    {
+        return session.ClinicReservedSlots - request.Bookings.Count(
+            b => b.ScheduleSessionId == session.Id && b.SessionDate == date && b.UsesReservedSlot);
+    }
+
     /// <summary>A local time taken for UTC would shift every comparison by hours.</summary>
     private static void CheckUtc(SlotRequest request)
     {
@@ -139,7 +157,7 @@ public static class SlotCalculator
         {
             reason = SlotUnavailableReason.Away;
         }
-        else if (!HasRoom(occurrence.Limit, session.ClinicReservedSlots, occurrence.Bookings, request.Channel))
+        else if (!HasRoom(occurrence.Limit, session.ClinicReservedSlots, occurrence.Bookings, request.PlacesFor))
         {
             reason = SlotUnavailableReason.Full;
         }
@@ -150,7 +168,7 @@ public static class SlotCalculator
             ScheduleSessionId = session.Id,
             SessionDate = occurrence.Date,
             // The clinic uses its reserved places first.
-            UsesReservedSlot = !isOnline &&
+            UsesReservedSlot = request.PlacesFor == SlotChannel.Clinic &&
                                occurrence.Bookings.Count(b => b.UsesReservedSlot) < session.ClinicReservedSlots,
             Reason = reason
         };
@@ -209,11 +227,11 @@ public static class SlotCalculator
             }
             // The buffer may not take a reserved place either. Reservation is per session, so it may still
             // reach into a reserved place of the next session.
-            else if (isOnline && blockedUntilUtc > reservedFromUtc)
+            else if (request.PlacesFor == SlotChannel.Online && blockedUntilUtc > reservedFromUtc)
             {
                 reason = SlotUnavailableReason.Reserved;
             }
-            else if (!HasRoom(occurrence.Limit, session.ClinicReservedSlots, occurrence.Bookings, request.Channel))
+            else if (!HasRoom(occurrence.Limit, session.ClinicReservedSlots, occurrence.Bookings, request.PlacesFor))
             {
                 reason = SlotUnavailableReason.Full;
             }

@@ -70,12 +70,12 @@ public class PatientManager : DomainService
         var known = await FindCorrectedAsync(phone, normalizedName);
         if (known != null)
         {
-            await AddConsentAsync(await _patients.GetAsync(known.PatientId), context.Now, phone, details, channel);
+            await AddConsentAsync(await _patients.GetAsync(known.PatientId), context.At, phone, details, channel);
 
             return known.Id;
         }
 
-        var patient = await AgreeAsync(context.Now, phone, details, channel);
+        var patient = await AgreeAsync(context.At, phone, details, channel);
 
         return await GetTenantPatientIdAsync(context.TenantId, patient.Id, name, normalizedName);
     }

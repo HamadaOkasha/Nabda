@@ -1473,5 +1473,24 @@
     <text name="MessageName_PatientMessage_Refunded" value="تم رد المبلغ" />
     <text name="MessageName_PatientMessage_FollowUpReminder" value="ما زال حجز المتابعة ممكنًا" />
     <text name="NewNotification" value="لديك إشعار جديد" />
+    <text name="Clinic.Devices" value="أجهزة العمل بدون إنترنت" />
+    <text name="DeviceKeyInvalid" value="لم يتمكن المتصفح من إنشاء مفتاح. حدّثه ثم حاول مرة أخرى." />
+    <text name="DeviceTooMany" value="الحد الأقصى {0} جهازًا للعيادة. ألغِ جهازًا لم يعد مستخدمًا." />
+    <text name="DeviceCodesUsed" value="استُخدمت كل أرقام الأجهزة لهذه العيادة. تواصل مع الدعم." />
+    <text name="DeviceIsRevoked" value="تم إلغاء هذا الجهاز. سجّله من جديد لاستخدامه." />
+    <text name="DeviceBookingNeedsBranch" value="اختر الفرع الذي يحجز هذا الجهاز أماكنه." />
+    <text name="DeviceBookingInUse" value="قد يكون الجهاز &quot;{0}&quot; يحجز الآن بدون إنترنت أو لديه عمليات لم تُرسل. حاول بعد عودة اتصاله." />
+    <text name="DeviceNotKnown" value="هذا الجهاز غير مسجل في هذه العيادة." />
+    <text name="DeviceNotApproved" value="لم يعتمد الطبيب هذا الجهاز." />
+    <text name="DevicePasswordWrong" value="كلمة المرور غير صحيحة." />
+    <text name="ClinicPlacesHeldOffline" value="الجهاز &quot;{0}&quot; بدون إنترنت وقد يحجز الأماكن المخصصة للعيادة. اختر وقتًا آخر أو حاول بعد عودة اتصاله." />
+    <text name="QueueDevicesOffline" value="قد يكون على هذه الأجهزة عمل لم يصل بعد: {0}. أغلق الجلسة بعد عودة اتصالها. إذا كان الجهاز مغلقًا فقط، يستطيع الطبيب إيقاف انتظاره من صفحة الأجهزة." />
+    <text name="SyncNotCheckedIn" value="لم يُسجل حضور المريض." />
+    <text name="SyncAppointmentMoved" value="لم يعد الموعد في هذه الجلسة." />
+    <text name="SyncConflictClosed" value="تم اتخاذ قرار في هذه العملية من قبل." />
+    <text name="SyncCannotAdmit" value="لا يمكن إدخال هذا المريض من هنا." />
+    <text name="SyncBookingFirst" value="اتخذ قرارًا في الحجز أولًا." />
+    <text name="SyncChooseNotes" value="اختر الملاحظات المعتمدة." />
+    <text name="SyncNotYours" value="غير مسموح لك باتخاذ قرار في هذه العملية." />
   </texts>
 </localizationDictionary>

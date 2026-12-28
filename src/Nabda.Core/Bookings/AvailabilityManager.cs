@@ -6,6 +6,7 @@ using Microsoft.EntityFrameworkCore;
 using Nabda.Absences;
 using Nabda.Branches;
 using Nabda.FollowUps;
+using Nabda.Offline;
 using Nabda.Scheduling;
 using Nabda.Services;
 using Nabda.Timing;
@@ -22,6 +23,7 @@ namespace Nabda.Bookings;
 /// that is not booked online.
 /// </param>
 /// <param name="IgnoresAbsences">For a time whose deposit the patient may have sent already.</param>
+/// <param name="At">For something that was done offline: when. Holds still count from <paramref name="Now"/>.</param>
 /// <param name="OriginalAppointmentId">For a follow-up: the visit it belongs to.</param>
 public record AvailabilityQuery(
     int DoctorId,
@@ -34,7 +36,8 @@ public record AvailabilityQuery(
     long? WithoutHoldId = null,
     long? WithoutAppointmentId = null,
     long? OriginalAppointmentId = null,
-    bool IgnoresAbsences = false);
+    bool IgnoresAbsences = false,
+    DateTime? At = null);
 
 /// <summary>What <see cref="SlotCalculator"/> needs, as it is in the database now.</summary>
 /// <param name="Service">For a follow-up with the price, duration and payment that the first visit gave.</param>
@@ -58,6 +61,7 @@ public class AvailabilityManager : DomainService
     private readonly IRepository<AppointmentHold, long> _holds;
     private readonly FollowUpManager _followUps;
     private readonly AbsenceRecords _absences;
+    private readonly DeviceManager _devices;
 
     public AvailabilityManager(
         IRepository<Branch> branches,
@@ -69,7 +73,8 @@ public class AvailabilityManager : DomainService
         IRepository<Appointment, long> appointments,
         IRepository<AppointmentHold, long> holds,
         FollowUpManager followUps,
-        AbsenceRecords absences)
+        AbsenceRecords absences,
+        DeviceManager devices)
     {
         _branches = branches;
         _services = services;
@@ -81,6 +86,7 @@ public class AvailabilityManager : DomainService
         _holds = holds;
         _followUps = followUps;
         _absences = absences;
+        _devices = devices;
         LocalizationSourceName = NabdaConsts.LocalizationSourceName;
     }
 
@@ -179,7 +185,11 @@ public class AvailabilityManager : DomainService
         {
             Settings = settings,
             Absences = absences,
-            Bookings = await GetBookingsAsync(query)
+            Bookings = await GetBookingsAsync(query),
+            // What was done offline comes when the devices are in contact again
+            PlacesHeldBy = query.Channel == SlotChannel.Clinic && query.At == null
+                ? await _devices.FindHolderOfPlacesAsync(branch.Id, query.Now)
+                : null
         }, service);
     }
 
@@ -220,7 +230,7 @@ public class AvailabilityManager : DomainService
                 service.Id, service.DurationMinutes, service.BufferMinutes, service.IsActive, service.BookingEnabled, branchIds),
             Sessions = sessions,
             Exceptions = exceptions,
-            NowUtc = query.Now,
+            NowUtc = query.At ?? query.Now,
             Channel = query.Channel
         };
     }

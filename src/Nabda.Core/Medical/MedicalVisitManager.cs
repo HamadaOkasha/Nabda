@@ -121,6 +121,17 @@ public class MedicalVisitManager : DomainService
         return visit;
     }
 
+    /// <summary>
+    /// Makes an earlier text count again, as it was, crossed out or not. For a doctor who chose it over what was written
+    /// after it. Under the lock that <see cref="SaveAsync"/> has taken in the same transaction.
+    /// </summary>
+    public async Task RestoreAsync(long appointmentId, int seenVersion, MedicalVisitVersion earlier)
+    {
+        var visit = await _visits.FirstOrDefaultAsync(v => v.AppointmentId == appointmentId);
+        CheckSeen(visit, seenVersion);
+        await AddAsync(visit, Copy(earlier, earlier.IsVoided, earlier.VoidReason));
+    }
+
     /// <param name="saved">The date that was advised before. It stays allowed, also if the period is shorter now.</param>
     public async Task<DateOnly> GetLastFollowUpDateAsync(Appointment appointment, DateOnly? saved)
     {
@@ -150,20 +161,25 @@ public class MedicalVisitManager : DomainService
 
         var last = await (await _versions.GetAllAsync()).AsNoTracking()
             .SingleAsync(v => v.MedicalVisitId == id && v.VersionNumber == visit.VersionNumber);
-        await AddAsync(visit, new MedicalVisitVersion
-        {
-            Complaint = last.Complaint,
-            Diagnosis = last.Diagnosis,
-            Notes = last.Notes,
-            Treatment = last.Treatment,
-            MedicinesJson = last.MedicinesJson,
-            Recommendations = last.Recommendations,
-            RecommendedFollowUpDate = last.RecommendedFollowUpDate,
-            IsVoided = true,
-            VoidReason = reason.Trim()
-        });
+        await AddAsync(visit, Copy(last, true, reason.Trim()));
 
         return visit;
+    }
+
+    private static MedicalVisitVersion Copy(MedicalVisitVersion version, bool isVoided, string voidReason)
+    {
+        return new MedicalVisitVersion
+        {
+            Complaint = version.Complaint,
+            Diagnosis = version.Diagnosis,
+            Notes = version.Notes,
+            Treatment = version.Treatment,
+            MedicinesJson = version.MedicinesJson,
+            Recommendations = version.Recommendations,
+            RecommendedFollowUpDate = version.RecommendedFollowUpDate,
+            IsVoided = isVoided,
+            VoidReason = voidReason
+        };
     }
 
     private void CheckSeen(MedicalVisit visit, int seenVersion)

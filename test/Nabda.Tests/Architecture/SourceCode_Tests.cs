@@ -76,6 +76,8 @@ public class SourceCode_Tests
         ("Nabda.Core/Bookings/AppointmentReminders.cs", "AbpSession.Use", "Reminds as the clinic of each appointment"),
         ("Nabda.Core/FollowUps/FollowUpReminders.cs", "DisableFilter", "Finds the follow-ups that nobody has booked in every clinic, for the worker only"),
         ("Nabda.Core/FollowUps/FollowUpReminders.cs", "AbpSession.Use", "Reminds as the clinic of each visit"),
+        ("Nabda.Core/Offline/DeviceManager.cs", "DisableFilter", "A revoked browser asks, before anyone is signed in, whether to delete its data; returns only yes or no"),
+        ("Nabda.Core/Offline/DeviceManager.cs", "SetTenantId", "Notes that a revoked browser has deleted its data, in the clinic it was registered in"),
         ("Nabda.Core/Notifications/UserNotices.cs", "SetTenantId", "Reads and writes the notices of one user in their own tenant"),
         ("Nabda.Core/Notifications/UserNotices.cs", "ExecuteUpdate", "Marks the notices of one user as read; the statement names the user"),
         ("Nabda.Core/Notifications/StaffNotice.cs", "SetTenantId", "Reads the application and the platform staff that a notice is for, outside any tenant"),

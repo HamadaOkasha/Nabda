@@ -3,6 +3,7 @@ using Nabda.Bookings;
 using Nabda.Data;
 using System;
 using System.ComponentModel.DataAnnotations;
+using System.Globalization;
 
 namespace Nabda.Queue;
 
@@ -42,6 +43,12 @@ public class QueueEntry : AuditedEntity<long>, IClinicData
     /// <summary>Counts from 1 in each session and day. The only thing a waiting room screen may show.</summary>
     public int QueueNumber { get; set; }
 
+    /// <summary>
+    /// The number that the patient got from a device without internet: its <see cref="Offline.RegisteredDevice.Code"/>
+    /// and three digits. It is the one they know, so it is shown instead.
+    /// </summary>
+    public int? OfflineNumber { get; set; }
+
     public QueueStatus Status { get; set; }
 
     public DateTime CheckInTime { get; set; }
@@ -64,6 +71,11 @@ public class QueueEntry : AuditedEntity<long>, IClinicData
 
     [Timestamp]
     public byte[] RowVersion { get; set; }
+
+    /// <summary>What to call the patient by.</summary>
+    public string DisplayNumber => OfflineNumber == null
+        ? QueueNumber.ToString(CultureInfo.InvariantCulture)
+        : string.Create(CultureInfo.InvariantCulture, $"F{OfflineNumber}");
 
     /// <summary>False if the appointment has moved since they left.</summary>
     public bool IsFor(int sessionId, DateOnly date) => ScheduleSessionId == sessionId && QueueDate == date;

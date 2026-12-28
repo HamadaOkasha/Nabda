@@ -20,6 +20,9 @@ public static class AppLockNames
     /// <summary>What a doctor writes about one patient. Taken alone.</summary>
     public static string Medical(long tenantPatientId) => $"Medical:{tenantPatientId}";
 
+    /// <summary>The browsers that may work offline. Taken alone.</summary>
+    public static string Devices(int tenantId) => $"Devices:{tenantId}";
+
     /// <summary>Shared to start using a geographic unit, exclusive to delete it.</summary>
     public static string GeoUnit(int geoUnitId) => $"GeoUnit:{geoUnitId}";
 }

@@ -14,6 +14,7 @@ using System.Globalization;
 using System.Linq;
 using System.Security.Cryptography;
 using System.Text.Json;
+using System.Threading;
 using System.Threading.Tasks;
 using System.Transactions;
 
@@ -41,6 +42,9 @@ public class BookingTransaction : DomainService
     public static readonly TimeSpan LockTimeout = TimeSpan.FromSeconds(5);
 
     private static readonly TimeSpan RecordLifetime = TimeSpan.FromDays(1);
+
+    // Follows the call, so that the queue, bookings and payments need not pass it on
+    private static readonly AsyncLocal<Replay> CurrentReplay = new();
 
     private readonly IAppLock _appLock;
     private readonly IBookingGate _gate;
@@ -118,6 +122,20 @@ public class BookingTransaction : DomainService
         return RunCoreAsync(doctorId, null, work, null, null);
     }
 
+    /// <summary>
+    /// Runs work that calls this class, for something that was done earlier. It must open one transaction, not more.
+    /// </summary>
+    public async Task<T> ReplayAsync<T>(Replay replay, Func<Task<T>> work)
+    {
+        if (CurrentReplay.Value != null)
+        {
+            throw new InvalidOperationException("One replay cannot run inside another.");
+        }
+
+        CurrentReplay.Value = replay; // Ends with this method
+        return await work();
+    }
+
     /// <summary>Reads as the current clinic, before or after a booking. What is read may change at once.</summary>
     public Task<T> ReadAsync<T>(Func<Task<T>> read)
     {
@@ -154,7 +172,7 @@ public class BookingTransaction : DomainService
 
         using var entry = await _gate.EnterAsync(doctorId, ordered ?? new List<DateOnly>()) ?? throw Refuse(BookingRefusal.TryAgain);
 
-        if (isTaken != null && await LooksTakenAsync(tenantId, isTaken))
+        if (isTaken != null && CurrentReplay.Value == null && await LooksTakenAsync(tenantId, isTaken))
         {
             first = await FindResultAsync<T>(tenantId, key);
             return first.Found ? first.Result : throw Refuse(BookingRefusal.SlotTaken);
@@ -225,11 +243,15 @@ public class BookingTransaction : DomainService
             return recorded.Result;
         }
 
-        var context = new BookingContext(tenantId, doctorId, now, dates, Refuse);
+        var context = new BookingContext(tenantId, doctorId, now, dates, Refuse, CurrentReplay.Value);
         T result;
         try
         {
             result = await work(context);
+            if (context.Replay?.SaveResult != null)
+            {
+                await context.Replay.SaveResult(result);
+            }
         }
         finally
         {

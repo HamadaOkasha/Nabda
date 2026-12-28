@@ -1473,5 +1473,24 @@
     <text name="MessageName_PatientMessage_Refunded" value="Money returned" />
     <text name="MessageName_PatientMessage_FollowUpReminder" value="Follow-up can still be booked" />
     <text name="NewNotification" value="You have a new notification" />
+    <text name="Clinic.Devices" value="Devices for work without internet" />
+    <text name="DeviceKeyInvalid" value="This browser could not make a key. Update it, then try again." />
+    <text name="DeviceTooMany" value="The clinic can have at most {0} devices. Revoke one that is no longer used." />
+    <text name="DeviceCodesUsed" value="This clinic has used all its device numbers. Please contact support." />
+    <text name="DeviceIsRevoked" value="This device was revoked. Register it again to use it." />
+    <text name="DeviceBookingNeedsBranch" value="Choose the branch whose places this device may book." />
+    <text name="DeviceBookingInUse" value="&quot;{0}&quot; may be booking without internet now, or still has work to send. Try again when it is in contact." />
+    <text name="DeviceNotKnown" value="This device is not registered in this clinic." />
+    <text name="DeviceNotApproved" value="The doctor has not approved this device." />
+    <text name="DevicePasswordWrong" value="The password is wrong." />
+    <text name="ClinicPlacesHeldOffline" value="&quot;{0}&quot; is without internet and may be booking the clinic&#x27;s own places. Choose another time, or try again when it is in contact." />
+    <text name="QueueDevicesOffline" value="These devices may have work that has not arrived yet: {0}. Close the session when they are in contact. If one was only turned off, the doctor can stop waiting for it on the devices page." />
+    <text name="SyncNotCheckedIn" value="The patient has not been checked in." />
+    <text name="SyncAppointmentMoved" value="The appointment is no longer in this session." />
+    <text name="SyncConflictClosed" value="Someone has decided about this already." />
+    <text name="SyncCannotAdmit" value="This patient cannot be admitted from here." />
+    <text name="SyncBookingFirst" value="Decide about the booking first." />
+    <text name="SyncChooseNotes" value="Choose which notes should count." />
+    <text name="SyncNotYours" value="You are not allowed to decide about this." />
   </texts>
 </localizationDictionary>

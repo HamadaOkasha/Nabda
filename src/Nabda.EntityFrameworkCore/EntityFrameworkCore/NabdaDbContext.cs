@@ -13,6 +13,7 @@ using Nabda.Outbox;
 using Nabda.Geography;
 using Nabda.Specialties;
 using Nabda.Notifications;
+using Nabda.Offline;
 using Nabda.Otp;
 using Nabda.Services;
 using Nabda.Privacy;
@@ -101,6 +102,9 @@ public partial class NabdaDbContext : AbpZeroDbContext<Tenant, Role, User, Nabda
     public DbSet<MedicalVisit> MedicalVisits { get; set; }
     public DbSet<MedicalVisitVersion> MedicalVisitVersions { get; set; }
     public DbSet<MedicalAttachment> MedicalAttachments { get; set; }
+    public DbSet<RegisteredDevice> RegisteredDevices { get; set; }
+    public DbSet<SyncOperation> SyncOperations { get; set; }
+    public DbSet<SyncConflict> SyncConflicts { get; set; }
     public DbSet<IdempotencyRecord> IdempotencyRecords { get; set; }
 
     public DbSet<SubscriptionPlan> SubscriptionPlans { get; set; }

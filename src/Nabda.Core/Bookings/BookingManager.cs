@@ -394,6 +394,42 @@ public class BookingManager : DomainService
     }
 
     /// <summary>
+    /// The patient came, although their appointment was cancelled or moved while the reception was offline: they are seen
+    /// without a time. The other appointment stays as it is.
+    /// </summary>
+    /// <param name="sessionId">The session they came to.</param>
+    /// <returns>The number of the new appointment.</returns>
+    public async Task<string> AdmitAsync(Guid key, long appointmentId, int branchId, int sessionId, DateOnly date)
+    {
+        var original = await _transaction.ReadAsync(() => _appointments.GetAsync(appointmentId));
+        var choice = new SlotChoice(original.DoctorId, branchId, original.ServiceId, sessionId, date, null);
+        if (original.Type == AppointmentType.FollowUp)
+        {
+            return await BookFollowUpByClinicAsync(
+                key, choice with { OriginalAppointmentId = original.OriginalAppointmentId }, true);
+        }
+
+        return await _transaction.RunOnceAsync(
+            new IdempotentRequest("Admit", key, new { appointmentId, choice }),
+            choice.DoctorId,
+            await GetDatesAsync(choice),
+            async context =>
+            {
+                var (slot, availability) = await RequireAsync(context, choice, SlotChannel.Clinic);
+                CheckWithoutTime(context, choice, true, availability);
+                var appointment = NewAppointment(availability, AppointmentSource.WalkIn, AppointmentStatus.Confirmed);
+                appointment.Price = availability.Service.Price;
+                appointment.Requirements = original.Requirements;
+                appointment.Language = original.Language;
+                appointment.TenantPatientId = original.TenantPatientId;
+                Fill(appointment, choice, slot);
+                await _appointmentManager.CreateAsync(context, appointment, AppointmentActor.Staff);
+
+                return appointment.Number;
+            });
+    }
+
+    /// <summary>
     /// The same by the patient, who has proven their phone. It waits for the clinic for the same reasons as another
     /// online booking, or for its deposit.
     /// </summary>
@@ -796,7 +832,7 @@ public class BookingManager : DomainService
         }
 
         // Yesterday's session may still run; one that has ended was refused before
-        var today = EgyptTime.Today(context.Now);
+        var today = EgyptTime.Today(context.At);
         var session = availability.Request.Sessions.Single(s => s.Id == choice.ScheduleSessionId);
         if (isWalkIn ? choice.SessionDate > today : session.Mode != ScheduleMode.DailyCapacity)
         {
@@ -813,13 +849,16 @@ public class BookingManager : DomainService
         bool ignoresAbsences = false, bool isAfterAbsence = false)
     {
         var asked = isAfterAbsence ? SlotChannel.Clinic : channel;
-        if (await _eligibility.GetReasonAsync(context.DoctorId, asked, context.Now) != null)
+        if (await _eligibility.GetReasonAsync(context.DoctorId, asked, context.At) != null)
         {
             throw context.Refuse(BookingRefusal.NotAvailable);
         }
 
         var availability = await _availability.LoadAsync(
-            ToQuery(choice, channel, context.Now, holdId, appointmentId) with { IgnoresAbsences = ignoresAbsences });
+            ToQuery(choice, channel, context.Now, holdId, appointmentId) with
+            {
+                IgnoresAbsences = ignoresAbsences, At = context.Replay?.At
+            });
         if (holdId != null)
         {
             availability.Request.Settings.MinNoticeMinutes = 0;
@@ -829,7 +868,18 @@ public class BookingManager : DomainService
             availability.Request, choice.ScheduleSessionId, choice.SessionDate, choice.StartUtc);
         if (slot?.IsAvailable != true)
         {
+            var holder = availability.Request.PlacesHeldBy;
+            if (holder != null && slot?.Reason is SlotUnavailableReason.Reserved or SlotUnavailableReason.Full)
+            {
+                throw new UserFriendlyException(L("ClinicPlacesHeldOffline", holder));
+            }
+
             throw context.Refuse(IsTaken(slot) ? BookingRefusal.SlotTaken : BookingRefusal.NotAvailable);
+        }
+
+        if (context.Replay?.OnlyClinicPlaces == true && !SlotCalculator.IsClinicPlace(availability.Request, slot))
+        {
+            throw context.Refuse(BookingRefusal.SlotTaken);
         }
 
         return (slot, availability);
@@ -840,7 +890,8 @@ public class BookingManager : DomainService
     {
         var availability = await _availability.LoadAsync(ToQuery(choice, channel, Clock.Now, null));
 
-        return IsTaken(SlotCalculator.GetSlot(
+        // If a device keeps the place, that is told under the locks
+        return availability.Request.PlacesHeldBy == null && IsTaken(SlotCalculator.GetSlot(
             availability.Request, choice.ScheduleSessionId, choice.SessionDate, choice.StartUtc));
     }
 

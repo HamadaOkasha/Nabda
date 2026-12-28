@@ -1,0 +1,38 @@
+@page "{slug}"
+@model Nabda.Web.Host.Pages.ReportModel
+@{
+    var reason = Model.FieldError("Reason");
+    var details = Model.FieldError("Details");
+}
+
+<h1>@Model.Title</h1>
+@if (Model.Sent)
+{
+    <p class="notice" role="status">@Model.L("PublicReportSent")</p>
+}
+else
+{
+    <p>@Model.L("PublicReportHint")</p>
+    <partial name="_Problem" model="Model" />
+    <form method="post" class="form">
+        <div class="field">
+            <label for="Reason">@Model.L("PublicReportReason") <span aria-hidden="true">*</span></label>
+            <select id="Reason" name="Reason" required aria-invalid="@(reason == null ? "false" : "true")" aria-describedby="ReasonError">
+                <option value="">@Model.L("PublicReportChoose")</option>
+                @foreach (var option in Model.Reasons)
+                {
+                    <option value="@((byte)option)" selected="@(option == Model.Reason)">@Model.L("PageReportReason_" + option)</option>
+                }
+            </select>
+            <p class="field-error" id="ReasonError">@reason</p>
+        </div>
+        <div class="field">
+            <label for="Details">@Model.L("PublicReportDetails")</label>
+            <textarea id="Details" name="Details" rows="5" maxlength="@PageReport.MaxDetailsLength" aria-invalid="@(details == null ? "false" : "true")" aria-describedby="DetailsHint DetailsError">@Model.Details</textarea>
+            <p class="hint" id="DetailsHint">@Model.L("PublicReportDetailsHint")</p>
+            <p class="field-error" id="DetailsError">@details</p>
+        </div>
+        <button class="button primary">@Model.L("PublicReportSend")</button>
+    </form>
+}
+<p><a class="action" href="@PublicSiteAddress.DoctorPath(Model.Language, Model.Doctor.Slug)">@Model.L("PublicBackToDoctor")</a></p>

@@ -32,6 +32,7 @@ public class PublicDoctorAppService : NabdaAppServiceBase, IPublicDoctorAppServi
     private const int MaxSlugs = 20_000;
 
     private readonly PublicDoctorFinder _finder;
+    private readonly PageReportManager _reports;
     private readonly StoredFileManager _files;
     private readonly IRepository<Specialty> _specialties;
     private readonly IRepository<GeoUnit> _geoUnits;
@@ -42,6 +43,7 @@ public class PublicDoctorAppService : NabdaAppServiceBase, IPublicDoctorAppServi
 
     public PublicDoctorAppService(
         PublicDoctorFinder finder,
+        PageReportManager reports,
         StoredFileManager files,
         IRepository<Specialty> specialties,
         IRepository<GeoUnit> geoUnits,
@@ -51,6 +53,7 @@ public class PublicDoctorAppService : NabdaAppServiceBase, IPublicDoctorAppServi
         IRepository<ScheduleSession> sessions)
     {
         _finder = finder;
+        _reports = reports;
         _files = files;
         _specialties = specialties;
         _geoUnits = geoUnits;
@@ -118,6 +121,8 @@ public class PublicDoctorAppService : NabdaAppServiceBase, IPublicDoctorAppServi
     {
         return await _finder.IsPublicPhotoAsync(id) ? await _files.OpenPublicPhotoAsync(id) : null;
     }
+
+    public Task<bool> ReportAsync(string slug, PageReportReason reason, string details) => _reports.AddAsync(slug, reason, details);
 
     public Task<List<string>> GetSlugsAsync() => _finder.GetSlugsAsync(MaxSlugs);
 

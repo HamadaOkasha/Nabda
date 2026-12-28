@@ -197,6 +197,17 @@ For deployment: set `DataProtection__KeysPath` to a folder that survives a resta
 | Who gets no reminder? | Someone who booked, moved or was confirmed less than a day before, because they have just had a message |
 | Does the report count what patients paid? | No, payments at the clinic are not recorded. It shows the prices of the completed visits |
 
+## 18. Search and page reports
+
+| Question | For now |
+|---|---|
+| Which doctors does the search show? | Everyone who has a page, also without a subscription (spec 3.4). Those with the final approval come first, then by name. Nobody can pay for a higher place |
+| Which places have a page of their own? | Each markaz, by specialty. A governorate or city often has the same name as its markaz, and two pages for one name would compete with each other |
+| When do search engines get a list? | From 3 doctors (the setting `App.PublicPages.MinDoctorsToIndex`). Smaller lists still work for visitors |
+| Who can report a page? | Any visitor, without a name or phone number, 5 times an hour from one address. A doctor has 50 open reports at most |
+| Does the doctor hear about a report? | No. An employee reads it, and can hide the page or close the report |
+| How long are closed reports kept? | One year |
+
 ## Decided
 
 | Date | Decision |

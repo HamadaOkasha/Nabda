@@ -147,6 +147,8 @@ public sealed class ApiFixture : IAsyncLifetime
 
     public const int PublicPageLimit = 500;
 
+    public const int PageReportLimit = 20;
+
     private readonly string _webRoot = Path.Combine(Path.GetTempPath(), "NabdaTests_" + Guid.NewGuid().ToString("N"));
 
     private readonly SqlTestDatabase _database = new();
@@ -198,6 +200,7 @@ public sealed class ApiFixture : IAsyncLifetime
             ["RateLimiting__Refresh__PermitLimit"] = "100000",
             ["RateLimiting__Pages__PermitLimit"] = PublicPageLimit.ToString(),
             ["FileStorage__RootPath"] = _files,
+            ["RateLimiting__PageReports__PermitLimit"] = PageReportLimit.ToString(),
             ["RateLimiting__PasswordReset__PermitLimit"] = "100000",
             ["RateLimiting__DoctorRegistration__PermitLimit"] = "100000",
             ["Notifications__Sms__Provider"] = "Scripted",

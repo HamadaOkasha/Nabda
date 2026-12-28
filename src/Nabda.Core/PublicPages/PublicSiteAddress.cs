@@ -42,6 +42,9 @@ public class PublicSiteAddress
         return digits.All(char.IsAsciiDigit) && int.TryParse(digits, out var id) ? id : null;
     }
 
+    /// <summary>Where visitors report a doctor's page.</summary>
+    public static string ReportPath(string language, string slug) => $"/{language}/report/{slug}";
+
     /// <summary>Where patients choose a time.</summary>
     public static string BookPath(string language, string slug) => $"/{language}/book/times/{slug}";
 

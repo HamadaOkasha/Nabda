@@ -140,6 +140,7 @@ The pages patients and search engines see are ASP.NET Core Razor Pages in `src/N
 | Setting | Default | Meaning |
 | --- | --- | --- |
 | `App:ServerRootAddress` | `https://localhost:44144/` | Where visitors reach the site. Canonical links are built from it, so set it on every server. |
+| `RateLimiting:PageReports` | 5 per hour | Reports of a doctor's page per client IP. |
 | `RateLimiting:Pages` | 120 per 60 s | Public page requests per client IP, counted apart from the API's limits. Files are not counted. |
 
 ## Outbox

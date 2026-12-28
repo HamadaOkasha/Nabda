@@ -1,0 +1,63 @@
+<div [@routerTransition]>
+    <section class="content-header">
+        <div class="container-fluid">
+            <h1>{{ 'PageReports' | localize }}</h1>
+        </div>
+    </section>
+    <section class="content px-2 pb-3">
+        <div class="container-fluid setup-form">
+            <app-page-state [loaded]="!!data()" [failed]="failed()" (retry)="reload()"></app-page-state>
+            @if (data()) {
+                <div class="card table-wrapper">
+                    <ul class="setup-list" [attr.inert]="busy() ? '' : null">
+                        @for (doctor of data().items; track doctor.doctorId) {
+                            <li class="row-line">
+                                <div>
+                                    <strong>{{ doctor.doctorName }}</strong>
+                                    @if (doctor.isHidden) {
+                                        <span class="badge badge-secondary">{{ 'PageHidden' | localize }}</span>
+                                    }
+                                    @for (report of doctor.reports; track $index) {
+                                        <p>
+                                            {{ 'PageReportReason_' + PageReportReason[report.reason] | localize }}
+                                            <span class="text-muted">{{ report.creationTime | instant }}</span>
+                                            @if (report.details) {
+                                                <br />{{ report.details }}
+                                            }
+                                        </p>
+                                    }
+                                </div>
+                                <div class="page-actions">
+                                    @if (!doctor.isHidden) {
+                                        <a
+                                            class="btn btn-default"
+                                            [href]="doctor.pageAddress"
+                                            target="_blank"
+                                            rel="noopener">
+                                            {{ 'OpenPage' | localize }}
+                                        </a>
+                                        <button type="button" class="btn btn-default text-danger" (click)="hide(doctor)">
+                                            {{ 'HidePage' | localize }}
+                                        </button>
+                                    }
+                                    <button type="button" class="btn btn-default" (click)="close(doctor)">
+                                        {{ 'CloseReports' | localize }}
+                                    </button>
+                                </div>
+                            </li>
+                        } @empty {
+                            <li>{{ 'NoPageReports' | localize }}</li>
+                        }
+                    </ul>
+                    @if (data().totalCount > rows) {
+                        <p-paginator
+                            [rows]="rows"
+                            [first]="first()"
+                            [totalRecords]="data().totalCount"
+                            (onPageChange)="changePage($event.first)"></p-paginator>
+                    }
+                </div>
+            }
+        </div>
+    </section>
+</div>

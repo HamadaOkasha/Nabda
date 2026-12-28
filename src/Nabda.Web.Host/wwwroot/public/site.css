@@ -340,7 +340,8 @@ form.actions {
 }
 
 .field input:not([type="checkbox"]),
-.field select {
+.field select,
+.field textarea {
     inline-size: 100%;
     padding-inline: 0.75rem;
     border: 1px solid var(--control);
@@ -349,7 +350,7 @@ form.actions {
     background: var(--background);
 }
 
-.field input[aria-invalid="true"] {
+.field [aria-invalid="true"] {
     border-color: var(--problem);
 }
 

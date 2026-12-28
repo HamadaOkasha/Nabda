@@ -862,5 +862,25 @@
     <text name="PublicTitleOfPage" value="{0}, page {1}" />
     <text name="PublicListTitle" value="{0} doctors" />
     <text name="PublicListTitleWithPlace" value="{0} doctors in {1}" />
+    <text name="PublicReportLink" value="Report this page" />
+    <text name="PublicReportTitle" value="Report the page of {0}" />
+    <text name="PublicReportHint" value="The Nabda team reads every report. The doctor is not told who sent it." />
+    <text name="PublicReportReason" value="What is wrong?" />
+    <text name="PublicReportChoose" value="Choose a reason" />
+    <text name="PublicReportDetails" value="More details" />
+    <text name="PublicReportDetailsHint" value="Required if you choose another reason. Please do not write medical information." />
+    <text name="PublicReportSend" value="Send the report" />
+    <text name="PublicReportSent" value="Thank you. We have received your report." />
+    <text name="PublicTooLong" value="Write {0} characters at most." />
+    <text name="PageReportReason_WrongDetails" value="The details are wrong or old" />
+    <text name="PageReportReason_NotTheDoctor" value="Not the real doctor, licence or title" />
+    <text name="PageReportReason_Offensive" value="Offensive content" />
+    <text name="PageReportReason_Other" value="Another reason" />
+    <text name="ReportNotComplete" value="The report is not complete." />
+    <text name="PageReports" value="Page reports" />
+    <text name="NoPageReports" value="There are no reports to look at." />
+    <text name="OpenPage" value="Open the page" />
+    <text name="CloseReports" value="Done, close the reports" />
+    <text name="CloseReportsQuestion" value="Close the reports about {0}?" />
   </texts>
 </localizationDictionary>

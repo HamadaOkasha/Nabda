@@ -3,6 +3,7 @@ using Abp.Domain.Repositories;
 using Abp.Domain.Services;
 using Abp.UI;
 using Microsoft.EntityFrameworkCore;
+using Nabda.Absences;
 using Nabda.Branches;
 using Nabda.FollowUps;
 using Nabda.Scheduling;
@@ -17,6 +18,11 @@ namespace Nabda.Bookings;
 
 /// <param name="WithoutHoldId">The hold that is being confirmed, which does not stand in its own way.</param>
 /// <param name="WithoutAppointmentId">The same, for an appointment that moves.</param>
+/// <param name="WithoutAppointmentId">
+/// The one that is moved. If an absence of the doctor took its time, it can go further ahead, and to times of a service
+/// that is not booked online.
+/// </param>
+/// <param name="IgnoresAbsences">For a time whose deposit the patient may have sent already.</param>
 /// <param name="OriginalAppointmentId">For a follow-up: the visit it belongs to.</param>
 public record AvailabilityQuery(
     int DoctorId,
@@ -28,7 +34,8 @@ public record AvailabilityQuery(
     DateTime Now,
     long? WithoutHoldId = null,
     long? WithoutAppointmentId = null,
-    long? OriginalAppointmentId = null);
+    long? OriginalAppointmentId = null,
+    bool IgnoresAbsences = false);
 
 /// <summary>What <see cref="SlotCalculator"/> needs, as it is in the database now.</summary>
 /// <param name="Service">For a follow-up with the price, duration and payment that the first visit gave.</param>
@@ -51,6 +58,7 @@ public class AvailabilityManager : DomainService
     private readonly IRepository<Appointment, long> _appointments;
     private readonly IRepository<AppointmentHold, long> _holds;
     private readonly FollowUpManager _followUps;
+    private readonly AbsenceRecords _absences;
 
     public AvailabilityManager(
         IRepository<Branch> branches,
@@ -61,7 +69,8 @@ public class AvailabilityManager : DomainService
         IRepository<DoctorSettings> settings,
         IRepository<Appointment, long> appointments,
         IRepository<AppointmentHold, long> holds,
-        FollowUpManager followUps)
+        FollowUpManager followUps,
+        AbsenceRecords absences)
     {
         _branches = branches;
         _services = services;
@@ -72,6 +81,7 @@ public class AvailabilityManager : DomainService
         _appointments = appointments;
         _holds = holds;
         _followUps = followUps;
+        _absences = absences;
         LocalizationSourceName = NabdaConsts.LocalizationSourceName;
     }
 
@@ -139,6 +149,7 @@ public class AvailabilityManager : DomainService
         }
 
         var settings = await (await _settings.GetAllAsync()).AsNoTracking().FirstOrDefaultAsync() ?? new DoctorSettings();
+        var maxDaysAhead = settings.MaxDaysAhead;
         if (terms != null)
         {
             var daysLeft = terms.ValidUntil.DayNumber - EgyptTime.Today(query.Now).DayNumber;
@@ -148,9 +159,27 @@ public class AvailabilityManager : DomainService
                 : daysLeft;
         }
 
+        var absenceEnd = query.WithoutAppointmentId == null
+            ? null
+            : await _absences.FindOpenEndAsync(query.WithoutAppointmentId.Value);
+        if (absenceEnd != null)
+        {
+            var today = EgyptTime.Today(query.Now);
+            settings.MaxDaysAhead = Math.Max(settings.MaxDaysAhead, maxDaysAhead) +
+                                    Math.Max(0, EgyptTime.Today(absenceEnd.Value).DayNumber - today.DayNumber);
+            service.BookingEnabled = true;
+        }
+
+        var absences = query.IgnoresAbsences
+            ? new List<AbsencePeriod>()
+            : (await _absences.GetPeriodsAsync(
+                EgyptTime.ToUtcBoundary(from.ToDateTime(TimeOnly.MinValue)),
+                EgyptTime.ToUtcBoundary(to.AddDays(1).ToDateTime(TimeOnly.MinValue)))).Values.ToList();
+
         return new Availability(ToRequest(query, branch, service, branchIds, sessions, exceptions) with
         {
             Settings = settings,
+            Absences = absences,
             Bookings = await GetBookingsAsync(query)
         }, service);
     }

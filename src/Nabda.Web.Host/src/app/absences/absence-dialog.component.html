@@ -1,0 +1,147 @@
+<form autocomplete="off" (validSubmit)="save()">
+    <abp-modal-header [title]="'NewAbsence' | localize" (onCloseClick)="close()"></abp-modal-header>
+    <div class="modal-body" [attr.inert]="saving() ? '' : null">
+        @if (branches()) {
+            <p>{{ 'NewAbsenceHint' | localize }}</p>
+            <div class="form-group required">
+                <label for="reason">{{ 'Reason' | localize }}</label>
+                <input
+                    type="text"
+                    class="form-control"
+                    id="reason"
+                    name="reason"
+                    required
+                    maxChars="500"
+                    aria-describedby="reason-hint"
+                    [(ngModel)]="reason"
+                    #reasonModel="ngModel"
+                    #reasonEl />
+                <small class="form-text text-muted" id="reason-hint">{{ 'ExceptionReasonHint' | localize }}</small>
+                <abp-validation-summary [control]="reasonModel" [controlEl]="reasonEl"></abp-validation-summary>
+            </div>
+            <div class="form-group">
+                <div class="custom-control custom-checkbox">
+                    <input
+                        type="checkbox"
+                        class="custom-control-input"
+                        id="startsNow"
+                        name="startsNow"
+                        [(ngModel)]="startsNow" />
+                    <label class="custom-control-label" for="startsNow">{{ 'AbsenceStartsNow' | localize }}</label>
+                </div>
+            </div>
+            <div class="form-row">
+                @if (!startsNow) {
+                    <div class="form-group required col-sm-6">
+                        <label for="fromDate">{{ 'FirstDay' | localize }}</label>
+                        <input
+                            type="date"
+                            class="form-control"
+                            id="fromDate"
+                            name="fromDate"
+                            required
+                            [min]="today"
+                            [ngModel]="fromDate"
+                            (ngModelChange)="setFrom($event)"
+                            #fromModel="ngModel"
+                            #fromEl />
+                        <abp-validation-summary [control]="fromModel" [controlEl]="fromEl"></abp-validation-summary>
+                    </div>
+                    <div class="form-group col-sm-6">
+                        <label for="fromTime">{{ 'StartsAt' | localize }}</label>
+                        <input
+                            type="time"
+                            class="form-control"
+                            id="fromTime"
+                            name="fromTime"
+                            aria-describedby="from-time-hint"
+                            [(ngModel)]="fromTime"
+                            #fromTimeModel="ngModel"
+                            #fromTimeEl />
+                        <small class="form-text text-muted" id="from-time-hint">
+                            {{ 'AbsenceFromTimeHint' | localize }}
+                        </small>
+                        <abp-validation-summary
+                            [control]="fromTimeModel"
+                            [controlEl]="fromTimeEl"></abp-validation-summary>
+                    </div>
+                }
+                <div class="form-group required col-sm-6">
+                    <label for="toDate">{{ 'LastDay' | localize }}</label>
+                    <input
+                        type="date"
+                        class="form-control"
+                        id="toDate"
+                        name="toDate"
+                        required
+                        [min]="startsNow ? today : fromDate"
+                        [(ngModel)]="toDate"
+                        #toModel="ngModel"
+                        #toEl />
+                    <abp-validation-summary [control]="toModel" [controlEl]="toEl"></abp-validation-summary>
+                </div>
+                <div class="form-group col-sm-6">
+                    <label for="toTime">{{ 'EndsAt' | localize }}</label>
+                    <input
+                        type="time"
+                        class="form-control"
+                        id="toTime"
+                        name="toTime"
+                        aria-describedby="to-time-hint"
+                        [(ngModel)]="toTime"
+                        #toTimeModel="ngModel"
+                        #toTimeEl />
+                    <small class="form-text text-muted" id="to-time-hint">
+                        {{ 'AbsenceToTimeHint' | localize }}
+                    </small>
+                    <abp-validation-summary
+                        [control]="toTimeModel"
+                        [controlEl]="toTimeEl"></abp-validation-summary>
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="scope">{{ 'AbsenceScope' | localize }}</label>
+                <select
+                    class="custom-select"
+                    id="scope"
+                    name="scope"
+                    [ngModel]="scope()"
+                    (ngModelChange)="setScope($event)"
+                    #scopeModel="ngModel"
+                    #scopeEl>
+                    @for (option of scopes; track option) {
+                        <option [value]="option">
+                            {{ 'AbsenceScope_' + option | localize }}
+                        </option>
+                    }
+                </select>
+                <abp-validation-summary [control]="scopeModel" [controlEl]="scopeEl"></abp-validation-summary>
+            </div>
+            @if (scope() !== 'All') {
+                <fieldset class="form-group required">
+                    <legend class="field-title">{{ 'AbsenceScope_' + scope() | localize }}</legend>
+                    @for (choice of choices(); track choice.id) {
+                        <div class="custom-control custom-checkbox">
+                            <input
+                                type="checkbox"
+                                class="custom-control-input"
+                                [id]="'choice-' + choice.id"
+                                [checked]="chosen().has(choice.id)"
+                                (change)="toggle(choice.id)" />
+                            <label class="custom-control-label" [for]="'choice-' + choice.id">{{ choice.name }}</label>
+                        </div>
+                    }
+                    @if (isChoiceMissing()) {
+                        <small class="form-text text-muted">{{ 'AbsenceChooseOne' | localize }}</small>
+                    }
+                </fieldset>
+            }
+        } @else {
+            <div class="text-center"><app-pulse-loader></app-pulse-loader></div>
+        }
+    </div>
+    <abp-modal-footer
+        [saving]="saving()"
+        [saveDisabled]="!branches() || isChoiceMissing()"
+        (onCancelClick)="close()"></abp-modal-footer>
+</form>

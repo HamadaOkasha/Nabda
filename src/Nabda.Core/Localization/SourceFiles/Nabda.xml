@@ -1070,14 +1070,14 @@
     <text name="PatientAlreadyRegistered" value="This number already has an account. Sign in, or ask for a new password." />
     <text name="PublicAccountPhoneHint" value="We will send it a code, for example 01012345678" />
     <text name="DoctorAwayAppointments" value="Appointments while the doctor is away" />
-    <text name="DoctorAwayHint" value="A leave or closure was saved after these were booked. Tell each patient, then move or cancel the appointment." />
+    <text name="DoctorAwayHint" value="The doctor became unavailable after these were booked. Tell each patient, then move or cancel the appointment." />
     <text name="PatientContacted" value="Patient told" />
     <text name="PatientNotContacted" value="Not told yet" />
     <text name="MarkContacted" value="I told the patient" />
     <text name="MarkNotContacted" value="Not told" />
     <text name="MoveOrCancel" value="Move or cancel" />
-    <text name="NoDoctorAwayAppointments" value="No appointments fall in a leave or closure." />
-    <text name="DoctorAwayCount" value="{0} appointments fall in a leave or closure. Tell the patients." />
+    <text name="NoDoctorAwayAppointments" value="No appointments fall while the doctor is away." />
+    <text name="DoctorAwayCount" value="{0} appointments fall while the doctor is away. Tell the patients." />
     <text name="DoctorAwayOpen" value="Show them" />
     <text name="FigureToday" value="Appointments today" />
     <text name="FigureCancelled" value="Cancelled" />
@@ -1389,5 +1389,63 @@
     <text name="FollowUpRecommendedOn" value="Recommended day" />
     <text name="PatientIsHere" value="The patient is here now, without a time" />
     <text name="Session" value="Session" />
+    <text name="AbsenceInvalid" value="Write the reason, and choose an end that is after the start and within {0} days." />
+    <text name="AbsenceIsOver" value="This absence is already over." />
+    <text name="AbsenceEndInvalid" value="The new end must be after now and before the end that was recorded." />
+    <text name="PatientMessage_DoctorAway" value="Nabda: {1} cannot keep your appointment {0} on {2} {3}. To choose another time, or to cancel and get back what you paid: {4}" />
+    <text name="MessageName_PatientMessage_DoctorAway" value="The doctor is away" />
+    <text name="PublicDoctorAway" value="{0} cannot see you at this time. Please choose another one, or cancel." />
+    <text name="PublicAwayChoose" value="Choose another time or cancel" />
+    <text name="PublicAwayTitle" value="The doctor is away" />
+    <text name="PublicAwayIntro" value="We are sorry: {0} cannot see you on {1}, {2}. Your booking is kept until you choose what suits you." />
+    <text name="PublicAwayNearest" value="The nearest times" />
+    <text name="PublicAwayAllTimes" value="All times" />
+    <text name="PublicAwayNoTimes" value="No other time can be booked here now. You can cancel, or call the clinic." />
+    <text name="PublicAwayRefund" value="Cancel and get my money back" />
+    <text name="PublicAwayRefundQuestion" value="The booking is cancelled, and the clinic gives back everything you paid." />
+    <text name="PublicAwayRefundConfirm" value="Yes, cancel and refund" />
+    <text name="EmergencyAbsence" value="Emergency absence" />
+    <text name="EmergencyAbsences" value="Emergency absences" />
+    <text name="EmergencyAbsencesHint" value="For when the doctor suddenly cannot come. New bookings stop, and each patient is asked to choose another time or a refund." />
+    <text name="NewAbsence" value="Record an absence" />
+    <text name="NewAbsenceHint" value="You will see how many appointments are affected before anything is saved." />
+    <text name="AbsenceStartsNow" value="It starts now" />
+    <text name="AbsenceFromTimeHint" value="Leave it empty for the start of the day." />
+    <text name="AbsenceToTimeHint" value="Leave it empty for the end of the day." />
+    <text name="AbsenceScope" value="What it covers" />
+    <text name="AbsenceScope_All" value="All branches and hours" />
+    <text name="AbsenceScope_Branches" value="Some branches" />
+    <text name="AbsenceScope_Sessions" value="Some working hours" />
+    <text name="AbsenceChooseOne" value="Choose at least one." />
+    <text name="AbsenceQuestion" value="{0} appointments lose their time. Their patients get a message to choose another time or to cancel." />
+    <text name="AbsencePresentCount" value="{0} of these patients are in the clinic now and leave the queue." />
+    <text name="AbsenceState_Now" value="Now" />
+    <text name="AbsenceState_Coming" value="Not started" />
+    <text name="AbsenceState_Over" value="Over" />
+    <text name="AbsenceState_Cancelled" value="Cancelled" />
+    <text name="AbsenceAppointmentCount" value="Affected appointments: {0}" />
+    <text name="AbsenceOpenCount" value="Waiting for a decision: {0}" />
+    <text name="NoAbsences" value="No absence has been recorded." />
+    <text name="NoAbsenceAppointments" value="No appointment was affected." />
+    <text name="ShortenAbsence" value="Change the end" />
+    <text name="ShortenAbsenceHint" value="Only to an earlier end. Appointments after it get their old time back, if their patients have not decided yet. For a longer absence, record another one." />
+    <text name="EndAbsence" value="The doctor is back" />
+    <text name="CancelAbsence" value="Cancel the absence" />
+    <text name="EndAbsenceQuestion" value="End the absence now? Appointments still to come get their old time back, if their patients have not decided yet." />
+    <text name="CancelAbsenceQuestion" value="Cancel this absence? Appointments get their old time back, if their patients have not decided yet." />
+    <text name="AbsenceRestoredCount" value="Saved. Appointments that have their old time again: {0}" />
+    <text name="AbsenceRecorded" value="Recorded" />
+    <text name="AbsenceChanged" value="Changed" />
+    <text name="AbsenceOriginalEnd" value="The end was {0}" />
+    <text name="AbsenceUndecided" value="Not decided yet" />
+    <text name="AbsenceOutcome_Moved" value="Moved" />
+    <text name="AbsenceOutcome_RefundAsked" value="The patient cancelled" />
+    <text name="AbsenceOutcome_CancelledByClinic" value="The clinic cancelled" />
+    <text name="AbsenceOutcome_Restored" value="Old time again" />
+    <text name="AbsenceNewTime" value="New time: {0}" />
+    <text name="AbsenceDecided" value="Decided:" />
+    <text name="AbsenceMessageSent" value="Message sent: {0}" />
+    <text name="AbsenceMessageNotSent" value="No message has been sent yet." />
+    <text name="AbsenceOffers" value="Suggested times:" />
   </texts>
 </localizationDictionary>

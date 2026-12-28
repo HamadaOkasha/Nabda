@@ -190,7 +190,7 @@ Start the WhatsApp Business account and template approval early, because they de
 | 12. Payments | Deposits, receipts, review and refunds | Uploading a receipt never marks a payment as paid. A transfer reference is accepted once per clinic and method. Refunds cannot exceed the payment |
 | 13. Dashboards | Doctor and reception dashboards, reports and the daily queue | Queue order follows spec 11.6, including late, walk-in and urgent patients. Only one patient is in consultation at a time. Finishing a visit updates the queue and the appointment together |
 
-Phase 13 also includes a simple process for sudden absence: block the period, list the affected appointments, and let staff mark each patient as contacted.
+Phase 13 also includes a simple process for sudden absence: block the period, list the affected appointments, and let staff mark each patient as contacted. Phase 17 adds the full one: patients are told at once and choose another time or a refund, and the doctor follows each decision.
 
 The booking limits in phase 11 are proposed values. Keep them in settings.
 

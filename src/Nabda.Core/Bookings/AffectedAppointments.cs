@@ -2,6 +2,7 @@ using Abp.Domain.Repositories;
 using Abp.Domain.Services;
 using Abp.Timing;
 using Microsoft.EntityFrameworkCore;
+using Nabda.Absences;
 using Nabda.Scheduling;
 using Nabda.Timing;
 using System.Collections.Generic;
@@ -27,15 +28,18 @@ public class AffectedAppointments : DomainService, IAffectedAppointments
     private readonly IRepository<Appointment, long> _appointments;
     private readonly IRepository<ScheduleSession> _sessions;
     private readonly IRepository<ScheduleException> _exceptions;
+    private readonly IRepository<EmergencyClosureAppointment, long> _absences;
 
     public AffectedAppointments(
         IRepository<Appointment, long> appointments,
         IRepository<ScheduleSession> sessions,
-        IRepository<ScheduleException> exceptions)
+        IRepository<ScheduleException> exceptions,
+        IRepository<EmergencyClosureAppointment, long> absences)
     {
         _appointments = appointments;
         _sessions = sessions;
         _exceptions = exceptions;
+        _absences = absences;
     }
 
     public Task<IReadOnlyList<long>> GetFutureAsync(int? branchId, int? serviceId)
@@ -107,10 +111,21 @@ public class AffectedAppointments : DomainService, IAffectedAppointments
     }
 
     /// <summary>
-    /// Those that the doctor will not be there for: a leave or closure was saved after they were booked. They stay here
-    /// until the clinic moves or cancels them. Not tracked, earliest first.
+    /// Those that the doctor will not be there for: a leave or closure was saved after they were booked, or an emergency
+    /// absence took their time. They stay here until the patient chooses, or the clinic moves or cancels them. Not
+    /// tracked, earliest first.
     /// </summary>
     public async Task<List<Appointment>> GetWithoutDoctorAsync()
+    {
+        var waiting = (await _absences.GetAllAsync()).Where(r => r.Outcome == null).Select(r => r.AppointmentId);
+        var lost = await (await _appointments.GetAllAsync()).AsNoTracking()
+            .Where(a => a.Status == AppointmentStatus.ReschedulingPending && waiting.Contains(a.Id)).ToListAsync();
+
+        return lost.Concat((await GetOnLeaveAsync()).Where(a => lost.All(l => l.Id != a.Id)))
+            .OrderBy(a => a.SessionDate).ThenBy(a => a.StartUtc).ThenBy(a => a.Id).ToList();
+    }
+
+    private async Task<List<Appointment>> GetOnLeaveAsync()
     {
         var yesterday = EgyptTime.Today(Clock.Now).AddDays(-1);
         var periods = await (await _exceptions.GetAllAsync()).AsNoTracking().Where(e => e.ToDate >= yesterday).ToListAsync();

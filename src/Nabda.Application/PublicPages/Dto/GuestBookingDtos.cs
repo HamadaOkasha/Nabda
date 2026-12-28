@@ -211,6 +211,9 @@ public class GuestAppointmentDto
 
     public bool CanMove { get; set; }
 
+    /// <summary>The doctor will not be there, and the patient has to choose another time or to cancel.</summary>
+    public bool IsDoctorAway { get; set; }
+
     /// <summary>Until when they can book a follow-up of this visit here. Null if they cannot.</summary>
     public DateOnly? FollowUpUntil { get; set; }
 }
@@ -234,6 +237,28 @@ public class GuestFollowUpDto
     public int BranchId { get; set; }
 
     public PublicTimesDto Times { get; set; }
+}
+
+/// <summary>What a patient can choose whose doctor will not be there.</summary>
+public class GuestAwayDto
+{
+    /// <summary>The nearest times, in all branches.</summary>
+    public List<GuestSuggestionDto> Suggestions { get; set; } = new();
+
+    /// <summary>Empty if no time can be booked now. Then there is only the cancellation, or a call.</summary>
+    public List<GuestBranchDto> Branches { get; set; } = new();
+
+    /// <summary>The one of <see cref="Times"/>.</summary>
+    public int BranchId { get; set; }
+
+    public PublicTimesDto Times { get; set; }
+}
+
+public class GuestSuggestionDto
+{
+    public GuestBranchDto Branch { get; set; }
+
+    public PublicSlotDto Slot { get; set; }
 }
 
 public class GuestBranchDto

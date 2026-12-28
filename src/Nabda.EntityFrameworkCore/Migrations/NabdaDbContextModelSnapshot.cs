@@ -1389,6 +1389,223 @@ namespace Nabda.Migrations
                     b.ToTable("AbpWebhookSubscriptions");
                 });
 
+            modelBuilder.Entity("Nabda.Absences.EmergencyClosureAppointment", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<long>("AppointmentId")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime?>("ContactedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<long?>("ContactedByUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime>("CreationTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<long?>("CreatorUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime?>("DecidedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<byte?>("DecidedBy")
+                        .HasColumnType("tinyint");
+
+                    b.Property<long?>("DecidedByUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<int>("EventId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("NewBranchId")
+                        .HasColumnType("int");
+
+                    b.Property<DateOnly?>("NewDate")
+                        .HasColumnType("date");
+
+                    b.Property<TimeOnly?>("NewStartTime")
+                        .HasColumnType("time");
+
+                    b.Property<DateTime?>("NotifiedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("OldBranchId")
+                        .HasColumnType("int");
+
+                    b.Property<DateOnly>("OldDate")
+                        .HasColumnType("date");
+
+                    b.Property<TimeOnly?>("OldStartTime")
+                        .HasColumnType("time");
+
+                    b.Property<byte?>("Outcome")
+                        .HasColumnType("tinyint");
+
+                    b.Property<byte>("ResumeStatus")
+                        .HasColumnType("tinyint");
+
+                    b.Property<int>("TenantId")
+                        .IsConcurrencyToken()
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AppointmentId")
+                        .IsUnique()
+                        .HasDatabaseName("IX_EmergencyClosureAppointments_Open")
+                        .HasFilter("[Outcome] IS NULL");
+
+                    b.HasIndex("AppointmentId", "TenantId");
+
+                    b.HasIndex("EventId", "TenantId");
+
+                    b.HasIndex("TenantId", "EventId", "Outcome");
+
+                    b.ToTable("EmergencyClosureAppointments");
+                });
+
+            modelBuilder.Entity("Nabda.Absences.EmergencyClosureEvent", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime?>("ChangedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<long?>("ChangedByUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime>("CreationTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<long?>("CreatorUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime>("EndUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("IsCancelled")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime>("OriginalEndUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Reason")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<DateTime>("StartUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("TenantId")
+                        .IsConcurrencyToken()
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TenantId", "EndUtc");
+
+                    b.ToTable("EmergencyClosureEvents", t =>
+                        {
+                            t.HasCheckConstraint("CK_EmergencyClosureEvents_Times", "[EndUtc] > [StartUtc]");
+                        });
+                });
+
+            modelBuilder.Entity("Nabda.Absences.EmergencyClosureTarget", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int?>("BranchId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreationTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<long?>("CreatorUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<int>("EventId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("ScheduleSessionId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("TenantId")
+                        .IsConcurrencyToken()
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("BranchId");
+
+                    b.HasIndex("ScheduleSessionId");
+
+                    b.HasIndex("EventId", "TenantId");
+
+                    b.ToTable("EmergencyClosureTargets", t =>
+                        {
+                            t.HasCheckConstraint("CK_EmergencyClosureTargets_One", "([BranchId] IS NULL AND [ScheduleSessionId] IS NOT NULL) OR ([BranchId] IS NOT NULL AND [ScheduleSessionId] IS NULL)");
+                        });
+                });
+
+            modelBuilder.Entity("Nabda.Absences.EmergencyRescheduleOffer", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<int>("BranchId")
+                        .HasColumnType("int");
+
+                    b.Property<long>("ClosureAppointmentId")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime>("CreationTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<long?>("CreatorUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateOnly>("Date")
+                        .HasColumnType("date");
+
+                    b.Property<int>("ScheduleSessionId")
+                        .HasColumnType("int");
+
+                    b.Property<DateOnly>("SessionDate")
+                        .HasColumnType("date");
+
+                    b.Property<TimeOnly?>("StartTime")
+                        .HasColumnType("time");
+
+                    b.Property<int>("TenantId")
+                        .IsConcurrencyToken()
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ClosureAppointmentId", "TenantId");
+
+                    b.ToTable("EmergencyRescheduleOffers");
+                });
+
             modelBuilder.Entity("Nabda.Auditing.SensitiveAccessLog", b =>
                 {
                     b.Property<long>("Id")
@@ -5511,6 +5728,62 @@ namespace Nabda.Migrations
                         .IsRequired();
 
                     b.Navigation("WebhookEvent");
+                });
+
+            modelBuilder.Entity("Nabda.Absences.EmergencyClosureAppointment", b =>
+                {
+                    b.HasOne("Nabda.Bookings.Appointment", null)
+                        .WithMany()
+                        .HasForeignKey("AppointmentId", "TenantId")
+                        .HasPrincipalKey("Id", "TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Nabda.Absences.EmergencyClosureEvent", null)
+                        .WithMany()
+                        .HasForeignKey("EventId", "TenantId")
+                        .HasPrincipalKey("Id", "TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Nabda.Absences.EmergencyClosureEvent", b =>
+                {
+                    b.HasOne("Nabda.MultiTenancy.Tenant", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Nabda.Absences.EmergencyClosureTarget", b =>
+                {
+                    b.HasOne("Nabda.Branches.Branch", null)
+                        .WithMany()
+                        .HasForeignKey("BranchId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Nabda.Scheduling.ScheduleSession", null)
+                        .WithMany()
+                        .HasForeignKey("ScheduleSessionId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Nabda.Absences.EmergencyClosureEvent", null)
+                        .WithMany()
+                        .HasForeignKey("EventId", "TenantId")
+                        .HasPrincipalKey("Id", "TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Nabda.Absences.EmergencyRescheduleOffer", b =>
+                {
+                    b.HasOne("Nabda.Absences.EmergencyClosureAppointment", null)
+                        .WithMany()
+                        .HasForeignKey("ClosureAppointmentId", "TenantId")
+                        .HasPrincipalKey("Id", "TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("Nabda.Authorization.Login.KnownDevice", b =>

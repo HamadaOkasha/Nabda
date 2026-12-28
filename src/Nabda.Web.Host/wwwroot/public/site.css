@@ -432,6 +432,20 @@ form.actions {
     text-align: start;
 }
 
+.choices {
+    display: grid;
+    gap: 0.5rem;
+    margin: 0 0 1.5rem;
+    padding: 0;
+    list-style: none;
+}
+
+.choices .button {
+    display: block;
+    inline-size: 100%;
+    text-align: start;
+}
+
 .times {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr));

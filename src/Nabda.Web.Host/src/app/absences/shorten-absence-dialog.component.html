@@ -1,0 +1,39 @@
+<form autocomplete="off" (validSubmit)="save()">
+    <abp-modal-header [title]="'ShortenAbsence' | localize" (onCloseClick)="close()"></abp-modal-header>
+    <div class="modal-body" [attr.inert]="saving() ? '' : null">
+        <p>{{ 'ShortenAbsenceHint' | localize }}</p>
+        <div class="form-row">
+            <div class="form-group required col-sm-6">
+                <label for="toDate">{{ 'LastDay' | localize }}</label>
+                <input
+                    type="date"
+                    class="form-control"
+                    id="toDate"
+                    name="toDate"
+                    required
+                    [min]="today"
+                    [(ngModel)]="toDate"
+                    #toModel="ngModel"
+                    #toEl />
+                <abp-validation-summary [control]="toModel" [controlEl]="toEl"></abp-validation-summary>
+            </div>
+            <div class="form-group col-sm-6">
+                <label for="toTime">{{ 'EndsAt' | localize }}</label>
+                <input
+                    type="time"
+                    class="form-control"
+                    id="toTime"
+                    name="toTime"
+                    aria-describedby="to-time-hint"
+                    [(ngModel)]="toTime"
+                    #toTimeModel="ngModel"
+                    #toTimeEl />
+                <small class="form-text text-muted" id="to-time-hint">{{ 'AbsenceToTimeHint' | localize }}</small>
+                <abp-validation-summary
+                    [control]="toTimeModel"
+                    [controlEl]="toTimeEl"></abp-validation-summary>
+            </div>
+        </div>
+    </div>
+    <abp-modal-footer [saving]="saving()" (onCancelClick)="close()"></abp-modal-footer>
+</form>

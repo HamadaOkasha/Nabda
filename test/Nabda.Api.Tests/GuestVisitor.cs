@@ -187,6 +187,36 @@ public class GuestVisitor
         ShouldLeadTo(await SendAsync(new HttpRequestMessage(HttpMethod.Get, "/en/booking/followup")), "/en/booking/details");
     }
 
+    /// <summary>The appointment lost its time: takes the nearest other one, with a double click.</summary>
+    public async Task ChooseAfterAbsenceAsync()
+    {
+        const string away = "/en/booking/away";
+        (await GetAsync("/en/booking/details")).ShouldContain(away);
+        var page = await GetAsync(away);
+        page.ShouldNotContain("[P"); // A missing text
+        (await ReadAsync(await PostAsync(away, page, new() { ["Slot"] = "x" }))).ShouldContain("class=\"problem\"");
+        var form = new Dictionary<string, string>
+        {
+            ["Branch"] = Value(page, "Branch"), ["Slot"] = Regex.Match(page, "name=\"Slot\" value=\"([^\"]+)\"").Groups[1].Value
+        };
+        foreach (var chosen in await Task.WhenAll(PostAsync(away, page, form), PostAsync(away, page, form)))
+        {
+            ShouldLeadTo(chosen, "/en/booking/details");
+        }
+
+        (await GetAsync("/en/booking/details")).ShouldNotContain(away);
+        ShouldLeadTo(await SendAsync(new HttpRequestMessage(HttpMethod.Get, away)), "/en/booking/details");
+    }
+
+    /// <summary>Wants no other time.</summary>
+    public async Task DeclineAfterAbsenceAsync()
+    {
+        const string away = "/en/booking/away";
+        var page = await GetAsync(away);
+        ShouldLeadTo(await PostAsync(away + "?handler=Decline", page, new()), "/en/booking/details");
+        (await GetAsync("/en/booking/details")).ShouldContain("Cancelled");
+    }
+
     /// <summary>A procedure says what it asks, and is kept only for a patient whom it suits.</summary>
     public async Task AskForProcedureAsync(string slug, int branchId, int serviceId)
     {

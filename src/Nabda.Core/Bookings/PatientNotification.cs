@@ -3,6 +3,7 @@ using Abp.Domain.Repositories;
 using Abp.Localization;
 using Abp.Timing;
 using Microsoft.EntityFrameworkCore;
+using Nabda.Absences;
 using Nabda.Doctors;
 using Nabda.Notifications;
 using Nabda.Outbox;
@@ -32,7 +33,10 @@ public enum PatientMessage : byte
     PaymentRejected = 7,
 
     /// <summary>The clinic received less than the deposit.</summary>
-    DepositIncomplete = 8
+    DepositIncomplete = 8,
+
+    /// <summary>The doctor will not be there. The patient chooses another time or a refund.</summary>
+    DoctorAway = 9
 }
 
 /// <summary>
@@ -52,6 +56,7 @@ public class PatientNotification : IOutboxHandler, ITransientDependency
     private readonly ILocalizationManager _localization;
     private readonly MessageTexts _texts;
     private readonly PublicSiteAddress _site;
+    private readonly AbsenceRecords _absences;
 
     public record Payload(long AppointmentId, PatientMessage Message);
 
@@ -64,7 +69,8 @@ public class PatientNotification : IOutboxHandler, ITransientDependency
         NotificationManager notifications,
         ILocalizationManager localization,
         MessageTexts texts,
-        PublicSiteAddress site)
+        PublicSiteAddress site,
+        AbsenceRecords absences)
     {
         _appointments = appointments;
         _sessions = sessions;
@@ -75,18 +81,20 @@ public class PatientNotification : IOutboxHandler, ITransientDependency
         _localization = localization;
         _texts = texts;
         _site = site;
+        _absences = absences;
     }
 
     public string EventType => Type;
 
     public async Task HandleAsync(long messageId, string payloadJson, CancellationToken cancellationToken)
     {
+        var payload = JsonSerializer.Deserialize<Payload>(payloadJson);
         if (await _notifications.WasSentToPhoneAsync(messageId))
         {
+            await RecordAsync(payload);
             return;
         }
 
-        var payload = JsonSerializer.Deserialize<Payload>(payloadJson);
         var appointment = await (await _appointments.GetAllAsync()).AsNoTracking()
             .FirstOrDefaultAsync(a => a.Id == payload.AppointmentId, cancellationToken);
 
@@ -105,6 +113,8 @@ public class PatientNotification : IOutboxHandler, ITransientDependency
             PatientMessage.Confirmed or PatientMessage.Reminder =>
                 appointment.Status == AppointmentStatus.Confirmed && !IsPast(appointment),
             PatientMessage.Rescheduled => !IsPast(appointment),
+            // Also after its time: the patient still has to choose
+            PatientMessage.DoctorAway => appointment.Status == AppointmentStatus.ReschedulingPending,
             _ => true
         };
         if (!isTrue)
@@ -133,6 +143,14 @@ public class PatientNotification : IOutboxHandler, ITransientDependency
             messageId,
             cancellationToken,
             appointment.TenantId);
+        await RecordAsync(payload);
+    }
+
+    private Task RecordAsync(Payload payload)
+    {
+        return payload.Message == PatientMessage.DoctorAway
+            ? _absences.SetNotifiedAsync(payload.AppointmentId, Clock.Now)
+            : Task.CompletedTask;
     }
 
     private static bool IsPast(Appointment appointment)

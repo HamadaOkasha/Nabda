@@ -20,6 +20,7 @@ public class BookingContext
     /// <summary>Read once, after the locks. Use it instead of the clock.</summary>
     public DateTime Now { get; }
 
+    /// <summary>Null when every date is.</summary>
     public IReadOnlyList<DateOnly> LockedDates { get; }
 
     internal BookingContext(
@@ -47,7 +48,7 @@ public class BookingContext
             throw new InvalidOperationException("The booking transaction of this context has ended.");
         }
 
-        if (BookingDates.For(sessionDate, startUtc, blockedUntilUtc).Except(LockedDates).Any())
+        if (LockedDates != null && BookingDates.For(sessionDate, startUtc, blockedUntilUtc).Except(LockedDates).Any())
         {
             throw _refuse(BookingRefusal.TryAgain);
         }

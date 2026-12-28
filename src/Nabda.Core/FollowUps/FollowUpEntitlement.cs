@@ -20,7 +20,7 @@ public class FollowUpEntitlement : CreationAuditedEntity<long>, IClinicData, IAp
     /// <summary>In Egypt.</summary>
     public DateOnly CompletedOn { get; set; }
 
-    /// <summary>The last day of a follow-up, unless the doctor recommended a later one.</summary>
+    /// <summary>The last day of a follow-up.</summary>
     public DateOnly ValidUntil { get; set; }
 
     public int MaxCount { get; set; }

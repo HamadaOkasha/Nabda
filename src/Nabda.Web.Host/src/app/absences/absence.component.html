@@ -1,0 +1,163 @@
+<div [@routerTransition]>
+    <section class="content-header">
+        <div class="container-fluid page-title">
+            <h1>{{ 'EmergencyAbsence' | localize }}</h1>
+            <a class="btn btn-default" routerLink="/app/absences">{{ 'EmergencyAbsences' | localize }}</a>
+        </div>
+    </section>
+    <section class="content px-2 pb-3">
+        <div class="container-fluid" [attr.inert]="busy() ? '' : null">
+            <app-page-state [loaded]="!!data()" [failed]="failed()" (retry)="reload()"></app-page-state>
+            @if (data(); as absence) {
+                <section class="card">
+                    <div class="card-header page-title">
+                        <h2>
+                            <span class="badge" [class]="badges[stateOf(absence)]">
+                                {{ 'AbsenceState_' + stateOf(absence) | localize }}
+                            </span>
+                        </h2>
+                        @if (stateOf(absence) === 'Coming' || stateOf(absence) === 'Now') {
+                            <div class="page-actions">
+                                <button type="button" class="btn btn-default" (click)="shorten()">
+                                    {{ 'ShortenAbsence' | localize }}
+                                </button>
+                                <button type="button" class="btn btn-primary" (click)="end()">
+                                    {{ (stateOf(absence) === 'Coming' ? 'CancelAbsence' : 'EndAbsence') | localize }}
+                                </button>
+                            </div>
+                        }
+                    </div>
+                    <div class="card-body">
+                        <dl class="facts facts-grid">
+                            <div>
+                                <dt>{{ 'FromDate' | localize }}</dt>
+                                <dd>{{ absence.startUtc | instant }}</dd>
+                            </div>
+                            <div>
+                                <dt>{{ 'ToDate' | localize }}</dt>
+                                <dd>{{ absence.endUtc | instant }}</dd>
+                            </div>
+                            <div>
+                                <dt>{{ 'Reason' | localize }}</dt>
+                                <dd>{{ absence.reason }}</dd>
+                            </div>
+                            <div>
+                                <dt>{{ 'AbsenceScope' | localize }}</dt>
+                                @for (name of absence.branchNames; track $index) {
+                                    <dd>{{ name }}</dd>
+                                }
+                                @for (session of absence.sessions; track $index) {
+                                    <dd>{{ sessionName(session) }}</dd>
+                                }
+                                @if (!absence.branchNames.length && !absence.sessions.length) {
+                                    <dd>{{ 'AbsenceScope_All' | localize }}</dd>
+                                }
+                            </div>
+                            <div>
+                                <dt>{{ 'AbsenceRecorded' | localize }}</dt>
+                                <dd>{{ absence.creationTime | instant }} {{ absence.creatorName }}</dd>
+                            </div>
+                            @if (absence.changedAt) {
+                                <div>
+                                    <dt>{{ 'AbsenceChanged' | localize }}</dt>
+                                    <dd>{{ absence.changedAt | instant }} {{ absence.changedByName }}</dd>
+                                    <dd class="text-muted">
+                                        {{ 'AbsenceOriginalEnd' | localize: (absence.originalEndUtc | instant) }}
+                                    </dd>
+                                </div>
+                            }
+                        </dl>
+                    </div>
+                </section>
+                <section class="card">
+                    <div class="card-header page-title">
+                        <h2>{{ 'AbsenceAppointmentCount' | localize: absence.appointmentCount }}</h2>
+                        @if (absence.openCount) {
+                            <span class="text-danger">{{ 'AbsenceOpenCount' | localize: absence.openCount }}</span>
+                        }
+                    </div>
+                    <ul class="setup-list">
+                        @for (appointment of absence.appointments; track $index) {
+                            <li class="row-line">
+                                <div>
+                                    <strong>
+                                        <bdi>{{ appointment.patientName }}</bdi>
+                                    </strong>
+                                    @if (appointment.outcome) {
+                                        <span class="badge mx-1" [class]="outcomeBadges[appointment.outcome]">
+                                            {{ 'AbsenceOutcome_' + AbsenceOutcome[appointment.outcome] | localize }}
+                                        </span>
+                                    } @else {
+                                        <span class="badge badge-warning mx-1">
+                                            {{ 'AbsenceUndecided' | localize }}
+                                        </span>
+                                    }
+                                    <p>{{ place(appointment.old) }}</p>
+                                    @if (appointment.new && appointment.outcome !== AbsenceOutcome.Restored) {
+                                        <p>{{ 'AbsenceNewTime' | localize: place(appointment.new) }}</p>
+                                    }
+                                    @if (appointment.decidedAt) {
+                                        <p class="text-muted">
+                                            {{ 'AbsenceDecided' | localize }}
+                                            {{ appointment.decidedAt | instant }}
+                                            {{
+                                                appointment.decidedByName ||
+                                                    ('AppointmentActor_' + AppointmentActor[appointment.decidedBy]
+                                                        | localize)
+                                            }}
+                                        </p>
+                                    }
+                                    <p class="text-muted">
+                                        @if (appointment.notifiedAt) {
+                                            {{ 'AbsenceMessageSent' | localize: (appointment.notifiedAt | instant) }}
+                                        } @else {
+                                            {{ 'AbsenceMessageNotSent' | localize }}
+                                        }
+                                        @if (appointment.contactedAt) {
+                                            <br />
+                                            {{ 'PatientContacted' | localize }}:
+                                            {{ appointment.contactedAt | instant }}
+                                            {{ appointment.contactedByName }}
+                                        }
+                                    </p>
+                                    @if (appointment.offers.length) {
+                                        <p class="text-muted">
+                                            {{ 'AbsenceOffers' | localize }}
+                                            @for (offer of appointment.offers; track $index) {
+                                                <br />
+                                                {{ place(offer) }}
+                                            }
+                                        </p>
+                                    }
+                                    @if (appointment.paymentStatus) {
+                                        <p>
+                                            {{
+                                                'AppointmentPaymentStatus_' +
+                                                    AppointmentPaymentStatus[appointment.paymentStatus] | localize
+                                            }}
+                                        </p>
+                                    }
+                                    @if (appointment.owesRefund) {
+                                        <p class="text-danger">{{ 'MustRefund' | localize }}</p>
+                                    }
+                                </div>
+                                @if (canViewAppointments) {
+                                    <div class="page-actions">
+                                        <button
+                                            type="button"
+                                            class="btn btn-default"
+                                            (click)="show(appointment.appointmentId)">
+                                            {{ (appointment.outcome ? 'Details' : 'MoveOrCancel') | localize }}
+                                        </button>
+                                    </div>
+                                }
+                            </li>
+                        } @empty {
+                            <li class="empty-state">{{ 'NoAbsenceAppointments' | localize }}</li>
+                        }
+                    </ul>
+                </section>
+            }
+        </div>
+    </section>
+</div>

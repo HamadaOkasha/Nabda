@@ -9,6 +9,7 @@ import { AuthInterceptor } from '@shared/auth/auth.interceptor';
 @NgModule({
     providers: [
         ApiServiceProxies.AppointmentServiceProxy,
+        ApiServiceProxies.EmergencyAbsenceServiceProxy,
         ApiServiceProxies.AvailabilityServiceProxy,
         ApiServiceProxies.BranchServiceProxy,
         ApiServiceProxies.ClinicActivationServiceProxy,

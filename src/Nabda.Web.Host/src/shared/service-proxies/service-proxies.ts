@@ -3900,6 +3900,247 @@ export class DoctorUploadServiceProxy {
 }
 
 @Injectable()
+export class EmergencyAbsenceServiceProxy {
+    private http: HttpClient;
+    private baseUrl: string;
+    protected jsonParseReviver: ((key: string, value: any) => any) | undefined = undefined;
+
+    constructor(@Inject(HttpClient) http: HttpClient, @Optional() @Inject(API_BASE_URL) baseUrl?: string) {
+        this.http = http;
+        this.baseUrl = baseUrl ?? "";
+    }
+
+    /**
+     * @param maxResultCount (optional) 
+     * @param skipCount (optional) 
+     * @return OK
+     */
+    getAll(maxResultCount: number | undefined, skipCount: number | undefined): Observable<EmergencyAbsenceDtoPagedResultDto> {
+        let url_ = this.baseUrl + "/api/services/app/EmergencyAbsence/GetAll?";
+        if (maxResultCount === null)
+            throw new Error("The parameter 'maxResultCount' cannot be null.");
+        else if (maxResultCount !== undefined)
+            url_ += "MaxResultCount=" + encodeURIComponent("" + maxResultCount) + "&";
+        if (skipCount === null)
+            throw new Error("The parameter 'skipCount' cannot be null.");
+        else if (skipCount !== undefined)
+            url_ += "SkipCount=" + encodeURIComponent("" + skipCount) + "&";
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_ : any = {
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Accept": "text/plain"
+            })
+        };
+
+        return this.http.request("get", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processGetAll(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processGetAll(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<EmergencyAbsenceDtoPagedResultDto>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<EmergencyAbsenceDtoPagedResultDto>;
+        }));
+    }
+
+    protected processGetAll(response: HttpResponseBase): Observable<EmergencyAbsenceDtoPagedResultDto> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result200 = EmergencyAbsenceDtoPagedResultDto.fromJS(resultData200);
+            return _observableOf(result200);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    /**
+     * @param id (optional) 
+     * @return OK
+     */
+    get(id: number | undefined): Observable<EmergencyAbsenceDetailsDto> {
+        let url_ = this.baseUrl + "/api/services/app/EmergencyAbsence/Get?";
+        if (id === null)
+            throw new Error("The parameter 'id' cannot be null.");
+        else if (id !== undefined)
+            url_ += "Id=" + encodeURIComponent("" + id) + "&";
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_ : any = {
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Accept": "text/plain"
+            })
+        };
+
+        return this.http.request("get", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processGet(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processGet(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<EmergencyAbsenceDetailsDto>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<EmergencyAbsenceDetailsDto>;
+        }));
+    }
+
+    protected processGet(response: HttpResponseBase): Observable<EmergencyAbsenceDetailsDto> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result200 = EmergencyAbsenceDetailsDto.fromJS(resultData200);
+            return _observableOf(result200);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    /**
+     * @param body (optional) 
+     * @return OK
+     */
+    create(body: CreateEmergencyAbsenceDto | undefined): Observable<EmergencyAbsenceResultDto> {
+        let url_ = this.baseUrl + "/api/services/app/EmergencyAbsence/Create";
+        url_ = url_.replace(/[?&]$/, "");
+
+        const content_ = JSON.stringify(body);
+
+        let options_ : any = {
+            body: content_,
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Content-Type": "application/json",
+                "Accept": "text/plain"
+            })
+        };
+
+        return this.http.request("post", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processCreate(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processCreate(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<EmergencyAbsenceResultDto>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<EmergencyAbsenceResultDto>;
+        }));
+    }
+
+    protected processCreate(response: HttpResponseBase): Observable<EmergencyAbsenceResultDto> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result200 = EmergencyAbsenceResultDto.fromJS(resultData200);
+            return _observableOf(result200);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    /**
+     * @param body (optional) 
+     * @return OK
+     */
+    end(body: EndEmergencyAbsenceDto | undefined): Observable<EndedAbsenceDto> {
+        let url_ = this.baseUrl + "/api/services/app/EmergencyAbsence/End";
+        url_ = url_.replace(/[?&]$/, "");
+
+        const content_ = JSON.stringify(body);
+
+        let options_ : any = {
+            body: content_,
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Content-Type": "application/json",
+                "Accept": "text/plain"
+            })
+        };
+
+        return this.http.request("post", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processEnd(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processEnd(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<EndedAbsenceDto>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<EndedAbsenceDto>;
+        }));
+    }
+
+    protected processEnd(response: HttpResponseBase): Observable<EndedAbsenceDto> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result200 = EndedAbsenceDto.fromJS(resultData200);
+            return _observableOf(result200);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+}
+
+@Injectable()
 export class ApiServiceProxy {
     private http: HttpClient;
     private baseUrl: string;
@@ -11737,6 +11978,226 @@ export class UserServiceProxy {
     }
 }
 
+export class AbsenceAppointmentDto implements IAbsenceAppointmentDto {
+    appointmentId: number;
+    patientName: string | undefined;
+    old: AbsencePlaceDto;
+    notifiedAt: moment.Moment | undefined;
+    contactedAt: moment.Moment | undefined;
+    contactedByName: string | undefined;
+    offers: AbsencePlaceDto[] | undefined;
+    outcome: AbsenceOutcome | undefined;
+    decidedAt: moment.Moment | undefined;
+    decidedBy: AppointmentActor;
+    decidedByName: string | undefined;
+    new: AbsencePlaceDto;
+    paymentStatus: AppointmentPaymentStatus | undefined;
+    owesRefund: boolean;
+
+    constructor(data?: IAbsenceAppointmentDto) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.appointmentId = _data["appointmentId"];
+            this.patientName = _data["patientName"];
+            this.old = _data["old"] ? AbsencePlaceDto.fromJS(_data["old"]) : <any>undefined;
+            this.notifiedAt = _data["notifiedAt"] ? moment(_data["notifiedAt"].toString()) : <any>undefined;
+            this.contactedAt = _data["contactedAt"] ? moment(_data["contactedAt"].toString()) : <any>undefined;
+            this.contactedByName = _data["contactedByName"];
+            if (Array.isArray(_data["offers"])) {
+                this.offers = [] as any;
+                for (let item of _data["offers"])
+                    this.offers.push(AbsencePlaceDto.fromJS(item));
+            }
+            this.outcome = _data["outcome"];
+            this.decidedAt = _data["decidedAt"] ? moment(_data["decidedAt"].toString()) : <any>undefined;
+            this.decidedBy = _data["decidedBy"];
+            this.decidedByName = _data["decidedByName"];
+            this.new = _data["new"] ? AbsencePlaceDto.fromJS(_data["new"]) : <any>undefined;
+            this.paymentStatus = _data["paymentStatus"];
+            this.owesRefund = _data["owesRefund"];
+        }
+    }
+
+    static fromJS(data: any): AbsenceAppointmentDto {
+        data = typeof data === 'object' ? data : {};
+        let result = new AbsenceAppointmentDto();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["appointmentId"] = this.appointmentId;
+        data["patientName"] = this.patientName;
+        data["old"] = this.old ? this.old.toJSON() : <any>undefined;
+        data["notifiedAt"] = this.notifiedAt ? this.notifiedAt.toISOString() : <any>undefined;
+        data["contactedAt"] = this.contactedAt ? this.contactedAt.toISOString() : <any>undefined;
+        data["contactedByName"] = this.contactedByName;
+        if (Array.isArray(this.offers)) {
+            data["offers"] = [];
+            for (let item of this.offers)
+                data["offers"].push(item.toJSON());
+        }
+        data["outcome"] = this.outcome;
+        data["decidedAt"] = this.decidedAt ? this.decidedAt.toISOString() : <any>undefined;
+        data["decidedBy"] = this.decidedBy;
+        data["decidedByName"] = this.decidedByName;
+        data["new"] = this.new ? this.new.toJSON() : <any>undefined;
+        data["paymentStatus"] = this.paymentStatus;
+        data["owesRefund"] = this.owesRefund;
+        return data;
+    }
+
+    clone(): AbsenceAppointmentDto {
+        const json = this.toJSON();
+        let result = new AbsenceAppointmentDto();
+        result.init(json);
+        return result;
+    }
+}
+
+export interface IAbsenceAppointmentDto {
+    appointmentId: number;
+    patientName: string | undefined;
+    old: AbsencePlaceDto;
+    notifiedAt: moment.Moment | undefined;
+    contactedAt: moment.Moment | undefined;
+    contactedByName: string | undefined;
+    offers: AbsencePlaceDto[] | undefined;
+    outcome: AbsenceOutcome | undefined;
+    decidedAt: moment.Moment | undefined;
+    decidedBy: AppointmentActor;
+    decidedByName: string | undefined;
+    new: AbsencePlaceDto;
+    paymentStatus: AppointmentPaymentStatus | undefined;
+    owesRefund: boolean;
+}
+
+export enum AbsenceOutcome {
+    Moved = 1,
+    RefundAsked = 2,
+    CancelledByClinic = 3,
+    Restored = 4,
+}
+
+export class AbsencePlaceDto implements IAbsencePlaceDto {
+    branchName: string | undefined;
+    date: string;
+    startTime: string | undefined;
+
+    constructor(data?: IAbsencePlaceDto) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.branchName = _data["branchName"];
+            this.date = _data["date"];
+            this.startTime = _data["startTime"];
+        }
+    }
+
+    static fromJS(data: any): AbsencePlaceDto {
+        data = typeof data === 'object' ? data : {};
+        let result = new AbsencePlaceDto();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["branchName"] = this.branchName;
+        data["date"] = this.date;
+        data["startTime"] = this.startTime;
+        return data;
+    }
+
+    clone(): AbsencePlaceDto {
+        const json = this.toJSON();
+        let result = new AbsencePlaceDto();
+        result.init(json);
+        return result;
+    }
+}
+
+export interface IAbsencePlaceDto {
+    branchName: string | undefined;
+    date: string;
+    startTime: string | undefined;
+}
+
+export class AbsenceSessionDto implements IAbsenceSessionDto {
+    branchName: string | undefined;
+    dayOfWeek: DayOfWeek;
+    validFrom: string;
+    startTime: string;
+    endTime: string;
+
+    constructor(data?: IAbsenceSessionDto) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.branchName = _data["branchName"];
+            this.dayOfWeek = _data["dayOfWeek"];
+            this.validFrom = _data["validFrom"];
+            this.startTime = _data["startTime"];
+            this.endTime = _data["endTime"];
+        }
+    }
+
+    static fromJS(data: any): AbsenceSessionDto {
+        data = typeof data === 'object' ? data : {};
+        let result = new AbsenceSessionDto();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["branchName"] = this.branchName;
+        data["dayOfWeek"] = this.dayOfWeek;
+        data["validFrom"] = this.validFrom;
+        data["startTime"] = this.startTime;
+        data["endTime"] = this.endTime;
+        return data;
+    }
+
+    clone(): AbsenceSessionDto {
+        const json = this.toJSON();
+        let result = new AbsenceSessionDto();
+        result.init(json);
+        return result;
+    }
+}
+
+export interface IAbsenceSessionDto {
+    branchName: string | undefined;
+    dayOfWeek: DayOfWeek;
+    validFrom: string;
+    startTime: string;
+    endTime: string;
+}
+
 export class AcceptAgreementInput implements IAcceptAgreementInput {
     version: string;
 
@@ -14490,6 +14951,93 @@ export interface ICreateBranchDto {
     phone: string | undefined;
 }
 
+export class CreateEmergencyAbsenceDto implements ICreateEmergencyAbsenceDto {
+    reason: string;
+    fromDate: string | undefined;
+    fromTime: string | undefined;
+    toDate: string;
+    toTime: string | undefined;
+    branchIds: number[] | undefined;
+    scheduleSessionIds: number[] | undefined;
+    confirmedAppointmentCount: number;
+
+    constructor(data?: ICreateEmergencyAbsenceDto) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.reason = _data["reason"];
+            this.fromDate = _data["fromDate"];
+            this.fromTime = _data["fromTime"];
+            this.toDate = _data["toDate"];
+            this.toTime = _data["toTime"];
+            if (Array.isArray(_data["branchIds"])) {
+                this.branchIds = [] as any;
+                for (let item of _data["branchIds"])
+                    this.branchIds.push(item);
+            }
+            if (Array.isArray(_data["scheduleSessionIds"])) {
+                this.scheduleSessionIds = [] as any;
+                for (let item of _data["scheduleSessionIds"])
+                    this.scheduleSessionIds.push(item);
+            }
+            this.confirmedAppointmentCount = _data["confirmedAppointmentCount"];
+        }
+    }
+
+    static fromJS(data: any): CreateEmergencyAbsenceDto {
+        data = typeof data === 'object' ? data : {};
+        let result = new CreateEmergencyAbsenceDto();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["reason"] = this.reason;
+        data["fromDate"] = this.fromDate;
+        data["fromTime"] = this.fromTime;
+        data["toDate"] = this.toDate;
+        data["toTime"] = this.toTime;
+        if (Array.isArray(this.branchIds)) {
+            data["branchIds"] = [];
+            for (let item of this.branchIds)
+                data["branchIds"].push(item);
+        }
+        if (Array.isArray(this.scheduleSessionIds)) {
+            data["scheduleSessionIds"] = [];
+            for (let item of this.scheduleSessionIds)
+                data["scheduleSessionIds"].push(item);
+        }
+        data["confirmedAppointmentCount"] = this.confirmedAppointmentCount;
+        return data;
+    }
+
+    clone(): CreateEmergencyAbsenceDto {
+        const json = this.toJSON();
+        let result = new CreateEmergencyAbsenceDto();
+        result.init(json);
+        return result;
+    }
+}
+
+export interface ICreateEmergencyAbsenceDto {
+    reason: string;
+    fromDate: string | undefined;
+    fromTime: string | undefined;
+    toDate: string;
+    toTime: string | undefined;
+    branchIds: number[] | undefined;
+    scheduleSessionIds: number[] | undefined;
+    confirmedAppointmentCount: number;
+}
+
 export class CreateGeoUnitDto implements ICreateGeoUnitDto {
     level: GeoLevel;
     parentId: number | undefined;
@@ -15953,6 +16501,396 @@ export enum DocumentType {
     PracticeLicense = 2,
     SyndicateCard = 3,
     SpecialtyCertificate = 4,
+}
+
+export class EmergencyAbsenceDetailsDto implements IEmergencyAbsenceDetailsDto {
+    id: number;
+    startUtc: moment.Moment;
+    endUtc: moment.Moment;
+    originalEndUtc: moment.Moment;
+    isCancelled: boolean;
+    appointmentCount: number;
+    openCount: number;
+    reason: string | undefined;
+    creationTime: moment.Moment;
+    creatorName: string | undefined;
+    changedAt: moment.Moment | undefined;
+    changedByName: string | undefined;
+    branchNames: string[] | undefined;
+    sessions: AbsenceSessionDto[] | undefined;
+    appointments: AbsenceAppointmentDto[] | undefined;
+
+    constructor(data?: IEmergencyAbsenceDetailsDto) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.id = _data["id"];
+            this.startUtc = _data["startUtc"] ? moment(_data["startUtc"].toString()) : <any>undefined;
+            this.endUtc = _data["endUtc"] ? moment(_data["endUtc"].toString()) : <any>undefined;
+            this.originalEndUtc = _data["originalEndUtc"] ? moment(_data["originalEndUtc"].toString()) : <any>undefined;
+            this.isCancelled = _data["isCancelled"];
+            this.appointmentCount = _data["appointmentCount"];
+            this.openCount = _data["openCount"];
+            this.reason = _data["reason"];
+            this.creationTime = _data["creationTime"] ? moment(_data["creationTime"].toString()) : <any>undefined;
+            this.creatorName = _data["creatorName"];
+            this.changedAt = _data["changedAt"] ? moment(_data["changedAt"].toString()) : <any>undefined;
+            this.changedByName = _data["changedByName"];
+            if (Array.isArray(_data["branchNames"])) {
+                this.branchNames = [] as any;
+                for (let item of _data["branchNames"])
+                    this.branchNames.push(item);
+            }
+            if (Array.isArray(_data["sessions"])) {
+                this.sessions = [] as any;
+                for (let item of _data["sessions"])
+                    this.sessions.push(AbsenceSessionDto.fromJS(item));
+            }
+            if (Array.isArray(_data["appointments"])) {
+                this.appointments = [] as any;
+                for (let item of _data["appointments"])
+                    this.appointments.push(AbsenceAppointmentDto.fromJS(item));
+            }
+        }
+    }
+
+    static fromJS(data: any): EmergencyAbsenceDetailsDto {
+        data = typeof data === 'object' ? data : {};
+        let result = new EmergencyAbsenceDetailsDto();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["id"] = this.id;
+        data["startUtc"] = this.startUtc ? this.startUtc.toISOString() : <any>undefined;
+        data["endUtc"] = this.endUtc ? this.endUtc.toISOString() : <any>undefined;
+        data["originalEndUtc"] = this.originalEndUtc ? this.originalEndUtc.toISOString() : <any>undefined;
+        data["isCancelled"] = this.isCancelled;
+        data["appointmentCount"] = this.appointmentCount;
+        data["openCount"] = this.openCount;
+        data["reason"] = this.reason;
+        data["creationTime"] = this.creationTime ? this.creationTime.toISOString() : <any>undefined;
+        data["creatorName"] = this.creatorName;
+        data["changedAt"] = this.changedAt ? this.changedAt.toISOString() : <any>undefined;
+        data["changedByName"] = this.changedByName;
+        if (Array.isArray(this.branchNames)) {
+            data["branchNames"] = [];
+            for (let item of this.branchNames)
+                data["branchNames"].push(item);
+        }
+        if (Array.isArray(this.sessions)) {
+            data["sessions"] = [];
+            for (let item of this.sessions)
+                data["sessions"].push(item.toJSON());
+        }
+        if (Array.isArray(this.appointments)) {
+            data["appointments"] = [];
+            for (let item of this.appointments)
+                data["appointments"].push(item.toJSON());
+        }
+        return data;
+    }
+
+    clone(): EmergencyAbsenceDetailsDto {
+        const json = this.toJSON();
+        let result = new EmergencyAbsenceDetailsDto();
+        result.init(json);
+        return result;
+    }
+}
+
+export interface IEmergencyAbsenceDetailsDto {
+    id: number;
+    startUtc: moment.Moment;
+    endUtc: moment.Moment;
+    originalEndUtc: moment.Moment;
+    isCancelled: boolean;
+    appointmentCount: number;
+    openCount: number;
+    reason: string | undefined;
+    creationTime: moment.Moment;
+    creatorName: string | undefined;
+    changedAt: moment.Moment | undefined;
+    changedByName: string | undefined;
+    branchNames: string[] | undefined;
+    sessions: AbsenceSessionDto[] | undefined;
+    appointments: AbsenceAppointmentDto[] | undefined;
+}
+
+export class EmergencyAbsenceDto implements IEmergencyAbsenceDto {
+    id: number;
+    startUtc: moment.Moment;
+    endUtc: moment.Moment;
+    originalEndUtc: moment.Moment;
+    isCancelled: boolean;
+    appointmentCount: number;
+    openCount: number;
+
+    constructor(data?: IEmergencyAbsenceDto) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.id = _data["id"];
+            this.startUtc = _data["startUtc"] ? moment(_data["startUtc"].toString()) : <any>undefined;
+            this.endUtc = _data["endUtc"] ? moment(_data["endUtc"].toString()) : <any>undefined;
+            this.originalEndUtc = _data["originalEndUtc"] ? moment(_data["originalEndUtc"].toString()) : <any>undefined;
+            this.isCancelled = _data["isCancelled"];
+            this.appointmentCount = _data["appointmentCount"];
+            this.openCount = _data["openCount"];
+        }
+    }
+
+    static fromJS(data: any): EmergencyAbsenceDto {
+        data = typeof data === 'object' ? data : {};
+        let result = new EmergencyAbsenceDto();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["id"] = this.id;
+        data["startUtc"] = this.startUtc ? this.startUtc.toISOString() : <any>undefined;
+        data["endUtc"] = this.endUtc ? this.endUtc.toISOString() : <any>undefined;
+        data["originalEndUtc"] = this.originalEndUtc ? this.originalEndUtc.toISOString() : <any>undefined;
+        data["isCancelled"] = this.isCancelled;
+        data["appointmentCount"] = this.appointmentCount;
+        data["openCount"] = this.openCount;
+        return data;
+    }
+
+    clone(): EmergencyAbsenceDto {
+        const json = this.toJSON();
+        let result = new EmergencyAbsenceDto();
+        result.init(json);
+        return result;
+    }
+}
+
+export interface IEmergencyAbsenceDto {
+    id: number;
+    startUtc: moment.Moment;
+    endUtc: moment.Moment;
+    originalEndUtc: moment.Moment;
+    isCancelled: boolean;
+    appointmentCount: number;
+    openCount: number;
+}
+
+export class EmergencyAbsenceDtoPagedResultDto implements IEmergencyAbsenceDtoPagedResultDto {
+    items: EmergencyAbsenceDto[] | undefined;
+    totalCount: number;
+
+    constructor(data?: IEmergencyAbsenceDtoPagedResultDto) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            if (Array.isArray(_data["items"])) {
+                this.items = [] as any;
+                for (let item of _data["items"])
+                    this.items.push(EmergencyAbsenceDto.fromJS(item));
+            }
+            this.totalCount = _data["totalCount"];
+        }
+    }
+
+    static fromJS(data: any): EmergencyAbsenceDtoPagedResultDto {
+        data = typeof data === 'object' ? data : {};
+        let result = new EmergencyAbsenceDtoPagedResultDto();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        if (Array.isArray(this.items)) {
+            data["items"] = [];
+            for (let item of this.items)
+                data["items"].push(item.toJSON());
+        }
+        data["totalCount"] = this.totalCount;
+        return data;
+    }
+
+    clone(): EmergencyAbsenceDtoPagedResultDto {
+        const json = this.toJSON();
+        let result = new EmergencyAbsenceDtoPagedResultDto();
+        result.init(json);
+        return result;
+    }
+}
+
+export interface IEmergencyAbsenceDtoPagedResultDto {
+    items: EmergencyAbsenceDto[] | undefined;
+    totalCount: number;
+}
+
+export class EmergencyAbsenceResultDto implements IEmergencyAbsenceResultDto {
+    id: number | undefined;
+    appointmentCount: number;
+    presentCount: number;
+
+    constructor(data?: IEmergencyAbsenceResultDto) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.id = _data["id"];
+            this.appointmentCount = _data["appointmentCount"];
+            this.presentCount = _data["presentCount"];
+        }
+    }
+
+    static fromJS(data: any): EmergencyAbsenceResultDto {
+        data = typeof data === 'object' ? data : {};
+        let result = new EmergencyAbsenceResultDto();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["id"] = this.id;
+        data["appointmentCount"] = this.appointmentCount;
+        data["presentCount"] = this.presentCount;
+        return data;
+    }
+
+    clone(): EmergencyAbsenceResultDto {
+        const json = this.toJSON();
+        let result = new EmergencyAbsenceResultDto();
+        result.init(json);
+        return result;
+    }
+}
+
+export interface IEmergencyAbsenceResultDto {
+    id: number | undefined;
+    appointmentCount: number;
+    presentCount: number;
+}
+
+export class EndEmergencyAbsenceDto implements IEndEmergencyAbsenceDto {
+    id: number;
+    toDate: string | undefined;
+    toTime: string | undefined;
+
+    constructor(data?: IEndEmergencyAbsenceDto) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.id = _data["id"];
+            this.toDate = _data["toDate"];
+            this.toTime = _data["toTime"];
+        }
+    }
+
+    static fromJS(data: any): EndEmergencyAbsenceDto {
+        data = typeof data === 'object' ? data : {};
+        let result = new EndEmergencyAbsenceDto();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["id"] = this.id;
+        data["toDate"] = this.toDate;
+        data["toTime"] = this.toTime;
+        return data;
+    }
+
+    clone(): EndEmergencyAbsenceDto {
+        const json = this.toJSON();
+        let result = new EndEmergencyAbsenceDto();
+        result.init(json);
+        return result;
+    }
+}
+
+export interface IEndEmergencyAbsenceDto {
+    id: number;
+    toDate: string | undefined;
+    toTime: string | undefined;
+}
+
+export class EndedAbsenceDto implements IEndedAbsenceDto {
+    restoredCount: number;
+
+    constructor(data?: IEndedAbsenceDto) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.restoredCount = _data["restoredCount"];
+        }
+    }
+
+    static fromJS(data: any): EndedAbsenceDto {
+        data = typeof data === 'object' ? data : {};
+        let result = new EndedAbsenceDto();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["restoredCount"] = this.restoredCount;
+        return data;
+    }
+
+    clone(): EndedAbsenceDto {
+        const json = this.toJSON();
+        let result = new EndedAbsenceDto();
+        result.init(json);
+        return result;
+    }
+}
+
+export interface IEndedAbsenceDto {
+    restoredCount: number;
 }
 
 export class EntityDto implements IEntityDto {

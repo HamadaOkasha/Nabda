@@ -1070,14 +1070,14 @@
     <text name="PatientAlreadyRegistered" value="هذا الرقم له حساب بالفعل. سجّل الدخول أو اطلب كلمة مرور جديدة." />
     <text name="PublicAccountPhoneHint" value="سنرسل إليه رمزًا، مثال: 01012345678" />
     <text name="DoctorAwayAppointments" value="مواعيد في غياب الطبيب" />
-    <text name="DoctorAwayHint" value="هذه المواعيد حُجزت قبل تسجيل الإجازة أو الإغلاق. بلّغ كل مريض، ثم غيّر الموعد أو ألغِه." />
+    <text name="DoctorAwayHint" value="أصبح الطبيب غير متاح بعد حجز هذه المواعيد. بلّغ كل مريض، ثم غيّر الموعد أو ألغه." />
     <text name="PatientContacted" value="تم إبلاغ المريض" />
     <text name="PatientNotContacted" value="لم يُبلَّغ بعد" />
     <text name="MarkContacted" value="أبلغت المريض" />
     <text name="MarkNotContacted" value="لم يتم الإبلاغ" />
     <text name="MoveOrCancel" value="تغيير أو إلغاء" />
-    <text name="NoDoctorAwayAppointments" value="لا توجد مواعيد في وقت إجازة أو إغلاق." />
-    <text name="DoctorAwayCount" value="مواعيد تقع في إجازة أو إغلاق: {0}. بلّغ المرضى." />
+    <text name="NoDoctorAwayAppointments" value="لا توجد مواعيد في غياب الطبيب." />
+    <text name="DoctorAwayCount" value="مواعيد تقع في غياب الطبيب: {0}. بلّغ المرضى." />
     <text name="DoctorAwayOpen" value="عرض المواعيد" />
     <text name="FigureToday" value="مواعيد اليوم" />
     <text name="FigureCancelled" value="ملغاة" />
@@ -1389,5 +1389,63 @@
     <text name="FollowUpRecommendedOn" value="اليوم الموصى به" />
     <text name="PatientIsHere" value="المريض موجود الآن بدون موعد" />
     <text name="Session" value="الفترة" />
+    <text name="AbsenceInvalid" value="اكتب السبب، واختر نهاية بعد البداية وخلال {0} يومًا." />
+    <text name="AbsenceIsOver" value="هذا الغياب انتهى بالفعل." />
+    <text name="AbsenceEndInvalid" value="يجب أن تكون النهاية الجديدة بعد الآن وقبل النهاية المسجلة." />
+    <text name="PatientMessage_DoctorAway" value="نبضة: يعتذر {1} عن موعدك {0} يوم {2} {3}. لاختيار موعد آخر أو الإلغاء واسترداد ما دفعته: {4}" />
+    <text name="MessageName_PatientMessage_DoctorAway" value="غياب الطبيب" />
+    <text name="PublicDoctorAway" value="يعتذر {0} عن هذا الموعد. من فضلك اختر موعدًا آخر أو ألغِ الحجز." />
+    <text name="PublicAwayChoose" value="اختيار موعد آخر أو الإلغاء" />
+    <text name="PublicAwayTitle" value="الطبيب غير موجود في موعدك" />
+    <text name="PublicAwayIntro" value="نأسف، يعتذر {0} عن موعدك يوم {1}، {2}. حجزك محفوظ حتى تختار ما يناسبك." />
+    <text name="PublicAwayNearest" value="أقرب المواعيد" />
+    <text name="PublicAwayAllTimes" value="كل المواعيد" />
+    <text name="PublicAwayNoTimes" value="لا يمكن حجز موعد آخر هنا الآن. يمكنك الإلغاء أو الاتصال بالعيادة." />
+    <text name="PublicAwayRefund" value="إلغاء الحجز واسترداد المبلغ" />
+    <text name="PublicAwayRefundQuestion" value="سيُلغى الحجز، وتعيد لك العيادة كل ما دفعته." />
+    <text name="PublicAwayRefundConfirm" value="نعم، إلغاء واسترداد" />
+    <text name="EmergencyAbsence" value="غياب طارئ" />
+    <text name="EmergencyAbsences" value="الغياب الطارئ" />
+    <text name="EmergencyAbsencesHint" value="عندما يتعذر حضور الطبيب فجأة. يتوقف الحجز الجديد، ويُطلب من كل مريض اختيار موعد آخر أو استرداد ما دفعه." />
+    <text name="NewAbsence" value="تسجيل غياب" />
+    <text name="NewAbsenceHint" value="سترى عدد المواعيد المتأثرة قبل حفظ أي شيء." />
+    <text name="AbsenceStartsNow" value="يبدأ الآن" />
+    <text name="AbsenceFromTimeHint" value="اتركه فارغًا لبداية اليوم." />
+    <text name="AbsenceToTimeHint" value="اتركه فارغًا لنهاية اليوم." />
+    <text name="AbsenceScope" value="يشمل" />
+    <text name="AbsenceScope_All" value="كل الفروع والمواعيد" />
+    <text name="AbsenceScope_Branches" value="فروع محددة" />
+    <text name="AbsenceScope_Sessions" value="فترات عمل محددة" />
+    <text name="AbsenceChooseOne" value="اختر واحدًا على الأقل." />
+    <text name="AbsenceQuestion" value="عدد المواعيد التي ستفقد وقتها: {0}. ستصل المرضى رسالة لاختيار موعد آخر أو الإلغاء." />
+    <text name="AbsencePresentCount" value="منهم موجودون الآن في العيادة: {0}، وسيخرجون من قائمة الانتظار." />
+    <text name="AbsenceState_Now" value="الآن" />
+    <text name="AbsenceState_Coming" value="لم يبدأ" />
+    <text name="AbsenceState_Over" value="انتهى" />
+    <text name="AbsenceState_Cancelled" value="ملغي" />
+    <text name="AbsenceAppointmentCount" value="المواعيد المتأثرة: {0}" />
+    <text name="AbsenceOpenCount" value="في انتظار قرار: {0}" />
+    <text name="NoAbsences" value="لم يُسجل أي غياب." />
+    <text name="NoAbsenceAppointments" value="لم يتأثر أي موعد." />
+    <text name="ShortenAbsence" value="تغيير وقت الانتهاء" />
+    <text name="ShortenAbsenceHint" value="إلى وقت أبكر فقط. تعود المواعيد التي بعده إلى وقتها إذا لم يقرر أصحابها بعد. لغياب أطول سجّل غيابًا آخر." />
+    <text name="EndAbsence" value="عاد الطبيب" />
+    <text name="CancelAbsence" value="إلغاء الغياب" />
+    <text name="EndAbsenceQuestion" value="هل تريد إنهاء الغياب الآن؟ تعود المواعيد القادمة إلى وقتها إذا لم يقرر أصحابها بعد." />
+    <text name="CancelAbsenceQuestion" value="هل تريد إلغاء هذا الغياب؟ تعود المواعيد إلى وقتها إذا لم يقرر أصحابها بعد." />
+    <text name="AbsenceRestoredCount" value="تم الحفظ. المواعيد التي عادت إلى وقتها: {0}" />
+    <text name="AbsenceRecorded" value="سُجل" />
+    <text name="AbsenceChanged" value="عُدّل" />
+    <text name="AbsenceOriginalEnd" value="كان الانتهاء {0}" />
+    <text name="AbsenceUndecided" value="لم يقرر بعد" />
+    <text name="AbsenceOutcome_Moved" value="نُقل الموعد" />
+    <text name="AbsenceOutcome_RefundAsked" value="ألغاه المريض" />
+    <text name="AbsenceOutcome_CancelledByClinic" value="ألغته العيادة" />
+    <text name="AbsenceOutcome_Restored" value="عاد إلى وقته" />
+    <text name="AbsenceNewTime" value="الموعد الجديد: {0}" />
+    <text name="AbsenceDecided" value="القرار:" />
+    <text name="AbsenceMessageSent" value="أُرسلت الرسالة: {0}" />
+    <text name="AbsenceMessageNotSent" value="لم تُرسل رسالة بعد." />
+    <text name="AbsenceOffers" value="المواعيد المقترحة:" />
   </texts>
 </localizationDictionary>

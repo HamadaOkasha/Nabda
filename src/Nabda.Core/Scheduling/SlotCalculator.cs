@@ -312,14 +312,20 @@ public static class SlotCalculator
                 .Where(p => p.From < p.To)
                 .ToList();
 
+            var absences = request.Absences
+                .Where(a => a.AppliesTo(session.BranchId, session.Id) && a.Overlaps(StartUtc, EndUtc)).ToList();
+
             Away = request.Exceptions
                 .Where(e => e.StartTime != null && e.AppliesTo(session))
                 .SelectMany(e => GetAwayPeriods(e, session, date))
+                .Concat(absences.Select(a => (From: a.FromUtc, To: a.ToUtc)))
                 .Select(p => new Period(p.From, p.To))
                 .Where(p => p.From < p.To)
                 .ToList();
 
-            IsCancelled = request.Exceptions.Any(e => e.Cancels(session, date));
+            // Nobody in a session without times knows when they are seen, so until the doctor is back it takes no one
+            IsCancelled = request.Exceptions.Any(e => e.Cancels(session, date)) ||
+                          session.Mode == ScheduleMode.DailyCapacity && absences.Any(a => a.ToUtc > request.NowUtc);
 
             Bookings = request.Bookings
                 .Where(b => b.ScheduleSessionId == session.Id && b.SessionDate == date)

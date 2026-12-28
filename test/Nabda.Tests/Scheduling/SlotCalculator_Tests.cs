@@ -510,6 +510,39 @@ public class SlotCalculator_Tests
     }
 
     [Fact]
+    public void An_Absence_Takes_What_It_Touches_Also_Past_Midnight()
+    {
+        var request = Request(Session("22:00", "02:00"));
+        var tuesday = Monday.AddDays(1);
+        string[] Free(params AbsencePeriod[] absences)
+        {
+            return (request with { Absences = absences }).SlotsOn(Monday)
+                .Concat((request with { Absences = absences }).SlotsOn(tuesday)).Available();
+        }
+
+        Free(new AbsencePeriod(Utc(Monday, "23:15"), Utc(tuesday, "01:00"), [], []))
+            .ShouldBe(["22:00", "22:30", "01:00", "01:30"]);
+        Free(new AbsencePeriod(Utc(Monday, "20:00"), Utc(tuesday, "23:00"), [BranchId], [])).ShouldBeEmpty();
+        Free(new AbsencePeriod(Utc(Monday, "20:00"), Utc(tuesday, "23:00"), [], [1])).ShouldBeEmpty();
+        Free(new AbsencePeriod(Utc(Monday, "20:00"), Utc(tuesday, "23:00"), [BranchId + 1], [2])).Length.ShouldBe(8);
+    }
+
+    [Theory]
+    [InlineData("08:00", "09:00", true)]
+    [InlineData("08:00", "09:30", false)]
+    [InlineData("10:30", "12:00", false)]
+    [InlineData("11:00", "12:00", true)]
+    public void An_Absence_Takes_A_Whole_Session_Without_Times(string from, string to, bool isAvailable)
+    {
+        var request = Request(Session("09:00", "11:00", 0, ScheduleMode.DailyCapacity, capacity: 5)) with
+        {
+            Absences = [new AbsencePeriod(Utc(Monday, from), Utc(Monday, to), [], [])]
+        };
+
+        request.SlotsOn(Monday).Single().IsAvailable.ShouldBe(isAvailable);
+    }
+
+    [Fact]
     public void Checking_One_Place_Gives_The_Same_Answer_As_The_List()
     {
         var request = Request(Session("22:00", "01:00", reserved: 1)) with

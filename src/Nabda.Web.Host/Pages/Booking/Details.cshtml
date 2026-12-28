@@ -50,7 +50,15 @@
 {
     <p class="notice">@Model.Format("PublicFollowUpGiven", Model.Day(appointment.FollowUpUntil.Value))</p>
 }
+@if (appointment.IsDoctorAway)
+{
+    <p class="problem">@Model.Format("PublicDoctorAway", appointment.DoctorName)</p>
+}
 <p class="actions">
+    @if (appointment.IsDoctorAway)
+    {
+        <a class="button" href="/@Model.Language/booking/away">@Model.L("PublicAwayChoose")</a>
+    }
     @if (appointment.CanMove)
     {
         <a class="action" href="/@Model.Language/booking/move">@Model.L("PublicMoveAppointment")</a>
@@ -85,7 +93,7 @@
         </form>
     </details>
 }
-else if (Model.IsOpen)
+else if (Model.IsOpen && !appointment.IsDoctorAway)
 {
     <p>@Model.L("PublicCallToChange")</p>
 }

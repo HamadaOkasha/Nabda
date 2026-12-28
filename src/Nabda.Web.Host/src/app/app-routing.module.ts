@@ -55,6 +55,18 @@ import { CLINICS_PERMISSIONS } from './layout/app-menu';
                         canActivate: [AppRouteGuard],
                     },
                     {
+                        path: 'absences',
+                        loadComponent: () => import('./absences/absences.component').then((m) => m.AbsencesComponent),
+                        data: { permission: 'Clinic.Schedule' },
+                        canActivate: [AppRouteGuard],
+                    },
+                    {
+                        path: 'absences/:id',
+                        loadComponent: () => import('./absences/absence.component').then((m) => m.AbsenceComponent),
+                        data: { permission: 'Clinic.Schedule' },
+                        canActivate: [AppRouteGuard],
+                    },
+                    {
                         path: 'patients',
                         loadComponent: () => import('./patients/patients.component').then((m) => m.PatientsComponent),
                         data: { permission: 'Clinic.Patients.View' },

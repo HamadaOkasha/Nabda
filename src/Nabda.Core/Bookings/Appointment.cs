@@ -41,7 +41,6 @@ public enum AppointmentType : byte
 }
 
 /// <remarks>
-/// The patient columns of the design (TenantPatientId, PatientId) and their indexes come with the patient tables.
 /// The service's name, price, duration and policies are copies: later changes by the doctor do not affect them.
 /// Change <see cref="Status"/> through <see cref="AppointmentManager"/> only, which keeps the history.
 /// </remarks>
@@ -49,6 +48,16 @@ public class Appointment : BookedSlot
 {
     public const int NumberLength = 8;
     public const int MaxRequirementsLength = 4000;
+    public const int MaxLanguageLength = 5;
+
+    /// <summary>How often a patient may move an appointment. The clinic may move it again.</summary>
+    public const int MaxPatientReschedules = 1;
+
+    /// <summary>Still to come for the patient, whether or not it has a time now.</summary>
+    public static readonly IReadOnlyList<AppointmentStatus> OpenStatuses = new[]
+    {
+        AppointmentStatus.Pending, AppointmentStatus.Confirmed, AppointmentStatus.ReschedulingPending
+    };
 
     /// <summary>An appointment in one of these takes its time. The others have given it back.</summary>
     public static readonly IReadOnlyList<AppointmentStatus> TimeTakingStatuses = new[]
@@ -62,6 +71,13 @@ public class Appointment : BookedSlot
     /// <summary>Random, so that numbers cannot be guessed. Unique across the platform.</summary>
     [StringLength(NumberLength)]
     public string Number { get; set; }
+
+    public long TenantPatientId { get; set; }
+
+    /// <summary>Of the messages to the patient: "ar" or "en".</summary>
+    [Required]
+    [StringLength(MaxLanguageLength)]
+    public string Language { get; set; } = "ar";
 
     public AppointmentStatus Status { get; set; }
 
@@ -89,6 +105,13 @@ public class Appointment : BookedSlot
     public int RescheduleCount { get; set; }
 
     public long? OriginalAppointmentId { get; set; }
+
+    /// <summary>Whether the patient can still cancel or move it: no later than the hours that they were shown.</summary>
+    /// <param name="startUtc">Its start, or the start of its session if it has no time.</param>
+    public bool IsBeforeDeadline(DateTime startUtc, DateTime now)
+    {
+        return OpenStatuses.Contains(Status) && now <= startUtc.AddHours(-CancellationDeadlineHours) && now < startUtc;
+    }
 
     private static Expression<Func<Appointment, bool>> BuildTakesTime()
     {

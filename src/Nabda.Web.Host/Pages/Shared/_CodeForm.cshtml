@@ -1,0 +1,30 @@
+@model Nabda.Web.Host.Pages.CodePageModel
+<p>@Model.Format("PublicCodeSent", "\u2066" + Model.LocalPhone(Model.Phone) + "\u2069")</p>
+<partial name="_Problem" model="Model" />
+@if (Model.Notice != null)
+{
+    <p class="notice" role="status">@Model.Notice</p>
+}
+<form method="post" class="form">
+    @if (Model.NeedsCode)
+    {
+        var error = Model.FieldError("Code");
+        <div class="field">
+            <label for="Code">@Model.L("PublicCode") <span aria-hidden="true">*</span></label>
+            <input id="Code" name="Code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="10" required dir="ltr"
+                   aria-invalid="@(error == null ? "false" : "true")" aria-describedby="CodeError" />
+            <p class="field-error" id="CodeError">@error</p>
+        </div>
+    }
+    <button class="button primary">@(Model.NeedsCode ? Model.SubmitText : Model.L("PublicTryAgain"))</button>
+</form>
+@if (Model.NeedsCode)
+{
+    <form method="post" class="actions">
+        <button class="button" asp-page-handler="Again">@Model.L("PublicSendAgain")</button>
+        @if (Model.CanSendBySms)
+        {
+            <button class="button" asp-page-handler="Sms">@Model.L("PublicSendBySms")</button>
+        }
+    </form>
+}

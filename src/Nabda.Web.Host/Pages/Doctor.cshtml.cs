@@ -82,7 +82,7 @@ namespace Nabda.Web.Host.Pages
             {
                 switch (Doctor.BookingState)
                 {
-                    case PublicBookingState.Open: return L("PublicBookByPhone");
+                    case PublicBookingState.Open: return null;
                     case PublicBookingState.NotSubscribed: return L("PublicBookingNotSubscribed");
                     case PublicBookingState.UnderReview: return L("PublicBookingUnderReview");
                     default: return L("PublicBookingUnavailable");
@@ -148,22 +148,6 @@ namespace Nabda.Web.Host.Pages
         public string DayName(DayOfWeek day)
         {
             return CultureInfo.CurrentCulture.DateTimeFormat.GetDayName(day);
-        }
-
-        public string Time(TimeOnly time)
-        {
-            return time.ToString("h:mm tt", CultureInfo.CurrentCulture);
-        }
-
-        public string Price(decimal price)
-        {
-            return price == 0 ? L("PublicFree") : Format("PublicPrice", price.ToString("#,0.##", CultureInfo.CurrentCulture));
-        }
-
-        /// <summary>As people in Egypt write it. The link keeps the international form.</summary>
-        public string LocalPhone(string phone)
-        {
-            return phone.StartsWith("+20", StringComparison.Ordinal) ? "0" + phone.Substring(3) : phone;
         }
 
         public string MapAddress(PublicBranchDto branch)

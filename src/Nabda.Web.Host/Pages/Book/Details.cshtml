@@ -1,0 +1,59 @@
+@page "{slug}"
+@model Nabda.Web.Host.Pages.Book.DetailsModel
+@{
+    var name = Model.FieldError("FullName");
+    var phone = Model.FieldError("Phone");
+    var consent = Model.FieldError("Consent");
+}
+
+<h1>@Model.Title</h1>
+<partial name="_Problem" model="Model" />
+
+@if (Model.Offer == null)
+{
+    <p><a class="action primary" href="@Model.TimesPath">@Model.L("PublicOtherTime")</a></p>
+}
+else
+{
+    <dl class="summary">
+        <div><dt>@Model.L("PublicDate")</dt><dd>@Model.Day(Model.Offer.Slot.Date)</dd></div>
+        <div><dt>@Model.L("PublicTime")</dt><dd>@Model.TimeOr(Model.Offer.Slot.Time, Model.Offer.Slot.SessionStart)</dd></div>
+        <div><dt>@Model.L("PublicBranch")</dt><dd>@Model.BranchDetails.Name<br />@Model.BranchDetails.Address</dd></div>
+        <div><dt>@Model.L("PublicService")</dt><dd>@Model.ServiceDetails.Name</dd></div>
+        <div><dt>@Model.L("PublicPriceLabel")</dt><dd>@Model.Price(Model.Offer.Price)</dd></div>
+    </dl>
+    <p>@Model.L("PublicPayAtClinic") @Model.Policy(Model.Offer.CancellationDeadlineHours)</p>
+    <p><a class="action" href="@Model.TimesPath">@Model.L("PublicOtherTime")</a></p>
+
+    <h2>@Model.L("PublicYourDetails")</h2>
+    <p class="hint">@Model.L("PublicRequiredHint")</p>
+    <form method="post" class="form">
+        <input type="hidden" name="Key" value="@Model.Key" />
+        <div class="field">
+            <label for="FullName">@Model.L("PublicFullName") <span aria-hidden="true">*</span></label>
+            <input id="FullName" name="FullName" type="text" autocomplete="name" maxlength="@Nabda.Patients.Patient.MaxNameLength" required value="@Model.FullName"
+                   aria-invalid="@(name == null ? "false" : "true")" aria-describedby="FullNameError" />
+            <p class="field-error" id="FullNameError">@name</p>
+        </div>
+        <div class="field">
+            <label for="Phone">@Model.L("PublicPhone") <span aria-hidden="true">*</span></label>
+            <input id="Phone" name="Phone" type="tel" autocomplete="tel" maxlength="20" required dir="ltr" value="@Model.Phone"
+                   aria-invalid="@(phone == null ? "false" : "true")" aria-describedby="PhoneHint PhoneError" />
+            <p class="hint" id="PhoneHint">@Model.L("PublicPhoneHint")</p>
+            <p class="field-error" id="PhoneError">@phone</p>
+        </div>
+        <details class="fold">
+            <summary>@Model.L("PublicConsentRead")</summary>
+            <p class="text">@Model.ConsentWords</p>
+        </details>
+        <div class="field">
+            <label class="check">
+                <input name="Consent" type="checkbox" value="@Model.ConsentVersion" required
+                       aria-invalid="@(consent == null ? "false" : "true")" aria-describedby="ConsentError" />
+                <span>@Model.L("PublicConsent") <span aria-hidden="true">*</span></span>
+            </label>
+            <p class="field-error" id="ConsentError">@consent</p>
+        </div>
+        <button class="button primary">@Model.L("PublicSendCode")</button>
+    </form>
+}

@@ -18,16 +18,14 @@ using Xunit;
 namespace Nabda.SqlTests;
 
 /// <summary>Booking as patients and staff do it, with all the rules, on a real database.</summary>
-public class BookingManager_Tests : BookingSqlTestBase
+public class BookingManager_Tests : OpenClinicSqlTestBase
 {
-    private const string Phone = "01012345678";
+    private static string Phone => NewPhone();
 
     public BookingManager_Tests(SqlTestFixture fixture)
         : base(fixture)
     {
     }
-
-    private BookingManager Bookings => Resolve<BookingManager>();
 
     [Fact]
     public async Task A_Hold_Should_Become_An_Appointment_At_The_Price_That_Was_Shown()
@@ -36,11 +34,12 @@ public class BookingManager_Tests : BookingSqlTestBase
         using var session = ActFor(clinic);
         var (holdKey, confirmKey) = (Guid.NewGuid(), Guid.NewGuid());
 
-        var hold = await Bookings.HoldAsync(holdKey, Choice(clinic, 10), Phone);
+        var phone = Phone;
+        var hold = await Bookings.HoldAsync(holdKey, Choice(clinic, 10), phone);
         hold.StartTime.ShouldBe(new TimeOnly(10, 0));
         hold.Price.ShouldBe(100);
         // The same request gets the same hold, and the same token
-        (await Bookings.HoldAsync(holdKey, Choice(clinic, 10), Phone)).ShouldBe(hold);
+        (await Bookings.HoldAsync(holdKey, Choice(clinic, 10), phone)).ShouldBe(hold);
         await RefusedAsync(BookingRefusal.SlotTaken, () => HoldAsync(clinic, 10));
         await RefusedAsync(BookingRefusal.SlotTaken, () => HoldAsync(clinic, 10, 15));
 
@@ -54,10 +53,10 @@ public class BookingManager_Tests : BookingSqlTestBase
             (await context.DoctorSettings.SingleAsync()).MinNoticeMinutes = 10_000_000;
             return true;
         });
-        var number = await Bookings.ConfirmHoldAsync(confirmKey, hold.PublicId, hold.Token);
-        (await Bookings.ConfirmHoldAsync(confirmKey, hold.PublicId, hold.Token)).ShouldBe(number);
+        var number = await ConfirmAsync(hold, confirmKey);
+        (await ConfirmAsync(hold, confirmKey)).ShouldBe(number);
         await RefusedAsync(BookingRefusal.HoldExpired,
-            () => Bookings.ConfirmHoldAsync(Guid.NewGuid(), hold.PublicId, hold.Token));
+            () => ConfirmAsync(hold));
 
         var appointment = await InClinicAsync(clinic, context => context.Appointments.AsNoTracking().SingleAsync());
         appointment.Number.ShouldBe(number);
@@ -87,7 +86,7 @@ public class BookingManager_Tests : BookingSqlTestBase
         using var session = ActFor(clinic);
 
         var hold = await HoldAsync(clinic, 10);
-        await Bookings.ConfirmHoldAsync(Guid.NewGuid(), hold.PublicId, hold.Token);
+        await ConfirmAsync(hold);
 
         (await InClinicAsync(clinic, context => context.Appointments.Select(a => a.Status).SingleAsync())).ShouldBe(expected);
     }
@@ -101,19 +100,19 @@ public class BookingManager_Tests : BookingSqlTestBase
         var hold = await HoldAsync(clinic, 10);
 
         await Should.ThrowAsync<EntityNotFoundException>(
-            () => Bookings.ConfirmHoldAsync(Guid.NewGuid(), hold.PublicId, hold.Token.Replace(hold.Token[0], 'x')));
+            () => ConfirmAsync(hold, token: hold.Token.Replace(hold.Token[0], 'x')));
         await Should.ThrowAsync<EntityNotFoundException>(() => Bookings.ReleaseHoldAsync(hold.PublicId, null));
         await Should.ThrowAsync<EntityNotFoundException>(() => Bookings.ReleaseHoldAsync(Guid.NewGuid(), hold.Token));
         using (ActFor(other))
         {
             await Should.ThrowAsync<EntityNotFoundException>(
-                () => Bookings.ConfirmHoldAsync(Guid.NewGuid(), hold.PublicId, hold.Token));
+                () => ConfirmAsync(hold));
         }
 
         await Bookings.ReleaseHoldAsync(hold.PublicId, hold.Token);
         await Bookings.ReleaseHoldAsync(hold.PublicId, hold.Token);
         await RefusedAsync(BookingRefusal.HoldExpired,
-            () => Bookings.ConfirmHoldAsync(Guid.NewGuid(), hold.PublicId, hold.Token));
+            () => ConfirmAsync(hold));
 
         var second = await HoldAsync(clinic, 10);
         await InClinicAsync(clinic, async context =>
@@ -123,7 +122,7 @@ public class BookingManager_Tests : BookingSqlTestBase
             return true;
         });
         await RefusedAsync(BookingRefusal.HoldExpired,
-            () => Bookings.ConfirmHoldAsync(Guid.NewGuid(), second.PublicId, second.Token));
+            () => ConfirmAsync(second));
         await HoldAsync(clinic, 10);
         (await CountAsync<Appointment>(clinic)).ShouldBe(0);
     }
@@ -145,7 +144,7 @@ public class BookingManager_Tests : BookingSqlTestBase
         });
 
         await RefusedAsync(BookingRefusal.NotAvailable,
-            () => Bookings.ConfirmHoldAsync(Guid.NewGuid(), hold.PublicId, hold.Token));
+            () => ConfirmAsync(hold));
         await RefusedAsync(BookingRefusal.NotAvailable, () => HoldAsync(clinic, 12));
     }
 
@@ -169,7 +168,7 @@ public class BookingManager_Tests : BookingSqlTestBase
         {
             await RefusedAsync(BookingRefusal.NotAvailable, () => Bookings.HoldAsync(Guid.NewGuid(), choice, Phone));
             await RefusedAsync(BookingRefusal.NotAvailable,
-                () => Bookings.BookByClinicAsync(Guid.NewGuid(), choice, isWalkIn: false));
+                () => BookByClinicAsync(choice, isWalkIn: false));
         }
 
         await Should.ThrowAsync<EntityNotFoundException>(
@@ -226,7 +225,7 @@ public class BookingManager_Tests : BookingSqlTestBase
         var clinic = await CreateOpenClinicAsync();
         using var session = ActFor(clinic);
         await HoldAsync(clinic, 10);
-        await Bookings.BookByClinicAsync(Guid.NewGuid(), Choice(clinic, 12), isWalkIn: false);
+        await BookByClinicAsync(Choice(clinic, 12), isWalkIn: false);
 
         // The session moves away; another branch opens at the same time. The doctor is still busy at 10 and 12.
         var second = await InClinicAsync(clinic, async context =>
@@ -295,11 +294,10 @@ public class BookingManager_Tests : BookingSqlTestBase
 
         await RefusedAsync(BookingRefusal.NotAvailable, () => Bookings.HoldAsync(Guid.NewGuid(), choice, Phone));
         await RefusedAsync(BookingRefusal.NotAvailable,
-            () => Bookings.BookByClinicAsync(Guid.NewGuid(), choice, isWalkIn: false));
-        await RefusedAsync(BookingRefusal.NotAvailable, () => Bookings.BookByClinicAsync(
-            Guid.NewGuid(), choice with { SessionDate = today.AddDays(7) }, isWalkIn: true));
+            () => BookByClinicAsync(choice, isWalkIn: false));
+        await RefusedAsync(BookingRefusal.NotAvailable, () => BookByClinicAsync(choice with { SessionDate = today.AddDays(7) }, isWalkIn: true));
 
-        await Bookings.BookByClinicAsync(Guid.NewGuid(), choice, isWalkIn: true);
+        await BookByClinicAsync(choice, isWalkIn: true);
         var appointment = await InClinicAsync(clinic, context => context.Appointments.AsNoTracking().SingleAsync());
         appointment.Source.ShouldBe(AppointmentSource.WalkIn);
         appointment.Status.ShouldBe(AppointmentStatus.Confirmed);
@@ -324,7 +322,7 @@ public class BookingManager_Tests : BookingSqlTestBase
         online.Count(r => r == null).ShouldBe(7);
         online.ShouldAllBe(r => r == null || r == BookingRefusal.SlotTaken || r == BookingRefusal.TryAgain);
 
-        var staff = await AllAtOnceAsync(clinic, 20, () => Bookings.BookByClinicAsync(Guid.NewGuid(), choice, isWalkIn: false));
+        var staff = await AllAtOnceAsync(clinic, 20, () => BookByClinicAsync(choice, isWalkIn: false));
         staff.Count(r => r == null).ShouldBe(3);
         (await CountAsync<AppointmentHold>(clinic)).ShouldBe(7);
         (await InClinicAsync(clinic, context => context.Appointments.CountAsync(a => a.UsesReservedSlot))).ShouldBe(3);
@@ -338,7 +336,7 @@ public class BookingManager_Tests : BookingSqlTestBase
 
         var results = await AllAtOnceAsync(clinic, 200, () => System.Threading.Interlocked.Increment(ref turn) % 2 == 0
             ? Bookings.HoldAsync(Guid.NewGuid(), Choice(clinic, 10), Phone)
-            : Bookings.BookByClinicAsync(Guid.NewGuid(), Choice(clinic, 10, 15), isWalkIn: false));
+            : BookByClinicAsync(Choice(clinic, 10, 15), isWalkIn: false));
 
         results.Count(r => r == null).ShouldBe(1);
         results.ShouldAllBe(r => r == null || r == BookingRefusal.SlotTaken || r == BookingRefusal.TryAgain);
@@ -350,8 +348,7 @@ public class BookingManager_Tests : BookingSqlTestBase
     {
         var clinic = await CreateOpenClinicAsync();
         var hour = 9;
-        var bookings = AllAtOnceAsync(clinic, 4, () => Bookings.BookByClinicAsync(
-            Guid.NewGuid(), Choice(clinic, System.Threading.Interlocked.Increment(ref hour)), isWalkIn: false));
+        var bookings = AllAtOnceAsync(clinic, 4, () => BookByClinicAsync(Choice(clinic, System.Threading.Interlocked.Increment(ref hour)), isWalkIn: false));
 
         // As the portal does: the user sees how many appointments there are, and confirms that number
         using var session = ActFor(clinic);
@@ -371,95 +368,6 @@ public class BookingManager_Tests : BookingSqlTestBase
         var ids = await InClinicAsync(clinic, context => context.Appointments.OrderBy(a => a.Id).Select(a => a.Id).ToListAsync());
         result.AffectedAppointmentIds.OrderBy(id => id).ShouldBe(ids);
         await RefusedAsync(BookingRefusal.NotAvailable,
-            () => Bookings.BookByClinicAsync(Guid.NewGuid(), Choice(clinic, 10, 45), isWalkIn: false));
-    }
-
-    private static SlotChoice Choice(Clinic clinic, int hour, int minute = 0)
-    {
-        return new SlotChoice(clinic.DoctorId, clinic.BranchId, clinic.ServiceId, clinic.SessionId, Monday,
-            At(Monday, hour, minute).StartUtc);
-    }
-
-    private Task<HeldSlot> HoldAsync(Clinic clinic, int hour, int minute = 0)
-    {
-        return Bookings.HoldAsync(Guid.NewGuid(), Choice(clinic, hour, minute), Phone);
-    }
-
-    private Task<NotBookableReason?> ReasonAsync(Clinic clinic, SlotChannel channel)
-    {
-        return InUnitOfWorkAsync(() => Resolve<BookingEligibility>().GetReasonAsync(clinic.DoctorId, channel, Clock.Now));
-    }
-
-    private static async Task RefusedAsync(BookingRefusal refusal, Func<Task> booking)
-    {
-        (await Should.ThrowAsync<BookingRefusedException>(booking)).Refusal.ShouldBe(refusal);
-    }
-
-    /// <summary>Null for each success. Any error but a refusal fails the test.</summary>
-    private async Task<IReadOnlyList<BookingRefusal?>> AllAtOnceAsync(Clinic clinic, int count, Func<Task> book)
-    {
-        var start = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-        var attempts = Enumerable.Range(0, count).Select(_ => Task.Run(async () =>
-        {
-            await start.Task;
-            using var session = ActFor(clinic);
-            try
-            {
-                await book();
-                return (BookingRefusal?)null;
-            }
-            catch (BookingRefusedException exception)
-            {
-                return exception.Refusal;
-            }
-        })).ToList();
-
-        start.SetResult();
-
-        return await Task.WhenAll(attempts).WaitAsync(Deadline);
-    }
-
-    /// <summary>A clinic that patients can book: reviewed, published, and with a schedule for years ahead.</summary>
-    private async Task<Clinic> CreateOpenClinicAsync(Action<Service, DoctorSettings> change = null)
-    {
-        var clinic = await CreateClinicAsync();
-        await InUnitOfWorkAsync(async () =>
-        {
-            var context = await ContextAsync();
-            (await context.Doctors.SingleAsync(d => d.Id == clinic.DoctorId)).VerificationStatus = VerificationStatus.Approved;
-            context.Add(new DoctorApplication { DoctorId = clinic.DoctorId, AgreementVersion = "1" });
-            foreach (var type in new[] { DocumentType.PracticeLicense, DocumentType.SyndicateCard })
-            {
-                var file = new StoredFile
-                {
-                    Id = Guid.NewGuid(), Category = FileCategory.DoctorDocument, ContentType = "application/pdf", Size = 1,
-                    Sha256 = new string('0', StoredFile.Sha256Length), StoragePath = Guid.NewGuid().ToString("N")
-                };
-                var document = new DoctorDocument
-                {
-                    DoctorId = clinic.DoctorId, Type = type, FileId = file.Id, ExpiryDate = new DateOnly(2040, 1, 1)
-                };
-                context.AddRange(file, document);
-                context.Entry(document).Property(d => d.Status).CurrentValue = DocumentStatus.Accepted;
-            }
-
-            await context.SaveChangesAsync();
-        });
-        await InClinicAsync(clinic, async context =>
-        {
-            var branch = await context.Branches.SingleAsync();
-            (branch.IsActive, branch.IsPublished) = (true, true);
-            (await context.ScheduleSessions.SingleAsync()).OnlineBookingEnabled = true;
-            var service = await context.Services.SingleAsync();
-            var settings = new DoctorSettings { TenantId = clinic.TenantId, MaxDaysAhead = 5000 };
-            change?.Invoke(service, settings);
-            context.AddRange(settings, new ServiceBranch
-            {
-                TenantId = clinic.TenantId, OwnerDoctorId = clinic.DoctorId, ServiceId = service.Id, BranchId = branch.Id
-            });
-            return true;
-        });
-
-        return clinic;
+            () => BookByClinicAsync(Choice(clinic, 10, 45), isWalkIn: false));
     }
 }

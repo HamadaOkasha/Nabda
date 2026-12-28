@@ -44,6 +44,8 @@ namespace Nabda.Web.Host.Startup
         {
             // Canonical links come from this setting, never from the request's Host header, which the visitor chooses
             services.AddSingleton(new PublicSiteAddress(configuration.GetRequired("App:ServerRootAddress")));
+            services.AddDataProtection();
+            services.AddSingleton<GuestCookies>();
             services.AddRazorPages(options => AddLanguageRoutes(options.Conventions));
 
             // Arabic text stays text in the HTML instead of one character reference per letter

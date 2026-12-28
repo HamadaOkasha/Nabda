@@ -26,6 +26,12 @@ namespace Nabda.Web.Host.Pages
 
         public override bool IsIndexable => false;
 
+        /// <summary>The page that failed may not be there in another language either.</summary>
+        public override string PathIn(string language)
+        {
+            return "/" + language;
+        }
+
         // Not a handler for one verb, so that a failed request of any method is rendered
         public override void OnPageHandlerExecuting(PageHandlerExecutingContext context)
         {

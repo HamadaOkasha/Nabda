@@ -1,5 +1,4 @@
-using System.Globalization;
-using System.IO;
+using Nabda.Text;
 
 namespace Nabda.Doctors;
 
@@ -13,16 +12,5 @@ public static class DataProcessingAgreement
     public const string CurrentVersion = "placeholder-1";
 
     /// <summary>In Arabic for an Arabic reader, and otherwise in English.</summary>
-    public static string Text
-    {
-        get
-        {
-            var language = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ar" ? "ar" : "en";
-            using var stream = typeof(DataProcessingAgreement).Assembly
-                .GetManifestResourceStream($"Nabda.Doctors.Agreements.agreement-{language}.txt");
-            using var reader = new StreamReader(stream);
-
-            return reader.ReadToEnd();
-        }
-    }
+    public static string Text => EmbeddedText.Read("Doctors.Agreements.agreement");
 }

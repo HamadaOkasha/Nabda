@@ -317,6 +317,21 @@ public class OtpManager : DomainService
         }
     }
 
+    /// <summary>The code that is still waiting to be entered for this operation, such as after a form was sent twice.</summary>
+    /// <returns>Its reference, or null.</returns>
+    public Task<Guid?> FindWaitingAsync(string phone, OtpPurpose purpose, string referenceId)
+    {
+        return InTransactionAsync(async () =>
+        {
+            var now = Clock.Now;
+            var codes = await _codes.GetAllListAsync(c =>
+                c.Phone == phone && c.Purpose == purpose && c.ReferenceId == referenceId &&
+                c.VerifiedAt == null && c.SendFailedAt == null && c.ExpiresAt > now);
+
+            return codes.OrderByDescending(c => c.CreationTime).FirstOrDefault()?.PublicId;
+        });
+    }
+
     /// <summary>
     /// Every call for a code counts as an attempt and is committed, even if the caller rolls back.
     /// </summary>

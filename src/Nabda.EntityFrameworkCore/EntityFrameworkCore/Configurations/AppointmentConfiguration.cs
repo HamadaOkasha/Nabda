@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using Nabda.Bookings;
+using Nabda.Patients;
 using System.Linq;
 
 namespace Nabda.EntityFrameworkCore.Configurations;
@@ -17,6 +18,12 @@ public class AppointmentConfiguration : IEntityTypeConfiguration<Appointment>
             .IsRequired(false)
             .OnDelete(DeleteBehavior.Restrict);
 
+        builder.HasOne<TenantPatient>().WithMany()
+            .HasForeignKey(a => new { a.TenantPatientId, a.TenantId })
+            .HasPrincipalKey(p => new { p.Id, p.TenantId })
+            .OnDelete(DeleteBehavior.Restrict);
+
+        builder.Property(a => a.Language).IsUnicode(false).HasDefaultValue("ar");
         builder.Property(a => a.Number).IsUnicode(false).IsRequired();
         builder.HasIndex(a => a.Number).IsUnique();
 

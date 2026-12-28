@@ -71,6 +71,14 @@ public class PublicHoursDto
 
 public class PublicServiceDto
 {
+    public int Id { get; set; }
+
+    /// <summary>Where it is offered, of the branches on the page.</summary>
+    public List<int> BranchIds { get; set; }
+
+    /// <summary>Whether visitors can book it themselves.</summary>
+    public bool CanBook { get; set; }
+
     public string Name { get; set; }
 
     public string Description { get; set; }

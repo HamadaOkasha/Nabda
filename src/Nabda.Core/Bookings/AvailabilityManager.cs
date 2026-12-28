@@ -14,6 +14,7 @@ using System.Threading.Tasks;
 namespace Nabda.Bookings;
 
 /// <param name="WithoutHoldId">The hold that is being confirmed, which does not stand in its own way.</param>
+/// <param name="WithoutAppointmentId">The same, for an appointment that moves.</param>
 public record AvailabilityQuery(
     int DoctorId,
     int BranchId,
@@ -22,7 +23,8 @@ public record AvailabilityQuery(
     DateOnly To,
     SlotChannel Channel,
     DateTime Now,
-    long? WithoutHoldId = null);
+    long? WithoutHoldId = null,
+    long? WithoutAppointmentId = null);
 
 /// <summary>What <see cref="SlotCalculator"/> needs, as it is in the database now.</summary>
 public record Availability(SlotRequest Request, Service Service);
@@ -136,6 +138,7 @@ public class AvailabilityManager : DomainService
         var appointments = await (await _appointments.GetAllAsync()).AsNoTracking()
             .Where(Appointment.TakesTime)
             .Where(a => a.DoctorId == doctorId && a.SessionDate >= from && a.SessionDate <= to)
+            .Where(a => a.Id != query.WithoutAppointmentId)
             .ToListAsync();
         var holds = await (await _holds.GetAllAsync()).AsNoTracking()
             .Where(AppointmentHold.LiveAt(query.Now))

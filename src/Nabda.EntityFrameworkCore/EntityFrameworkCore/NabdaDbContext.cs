@@ -14,6 +14,7 @@ using Nabda.Otp;
 using Nabda.Services;
 using Nabda.PublicPages;
 using Nabda.Scheduling;
+using Nabda.Patients;
 using Nabda.Payments;
 using Nabda.Branches;
 using Nabda.Bookings;
@@ -66,6 +67,10 @@ public partial class NabdaDbContext : AbpZeroDbContext<Tenant, Role, User, Nabda
     public DbSet<ScheduleException> ScheduleExceptions { get; set; }
     public DbSet<DoctorSettings> DoctorSettings { get; set; }
     public DbSet<ClinicPaymentAccount> ClinicPaymentAccounts { get; set; }
+
+    public DbSet<Patient> Patients { get; set; }
+    public DbSet<PatientConsent> PatientConsents { get; set; }
+    public DbSet<TenantPatient> TenantPatients { get; set; }
 
     public DbSet<AppointmentHold> AppointmentHolds { get; set; }
     public DbSet<Appointment> Appointments { get; set; }

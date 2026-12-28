@@ -1,0 +1,80 @@
+@page "{slug}"
+@model Nabda.Web.Host.Pages.Book.TimesModel
+@{
+    var doctor = Model.Doctor;
+}
+
+<h1>@Model.Title</h1>
+<p><a class="action" href="@PublicSiteAddress.DoctorPath(Model.Language, doctor.Slug)">@Model.L("PublicBackToDoctor")</a></p>
+<partial name="_Problem" model="Model" />
+
+@if (Model.Services.Count == 0)
+{
+    <p class="notice">@Model.L("PublicNoServices")</p>
+}
+else
+{
+    @if (doctor.Branches.Count > 1 || Model.Services.Count > 1)
+    {
+        <form method="get" class="form">
+            @if (doctor.Branches.Count > 1)
+            {
+                <div class="field">
+                    <label for="Branch">@Model.L("PublicBranch")</label>
+                    <select id="Branch" name="Branch" required>
+                        @foreach (var branch in doctor.Branches)
+                        {
+                            <option value="@branch.Id" selected="@(branch.Id == Model.Branch)">@branch.Name</option>
+                        }
+                    </select>
+                </div>
+            }
+            @if (Model.Services.Count > 1)
+            {
+                <div class="field">
+                    <label for="Service">@Model.L("PublicService")</label>
+                    <select id="Service" name="Service" required>
+                        @foreach (var service in Model.Services)
+                        {
+                            <option value="@service.Id" selected="@(service.Id == Model.Service)">@service.Name - @Model.Price(service.Price)</option>
+                        }
+                    </select>
+                </div>
+            }
+            <button class="@(Model.Times == null ? "button primary" : "button")">@Model.L("PublicShowTimes")</button>
+        </form>
+    }
+
+    @if (Model.Times != null)
+    {
+        <h2>@Model.L("PublicChooseTime")</h2>
+        @if (Model.Times.Slots.Count == 0)
+        {
+            <p class="notice">@Model.L("PublicNoTimes")</p>
+        }
+        @foreach (var day in Model.Days)
+        {
+            <section>
+                <h3>@Model.Day(day.Key)</h3>
+                <ul class="times">
+                    @foreach (var slot in day)
+                    {
+                        <li>
+                            <a class="button" rel="nofollow" href="/@Model.Language/book/details/@doctor.Slug?branch=@Model.Branch&amp;service=@Model.Service&amp;slot=@slot.Code">@(slot.Time == null ? Model.Format("PublicWithoutTime", Model.Time(slot.SessionStart)) : Model.Time(slot.Time.Value))</a>
+                        </li>
+                    }
+                </ul>
+            </section>
+        }
+        <p class="actions">
+            @if (Model.Times.NextFrom != null)
+            {
+                <a class="action" rel="nofollow" href="?branch=@Model.Branch&amp;service=@Model.Service&amp;from=@Model.Times.NextFrom.Value.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture)">@Model.L("PublicLaterTimes")</a>
+            }
+            @if (Model.From != null)
+            {
+                <a class="action" rel="nofollow" href="?branch=@Model.Branch&amp;service=@Model.Service">@Model.L("PublicFirstTimes")</a>
+            }
+        </p>
+    }
+}

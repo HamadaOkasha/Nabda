@@ -12,6 +12,7 @@ using Nabda.EntityFrameworkCore;
 using Nabda.Geography;
 using Nabda.Locking;
 using Nabda.MultiTenancy;
+using Nabda.Patients;
 using Nabda.Scheduling;
 using Nabda.Services;
 using Nabda.Specialties;
@@ -41,7 +42,7 @@ public abstract class BookingSqlTestBase : NabdaSqlTestBase
     {
     }
 
-    protected record Clinic(int TenantId, int DoctorId, int BranchId, int ServiceId, int SessionId);
+    protected record Clinic(int TenantId, int DoctorId, int BranchId, int ServiceId, int SessionId, long PatientId = 0);
 
     /// <summary>A time asked for, of 30 minutes.</summary>
     protected record Wish(DateOnly SessionDate, DateTime? StartUtc, string Phone = "+201001234567")
@@ -132,6 +133,7 @@ public abstract class BookingSqlTestBase : NabdaSqlTestBase
     {
         var appointment = new Appointment
         {
+            TenantPatientId = clinic.PatientId,
             Status = AppointmentStatus.Confirmed,
             Source = AppointmentSource.Online,
             ServiceName = "Consultation",
@@ -251,10 +253,14 @@ public abstract class BookingSqlTestBase : NabdaSqlTestBase
                 StartTime = new TimeOnly(10, 0), EndTime = new TimeOnly(14, 0), SlotMinutes = 15,
                 ValidFrom = new DateOnly(2026, 1, 1)
             };
-            context.Add(session);
+            var patient = new Patient { FullName = "Mona", NormalizedName = "mona", Phone = "+201001234567" };
+            context.AddRange(session, patient);
+            await context.SaveChangesAsync();
+            var tenantPatient = new TenantPatient { TenantId = tenantId, PatientId = patient.Id, PatientNumber = 1 };
+            context.Add(tenantPatient);
             await context.SaveChangesAsync();
 
-            return clinic with { BranchId = branch.Id, ServiceId = service.Id, SessionId = session.Id };
+            return clinic with { BranchId = branch.Id, ServiceId = service.Id, SessionId = session.Id, PatientId = tenantPatient.Id };
         });
     }
 

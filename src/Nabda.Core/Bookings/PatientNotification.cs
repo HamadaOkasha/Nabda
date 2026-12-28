@@ -1,0 +1,146 @@
+using Abp.Dependency;
+using Abp.Domain.Repositories;
+using Abp.Localization;
+using Microsoft.EntityFrameworkCore;
+using Nabda.Doctors;
+using Nabda.Notifications;
+using Nabda.Outbox;
+using Nabda.Patients;
+using Nabda.PublicPages;
+using Nabda.Scheduling;
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.Linq;
+using System.Text.Json;
+using System.Threading;
+using System.Threading.Tasks;
+
+namespace Nabda.Bookings;
+
+public enum PatientMessage : byte
+{
+    /// <summary>The clinic has to approve it.</summary>
+    Received = 1,
+    Confirmed = 2,
+    CancelledByPatient = 3,
+    Rescheduled = 4
+}
+
+/// <summary>
+/// Tells a patient about their appointment. Messages are read on lock screens and pass through providers, so they never
+/// name the specialty, the service or the branch, whose name often says it.
+/// </summary>
+public class PatientNotification : IOutboxHandler, ITransientDependency
+{
+    public const string Type = "PatientMessage";
+
+    private readonly IRepository<Appointment, long> _appointments;
+    private readonly IRepository<ScheduleSession> _sessions;
+    private readonly IRepository<TenantPatient, long> _tenantPatients;
+    private readonly IRepository<Patient, long> _patients;
+    private readonly IRepository<Doctor> _doctors;
+    private readonly NotificationManager _notifications;
+    private readonly ILocalizationManager _localization;
+    private readonly PublicSiteAddress _site;
+
+    public record Payload(long AppointmentId, PatientMessage Message);
+
+    public PatientNotification(
+        IRepository<Appointment, long> appointments,
+        IRepository<ScheduleSession> sessions,
+        IRepository<TenantPatient, long> tenantPatients,
+        IRepository<Patient, long> patients,
+        IRepository<Doctor> doctors,
+        NotificationManager notifications,
+        ILocalizationManager localization,
+        PublicSiteAddress site)
+    {
+        _appointments = appointments;
+        _sessions = sessions;
+        _tenantPatients = tenantPatients;
+        _patients = patients;
+        _doctors = doctors;
+        _notifications = notifications;
+        _localization = localization;
+        _site = site;
+    }
+
+    public string EventType => Type;
+
+    public async Task HandleAsync(long messageId, string payloadJson, CancellationToken cancellationToken)
+    {
+        if (await _notifications.WasSentToPhoneAsync(messageId))
+        {
+            return;
+        }
+
+        var payload = JsonSerializer.Deserialize<Payload>(payloadJson);
+        var appointment = await (await _appointments.GetAllAsync()).AsNoTracking()
+            .FirstOrDefaultAsync(a => a.Id == payload.AppointmentId, cancellationToken);
+
+        // Cancelled since: a message that says otherwise would send them to the clinic
+        if (appointment == null ||
+            payload.Message != PatientMessage.CancelledByPatient && !Appointment.OpenStatuses.Contains(appointment.Status))
+        {
+            return;
+        }
+
+        var patientId = (await _tenantPatients.GetAsync(appointment.TenantPatientId)).PatientId;
+        var phone = (await _patients.GetAsync(patientId)).Phone;
+        var doctor = await _doctors.GetAsync(appointment.DoctorId);
+        var language = CultureInfo.GetCultureInfo(appointment.Language);
+        var values = new List<TemplateValue>
+        {
+            new("number", appointment.Number),
+            new("doctor", doctor.FullName),
+            new("date", FormatDate(appointment.LocalDate, appointment.Language)),
+            new("time", await GetTimeAsync(appointment, language)),
+            new("link", _site.Root + PublicSiteAddress.TrackingPath(appointment.Language))
+        };
+
+        await _notifications.SendToPhoneAsync(
+            phone,
+            string.Format(language, GetText($"PatientMessage_{payload.Message}", language),
+                values.Select(v => (object)v.Value).ToArray()),
+            new MessageTemplate("Patient" + payload.Message, appointment.Language, values),
+            messageId,
+            cancellationToken,
+            appointment.TenantId);
+    }
+
+    private async Task<string> GetTimeAsync(Appointment appointment, CultureInfo language)
+    {
+        if (appointment.StartTime != null)
+        {
+            return string.Format(
+                GetText("PatientMessageAt", language), FormatTime(appointment.StartTime.Value, appointment.Language));
+        }
+
+        var session = await _sessions.FirstOrDefaultAsync(appointment.ScheduleSessionId);
+
+        return session == null
+            ? ""
+            : string.Format(GetText("PatientMessageFrom", language), FormatTime(session.StartTime, appointment.Language));
+    }
+
+    private static string FormatDate(DateOnly date, string language)
+    {
+        return date.ToString("dddd d MMMM", FormattingCulture(language));
+    }
+
+    private static string FormatTime(TimeOnly time, string language)
+    {
+        return time.ToString("h:mm tt", FormattingCulture(language));
+    }
+
+    private static CultureInfo FormattingCulture(string language)
+    {
+        return CultureInfo.GetCultureInfo(language == "ar" ? "ar-EG" : "en-GB");
+    }
+
+    private string GetText(string name, CultureInfo culture)
+    {
+        return _localization.GetString(NabdaConsts.LocalizationSourceName, name, culture);
+    }
+}

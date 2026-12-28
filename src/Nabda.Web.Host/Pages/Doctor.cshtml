@@ -24,7 +24,14 @@
     {
         <p class="notice">@Model.L("PublicLicenseReviewed")</p>
     }
-    <p class="notice">@Model.BookingMessage</p>
+    @if (Model.BookingMessage == null)
+    {
+        <p class="actions"><a class="action primary" href="@PublicSiteAddress.BookPath(Model.Language, doctor.Slug)" rel="nofollow">@Model.L("PublicBook")</a></p>
+    }
+    else
+    {
+        <p class="notice">@Model.BookingMessage</p>
+    }
 
     <section>
         <h2>@Model.L("PublicBranches")</h2>

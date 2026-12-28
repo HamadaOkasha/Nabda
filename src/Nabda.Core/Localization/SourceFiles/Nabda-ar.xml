@@ -267,7 +267,6 @@
     <text name="PublicTitleConsultant" value="استشاري {0}" />
     <text name="PublicYearsOfExperience" value="سنوات الخبرة: {0}" />
     <text name="PublicLicenseReviewed" value="تمت مراجعة ترخيص الطبيب، والاعتماد النهائي لم يكتمل بعد." />
-    <text name="PublicBookByPhone" value="للحجز، اتصل بالعيادة." />
     <text name="PublicBookingNotSubscribed" value="لا يمكن الحجز الإلكتروني حاليًا لأن الطبيب غير مشترك في منصة نبضة." />
     <text name="PublicBookingUnderReview" value="الحجز الإلكتروني غير متاح حاليًا، وبيانات الطبيب قيد المراجعة." />
     <text name="PublicBookingUnavailable" value="الحجز الإلكتروني غير متاح حاليًا." />
@@ -288,5 +287,85 @@
     <text name="TooManySlugs" value="يمكن استخدام {0} روابط مختلفة للصفحة كحد أقصى. ويمكنك الرجوع إلى رابط سابق." />
     <text name="ImageDamaged" value="تعذرت قراءة الصورة. احفظها مرة أخرى بصيغة JPG أو PNG، أو اختر صورة أخرى." />
     <text name="ProfileImageTooLarge" value="يجب ألا يزيد حجم الصورة عن {0} كيلوبايت." />
+    <text name="PatientNameInvalid" value="اكتب اسم المريض، 3 أحرف على الأقل." />
+    <text name="PatientConsentRequired" value="يجب الموافقة على حفظ البيانات قبل الحجز." />
+    <text name="BookingPhoneNotVerified" value="لم نتمكن من التأكد من رقم الهاتف. اطلب رمزًا جديدًا." />
+    <text name="BookingTooManyHolds" value="هذا الرقم له مواعيد لم يكتمل حجزها. أكملها أو انتظر 10 دقائق ثم حاول مرة أخرى." />
+    <text name="BookingTooManyBookings" value="وصل هذا الرقم إلى الحد الأقصى للحجوزات القادمة. ألغِ حجزًا سابقًا أو اتصل بالعيادة." />
+    <text name="BookingChangeNotAllowed" value="لا يمكن تغيير هذا الموعد أو إلغاؤه من هنا الآن. من فضلك اتصل بالعيادة." />
+    <text name="PatientMessage_Received" value="نبضة: استلمنا طلب حجزك رقم {0} مع {1} يوم {2} {3}، وينتظر موافقة العيادة. للمتابعة أو الإلغاء: {4}" />
+    <text name="PatientMessage_Confirmed" value="نبضة: تم تأكيد موعدك رقم {0} مع {1} يوم {2} {3}. للمتابعة أو الإلغاء: {4}" />
+    <text name="PatientMessage_CancelledByPatient" value="نبضة: تم إلغاء موعدك رقم {0} مع {1} يوم {2} {3}." />
+    <text name="PatientMessage_Rescheduled" value="نبضة: تم تغيير موعدك رقم {0} مع {1} إلى يوم {2} {3}. للمتابعة: {4}" />
+    <text name="PatientMessageAt" value="الساعة {0}" />
+    <text name="PatientMessageFrom" value="من الساعة {0}" />
+    <text name="PublicBook" value="احجز موعدًا" />
+    <text name="PublicBookTitle" value="حجز موعد مع {0}" />
+    <text name="PublicBranch" value="الفرع" />
+    <text name="PublicService" value="الخدمة" />
+    <text name="PublicShowTimes" value="اعرض المواعيد" />
+    <text name="PublicServiceNotInBranch" value="هذه الخدمة غير متاحة في الفرع الذي اخترته. اختر خدمة أو فرعًا آخر." />
+    <text name="PublicNoServices" value="لا توجد خدمات متاحة للحجز الإلكتروني حاليًا. من فضلك اتصل بالعيادة." />
+    <text name="PublicNoTimes" value="لا توجد مواعيد متاحة حاليًا. جرب فرعًا أو خدمة أخرى، أو اتصل بالعيادة." />
+    <text name="PublicChooseTime" value="اختر الموعد" />
+    <text name="PublicWithoutTime" value="احجز في هذا اليوم. تبدأ العيادة {0}" />
+    <text name="PublicWithoutTimeShort" value="تبدأ العيادة {0}" />
+    <text name="PublicLaterTimes" value="مواعيد بعد ذلك" />
+    <text name="PublicFirstTimes" value="أقرب المواعيد" />
+    <text name="PublicOtherTime" value="اختر موعدًا آخر" />
+    <text name="PublicBackToDoctor" value="العودة إلى صفحة الطبيب" />
+    <text name="PublicYourDetails" value="بيانات المريض" />
+    <text name="PublicDoctor" value="الطبيب" />
+    <text name="PublicDate" value="اليوم" />
+    <text name="PublicTime" value="الموعد" />
+    <text name="PublicPriceLabel" value="السعر" />
+    <text name="PublicPatient" value="المريض" />
+    <text name="PublicStatus" value="الحالة" />
+    <text name="PublicNumber" value="رقم الحجز" />
+    <text name="PublicPayAtClinic" value="الدفع في العيادة." />
+    <text name="PublicFullName" value="اسم المريض بالكامل" />
+    <text name="PublicPhone" value="رقم الموبايل" />
+    <text name="PublicPhoneHint" value="سنرسل إليه رمزًا لتأكيد الحجز، مثال: 01012345678" />
+    <text name="PublicTrackPhoneHint" value="الرقم الذي حجزت به. سنرسل إليه رمزًا." />
+    <text name="PublicRequiredHint" value="الحقول التي عليها * مطلوبة." />
+    <text name="PublicRequiredField" value="هذا الحقل مطلوب." />
+    <text name="PublicConsent" value="أوافق على حفظ بياناتي واستخدامها كما هو موضح" />
+    <text name="PublicConsentRead" value="اقرأ نص الموافقة" />
+    <text name="PublicPolicy" value="يمكنك إلغاء الموعد، أو تغييره مرة واحدة، حتى {0} ساعة قبله. بعد ذلك اتصل بالعيادة." />
+    <text name="PublicPolicyUntilStart" value="يمكنك إلغاء الموعد، أو تغييره مرة واحدة، حتى وقت بدايته." />
+    <text name="PublicSendCode" value="أرسل رمز التأكيد" />
+    <text name="PublicCodeTitle" value="أدخل الرمز" />
+    <text name="PublicCodeSent" value="أرسلنا رمزًا من 6 أرقام إلى {0}." />
+    <text name="PublicCodeTimeKept" value="نحتفظ لك بالموعد لمدة 10 دقائق فقط." />
+    <text name="PublicCode" value="الرمز" />
+    <text name="PublicCodeWrong" value="الرمز غير صحيح أو انتهت صلاحيته. راجعه أو اطلب رمزًا جديدًا." />
+    <text name="PublicCodeSentAgain" value="أرسلنا الرمز مرة أخرى." />
+    <text name="PublicCodeNotSent" value="تعذر إرسال الرمز الآن. حاول لاحقًا أو اتصل بالعيادة." />
+    <text name="PublicCodeWaitSeconds" value="انتظر {0} ثانية قبل طلب رمز آخر." />
+    <text name="PublicSendAgain" value="أرسل رمزًا جديدًا" />
+    <text name="PublicSendBySms" value="أرسل الرمز برسالة SMS" />
+    <text name="PublicConfirmBooking" value="أكد الحجز" />
+    <text name="PublicTryAgain" value="حاول مرة أخرى" />
+    <text name="PublicContinue" value="متابعة" />
+    <text name="PublicTrackTitle" value="متابعة حجز" />
+    <text name="PublicTrackDescription" value="اعرض موعدك أو غيّره أو ألغه برقم الحجز ورقم الموبايل." />
+    <text name="PublicTrackLink" value="متابعة حجز سابق" />
+    <text name="PublicAppointmentNotFound" value="لا يوجد حجز بهذا الرقم لرقم الموبايل هذا. راجع الرقمين." />
+    <text name="PublicAppointmentPending" value="استلمنا طلبك. سنرسل إليك رسالة عندما توافق العيادة." />
+    <text name="PublicAppointmentConfirmed" value="موعدك مؤكد. احتفظ برقم الحجز." />
+    <text name="PublicStatus_Pending" value="في انتظار موافقة العيادة" />
+    <text name="PublicStatus_Confirmed" value="مؤكد" />
+    <text name="PublicStatus_ReschedulingPending" value="في انتظار موعد جديد" />
+    <text name="PublicStatus_Completed" value="تم" />
+    <text name="PublicStatus_CancelledByDoctor" value="ألغته العيادة" />
+    <text name="PublicStatus_CancelledByPatient" value="ألغاه المريض" />
+    <text name="PublicStatus_NoShow" value="لم يحضر المريض" />
+    <text name="PublicCancelAppointment" value="إلغاء الموعد" />
+    <text name="PublicCancelQuestion" value="بعد الإلغاء يصبح الموعد متاحًا لغيرك، ولا يمكن الرجوع عنه." />
+    <text name="PublicCancelConfirm" value="نعم، ألغِ الموعد" />
+    <text name="PublicMoveAppointment" value="تغيير الموعد" />
+    <text name="PublicMoveQuestion" value="يمكنك تغيير الموعد مرة واحدة. اختر الموعد الجديد." />
+    <text name="PublicCallToChange" value="لا يمكن تغيير الموعد من هنا الآن. للتغيير اتصل بالعيادة." />
+    <text name="PublicBackToBooking" value="العودة إلى الحجز" />
   </texts>
 </localizationDictionary>

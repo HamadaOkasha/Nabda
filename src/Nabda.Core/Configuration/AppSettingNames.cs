@@ -29,4 +29,11 @@ public static class AppSettingNames
     public const string OtpPlatformPerDay = "App.Otp.PlatformPerDay";
     public const string OtpAlertMinSample = "App.Otp.AlertMinSample";
     public const string OtpAlertVerifiedPercent = "App.Otp.AlertVerifiedPercent";
+
+    // Against bookings nobody comes to. They count what a phone number has booked online.
+    public const string BookingMaxHoldsPerPhone = "App.Booking.MaxHoldsPerPhone";
+    public const string BookingMaxUpcomingPerPhone = "App.Booking.MaxUpcomingPerPhone";
+    public const string BookingMaxPerDoctorAndDay = "App.Booking.MaxPerDoctorAndDay";
+    public const string BookingNoShowsBeforeApproval = "App.Booking.NoShowsBeforeApproval";
+    public const string BookingNoShowDays = "App.Booking.NoShowDays";
 }

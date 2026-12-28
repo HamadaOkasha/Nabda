@@ -267,7 +267,6 @@
     <text name="PublicTitleConsultant" value="Consultant, {0}" />
     <text name="PublicYearsOfExperience" value="Years of experience: {0}" />
     <text name="PublicLicenseReviewed" value="The doctor's licence has been reviewed. The final approval is not finished yet." />
-    <text name="PublicBookByPhone" value="To book, call the clinic." />
     <text name="PublicBookingNotSubscribed" value="Online booking is not possible now, because the doctor is not subscribed to Nabda." />
     <text name="PublicBookingUnderReview" value="Online booking is not available now. The doctor's details are under review." />
     <text name="PublicBookingUnavailable" value="Online booking is not available now." />
@@ -288,5 +287,85 @@
     <text name="TooManySlugs" value="The page link can be changed to at most {0} different links. You can go back to an earlier one." />
     <text name="ImageDamaged" value="The photo cannot be read. Save it again as JPG or PNG, or choose another one." />
     <text name="ProfileImageTooLarge" value="The photo must be at most {0} KB." />
+    <text name="PatientNameInvalid" value="Enter the patient's name, at least 3 letters." />
+    <text name="PatientConsentRequired" value="You need to agree to the use of your details before booking." />
+    <text name="BookingPhoneNotVerified" value="We could not confirm the phone number. Ask for a new code." />
+    <text name="BookingTooManyHolds" value="This number has bookings that are not finished. Finish them, or try again in 10 minutes." />
+    <text name="BookingTooManyBookings" value="This number has as many upcoming bookings as it can have. Cancel one of them or call the clinic." />
+    <text name="BookingChangeNotAllowed" value="This appointment can no longer be changed or cancelled here. Please call the clinic." />
+    <text name="PatientMessage_Received" value="Nabda: we received your booking {0} with {1} on {2} {3}. The clinic has to approve it. To follow or cancel it: {4}" />
+    <text name="PatientMessage_Confirmed" value="Nabda: your appointment {0} with {1} on {2} {3} is confirmed. To follow or cancel it: {4}" />
+    <text name="PatientMessage_CancelledByPatient" value="Nabda: your appointment {0} with {1} on {2} {3} is cancelled." />
+    <text name="PatientMessage_Rescheduled" value="Nabda: your appointment {0} with {1} has moved to {2} {3}. To follow it: {4}" />
+    <text name="PatientMessageAt" value="at {0}" />
+    <text name="PatientMessageFrom" value="from {0}" />
+    <text name="PublicBook" value="Book an appointment" />
+    <text name="PublicBookTitle" value="Book an appointment with {0}" />
+    <text name="PublicBranch" value="Branch" />
+    <text name="PublicService" value="Service" />
+    <text name="PublicShowTimes" value="Show the times" />
+    <text name="PublicServiceNotInBranch" value="This service is not offered in that branch. Choose another service or branch." />
+    <text name="PublicNoServices" value="No service can be booked online now. Please call the clinic." />
+    <text name="PublicNoTimes" value="There are no free times now. Try another branch or service, or call the clinic." />
+    <text name="PublicChooseTime" value="Choose a time" />
+    <text name="PublicWithoutTime" value="Book this day. The clinic starts at {0}" />
+    <text name="PublicWithoutTimeShort" value="The clinic starts at {0}" />
+    <text name="PublicLaterTimes" value="Later times" />
+    <text name="PublicFirstTimes" value="Earliest times" />
+    <text name="PublicOtherTime" value="Choose another time" />
+    <text name="PublicBackToDoctor" value="Back to the doctor's page" />
+    <text name="PublicYourDetails" value="Patient's details" />
+    <text name="PublicDoctor" value="Doctor" />
+    <text name="PublicDate" value="Day" />
+    <text name="PublicTime" value="Time" />
+    <text name="PublicPriceLabel" value="Price" />
+    <text name="PublicPatient" value="Patient" />
+    <text name="PublicStatus" value="Status" />
+    <text name="PublicNumber" value="Booking number" />
+    <text name="PublicPayAtClinic" value="You pay at the clinic." />
+    <text name="PublicFullName" value="Patient's full name" />
+    <text name="PublicPhone" value="Mobile number" />
+    <text name="PublicPhoneHint" value="We will send it a code to confirm the booking, for example 01012345678" />
+    <text name="PublicTrackPhoneHint" value="The number you booked with. We will send it a code." />
+    <text name="PublicRequiredHint" value="Fields marked * are required." />
+    <text name="PublicRequiredField" value="This field is required." />
+    <text name="PublicConsent" value="I agree to the storage and use of my details as described" />
+    <text name="PublicConsentRead" value="Read what you agree to" />
+    <text name="PublicPolicy" value="You can cancel, or move the appointment once, until {0} hours before it. After that, call the clinic." />
+    <text name="PublicPolicyUntilStart" value="You can cancel, or move the appointment once, until it starts." />
+    <text name="PublicSendCode" value="Send the confirmation code" />
+    <text name="PublicCodeTitle" value="Enter the code" />
+    <text name="PublicCodeSent" value="We sent a 6-digit code to {0}." />
+    <text name="PublicCodeTimeKept" value="We keep the time for you for only 10 minutes." />
+    <text name="PublicCode" value="Code" />
+    <text name="PublicCodeWrong" value="The code is wrong or too old. Check it, or ask for a new one." />
+    <text name="PublicCodeSentAgain" value="We sent the code again." />
+    <text name="PublicCodeNotSent" value="The code could not be sent now. Try later or call the clinic." />
+    <text name="PublicCodeWaitSeconds" value="Wait {0} seconds before asking for another code." />
+    <text name="PublicSendAgain" value="Send a new code" />
+    <text name="PublicSendBySms" value="Send the code by SMS" />
+    <text name="PublicConfirmBooking" value="Confirm the booking" />
+    <text name="PublicTryAgain" value="Try again" />
+    <text name="PublicContinue" value="Continue" />
+    <text name="PublicTrackTitle" value="Your booking" />
+    <text name="PublicTrackDescription" value="See, move or cancel your appointment with the booking number and your mobile number." />
+    <text name="PublicTrackLink" value="Find a booking" />
+    <text name="PublicAppointmentNotFound" value="There is no booking with this number for this mobile number. Check both." />
+    <text name="PublicAppointmentPending" value="We have your request. You will get a message when the clinic approves it." />
+    <text name="PublicAppointmentConfirmed" value="Your appointment is confirmed. Keep the booking number." />
+    <text name="PublicStatus_Pending" value="Waiting for the clinic's approval" />
+    <text name="PublicStatus_Confirmed" value="Confirmed" />
+    <text name="PublicStatus_ReschedulingPending" value="Waiting for a new time" />
+    <text name="PublicStatus_Completed" value="Completed" />
+    <text name="PublicStatus_CancelledByDoctor" value="Cancelled by the clinic" />
+    <text name="PublicStatus_CancelledByPatient" value="Cancelled by the patient" />
+    <text name="PublicStatus_NoShow" value="The patient did not come" />
+    <text name="PublicCancelAppointment" value="Cancel the appointment" />
+    <text name="PublicCancelQuestion" value="After you cancel, the time is free for others. This cannot be undone." />
+    <text name="PublicCancelConfirm" value="Yes, cancel it" />
+    <text name="PublicMoveAppointment" value="Move the appointment" />
+    <text name="PublicMoveQuestion" value="You can move the appointment once. Choose the new time." />
+    <text name="PublicCallToChange" value="The appointment can no longer be changed here. To change it, call the clinic." />
+    <text name="PublicBackToBooking" value="Back to the booking" />
   </texts>
 </localizationDictionary>

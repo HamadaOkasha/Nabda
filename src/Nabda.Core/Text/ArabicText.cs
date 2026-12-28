@@ -19,7 +19,7 @@ public static class ArabicText
         }
 
         var result = new StringBuilder();
-        foreach (var c in text.Normalize(NormalizationForm.FormKC).Where(c => !IsIgnored(c)))
+        foreach (var c in WithoutInvalid(text).Normalize(NormalizationForm.FormKC).Where(c => !IsIgnored(c)))
         {
             result.Append(c switch
             {
@@ -31,6 +31,12 @@ public static class ArabicText
         }
 
         return Regex.Replace(result.ToString(), @"\s+", " ").Trim();
+    }
+
+    // Text that was cut in the middle of an emoji, for example. The framework refuses to normalize it
+    private static string WithoutInvalid(string text)
+    {
+        return string.Concat(text.EnumerateRunes().Where(r => r != Rune.ReplacementChar && r.Value != 0xFFFE));
     }
 
     private static bool IsIgnored(char c)

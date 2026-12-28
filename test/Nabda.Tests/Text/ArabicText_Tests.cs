@@ -21,4 +21,12 @@ public class ArabicText_Tests
     {
         ArabicText.Normalize(text).ShouldBe(expected);
     }
+
+    // Not inline data, which cannot hold such text
+    [Fact]
+    public void Text_That_Is_Not_Valid_Unicode_Should_Not_Fail()
+    {
+        ArabicText.Normalize("منى 😀"[..5]).ShouldBe("مني"); // Cut in the middle of an emoji
+        ArabicText.Normalize("منى" + (char)0xFFFE).ShouldBe("مني");
+    }
 }

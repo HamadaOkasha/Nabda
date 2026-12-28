@@ -3512,20 +3512,20 @@ export class PageReportServiceProxy {
     }
 
     /**
-     * @param skipCount (optional) 
      * @param maxResultCount (optional) 
+     * @param skipCount (optional) 
      * @return OK
      */
-    getAll(skipCount: number | undefined, maxResultCount: number | undefined): Observable<ReportedDoctorDtoPagedResultDto> {
+    getAll(maxResultCount: number | undefined, skipCount: number | undefined): Observable<ReportedDoctorDtoPagedResultDto> {
         let url_ = this.baseUrl + "/api/services/app/PageReport/GetAll?";
-        if (skipCount === null)
-            throw new Error("The parameter 'skipCount' cannot be null.");
-        else if (skipCount !== undefined)
-            url_ += "SkipCount=" + encodeURIComponent("" + skipCount) + "&";
         if (maxResultCount === null)
             throw new Error("The parameter 'maxResultCount' cannot be null.");
         else if (maxResultCount !== undefined)
             url_ += "MaxResultCount=" + encodeURIComponent("" + maxResultCount) + "&";
+        if (skipCount === null)
+            throw new Error("The parameter 'skipCount' cannot be null.");
+        else if (skipCount !== undefined)
+            url_ += "SkipCount=" + encodeURIComponent("" + skipCount) + "&";
         url_ = url_.replace(/[?&]$/, "");
 
         let options_ : any = {

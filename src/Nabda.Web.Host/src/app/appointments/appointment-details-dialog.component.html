@@ -1,0 +1,105 @@
+<abp-modal-header [title]="'AppointmentDetails' | localize" (onCloseClick)="bsModalRef.hide()"></abp-modal-header>
+<div class="modal-body">
+    @if (appointment(); as a) {
+        <dl class="facts">
+            <div>
+                <dt>{{ 'Patient' | localize }}</dt>
+                <dd>{{ a.patientName }}</dd>
+            </div>
+            @if (a.patientPhone) {
+                <div>
+                    <dt>{{ 'PhoneNumber' | localize }}</dt>
+                    <dd>
+                        <a [href]="'tel:' + a.patientPhone">
+                            <bdi dir="ltr">{{ a.patientPhone }}</bdi>
+                        </a>
+                    </dd>
+                </div>
+            }
+            <div>
+                <dt>{{ 'Status' | localize }}</dt>
+                <dd>
+                    <span class="badge" [class]="badges[a.status]">
+                        {{ 'AppointmentStatus_' + AppointmentStatus[a.status] | localize }}
+                    </span>
+                </dd>
+            </div>
+            <div>
+                <dt>{{ 'AppointmentTime' | localize }}</dt>
+                <dd>{{ a.date | day }} {{ a.startTime | clock }}</dd>
+            </div>
+            <div>
+                <dt>{{ 'Branch' | localize }}</dt>
+                <dd>{{ a.branchName || ('DeletedBranch' | localize) }}</dd>
+            </div>
+            <div>
+                <dt>{{ 'Service' | localize }}</dt>
+                <dd>{{ a.serviceName }}</dd>
+            </div>
+            <div>
+                <dt>{{ 'Price' | localize }}</dt>
+                <dd>{{ 'PriceInPounds' | localize: a.price }}</dd>
+            </div>
+            <div>
+                <dt>{{ 'BookingNumber' | localize }}</dt>
+                <dd>
+                    <bdi dir="ltr">{{ a.number }}</bdi>
+                </dd>
+            </div>
+            <div>
+                <dt>{{ 'BookedBy' | localize }}</dt>
+                <dd>{{ 'AppointmentSource_' + AppointmentSource[a.source] | localize }}</dd>
+            </div>
+        </dl>
+        <h5>{{ 'AppointmentHistory' | localize }}</h5>
+        <ol class="history">
+            @for (change of a.history; track $index) {
+                <li>
+                    <strong>
+                        @if (change.action === AppointmentAction.StatusChanged) {
+                            {{ 'AppointmentStatus_' + AppointmentStatus[change.toStatus] | localize }}
+                        } @else {
+                            {{ 'AppointmentAction_' + AppointmentAction[change.action] | localize }}
+                        }
+                    </strong>
+                    <span class="text-muted">
+                        {{ change.time | instant }},
+                        {{ 'AppointmentActor_' + AppointmentActor[change.actorType] | localize }}
+                    </span>
+                    @if (change.action === AppointmentAction.Rescheduled && change.oldStart && change.newStart) {
+                        <div>
+                            {{ 'MovedFromTo' | localize: (change.oldStart | instant) : (change.newStart | instant) }}
+                        </div>
+                    }
+                    @if (change.reason) {
+                        <div>{{ change.reason }}</div>
+                    }
+                </li>
+            }
+        </ol>
+    } @else {
+        <div class="text-center"><app-pulse-loader></app-pulse-loader></div>
+    }
+</div>
+@if (appointment() && isOpen()) {
+    <div class="modal-footer appointment-actions">
+        @if (appointment().status === AppointmentStatus.Pending && isGranted('Clinic.Appointments.Confirm')) {
+            <button type="button" class="btn btn-primary" [disabled]="saving()" (click)="confirm()">
+                @if (saving()) {
+                    <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
+                }
+                {{ 'ConfirmAppointment' | localize }}
+            </button>
+        }
+        @if (isGranted('Clinic.Appointments.Edit')) {
+            <button type="button" class="btn btn-default" [disabled]="saving()" (click)="goTo('move')">
+                {{ 'MoveAppointment' | localize }}
+            </button>
+        }
+        @if (isGranted('Clinic.Appointments.Cancel')) {
+            <button type="button" class="btn btn-row btn-row-danger" [disabled]="saving()" (click)="goTo('cancel')">
+                {{ 'CancelAppointment' | localize }}
+            </button>
+        }
+    </div>
+}

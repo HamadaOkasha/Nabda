@@ -75,6 +75,15 @@ export class SidebarMenuComponent extends AppComponentBase implements OnInit {
     getMenuItems(): MenuItem[] {
         return [
             new MenuItem(this.l('Dashboard'), '/app/home', 'fas fa-home'),
+            new MenuItem(this.l('TodayQueue'), '/app/queue', 'fas fa-list-ol', 'Clinic.Queue'),
+            new MenuItem(
+                this.l('Appointments'),
+                '/app/appointments',
+                'fas fa-calendar-alt',
+                'Clinic.Appointments.View'
+            ),
+            new MenuItem(this.l('Patients'), '/app/patients', 'fas fa-user-injured', 'Clinic.Patients.View'),
+            new MenuItem(this.l('MonthlyReport'), '/app/report', 'fas fa-chart-bar', 'Clinic.Reports'),
             new MenuItem(this.l('Roles'), '/app/roles', 'fas fa-theater-masks', 'Pages.Roles'),
             new MenuItem(this.l('Tenants'), '/app/tenants', 'fas fa-user-md', 'Pages.Tenants'),
             new MenuItem(this.l('Users'), '/app/users', 'fas fa-users', 'Pages.Users'),

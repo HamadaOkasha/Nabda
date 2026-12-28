@@ -1,0 +1,60 @@
+<form autocomplete="off" (validSubmit)="save()">
+    <abp-modal-header [title]="'CancelAppointment' | localize" (onCloseClick)="bsModalRef.hide()"></abp-modal-header>
+    <div class="modal-body" [attr.inert]="saving() ? '' : null">
+        <p>
+            <strong>{{ appointment.patientName }}</strong>
+            <br />
+            {{ appointment.date | day }} {{ appointment.startTime | clock }}
+        </p>
+        <p class="text-muted">{{ 'CancelAppointmentHint' | localize }}</p>
+        <fieldset class="form-group required">
+            <legend class="field-title">{{ 'WhoCancels' | localize }}</legend>
+            <div class="custom-control custom-radio">
+                <input
+                    type="radio"
+                    class="custom-control-input"
+                    id="byPatient"
+                    name="isForPatient"
+                    required
+                    [value]="true"
+                    [(ngModel)]="isForPatient"
+                    #whoModel="ngModel"
+                    #whoEl />
+                <label class="custom-control-label" for="byPatient">{{ 'PatientAskedToCancel' | localize }}</label>
+            </div>
+            <div class="custom-control custom-radio">
+                <input
+                    type="radio"
+                    class="custom-control-input"
+                    id="byClinic"
+                    name="isForPatient"
+                    required
+                    [value]="false"
+                    [(ngModel)]="isForPatient" />
+                <label class="custom-control-label" for="byClinic">{{ 'ClinicCancels' | localize }}</label>
+            </div>
+            <abp-validation-summary [control]="whoModel" [controlEl]="whoEl"></abp-validation-summary>
+        </fieldset>
+        <div class="form-group required">
+            <label for="reason">{{ 'Reason' | localize }}</label>
+            <textarea
+                class="form-control"
+                id="reason"
+                name="reason"
+                rows="3"
+                required
+                maxChars="500"
+                aria-describedby="reasonHint"
+                [(ngModel)]="reason"
+                #reasonModel="ngModel"
+                #reasonEl></textarea>
+            <abp-validation-summary [control]="reasonModel" [controlEl]="reasonEl"></abp-validation-summary>
+            <small id="reasonHint" class="form-text text-muted">{{ 'CancelReasonHint' | localize }}</small>
+        </div>
+    </div>
+    <abp-modal-footer
+        [saving]="saving()"
+        [cancelLabel]="'Back' | localize"
+        [saveLabel]="'CancelAppointment' | localize"
+        (onCancelClick)="bsModalRef.hide()"></abp-modal-footer>
+</form>

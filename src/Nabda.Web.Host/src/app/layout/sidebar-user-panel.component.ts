@@ -8,13 +8,13 @@ import { AppComponentBase } from '@shared/app-component-base';
     standalone: true,
 })
 export class SidebarUserPanelComponent extends AppComponentBase implements OnInit {
-    shownLoginName = '';
+    name = '';
 
     constructor(injector: Injector) {
         super(injector);
     }
 
     ngOnInit() {
-        this.shownLoginName = this.appSession.getShownLoginName();
+        this.name = this.appSession.getShownName();
     }
 }

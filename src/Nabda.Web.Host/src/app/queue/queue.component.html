@@ -1,0 +1,301 @@
+<div [@routerTransition]>
+    <section class="content-header">
+        <div class="container-fluid page-title">
+            <div>
+                <h1>{{ 'TodayQueue' | localize }}</h1>
+                <p class="text-muted mb-0">{{ queue()?.date | day }}</p>
+            </div>
+            <div class="page-actions">
+                @if (branches().length > 1) {
+                    <select
+                        class="custom-select"
+                        [attr.aria-label]="'Branch' | localize"
+                        (change)="setBranch(+$any($event.target).value || undefined)">
+                        <option value="" [selected]="!branchId()">{{ 'AllBranches' | localize }}</option>
+                        @for (branch of branches(); track branch.id) {
+                            <option [value]="branch.id" [selected]="branch.id === branchId()">{{ branch.name }}</option>
+                        }
+                    </select>
+                }
+                @if (canCreate) {
+                    <button type="button" class="btn btn-default" (click)="addAppointment()">
+                        <i class="fas fa-calendar-plus" aria-hidden="true"></i>
+                        {{ 'NewAppointment' | localize }}
+                    </button>
+                }
+            </div>
+        </div>
+    </section>
+    <section class="content px-2 pb-3">
+        <div class="container-fluid">
+            @if (failed()) {
+                <div class="alert alert-warning" role="alert">
+                    {{ 'QueueNotUpdated' | localize }}
+                    <button type="button" class="btn btn-default" (click)="refresh()">{{ 'Retry' | localize }}</button>
+                </div>
+            }
+            @if (isOpenElsewhere()) {
+                <p class="alert alert-info">
+                    {{
+                        'ConsultationElsewhere'
+                            | localize: queue().openConsultation.queueNumber : (queue().openConsultation.date | day)
+                    }}
+                </p>
+            }
+            @if (!queue() && !failed()) {
+                <div class="text-center p-4"><app-pulse-loader></app-pulse-loader></div>
+            }
+            @if (queue() && !sessions().length) {
+                <div class="card">
+                    <p class="card-body text-center text-muted mb-0">{{ 'NoSessionsToday' | localize }}</p>
+                </div>
+            }
+
+            @for (view of sessions(); track view.session.scheduleSessionId + view.session.date) {
+                <article class="card queue-session">
+                    <header class="card-header">
+                        <div>
+                            <h2>{{ view.session.branchName }}</h2>
+                            <span class="text-muted">
+                                @if (view.session.date !== queue().date) {
+                                    {{ view.session.date | day }},
+                                }
+                                {{ view.session.startTime | clock }} - {{ view.session.endTime | clock }}
+                            </span>
+                        </div>
+                        <div class="page-actions">
+                            <button
+                                type="button"
+                                class="btn btn-primary"
+                                [disabled]="busy() || !view.waiting.length || view.now.length > 0"
+                                (click)="callNext(view.session)">
+                                <i class="fas fa-bullhorn" aria-hidden="true"></i>
+                                {{ 'CallNext' | localize }}
+                            </button>
+                            @if (canCreate) {
+                                <button type="button" class="btn btn-default" (click)="addWalkIn(view.session)">
+                                    <i class="fas fa-user-plus" aria-hidden="true"></i>
+                                    {{ 'NewWalkIn' | localize }}
+                                </button>
+                            }
+                        </div>
+                    </header>
+                    <div class="card-body">
+                        @if (view.now.length) {
+                            <h3>{{ 'QueueNow' | localize }}</h3>
+                            <ul class="queue-list queue-now">
+                                @for (item of view.now; track item.appointmentId) {
+                                    <li>
+                                        <ng-container
+                                            [ngTemplateOutlet]="patient"
+                                            [ngTemplateOutletContext]="{ $implicit: item }"></ng-container>
+                                        <div class="queue-actions">
+                                            @if (item.status === QueueStatus.Called) {
+                                                <button
+                                                    type="button"
+                                                    class="btn btn-primary"
+                                                    [disabled]="busy()"
+                                                    (click)="start(item)">
+                                                    {{ 'StartVisit' | localize }}
+                                                </button>
+                                                <button
+                                                    type="button"
+                                                    class="btn btn-default"
+                                                    [disabled]="busy()"
+                                                    (click)="skip(item)">
+                                                    {{ 'DidNotAnswer' | localize }}
+                                                </button>
+                                                <button
+                                                    type="button"
+                                                    class="btn btn-row btn-row-danger"
+                                                    [disabled]="busy()"
+                                                    (click)="leave(item)">
+                                                    {{ 'PatientLeft' | localize }}
+                                                </button>
+                                            } @else {
+                                                <button
+                                                    type="button"
+                                                    class="btn btn-primary"
+                                                    [disabled]="busy()"
+                                                    (click)="finish(item)">
+                                                    {{ 'FinishVisit' | localize }}
+                                                </button>
+                                            }
+                                        </div>
+                                    </li>
+                                }
+                            </ul>
+                        }
+
+                        <h3>{{ 'QueueWaiting' | localize }} ({{ view.waiting.length }})</h3>
+                        @if (!view.waiting.length) {
+                            <p class="text-muted">{{ 'NobodyWaiting' | localize }}</p>
+                        }
+                        <ol class="queue-list">
+                            @for (item of view.waiting; track item.appointmentId) {
+                                <li>
+                                    <ng-container
+                                        [ngTemplateOutlet]="patient"
+                                        [ngTemplateOutletContext]="{ $implicit: item }"></ng-container>
+                                    <div class="queue-actions">
+                                        @if (item.isUrgent) {
+                                            <button
+                                                type="button"
+                                                class="btn btn-default"
+                                                [disabled]="busy()"
+                                                (click)="unmarkUrgent(item)">
+                                                {{ 'NotUrgent' | localize }}
+                                            </button>
+                                        } @else {
+                                            <button
+                                                type="button"
+                                                class="btn btn-default"
+                                                [disabled]="busy()"
+                                                (click)="markUrgent(item)">
+                                                {{ 'Urgent' | localize }}
+                                            </button>
+                                        }
+                                        <button
+                                            type="button"
+                                            class="btn btn-row btn-row-danger"
+                                            [disabled]="busy()"
+                                            (click)="leave(item)">
+                                            {{ 'PatientLeft' | localize }}
+                                        </button>
+                                    </div>
+                                </li>
+                            }
+                        </ol>
+
+                        @if (view.skipped.length) {
+                            <h3>{{ 'QueueSkipped' | localize }} ({{ view.skipped.length }})</h3>
+                            <ul class="queue-list">
+                                @for (item of view.skipped; track item.appointmentId) {
+                                    <li>
+                                        <ng-container
+                                            [ngTemplateOutlet]="patient"
+                                            [ngTemplateOutletContext]="{ $implicit: item }"></ng-container>
+                                        <div class="queue-actions">
+                                            <button
+                                                type="button"
+                                                class="btn btn-default"
+                                                [disabled]="busy()"
+                                                (click)="returnToWaiting(item)">
+                                                {{ 'ReturnToWaiting' | localize }}
+                                            </button>
+                                            <button
+                                                type="button"
+                                                class="btn btn-row btn-row-danger"
+                                                [disabled]="busy()"
+                                                (click)="leave(item)">
+                                                {{ 'PatientLeft' | localize }}
+                                            </button>
+                                        </div>
+                                    </li>
+                                }
+                            </ul>
+                        }
+
+                        @if (view.expected.length) {
+                            <h3>{{ 'QueueExpected' | localize }} ({{ view.expected.length }})</h3>
+                            <ul class="queue-list">
+                                @for (item of view.expected; track item.appointmentId) {
+                                    <li>
+                                        <ng-container
+                                            [ngTemplateOutlet]="patient"
+                                            [ngTemplateOutletContext]="{ $implicit: item }"></ng-container>
+                                        <div class="queue-actions">
+                                            @if (item.appointmentStatus === AppointmentStatus.Confirmed) {
+                                                <button
+                                                    type="button"
+                                                    class="btn btn-default"
+                                                    [disabled]="busy()"
+                                                    (click)="checkIn(item)">
+                                                    {{ 'Arrived' | localize }}
+                                                </button>
+                                            } @else if (canConfirm) {
+                                                <button
+                                                    type="button"
+                                                    class="btn btn-default"
+                                                    [disabled]="busy()"
+                                                    (click)="confirm(item)">
+                                                    {{ 'ConfirmAppointment' | localize }}
+                                                </button>
+                                            }
+                                        </div>
+                                    </li>
+                                }
+                            </ul>
+                        }
+
+                        @if (view.done.length) {
+                            <details class="queue-done">
+                                <summary>{{ 'QueueDone' | localize }} ({{ view.done.length }})</summary>
+                                <ul class="queue-list">
+                                    @for (item of view.done; track item.appointmentId) {
+                                        <li>
+                                            <ng-container
+                                                [ngTemplateOutlet]="patient"
+                                                [ngTemplateOutletContext]="{ $implicit: item }"></ng-container>
+                                        </li>
+                                    }
+                                </ul>
+                            </details>
+                        }
+                    </div>
+                    <footer class="card-footer">
+                        <button
+                            type="button"
+                            class="btn btn-link"
+                            [disabled]="busy()"
+                            (click)="closeSession(view.session)">
+                            {{ 'CloseSession' | localize }}
+                        </button>
+                    </footer>
+                </article>
+            }
+        </div>
+    </section>
+</div>
+
+<ng-template #patient let-item>
+    <span class="queue-number" [class.is-urgent]="item.isUrgent" [class.is-empty]="!item.queueNumber">
+        @if (item.queueNumber) {
+            <span class="sr-only">{{ 'QueueNumber' | localize }}</span>
+            {{ item.queueNumber }}
+        }
+    </span>
+    <div class="queue-patient">
+        @if (canView) {
+            <button type="button" class="btn btn-link" (click)="showDetails(item)">{{ item.patientName }}</button>
+        } @else {
+            <strong>{{ item.patientName }}</strong>
+        }
+        <div class="text-muted">
+            <bdi>{{ item.serviceName }}</bdi>
+            @if (item.startTime) {
+                ·
+                <bdi>{{ item.startTime | clock }}</bdi>
+            }
+            @if (item.checkInTime) {
+                ·
+                <bdi>{{ 'ArrivedAt' | localize: (item.checkInTime | instant: false) }}</bdi>
+            }
+        </div>
+        <div>
+            @if (item.isUrgent) {
+                <span class="badge badge-danger">
+                    {{ 'Urgent' | localize }}:
+                    <bdi>{{ item.urgentReason }}</bdi>
+                </span>
+            }
+            @if (item.status !== undefined && item.status !== null && item.status !== QueueStatus.Waiting) {
+                <span class="badge badge-info">{{ 'QueueStatus_' + QueueStatus[item.status] | localize }}</span>
+            } @else if (item.appointmentStatus !== AppointmentStatus.Confirmed && item.status !== QueueStatus.Waiting) {
+                <span class="badge" [class]="badges[item.appointmentStatus]">
+                    {{ 'AppointmentStatus_' + AppointmentStatus[item.appointmentStatus] | localize }}
+                </span>
+            }
+        </div>
+    </div>
+</ng-template>

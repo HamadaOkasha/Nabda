@@ -174,5 +174,4 @@ export abstract class PagedListingComponentBase<TEntityDto> extends AppComponent
     }
 
     protected abstract fetch(sorting: string, skip: number, max: number): Observable<PagedResult<TEntityDto>>;
-    protected abstract delete(entity: TEntityDto): void;
 }

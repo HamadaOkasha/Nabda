@@ -1,0 +1,43 @@
+<form autocomplete="off" (validSubmit)="save()">
+    <abp-modal-header [title]="'MoveAppointment' | localize" (onCloseClick)="bsModalRef.hide()"></abp-modal-header>
+    <div class="modal-body" [attr.inert]="saving() ? '' : null">
+        <p>
+            <strong>{{ appointment.patientName }}</strong>
+            <br />
+            {{ 'CurrentTime' | localize }}: {{ appointment.date | day }} {{ appointment.startTime | clock }}
+        </p>
+        <div class="form-group required">
+            <label for="branch">{{ 'Branch' | localize }}</label>
+            <select
+                class="custom-select"
+                id="branch"
+                name="branchId"
+                required
+                [ngModel]="branchId()"
+                (ngModelChange)="branchId.set($event)"
+                #branchModel="ngModel"
+                #branchEl>
+                <option [ngValue]="undefined" disabled>{{ 'Choose' | localize }}</option>
+                @for (branch of branches(); track branch.id) {
+                    <option [ngValue]="branch.id">{{ branch.name }}</option>
+                }
+            </select>
+            <abp-validation-summary [control]="branchModel" [controlEl]="branchEl"></abp-validation-summary>
+        </div>
+        <fieldset class="form-group required">
+            <legend class="field-title">{{ 'NewTime' | localize }}</legend>
+            <app-slot-picker
+                [branchId]="branchId()"
+                [serviceId]="appointment.serviceId"
+                [(slot)]="slot"></app-slot-picker>
+            @if (slotMissing() && !slot()) {
+                <span class="invalid-feedback d-block" role="alert">{{ 'ChooseTime' | localize }}</span>
+            }
+        </fieldset>
+    </div>
+    <abp-modal-footer
+        [saving]="saving()"
+        [saveDisabled]="loading()"
+        [saveLabel]="'Move' | localize"
+        (onCancelClick)="bsModalRef.hide()"></abp-modal-footer>
+</form>

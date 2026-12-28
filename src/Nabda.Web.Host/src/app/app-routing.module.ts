@@ -34,6 +34,32 @@ import { AppComponent } from './app.component';
                         canActivate: [AppRouteGuard],
                     },
                     {
+                        path: 'queue',
+                        loadComponent: () => import('./queue/queue.component').then((m) => m.QueueComponent),
+                        data: { permission: 'Clinic.Queue' },
+                        canActivate: [AppRouteGuard],
+                    },
+                    {
+                        path: 'appointments',
+                        loadComponent: () =>
+                            import('./appointments/appointments.component').then((m) => m.AppointmentsComponent),
+                        data: { permission: 'Clinic.Appointments.View' },
+                        canActivate: [AppRouteGuard],
+                    },
+                    {
+                        path: 'patients',
+                        loadComponent: () => import('./patients/patients.component').then((m) => m.PatientsComponent),
+                        data: { permission: 'Clinic.Patients.View' },
+                        canActivate: [AppRouteGuard],
+                    },
+                    {
+                        path: 'report',
+                        loadComponent: () =>
+                            import('./reports/monthly-report.component').then((m) => m.MonthlyReportComponent),
+                        data: { permission: 'Clinic.Reports' },
+                        canActivate: [AppRouteGuard],
+                    },
+                    {
                         path: 'update-password',
                         loadComponent: () =>
                             import('./users/change-password/change-password.component').then(

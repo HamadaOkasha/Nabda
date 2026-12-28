@@ -618,6 +618,15 @@ label:not(.form-check-label):not(.custom-file-label) {
         }
     }
 }
+@media (min-width: 768px) {
+    // One button needs no room for a second line
+    .table-wrapper .p-datatable-tbody > tr > td.row-actions:has(> .btn:only-child) {
+        min-width: 0;
+    }
+    .table-wrapper .p-datatable-tbody .badge {
+        white-space: normal;
+    }
+}
 // Icons alone only with a mouse: touch has no tooltip to name them
 @media (min-width: 768px) and (max-width: 1199.98px) and (hover: hover) and (pointer: fine) {
     .table-wrapper .p-datatable-tbody > tr > td.row-actions {
@@ -1089,5 +1098,272 @@ label:not(.form-check-label):not(.custom-file-label) {
     .table-wrapper .p-paginator-pages {
         flex-wrap: wrap;
         gap: 0;
+    }
+}
+
+// Pages with a title and actions beside it
+.page-title {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+}
+.page-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    .custom-select {
+        width: auto;
+        max-width: 100%;
+    }
+}
+.table-filter .filter-date {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0;
+    .form-control {
+        width: auto;
+    }
+}
+@media (max-width: 575.98px) {
+    .page-actions {
+        width: 100%;
+        > .btn,
+        > .custom-select {
+            flex: 1 1 auto;
+        }
+    }
+    .table-filter .filter-date {
+        flex: 1 1 100%;
+        justify-content: space-between;
+        .form-control {
+            flex: 0 1 12rem;
+        }
+    }
+}
+
+// Names and values, side by side
+.facts {
+    margin: 0;
+    > div {
+        display: grid;
+        grid-template-columns: minmax(7rem, 35%) minmax(0, 1fr);
+        gap: 0.75rem;
+        padding: 0.4rem 0;
+    }
+    dt {
+        color: @muted;
+        font-weight: 500;
+    }
+    dd {
+        margin: 0;
+        overflow-wrap: anywhere;
+    }
+}
+.field-title {
+    font-size: 1rem;
+    font-weight: 500;
+    margin-bottom: 0.5rem;
+}
+// Every required field shows it, whatever the shape of its label
+.form-group.required > label:not(.col-form-label)::after,
+.form-group.required > .custom-checkbox > label > span::after,
+.form-group.required > .field-title::after {
+    color: #d00;
+    content: ' *';
+}
+
+// Appointments
+.slot-days,
+.slot-times {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 0.75rem;
+    .btn.active {
+        background-color: @nabda-primary;
+        border-color: @nabda-primary;
+        color: #fff;
+    }
+}
+.slot-days {
+    max-height: 9.5rem;
+    overflow-y: auto;
+    padding: 2px;
+}
+.slot-times {
+    max-height: 13rem;
+    overflow-y: auto;
+    padding: 2px;
+    .btn {
+        min-width: 6rem;
+    }
+}
+.consent {
+    margin-top: 0.25rem;
+    summary {
+        color: @nabda-primary;
+        cursor: pointer;
+        padding-block: 0.625rem;
+    }
+    p {
+        white-space: pre-line;
+    }
+}
+.history {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    li {
+        border-inline-start: 2px solid @nabda-200;
+        overflow-wrap: anywhere;
+        padding: 0 0 0.75rem;
+        padding-inline-start: 0.75rem;
+    }
+}
+.appointment-actions {
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    gap: 0.5rem;
+    > * {
+        margin: 0;
+    }
+}
+
+// Queue
+.queue-session {
+    h2 {
+        font-size: 1.2rem;
+        margin: 0;
+    }
+    h3 {
+        color: @muted;
+        font-size: 1rem;
+        margin: 1.25rem 0 0.5rem;
+    }
+    .card-body > h3:first-child {
+        margin-top: 0;
+    }
+    .card-header {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+        // AdminLTE clears floats with these, which would count as items here
+        &::after {
+            content: none;
+        }
+    }
+}
+.queue-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    li {
+        display: grid;
+        grid-template-columns: 2.75rem minmax(0, 1fr) auto;
+        align-items: center;
+        gap: 0.5rem 0.75rem;
+        padding: 0.625rem 0;
+        border-top: 1px solid @line;
+        &:first-child {
+            border-top: 0;
+        }
+    }
+}
+.queue-now li {
+    background-color: @nabda-50;
+    border: 1px solid @nabda-200;
+    border-radius: @radius;
+    padding: 0.75rem;
+}
+.queue-number {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 50%;
+    background-color: @canvas;
+    font-size: 1.15rem;
+    font-weight: 600;
+    &.is-empty {
+        background-color: transparent;
+    }
+    &.is-urgent {
+        background-color: #f8e1e1;
+        color: #8f2c2c;
+    }
+}
+.queue-patient {
+    overflow-wrap: anywhere;
+    > .btn-link {
+        font-weight: 600;
+        padding-inline: 0;
+        text-align: start;
+        white-space: normal;
+    }
+    .badge {
+        white-space: normal;
+        text-align: start;
+    }
+}
+.queue-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 0.5rem;
+}
+.queue-done summary {
+    cursor: pointer;
+    padding-block: 0.75rem;
+}
+@media (max-width: 767.98px) {
+    .queue-list li {
+        grid-template-columns: 2.75rem minmax(0, 1fr);
+    }
+    .queue-actions {
+        grid-column: 1 / -1;
+        .btn {
+            flex: 1 1 auto;
+        }
+    }
+}
+
+// Monthly report
+.figures,
+.report-columns {
+    display: grid;
+    gap: 1rem;
+    margin-bottom: 1rem;
+    .card {
+        margin: 0;
+    }
+}
+.figures {
+    grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+    .card {
+        padding: 1rem 1.25rem;
+        span {
+            color: @muted;
+        }
+        strong {
+            font-size: 1.6rem;
+        }
+    }
+}
+.report-columns {
+    grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+    h2 {
+        font-size: 1.05rem;
+        margin: 0;
+    }
+    progress {
+        width: 100%;
+        height: 0.75rem;
+        accent-color: @nabda-primary;
     }
 }

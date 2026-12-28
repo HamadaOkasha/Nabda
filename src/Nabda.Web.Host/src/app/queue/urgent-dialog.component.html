@@ -1,0 +1,25 @@
+<form autocomplete="off" (validSubmit)="save()">
+    <abp-modal-header [title]="'Urgent' | localize" (onCloseClick)="bsModalRef.hide()"></abp-modal-header>
+    <div class="modal-body" [attr.inert]="saving() ? '' : null">
+        <p>
+            <strong>{{ patientName }}</strong>
+            <br />
+            {{ 'UrgentHint' | localize }}
+        </p>
+        <div class="form-group required">
+            <label for="urgentReason">{{ 'Reason' | localize }}</label>
+            <input
+                type="text"
+                class="form-control"
+                id="urgentReason"
+                name="reason"
+                required
+                maxChars="200"
+                [(ngModel)]="reason"
+                #reasonModel="ngModel"
+                #reasonEl />
+            <abp-validation-summary [control]="reasonModel" [controlEl]="reasonEl"></abp-validation-summary>
+        </div>
+    </div>
+    <abp-modal-footer [saving]="saving()" (onCancelClick)="bsModalRef.hide()"></abp-modal-footer>
+</form>

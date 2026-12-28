@@ -405,5 +405,128 @@
     <text name="PublicMoveQuestion" value="You can move the appointment once. Choose the new time." />
     <text name="PublicCallToChange" value="The appointment can no longer be changed here. To change it, call the clinic." />
     <text name="PublicBackToBooking" value="Back to the booking" />
+    <text name="TodayQueue" value="Today&#x27;s queue" />
+    <text name="Appointments" value="Appointments" />
+    <text name="Patients" value="Patients" />
+    <text name="MonthlyReport" value="Monthly report" />
+    <text name="NewAppointment" value="New appointment" />
+    <text name="NewWalkIn" value="Patient without an appointment" />
+    <text name="WalkInHint" value="The patient is here now. They join today&#x27;s queue in" />
+    <text name="AddToQueue" value="Add to the queue" />
+    <text name="Book" value="Book" />
+    <text name="Branch" value="Branch" />
+    <text name="AllBranches" value="All branches" />
+    <text name="AllStatuses" value="All statuses" />
+    <text name="Service" value="Service" />
+    <text name="Choose" value="Choose" />
+    <text name="Patient" value="Patient" />
+    <text name="PatientName" value="Patient&#x27;s full name" />
+    <text name="PatientNumber" value="Patient number" />
+    <text name="MessageLanguage" value="Language of the messages to the patient" />
+    <text name="PatientAgreed" value="The patient agreed to the storage and use of their details" />
+    <text name="ReadConsent" value="Read what the patient agrees to" />
+    <text name="PriceInPounds" value="EGP {0}" />
+    <text name="Price" value="Price" />
+    <text name="Day" value="Day" />
+    <text name="Time" value="Time" />
+    <text name="FromDay" value="From" />
+    <text name="ToDay" value="To" />
+    <text name="AppointmentTime" value="Appointment time" />
+    <text name="CurrentTime" value="Current time" />
+    <text name="NewTime" value="New time" />
+    <text name="ChooseTime" value="Choose a time." />
+    <text name="ChooseBranchAndService" value="Choose the branch and the service to see the free times." />
+    <text name="NoFreeTimes" value="There are no free times in these days." />
+    <text name="WithoutFixedTime" value="By order of arrival" />
+    <text name="EarlierDays" value="Earlier days" />
+    <text name="LaterDays" value="Later days" />
+    <text name="NotBookableReason_1" value="The doctor&#x27;s account is not active." />
+    <text name="NotBookableReason_2" value="The doctor&#x27;s account is not approved yet." />
+    <text name="NotBookableReason_3" value="The doctor has to accept the new agreement first." />
+    <text name="NotBookableReason_4" value="A document of the doctor is missing or has expired." />
+    <text name="NotBookableReason_5" value="The subscription is not active. Renew it to take bookings." />
+    <text name="NotBookableReason_6" value="The doctor&#x27;s page is hidden." />
+    <text name="NotBookableReason_7" value="Bookings are paused in the clinic settings." />
+    <text name="AppointmentBooked" value="The appointment was booked." />
+    <text name="PatientAdded" value="The patient was added to the queue." />
+    <text name="AppointmentConfirmed" value="The appointment was confirmed." />
+    <text name="AppointmentMoved" value="The appointment was moved." />
+    <text name="AppointmentCancelled" value="The appointment was cancelled." />
+    <text name="AppointmentDetails" value="Appointment details" />
+    <text name="AppointmentHistory" value="What happened" />
+    <text name="ConfirmAppointment" value="Confirm the appointment" />
+    <text name="MoveAppointment" value="Move the appointment" />
+    <text name="Move" value="Move" />
+    <text name="CancelAppointment" value="Cancel the appointment" />
+    <text name="CancelAppointmentHint" value="The time becomes free for others, and the patient gets a message. This cannot be undone." />
+    <text name="WhoCancels" value="Who cancels?" />
+    <text name="PatientAskedToCancel" value="The patient asked for it" />
+    <text name="ClinicCancels" value="The clinic" />
+    <text name="Reason" value="Reason" />
+    <text name="CancelReasonHint" value="For the clinic only. It is not sent to the patient." />
+    <text name="BookingNumber" value="Booking number" />
+    <text name="BookedBy" value="How it was booked" />
+    <text name="DeletedBranch" value="Deleted branch" />
+    <text name="MovedFromTo" value="From {0} to {1}" />
+    <text name="OnlyThisPatient" value="All appointments of one patient." />
+    <text name="AppointmentStatus_Pending" value="Waiting for confirmation" />
+    <text name="AppointmentStatus_Confirmed" value="Confirmed" />
+    <text name="AppointmentStatus_ReschedulingPending" value="Waiting for a new time" />
+    <text name="AppointmentStatus_Completed" value="Completed" />
+    <text name="AppointmentStatus_CancelledByDoctor" value="Cancelled by the clinic" />
+    <text name="AppointmentStatus_CancelledByPatient" value="Cancelled by the patient" />
+    <text name="AppointmentStatus_NoShow" value="Did not come" />
+    <text name="AppointmentSource_Online" value="Online" />
+    <text name="AppointmentSource_Reception" value="By the clinic" />
+    <text name="AppointmentSource_WalkIn" value="Without an appointment" />
+    <text name="AppointmentAction_Created" value="Booked" />
+    <text name="AppointmentAction_StatusChanged" value="Status changed" />
+    <text name="AppointmentAction_Rescheduled" value="Moved" />
+    <text name="AppointmentActor_Patient" value="by the patient" />
+    <text name="AppointmentActor_Staff" value="by the clinic" />
+    <text name="AppointmentActor_System" value="automatically" />
+    <text name="QueueStatus_Waiting" value="Waiting" />
+    <text name="QueueStatus_Called" value="Called" />
+    <text name="QueueStatus_InConsultation" value="With the doctor" />
+    <text name="QueueStatus_Completed" value="Completed" />
+    <text name="QueueStatus_Skipped" value="Did not answer" />
+    <text name="QueueStatus_Left" value="Left" />
+    <text name="QueueNow" value="Now" />
+    <text name="QueueWaiting" value="Waiting" />
+    <text name="QueueSkipped" value="Did not answer the call" />
+    <text name="QueueExpected" value="Not here yet" />
+    <text name="QueueDone" value="Finished today" />
+    <text name="QueueNumber" value="Queue number" />
+    <text name="CallNext" value="Call the next patient" />
+    <text name="StartVisit" value="Start the visit" />
+    <text name="FinishVisit" value="Finish the visit" />
+    <text name="DidNotAnswer" value="Did not answer" />
+    <text name="PatientLeft" value="Left" />
+    <text name="ReturnToWaiting" value="Back to waiting" />
+    <text name="Arrived" value="Arrived" />
+    <text name="ArrivedAt" value="arrived at {0}" />
+    <text name="Urgent" value="Urgent" />
+    <text name="NotUrgent" value="Not urgent" />
+    <text name="UrgentHint" value="Urgent patients are called first. The reason is kept with the visit." />
+    <text name="NobodyWaiting" value="Nobody is waiting." />
+    <text name="NoSessionsToday" value="There are no sessions today." />
+    <text name="QueueNotUpdated" value="The queue could not be updated. What you see may be old." />
+    <text name="ConsultationElsewhere" value="Patient number {0} of another session is still with the doctor, {1}." />
+    <text name="LeaveQuestion" value="Did {0} leave before the visit?" />
+    <text name="CloseSession" value="End the session" />
+    <text name="CloseSessionQuestion" value="End the session of {0}? Patients who did not come are recorded as missed, and requests without an answer are cancelled." />
+    <text name="SessionClosed" value="The session has ended. Did not come: {0}. Left: {1}. Without an answer: {2}." />
+    <text name="PreviousMonth" value="Previous month" />
+    <text name="NextMonth" value="Next month" />
+    <text name="ReportTotal" value="Appointments" />
+    <text name="ReportCompleted" value="Completed visits" />
+    <text name="ReportCompletedOnline" value="Completed visits booked online" />
+    <text name="ReportValue" value="Value of completed visits" />
+    <text name="ReportSources" value="How they were booked" />
+    <text name="ReportNotCompleted" value="Not completed" />
+    <text name="ReportOpen" value="Still open" />
+    <text name="ReportMessages" value="Messages" />
+    <text name="MessagesUsed" value="{0} of {1} messages were sent." />
+    <text name="MessagesNearLimit" value="{0} of this month&#x27;s {1} messages were sent. Talk to us about a larger plan if you need more." />
   </texts>
 </localizationDictionary>

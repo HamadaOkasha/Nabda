@@ -73,7 +73,7 @@ describe('AppComponent', () => {
                                 },
                             },
                         },
-                        getShownLoginName: function () {
+                        getShownName: function () {
                             return 'admin';
                         },
                     },

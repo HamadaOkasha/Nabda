@@ -512,7 +512,8 @@ public class Login_Tests : ApiTestBase
         {
             var body = await refused.Content.ReadFromJsonAsync<JsonElement>();
             // Arabic is the default language
-            body.GetProperty("error").GetProperty("message").GetString().ShouldBe("أدخل رقم موبايل مصري صحيح.");
+            body.GetProperty("error").GetProperty("validationErrors")[0].GetProperty("message").GetString()
+                .ShouldBe("أدخل رقم موبايل مصري صحيح.");
         }
 
         using var created = await CreateAsync(phone);

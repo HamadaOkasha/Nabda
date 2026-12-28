@@ -405,5 +405,128 @@
     <text name="PublicMoveQuestion" value="يمكنك تغيير الموعد مرة واحدة. اختر الموعد الجديد." />
     <text name="PublicCallToChange" value="لا يمكن تغيير الموعد من هنا الآن. للتغيير اتصل بالعيادة." />
     <text name="PublicBackToBooking" value="العودة إلى الحجز" />
+    <text name="TodayQueue" value="قائمة اليوم" />
+    <text name="Appointments" value="المواعيد" />
+    <text name="Patients" value="المرضى" />
+    <text name="MonthlyReport" value="التقرير الشهري" />
+    <text name="NewAppointment" value="موعد جديد" />
+    <text name="NewWalkIn" value="مريض بدون موعد" />
+    <text name="WalkInHint" value="المريض موجود الآن، وسينضم إلى قائمة اليوم في" />
+    <text name="AddToQueue" value="إضافة إلى القائمة" />
+    <text name="Book" value="حجز" />
+    <text name="Branch" value="الفرع" />
+    <text name="AllBranches" value="كل الفروع" />
+    <text name="AllStatuses" value="كل الحالات" />
+    <text name="Service" value="الخدمة" />
+    <text name="Choose" value="اختر" />
+    <text name="Patient" value="المريض" />
+    <text name="PatientName" value="اسم المريض بالكامل" />
+    <text name="PatientNumber" value="رقم المريض" />
+    <text name="MessageLanguage" value="لغة الرسائل التي تصل إلى المريض" />
+    <text name="PatientAgreed" value="وافق المريض على حفظ بياناته واستخدامها" />
+    <text name="ReadConsent" value="اقرأ ما يوافق عليه المريض" />
+    <text name="PriceInPounds" value="{0} جنيه" />
+    <text name="Price" value="السعر" />
+    <text name="Day" value="اليوم" />
+    <text name="Time" value="الوقت" />
+    <text name="FromDay" value="من" />
+    <text name="ToDay" value="إلى" />
+    <text name="AppointmentTime" value="وقت الموعد" />
+    <text name="CurrentTime" value="الموعد الحالي" />
+    <text name="NewTime" value="الموعد الجديد" />
+    <text name="ChooseTime" value="اختر وقتًا." />
+    <text name="ChooseBranchAndService" value="اختر الفرع والخدمة لعرض الأوقات المتاحة." />
+    <text name="NoFreeTimes" value="لا توجد أوقات متاحة في هذه الأيام." />
+    <text name="WithoutFixedTime" value="حسب ترتيب الحضور" />
+    <text name="EarlierDays" value="أيام سابقة" />
+    <text name="LaterDays" value="أيام لاحقة" />
+    <text name="NotBookableReason_1" value="حساب الطبيب غير مفعّل." />
+    <text name="NotBookableReason_2" value="لم يتم اعتماد حساب الطبيب بعد." />
+    <text name="NotBookableReason_3" value="يجب أن يوافق الطبيب على الاتفاقية الجديدة أولًا." />
+    <text name="NotBookableReason_4" value="يوجد مستند ناقص أو منتهي للطبيب." />
+    <text name="NotBookableReason_5" value="الاشتراك غير ساري. جدده لاستقبال الحجوزات." />
+    <text name="NotBookableReason_6" value="صفحة الطبيب مخفية." />
+    <text name="NotBookableReason_7" value="الحجز متوقف من إعدادات العيادة." />
+    <text name="AppointmentBooked" value="تم حجز الموعد." />
+    <text name="PatientAdded" value="تمت إضافة المريض إلى القائمة." />
+    <text name="AppointmentConfirmed" value="تم تأكيد الموعد." />
+    <text name="AppointmentMoved" value="تم نقل الموعد." />
+    <text name="AppointmentCancelled" value="تم إلغاء الموعد." />
+    <text name="AppointmentDetails" value="تفاصيل الموعد" />
+    <text name="AppointmentHistory" value="ما حدث للموعد" />
+    <text name="ConfirmAppointment" value="تأكيد الموعد" />
+    <text name="MoveAppointment" value="نقل الموعد" />
+    <text name="Move" value="نقل" />
+    <text name="CancelAppointment" value="إلغاء الموعد" />
+    <text name="CancelAppointmentHint" value="سيصبح الوقت متاحًا لغيره، وستصل رسالة إلى المريض. لا يمكن التراجع عن الإلغاء." />
+    <text name="WhoCancels" value="من طلب الإلغاء؟" />
+    <text name="PatientAskedToCancel" value="المريض طلب الإلغاء" />
+    <text name="ClinicCancels" value="العيادة" />
+    <text name="Reason" value="السبب" />
+    <text name="CancelReasonHint" value="للعيادة فقط، ولا يُرسل إلى المريض." />
+    <text name="BookingNumber" value="رقم الحجز" />
+    <text name="BookedBy" value="طريقة الحجز" />
+    <text name="DeletedBranch" value="فرع محذوف" />
+    <text name="MovedFromTo" value="من {0} إلى {1}" />
+    <text name="OnlyThisPatient" value="كل مواعيد مريض واحد." />
+    <text name="AppointmentStatus_Pending" value="في انتظار التأكيد" />
+    <text name="AppointmentStatus_Confirmed" value="مؤكد" />
+    <text name="AppointmentStatus_ReschedulingPending" value="في انتظار موعد جديد" />
+    <text name="AppointmentStatus_Completed" value="تم الكشف" />
+    <text name="AppointmentStatus_CancelledByDoctor" value="ألغته العيادة" />
+    <text name="AppointmentStatus_CancelledByPatient" value="ألغاه المريض" />
+    <text name="AppointmentStatus_NoShow" value="لم يحضر" />
+    <text name="AppointmentSource_Online" value="من الإنترنت" />
+    <text name="AppointmentSource_Reception" value="عن طريق العيادة" />
+    <text name="AppointmentSource_WalkIn" value="حضر بدون موعد" />
+    <text name="AppointmentAction_Created" value="تم الحجز" />
+    <text name="AppointmentAction_StatusChanged" value="تغيرت الحالة" />
+    <text name="AppointmentAction_Rescheduled" value="تم النقل" />
+    <text name="AppointmentActor_Patient" value="بواسطة المريض" />
+    <text name="AppointmentActor_Staff" value="بواسطة العيادة" />
+    <text name="AppointmentActor_System" value="تلقائيًا" />
+    <text name="QueueStatus_Waiting" value="ينتظر" />
+    <text name="QueueStatus_Called" value="تم النداء عليه" />
+    <text name="QueueStatus_InConsultation" value="مع الطبيب" />
+    <text name="QueueStatus_Completed" value="تم الكشف" />
+    <text name="QueueStatus_Skipped" value="لم يرد على النداء" />
+    <text name="QueueStatus_Left" value="غادر" />
+    <text name="QueueNow" value="الآن" />
+    <text name="QueueWaiting" value="المنتظرون" />
+    <text name="QueueSkipped" value="لم يردوا على النداء" />
+    <text name="QueueExpected" value="لم يصلوا بعد" />
+    <text name="QueueDone" value="انتهوا اليوم" />
+    <text name="QueueNumber" value="رقم الدور" />
+    <text name="CallNext" value="نداء المريض التالي" />
+    <text name="StartVisit" value="بدء الكشف" />
+    <text name="FinishVisit" value="إنهاء الكشف" />
+    <text name="DidNotAnswer" value="لم يرد" />
+    <text name="PatientLeft" value="غادر" />
+    <text name="ReturnToWaiting" value="إعادة إلى الانتظار" />
+    <text name="Arrived" value="وصل" />
+    <text name="ArrivedAt" value="وصل {0}" />
+    <text name="Urgent" value="حالة عاجلة" />
+    <text name="NotUrgent" value="إلغاء العاجل" />
+    <text name="UrgentHint" value="تُستدعى الحالات العاجلة أولًا، ويُحفظ السبب مع الزيارة." />
+    <text name="NobodyWaiting" value="لا يوجد أحد في الانتظار." />
+    <text name="NoSessionsToday" value="لا توجد فترات عمل اليوم." />
+    <text name="QueueNotUpdated" value="تعذر تحديث القائمة. قد يكون ما تراه قديمًا." />
+    <text name="ConsultationElsewhere" value="المريض رقم {0} من فترة أخرى ما زال مع الطبيب، {1}." />
+    <text name="LeaveQuestion" value="هل غادر {0} قبل الكشف؟" />
+    <text name="CloseSession" value="إنهاء الفترة" />
+    <text name="CloseSessionQuestion" value="هل تريد إنهاء فترة {0}؟ سيُسجل من لم يحضر كغائب، وتُلغى الطلبات التي لم يُرد عليها." />
+    <text name="SessionClosed" value="انتهت الفترة. لم يحضر: {0}. غادر: {1}. بدون رد: {2}." />
+    <text name="PreviousMonth" value="الشهر السابق" />
+    <text name="NextMonth" value="الشهر التالي" />
+    <text name="ReportTotal" value="المواعيد" />
+    <text name="ReportCompleted" value="الكشوف التي تمت" />
+    <text name="ReportCompletedOnline" value="كشوف تمت بحجز من الإنترنت" />
+    <text name="ReportValue" value="قيمة الكشوف التي تمت" />
+    <text name="ReportSources" value="طرق الحجز" />
+    <text name="ReportNotCompleted" value="لم تتم" />
+    <text name="ReportOpen" value="ما زالت مفتوحة" />
+    <text name="ReportMessages" value="الرسائل" />
+    <text name="MessagesUsed" value="تم إرسال {0} من {1} رسالة." />
+    <text name="MessagesNearLimit" value="تم إرسال {0} من {1} رسالة لهذا الشهر. تواصل معنا إذا احتجت إلى باقة أكبر." />
   </texts>
 </localizationDictionary>

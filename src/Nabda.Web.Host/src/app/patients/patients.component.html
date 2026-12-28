@@ -1,0 +1,112 @@
+<div [@routerTransition]>
+    <section class="content-header">
+        <div class="container-fluid page-title">
+            <h1>{{ 'Patients' | localize }}</h1>
+        </div>
+    </section>
+    <section class="content px-2 pb-3">
+        <div class="container-fluid">
+            <div class="card table-wrapper">
+                <div class="card-header">
+                    <app-table-filter
+                        #filter
+                        [keyword]="keyword()"
+                        [showStatus]="false"
+                        [hasFilters]="isFiltered()"
+                        [total]="primengTableHelper.records ? primengTableHelper.totalRecordsCount : null"
+                        (filterChange)="setFilter($event)"
+                        (cleared)="clearFilters()"></app-table-filter>
+                </div>
+                <div class="card-body table-responsive table-striped">
+                    <div class="primeng-datatable-container">
+                        <app-table-status [loading]="primengTableHelper.isLoading()"></app-table-status>
+                        <p-table
+                            #dataTable
+                            [value]="primengTableHelper.records"
+                            [rows]="rows"
+                            [paginator]="false"
+                            [lazy]="true"
+                            [lazyLoadOnInit]="false"
+                            [loading]="primengTableHelper.isLoading()"
+                            [showLoader]="!!primengTableHelper.records?.length">
+                            <ng-template pTemplate="loadingicon">
+                                <app-pulse-loader></app-pulse-loader>
+                            </ng-template>
+                            <ng-template pTemplate="loadingbody">
+                                @for (row of primengTableHelper.skeletonRows(rows); track row) {
+                                    <tr
+                                        appSkeletonRow
+                                        [columns]="[
+                                            'PatientNumber' | localize,
+                                            'PatientName' | localize,
+                                            'PhoneNumber' | localize,
+                                        ]"
+                                        [actions]="['Appointments' | localize]"></tr>
+                                }
+                            </ng-template>
+                            <ng-template pTemplate="header">
+                                <tr role="row">
+                                    <th role="columnheader">{{ 'PatientNumber' | localize }}</th>
+                                    <th role="columnheader">{{ 'PatientName' | localize }}</th>
+                                    <th role="columnheader">{{ 'PhoneNumber' | localize }}</th>
+                                    <th role="columnheader">{{ 'Actions' | localize }}</th>
+                                </tr>
+                            </ng-template>
+                            <ng-template pTemplate="body" let-record="$implicit">
+                                <tr role="row">
+                                    <td role="cell" [attr.data-label]="'PatientNumber' | localize">
+                                        <span>{{ record.patientNumber }}</span>
+                                    </td>
+                                    <td role="cell" [attr.data-label]="'PatientName' | localize">
+                                        <span>{{ record.fullName }}</span>
+                                    </td>
+                                    <td role="cell" [attr.data-label]="'PhoneNumber' | localize">
+                                        <span dir="ltr">{{ record.phoneNumber }}</span>
+                                    </td>
+                                    <td role="cell" class="row-actions">
+                                        @if (canViewAppointments) {
+                                            <a
+                                                class="btn btn-sm btn-row"
+                                                routerLink="/app/appointments"
+                                                [queryParams]="{ patient: record.id }"
+                                                [title]="'Appointments' | localize">
+                                                <i class="fas fa-calendar-alt" aria-hidden="true"></i>
+                                                <span class="btn-text">{{ 'Appointments' | localize }}</span>
+                                            </a>
+                                        }
+                                    </td>
+                                </tr>
+                            </ng-template>
+                        </p-table>
+                        @if (!primengTableHelper.isLoading() && primengTableHelper.totalRecordsCount == 0) {
+                            <app-table-empty
+                                [failed]="loadFailed() && !primengTableHelper.records?.length"
+                                [filtered]="isFiltered()"
+                                (retry)="refresh()"
+                                (cleared)="filter.clearAll()"></app-table-empty>
+                        }
+                    </div>
+                </div>
+                <div class="card-footer table-card-footer bg-white border-top page-title">
+                    <button
+                        type="button"
+                        class="btn btn-default"
+                        [attr.aria-label]="'Refresh' | localize"
+                        (click)="refresh()">
+                        <i class="fas fa-redo-alt" aria-hidden="true"></i>
+                    </button>
+                    <p-paginator
+                        [rows]="rows"
+                        [first]="first()"
+                        (onPageChange)="changePage($event)"
+                        [totalRecords]="primengTableHelper.totalRecordsCount"
+                        [rowsPerPageOptions]="primengTableHelper.predefinedRecordsCountPerPage"
+                        [showCurrentPageReport]="true"
+                        [currentPageReportTemplate]="
+                            'TotalRecordsCount' | localize: primengTableHelper.totalRecordsCount
+                        "></p-paginator>
+                </div>
+            </div>
+        </div>
+    </section>
+</div>

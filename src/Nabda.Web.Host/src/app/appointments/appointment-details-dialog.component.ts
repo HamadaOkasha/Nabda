@@ -1,0 +1,77 @@
+import { ChangeDetectionStrategy, Component, EventEmitter, inject, Injector, OnInit, signal } from '@angular/core';
+import { BsModalRef } from 'ngx-bootstrap/modal';
+import { AppComponentBase } from '@shared/app-component-base';
+import { AbpModalHeaderComponent } from '@shared/components/modal/abp-modal-header.component';
+import { injectDialogLoad } from '@shared/components/loader/dialog-load';
+import { PulseLoaderComponent } from '@shared/components/loader/pulse-loader.component';
+import { ClockPipe, DayPipe, InstantPipe } from '@shared/pipes/dates.pipe';
+import { LocalizePipe } from '@shared/pipes/localize.pipe';
+import {
+    AppointmentAction,
+    AppointmentActor,
+    AppointmentDetailsDto,
+    AppointmentServiceProxy,
+    AppointmentSource,
+    AppointmentStatus,
+    Int64EntityDto,
+} from '@shared/service-proxies/service-proxies';
+import { STATUS_BADGES } from './appointment-status';
+
+export type NextStep = 'move' | 'cancel';
+
+/** Everything about one appointment, and what can still be done with it. */
+@Component({
+    templateUrl: './appointment-details-dialog.component.html',
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    standalone: true,
+    imports: [AbpModalHeaderComponent, ClockPipe, DayPipe, InstantPipe, LocalizePipe, PulseLoaderComponent],
+})
+export class AppointmentDetailsDialogComponent extends AppComponentBase implements OnInit {
+    id: number;
+    onSave = new EventEmitter<void>();
+    /** This dialog closes and another one goes on. */
+    onNext = new EventEmitter<{ step: NextStep; appointment: AppointmentDetailsDto }>();
+
+    readonly bsModalRef = inject(BsModalRef);
+    readonly appointment = signal<AppointmentDetailsDto | null>(null);
+    readonly saving = signal(false);
+    readonly badges = STATUS_BADGES;
+    readonly AppointmentStatus = AppointmentStatus;
+    readonly AppointmentSource = AppointmentSource;
+    readonly AppointmentAction = AppointmentAction;
+    readonly AppointmentActor = AppointmentActor;
+
+    private readonly load = injectDialogLoad();
+    private readonly appointments = inject(AppointmentServiceProxy);
+
+    constructor(injector: Injector) {
+        super(injector);
+    }
+
+    ngOnInit(): void {
+        this.load(this.appointments.get(this.id), (result) => this.appointment.set(result));
+    }
+
+    isOpen(): boolean {
+        return [AppointmentStatus.Pending, AppointmentStatus.Confirmed, AppointmentStatus.ReschedulingPending].includes(
+            this.appointment().status
+        );
+    }
+
+    confirm(): void {
+        this.saving.set(true);
+        this.appointments.confirm(new Int64EntityDto({ id: this.id })).subscribe({
+            next: () => {
+                this.notify.success(this.l('AppointmentConfirmed'));
+                this.bsModalRef.hide();
+                this.onSave.emit();
+            },
+            error: () => this.saving.set(false),
+        });
+    }
+
+    goTo(step: NextStep): void {
+        this.bsModalRef.hide();
+        this.onNext.emit({ step, appointment: this.appointment() });
+    }
+}

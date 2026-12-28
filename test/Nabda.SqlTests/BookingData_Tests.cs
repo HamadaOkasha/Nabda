@@ -71,11 +71,14 @@ public class BookingData_Tests : BookingSqlTestBase
                      a => a.ServiceId = theirs.ServiceId,
                      a => a.ScheduleSessionId = theirs.SessionId,
                      a => a.DoctorId = theirs.DoctorId,
-                     a => a.OriginalAppointmentId = theirAppointment
+                     a => (a.Type, a.OriginalAppointmentId) = (AppointmentType.FollowUp, theirAppointment)
                  })
         {
             await ShouldFailOnAsync("FK_Appointments_", () => AddRowAsync(mine, At(Monday, 11), change));
         }
+
+        await ShouldFailOnAsync("CK_Appointments_Original",
+            () => AddRowAsync(mine, At(Monday, 11), a => a.Type = AppointmentType.FollowUp));
 
         await ShouldFailOnAsync("FK_AppointmentStatusHistory_Appointments", () => InClinicAsync(mine, context =>
         {

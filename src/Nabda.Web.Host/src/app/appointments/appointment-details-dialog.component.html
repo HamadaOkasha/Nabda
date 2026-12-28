@@ -48,7 +48,12 @@
             </div>
             <div>
                 <dt>{{ 'Service' | localize }}</dt>
-                <dd>{{ a.serviceName }}</dd>
+                <dd>
+                    {{ a.serviceName }}
+                    @if (a.type === AppointmentType.FollowUp) {
+                        <span class="badge badge-info">{{ 'FollowUp' | localize }}</span>
+                    }
+                </dd>
             </div>
             <div>
                 <dt>{{ 'Price' | localize }}</dt>
@@ -73,6 +78,9 @@
             <app-appointment-money
                 [appointmentId]="id"
                 (loaded)="leftToPay.set($event.price - $event.held)"></app-appointment-money>
+        }
+        @if (a.status === AppointmentStatus.Completed && a.type === AppointmentType.Regular) {
+            <app-follow-ups [appointmentId]="id" (loaded)="followUps.set($event)"></app-follow-ups>
         }
         <h5>{{ 'AppointmentHistory' | localize }}</h5>
         <ol class="history">
@@ -104,11 +112,16 @@
         <div class="text-center"><app-pulse-loader></app-pulse-loader></div>
     }
 </div>
-@if (appointment() && (isOpen() || canPay() || canOpenVisit())) {
+@if (appointment() && (isOpen() || canPay() || canOpenVisit() || canBookFollowUp())) {
     <div class="modal-footer appointment-actions">
         @if (canOpenVisit()) {
             <button type="button" class="btn btn-default" [disabled]="saving()" (click)="goTo('visit')">
                 {{ 'MedicalVisit' | localize }}
+            </button>
+        }
+        @if (canBookFollowUp()) {
+            <button type="button" class="btn btn-primary" [disabled]="saving()" (click)="goTo('followUp')">
+                {{ 'BookFollowUp' | localize }}
             </button>
         }
         @if (canPay()) {

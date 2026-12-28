@@ -46,10 +46,18 @@
 {
     <partial name="_ReceiptForm" model="Model.ReceiptView" />
 }
+@if (appointment.FollowUpUntil != null)
+{
+    <p class="notice">@Model.Format("PublicFollowUpGiven", Model.Day(appointment.FollowUpUntil.Value))</p>
+}
 <p class="actions">
     @if (appointment.CanMove)
     {
         <a class="action" href="/@Model.Language/booking/move">@Model.L("PublicMoveAppointment")</a>
+    }
+    @if (appointment.FollowUpUntil != null)
+    {
+        <a class="action" href="/@Model.Language/booking/followup">@Model.L("PublicFollowUpBook")</a>
     }
     @if (appointment.BranchPhone != null)
     {

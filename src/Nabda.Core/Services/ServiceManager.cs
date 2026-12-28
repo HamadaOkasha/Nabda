@@ -1,6 +1,8 @@
 using Abp.Domain.Entities;
 using Abp.Domain.Repositories;
 using Abp.Domain.Services;
+using Abp.Localization;
+using Abp.Localization.Sources;
 using Abp.Runtime.Session;
 using Abp.UI;
 using Microsoft.EntityFrameworkCore;
@@ -73,28 +75,34 @@ public class ServiceManager : DomainService
         await _procedures.SetAsync(service, details.Requirements);
     }
 
-    private void Set(Service service, ServiceDetails details)
+    /// <summary>Also for the terms of follow-ups.</summary>
+    internal static void CheckTerms(
+        ILocalizationSource texts, decimal price, int durationMinutes, PaymentPolicy payment, decimal? deposit)
     {
-        if (details.Price < 0 || details.Price > Service.MaxPrice || decimal.Round(details.Price, 2) != details.Price)
+        if (price < 0 || price > Service.MaxPrice || decimal.Round(price, 2) != price)
         {
-            throw new UserFriendlyException(L("ServicePriceInvalid"));
+            throw new UserFriendlyException(texts.GetString("ServicePriceInvalid"));
         }
 
-        var isDeposit = details.PaymentPolicy == PaymentPolicy.Deposit;
-        if (isDeposit != (details.DepositAmount != null) ||
-            isDeposit && (details.DepositAmount <= 0 || details.DepositAmount > details.Price ||
-                          decimal.Round(details.DepositAmount.Value, 2) != details.DepositAmount) ||
-            details.PaymentPolicy == PaymentPolicy.Full && details.Price == 0)
+        var isDeposit = payment == PaymentPolicy.Deposit;
+        if (isDeposit != (deposit != null) ||
+            isDeposit && (deposit <= 0 || deposit > price || decimal.Round(deposit.Value, 2) != deposit) ||
+            payment == PaymentPolicy.Full && price == 0)
         {
-            throw new UserFriendlyException(L("ServiceDepositInvalid"));
+            throw new UserFriendlyException(texts.GetString("ServiceDepositInvalid"));
         }
 
-        if (details.DurationMinutes < Service.MinDurationMinutes || details.DurationMinutes > Service.MaxDurationMinutes)
+        if (durationMinutes < Service.MinDurationMinutes || durationMinutes > Service.MaxDurationMinutes)
         {
             throw new UserFriendlyException(
-                L("ServiceDurationInvalid", Service.MinDurationMinutes, Service.MaxDurationMinutes));
+                texts.GetString("ServiceDurationInvalid", Service.MinDurationMinutes, Service.MaxDurationMinutes));
         }
+    }
 
+    private void Set(Service service, ServiceDetails details)
+    {
+        CheckTerms(
+            LocalizationSource, details.Price, details.DurationMinutes, details.PaymentPolicy, details.DepositAmount);
         if (details.BufferMinutes < 0 || details.BufferMinutes > Service.MaxBufferMinutes)
         {
             throw new UserFriendlyException(L("ServiceBufferInvalid", Service.MaxBufferMinutes));

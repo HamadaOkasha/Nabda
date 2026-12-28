@@ -37,10 +37,10 @@ public class BookingWrites_Tests
     {
         var adding = NabdaCode.SourceFiles().Where(f => Adds(f.Text)).Select(f => f.File);
 
-        // Add entries of the queue, payments and medical visits, and read the appointments they are for
+        // Add entries of the queue, payments, medical visits and rights to follow-ups, and read the appointments they are for
         adding.ShouldBe(
             Managers.Append("Nabda.Core/Queue/QueueManager.cs").Append("Nabda.Core/Payments/AppointmentPaymentManager.cs")
-                .Append("Nabda.Core/Medical/MedicalVisitManager.cs"),
+                .Append("Nabda.Core/Medical/MedicalVisitManager.cs").Append("Nabda.Core/FollowUps/FollowUpManager.cs"),
             ignoreOrder: true);
     }
 

@@ -107,11 +107,13 @@ public class PlanAppService : NabdaAppServiceBase, IPlanAppService
             plan.Id, NabdaFeatures.MedicalRecords, NabdaFeatureProvider.ToText(input.MedicalRecords));
         await _editionManager.SetFeatureValueAsync(
             plan.Id, NabdaFeatures.MedicalAttachments, NabdaFeatureProvider.ToText(medicalAttachments));
+        await _editionManager.SetFeatureValueAsync(
+            plan.Id, NabdaFeatures.FollowUps, NabdaFeatureProvider.ToText(input.FollowUps));
         await CurrentUnitOfWork.SaveChangesAsync();
 
         // The cache has the old limits until this transaction ends
         return PlanDto.From(
             plan, input.MaxBranches, input.MaxReceptionists.Value, input.MaxMonthlyMessages,
-            input.MedicalRecords, medicalAttachments);
+            input.MedicalRecords, medicalAttachments, input.FollowUps);
     }
 }

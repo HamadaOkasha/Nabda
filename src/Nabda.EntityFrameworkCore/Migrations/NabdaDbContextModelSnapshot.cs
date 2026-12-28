@@ -1979,6 +1979,8 @@ namespace Nabda.Migrations
 
                     b.ToTable("Appointments", t =>
                         {
+                            t.HasCheckConstraint("CK_Appointments_Original", "[Type] = 1 AND [OriginalAppointmentId] IS NULL OR [Type] = 2 AND [OriginalAppointmentId] IS NOT NULL");
+
                             t.HasCheckConstraint("CK_Appointments_Price", "[Price] >= 0");
 
                             t.HasCheckConstraint("CK_Appointments_Times", "([StartTime] IS NULL AND [EndTime] IS NULL AND [StartUtc] IS NULL AND [EndUtc] IS NULL AND [BlockedUntilUtc] IS NULL) OR ([StartTime] IS NOT NULL AND [EndTime] IS NOT NULL AND [StartUtc] IS NOT NULL AND [EndUtc] IS NOT NULL AND [BlockedUntilUtc] IS NOT NULL AND [EndUtc] > [StartUtc] AND [BlockedUntilUtc] >= [EndUtc])");
@@ -2777,6 +2779,204 @@ namespace Nabda.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("StoredFiles", (string)null);
+                });
+
+            modelBuilder.Entity("Nabda.FollowUps.FollowUpEntitlement", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<int>("BufferMinutes")
+                        .HasColumnType("int");
+
+                    b.Property<DateOnly>("CompletedOn")
+                        .HasColumnType("date");
+
+                    b.Property<DateTime>("CreationTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<long?>("CreatorUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<decimal?>("DepositAmount")
+                        .HasPrecision(10, 2)
+                        .HasColumnType("decimal(10,2)");
+
+                    b.Property<int>("DurationMinutes")
+                        .HasColumnType("int");
+
+                    b.Property<int>("MaxCount")
+                        .HasColumnType("int");
+
+                    b.Property<long>("OriginalAppointmentId")
+                        .HasColumnType("bigint");
+
+                    b.Property<byte>("PaymentPolicy")
+                        .HasColumnType("tinyint");
+
+                    b.Property<decimal>("Price")
+                        .HasPrecision(10, 2)
+                        .HasColumnType("decimal(10,2)");
+
+                    b.Property<int>("ServiceId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("TenantId")
+                        .IsConcurrencyToken()
+                        .HasColumnType("int");
+
+                    b.Property<DateOnly>("ValidUntil")
+                        .HasColumnType("date");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("OriginalAppointmentId")
+                        .IsUnique();
+
+                    b.HasIndex("TenantId");
+
+                    b.HasIndex("OriginalAppointmentId", "TenantId");
+
+                    b.ToTable("FollowUpEntitlements");
+                });
+
+            modelBuilder.Entity("Nabda.FollowUps.FollowUpPolicy", b =>
+                {
+                    b.Property<int>("Id")
+                        .HasColumnType("int")
+                        .HasColumnName("ServiceId");
+
+                    b.Property<DateTime>("CreationTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<long?>("CreatorUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long?>("DeleterUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime?>("DeletionTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<decimal?>("DepositAmount")
+                        .HasPrecision(10, 2)
+                        .HasColumnType("decimal(10,2)");
+
+                    b.Property<int>("DurationMinutes")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsEnabled")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime?>("LastModificationTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<long?>("LastModifierUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<int>("MaxCount")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("NeedsApproval")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("OnlineBookingEnabled")
+                        .HasColumnType("bit");
+
+                    b.Property<int>("OwnerDoctorId")
+                        .IsConcurrencyToken()
+                        .HasColumnType("int");
+
+                    b.Property<byte>("PaymentPolicy")
+                        .HasColumnType("tinyint");
+
+                    b.Property<decimal>("Price")
+                        .HasPrecision(10, 2)
+                        .HasColumnType("decimal(10,2)");
+
+                    b.Property<int?>("TenantId")
+                        .IsConcurrencyToken()
+                        .HasColumnType("int");
+
+                    b.Property<int>("ValidityDays")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("OwnerDoctorId");
+
+                    b.HasIndex("Id", "OwnerDoctorId")
+                        .IsUnique();
+
+                    b.HasIndex("TenantId", "OwnerDoctorId");
+
+                    b.ToTable("FollowUpPolicies");
+                });
+
+            modelBuilder.Entity("Nabda.FollowUps.FollowUpPolicyBranch", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("BranchId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreationTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<long?>("CreatorUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long?>("DeleterUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime?>("DeletionTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime?>("LastModificationTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<long?>("LastModifierUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<int>("OwnerDoctorId")
+                        .IsConcurrencyToken()
+                        .HasColumnType("int");
+
+                    b.Property<int>("ServiceId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("TenantId")
+                        .IsConcurrencyToken()
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("OwnerDoctorId");
+
+                    b.HasIndex("BranchId", "OwnerDoctorId");
+
+                    b.HasIndex("ServiceId", "BranchId")
+                        .IsUnique()
+                        .HasFilter("[IsDeleted] = 0");
+
+                    b.HasIndex("ServiceId", "OwnerDoctorId");
+
+                    b.HasIndex("TenantId", "OwnerDoctorId");
+
+                    b.ToTable("FollowUpPolicyBranches");
                 });
 
             modelBuilder.Entity("Nabda.Geography.GeoUnit", b =>
@@ -5587,6 +5787,71 @@ namespace Nabda.Migrations
                     b.HasOne("Nabda.Doctors.DoctorDocument", null)
                         .WithMany()
                         .HasForeignKey("DocumentId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Nabda.FollowUps.FollowUpEntitlement", b =>
+                {
+                    b.HasOne("Nabda.MultiTenancy.Tenant", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Nabda.Bookings.Appointment", null)
+                        .WithMany()
+                        .HasForeignKey("OriginalAppointmentId", "TenantId")
+                        .HasPrincipalKey("Id", "TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Nabda.FollowUps.FollowUpPolicy", b =>
+                {
+                    b.HasOne("Nabda.Doctors.Doctor", null)
+                        .WithMany()
+                        .HasForeignKey("OwnerDoctorId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Nabda.MultiTenancy.Tenant", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Nabda.Services.Service", null)
+                        .WithOne()
+                        .HasForeignKey("Nabda.FollowUps.FollowUpPolicy", "Id", "OwnerDoctorId")
+                        .HasPrincipalKey("Nabda.Services.Service", "Id", "OwnerDoctorId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Nabda.FollowUps.FollowUpPolicyBranch", b =>
+                {
+                    b.HasOne("Nabda.Doctors.Doctor", null)
+                        .WithMany()
+                        .HasForeignKey("OwnerDoctorId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Nabda.MultiTenancy.Tenant", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Nabda.Branches.Branch", null)
+                        .WithMany()
+                        .HasForeignKey("BranchId", "OwnerDoctorId")
+                        .HasPrincipalKey("Id", "OwnerDoctorId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Nabda.Services.Service", null)
+                        .WithMany()
+                        .HasForeignKey("ServiceId", "OwnerDoctorId")
+                        .HasPrincipalKey("Id", "OwnerDoctorId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });

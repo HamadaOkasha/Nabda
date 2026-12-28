@@ -17,7 +17,6 @@ import { MedicalTextsComponent } from './medical-texts.component';
 import { TypedDialog } from './typed-dialog';
 
 const MAX_MEDICINES = 30;
-const MAX_FOLLOW_UP_DAYS = 730;
 
 interface MedicineRow {
     key: number;
@@ -75,7 +74,7 @@ export class VisitDialogComponent extends TypedDialog implements OnInit {
             this.medicines.set((visit.medicines ?? []).map((m) => this.rowOf(m)));
             this.followUpDate = visit.recommendedFollowUpDate ?? '';
             this.firstFollowUp = addDays(visit.date, 1);
-            this.lastFollowUp = addDays(visit.date, MAX_FOLLOW_UP_DAYS);
+            this.lastFollowUp = context.lastFollowUpDate;
             this.remember();
             this.context.set(context);
         });

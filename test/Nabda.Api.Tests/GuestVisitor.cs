@@ -18,10 +18,12 @@ public class GuestVisitor
 {
     private readonly ApiFixture _api;
     private readonly Dictionary<string, string> _cookies = new();
-    private readonly string _phone = "010" + RandomNumberGenerator.GetInt32(100_000_000).ToString("D8");
+    private readonly string _phone;
 
-    public GuestVisitor(ApiFixture api)
+    /// <param name="phone">None for a new one.</param>
+    public GuestVisitor(ApiFixture api, string phone = null)
     {
+        _phone = phone ?? "010" + RandomNumberGenerator.GetInt32(100_000_000).ToString("D8");
         _api = api;
     }
 
@@ -148,6 +150,41 @@ public class GuestVisitor
         appointment.ShouldNotContain("Yes, cancel it");
 
         await HaveAccountAsync(number);
+    }
+
+    /// <summary>Finds the visit that is over, and books its one follow-up with a double click.</summary>
+    public async Task FollowUpAsync(string number)
+    {
+        var track = await GetAsync("/en/booking");
+        ShouldLeadTo(await PostAsync("/en/booking", track, new()
+        {
+            ["Number"] = number, ["Phone"] = _phone, ["FormKey"] = Value(track, "FormKey")
+        }), "/en/booking/code");
+        ShouldLeadTo(await SendAsync(new HttpRequestMessage(HttpMethod.Get, "/en/booking/followup")), "/en/booking");
+        var code = await GetAsync("/en/booking/code");
+        ShouldLeadTo(await PostAsync("/en/booking/code", code, new() { ["Code"] = CodesSent().Last() }), "/en/booking/details");
+        (await GetAsync("/en/booking/details")).ShouldContain("/en/booking/followup");
+
+        var page = await GetAsync("/en/booking/followup");
+        page.ShouldNotContain("[P"); // A missing text
+        page.ShouldContain("EGP 20");
+        (await ReadAsync(await PostAsync("/en/booking/followup", page, new() { ["Slot"] = "x" }))).ShouldContain("class=\"problem\"");
+        var form = new Dictionary<string, string>
+        {
+            ["Key"] = Value(page, "Key"), ["Branch"] = Value(page, "Branch"),
+            ["Slot"] = Regex.Match(page, "name=\"Slot\" value=\"([^\"]+)\"").Groups[1].Value
+        };
+        foreach (var booked in await Task.WhenAll(
+                     PostAsync("/en/booking/followup", page, form), PostAsync("/en/booking/followup", page, form)))
+        {
+            ShouldLeadTo(booked, "/en/booking/details");
+        }
+
+        var appointment = await GetAsync("/en/booking/details");
+        appointment.ShouldNotContain(number);
+        appointment.ShouldNotContain("/en/booking/followup");
+        appointment.ShouldContain("EGP 20");
+        ShouldLeadTo(await SendAsync(new HttpRequestMessage(HttpMethod.Get, "/en/booking/followup")), "/en/booking/details");
     }
 
     /// <summary>A procedure says what it asks, and is kept only for a patient whom it suits.</summary>

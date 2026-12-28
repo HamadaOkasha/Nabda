@@ -2,7 +2,7 @@
 
 **Status:** Approved on 26 December 2026
 **Stack:** ASP.NET Boilerplate 10.5.2, EF Core 9, SQL Server
-**Scope:** Phases 1 to 13, and medical records of Release 2. Follow-ups, emergency absence and offline tables are designed when their phase starts. Section 9 has what exists for Release 2.
+**Scope:** Phases 1 to 13, and medical records and follow-ups of Release 2. Emergency absence and offline tables are designed when their phase starts. Section 9 has what exists for Release 2.
 
 "Spec 5.4" refers to the Master Specification v2.6. Decisions D1 to D9 are in [Technical_Audit_and_Architecture.md](Technical_Audit_and_Architecture.md).
 
@@ -215,7 +215,7 @@ Rows of the clinic setup have a foreign key (`OwnerDoctorId`, `TenantId`) to `Do
 
 ABP `Tenant` gets a `DoctorApplicationId` column, unique where not null. This guarantees one tenant per application even if payment is confirmed twice.
 
-Features: `Nabda.MaxBranches`, `Nabda.MaxReceptionists`, `Nabda.AdvancedReports`, `Nabda.AdvancedProcedures`. Release 2 has `Nabda.MedicalRecords` and `Nabda.MedicalAttachments`, and adds `Nabda.FollowUps` (D2).
+Features: `Nabda.MaxBranches`, `Nabda.MaxReceptionists`, `Nabda.AdvancedReports`, `Nabda.AdvancedProcedures`. Release 2 has `Nabda.MedicalRecords`, `Nabda.MedicalAttachments` and `Nabda.FollowUps` (D2).
 
 A subscription starts as `PendingApproval` when the tenant is created. Doctors with no tenant have no subscription row, and the API reports them as `PendingPayment`.
 
@@ -380,7 +380,10 @@ OTP messages are the exception to the outbox. The code is sent directly after th
 ### Prepared for the later phases
 
 
-- **Follow-ups:** `Appointments.Type` and `OriginalAppointmentId` already exist. `FollowUpPolicies` is added later.
+- **Follow-ups:** a follow-up is an appointment with `Type` FollowUp and `OriginalAppointmentId`, which a check constraint keeps together.
+  - `FollowUpPolicies` (one for each service, same id) and `FollowUpPolicyBranches`: what the doctor allows. No branches means all of them.
+  - `FollowUpEntitlements` (one for each completed visit): number, last day, price, duration and payment as they were on that day. Later changes of the policy do not touch them.
+  - The number used is counted from the appointments under a lock on the original appointment, and is not stored.
 - **Emergency absence:** `ReschedulingPending` exists. Release 1 uses `ScheduleExceptions` and a list of affected appointments.
 - **Offline:** `ClinicReservedSlots` and `IdempotencyRecords` exist. Device and sync tables are added later.
 

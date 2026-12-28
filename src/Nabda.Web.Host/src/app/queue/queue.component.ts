@@ -22,6 +22,7 @@ import { LocalizePipe } from '@shared/pipes/localize.pipe';
 import {
     AppointmentServiceProxy,
     AppointmentStatus,
+    AppointmentType,
     BranchDto,
     BranchServiceProxy,
     DailyQueueDto,
@@ -76,6 +77,7 @@ export class QueueComponent extends AppComponentBase implements OnInit {
     readonly badges = STATUS_BADGES;
     readonly QueueStatus = QueueStatus;
     readonly AppointmentStatus = AppointmentStatus;
+    readonly AppointmentType = AppointmentType;
     readonly canCreate = this.isGranted('Clinic.Appointments.Create');
     readonly canConfirm = this.isGranted('Clinic.Appointments.Confirm');
     readonly canView = this.isGranted('Clinic.Appointments.View');

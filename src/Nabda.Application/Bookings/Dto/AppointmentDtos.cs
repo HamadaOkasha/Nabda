@@ -60,6 +60,11 @@ public class AppointmentDto : EntityDto<long>
 
     public AppointmentSource Source { get; set; }
 
+    public AppointmentType Type { get; set; }
+
+    /// <summary>The visit that a follow-up belongs to.</summary>
+    public long? OriginalAppointmentId { get; set; }
+
     public long PatientId { get; set; }
 
     public string PatientName { get; set; }

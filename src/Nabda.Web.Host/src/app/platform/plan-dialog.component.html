@@ -149,6 +149,15 @@
             <input
                 type="checkbox"
                 class="custom-control-input"
+                id="followUps"
+                name="followUps"
+                [(ngModel)]="input.followUps" />
+            <label class="custom-control-label" for="followUps">{{ 'PlanFollowUps' | localize }}</label>
+        </div>
+        <div class="custom-control custom-checkbox">
+            <input
+                type="checkbox"
+                class="custom-control-input"
                 id="isActive"
                 name="isActive"
                 [(ngModel)]="input.isActive" />

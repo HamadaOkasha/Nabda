@@ -124,6 +124,9 @@
                                     </td>
                                     <td role="cell" [attr.data-label]="'Service' | localize">
                                         <span>{{ record.serviceName }}</span>
+                                        @if (record.type === AppointmentType.FollowUp) {
+                                            <span class="badge badge-info">{{ 'FollowUp' | localize }}</span>
+                                        }
                                     </td>
                                     <td role="cell" [attr.data-label]="'Status' | localize">
                                         <span class="badge" [class]="badges[record.status]">

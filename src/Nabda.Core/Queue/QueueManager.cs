@@ -4,6 +4,7 @@ using Abp.Domain.Services;
 using Abp.UI;
 using Microsoft.EntityFrameworkCore;
 using Nabda.Bookings;
+using Nabda.FollowUps;
 using Nabda.Locking;
 using Nabda.Outbox;
 using Nabda.Scheduling;
@@ -49,6 +50,7 @@ public class QueueManager : DomainService
 
     private readonly BookingTransaction _transaction;
     private readonly AppointmentManager _appointmentManager;
+    private readonly FollowUpManager _followUps;
     private readonly IAppLock _appLock;
     private readonly IOutbox _outbox;
     private readonly IRepository<QueueEntry, long> _entries;
@@ -60,6 +62,7 @@ public class QueueManager : DomainService
     public QueueManager(
         BookingTransaction transaction,
         AppointmentManager appointmentManager,
+        FollowUpManager followUps,
         IAppLock appLock,
         IOutbox outbox,
         IRepository<QueueEntry, long> entries,
@@ -70,6 +73,7 @@ public class QueueManager : DomainService
     {
         _transaction = transaction;
         _appointmentManager = appointmentManager;
+        _followUps = followUps;
         _appLock = appLock;
         _outbox = outbox;
         _entries = entries;
@@ -183,12 +187,15 @@ public class QueueManager : DomainService
         });
     }
 
-    /// <summary>Ends the visit and completes the appointment.</summary>
+    /// <summary>Ends the visit, completes the appointment and gives its patient the follow-ups of the service.</summary>
     public Task FinishAsync(int doctorId, long entryId)
     {
-        return ChangeAsync(doctorId, entryId, QueueStatus.Completed, async (_, entry) =>
-            await _appointmentManager.ChangeStatusAsync(
-                await _appointments.GetAsync(entry.AppointmentId), AppointmentStatus.Completed, AppointmentActor.Staff));
+        return ChangeAsync(doctorId, entryId, QueueStatus.Completed, async (context, entry) =>
+        {
+            var appointment = await _appointments.GetAsync(entry.AppointmentId);
+            await _appointmentManager.ChangeStatusAsync(appointment, AppointmentStatus.Completed, AppointmentActor.Staff);
+            await _followUps.GrantAsync(appointment, context.Now);
+        });
     }
 
     /// <summary>The patient did not answer the call. After the second time they count as gone.</summary>

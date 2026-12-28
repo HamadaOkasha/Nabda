@@ -34,9 +34,11 @@ public class GuestTimes : ITransientDependency
     }
 
     /// <param name="movedAppointmentId">The appointment that moves, whose own time is free for it.</param>
+    /// <param name="originalAppointmentId">For a follow-up: the visit it belongs to.</param>
     /// <exception cref="EntityNotFoundException">The branch or service is not this doctor's.</exception>
     public async Task<PublicTimesDto> GetAsync(
-        int doctorId, int branchId, int serviceId, DateOnly? from, long? movedAppointmentId = null)
+        int doctorId, int branchId, int serviceId, DateOnly? from, long? movedAppointmentId = null,
+        long? originalAppointmentId = null)
     {
         var now = Clock.Now;
         var today = EgyptTime.Today(now);
@@ -47,7 +49,7 @@ public class GuestTimes : ITransientDependency
         {
             var query = new AvailabilityQuery(
                 doctorId, branchId, serviceId, start, start.AddDays(AvailabilityManager.MaxDays - 1), SlotChannel.Online,
-                now, WithoutAppointmentId: movedAppointmentId);
+                now, WithoutAppointmentId: movedAppointmentId, OriginalAppointmentId: originalAppointmentId);
             var (request, slots) = await _transaction.ReadAsync(async () =>
             {
                 var loaded = (await _availability.LoadAsync(query)).Request;

@@ -561,6 +561,7 @@ public class ClinicActivation_Tests : ApiTestBase
         var patient = queue.GetProperty("sessions")[0].GetProperty("patients")[0];
         Text(patient, "patientName").ShouldBe("هدى علي");
         patient.GetProperty("isUrgent").GetBoolean().ShouldBeTrue();
+        await SetFollowUpsAsync(doctor, reception, serviceId, branchId);
         await SendDoneAsync("Queue/Finish");
 
         // The doctor finds them by phone, the reception does not
@@ -582,12 +583,84 @@ public class ClinicActivation_Tests : ApiTestBase
         report.GetProperty("messageAllowance").GetInt32().ShouldBe(500);
         (await SendAsync(HttpMethod.Get, Services + "Appointment/GetAll?from=2026-01-01&to=2027-01-01", doctor))
             .StatusCode.ShouldBe(HttpStatusCode.BadRequest);
+        await FollowUpAsync(doctor, reception, found, sessionId, phone);
 
         async Task SendDoneAsync(string method)
         {
             (await SendAsync(HttpMethod.Post, Services + method, reception, JsonContent.Create(new { id = entryId })))
                 .StatusCode.ShouldBe(HttpStatusCode.OK, method);
         }
+    }
+
+    /// <summary>Two of them, for 20 pounds each.</summary>
+    private async Task SetFollowUpsAsync(string doctor, string reception, int serviceId, int branchId)
+    {
+        object Policy(int maxCount) => new
+        {
+            id = serviceId, isEnabled = true, maxCount, validityDays = 14, price = 20, durationMinutes = 10, paymentPolicy = 0,
+            onlineBookingEnabled = true, branchIds = new[] { branchId }
+        };
+        async Task<HttpStatusCode> SaveAsync(string token, int maxCount) => (await SendAsync(
+            HttpMethod.Put, Services + "FollowUp/UpdatePolicy", token, JsonContent.Create(Policy(maxCount)))).StatusCode;
+
+        (await SaveAsync(reception, 2)).ShouldBe(HttpStatusCode.Forbidden);
+        (await SaveAsync(doctor, 0)).ShouldBe(HttpStatusCode.BadRequest);
+        (await GetAsync(doctor, "FollowUp/GetPolicy?id=" + serviceId)).GetProperty("isEnabled").GetBoolean().ShouldBeFalse();
+        (await SaveAsync(doctor, 2)).ShouldBe(HttpStatusCode.OK);
+        (await SaveAsync(doctor, 2)).ShouldBe(HttpStatusCode.OK); // Again, over its own rows
+        var policy = await GetAsync(doctor, "FollowUp/GetPolicy?id=" + serviceId);
+        policy.GetProperty("price").GetDecimal().ShouldBe(20);
+        policy.GetProperty("branchIds").GetArrayLength().ShouldBe(1);
+    }
+
+    /// <summary>One is booked by the reception for someone who is here, the other by the patient.</summary>
+    private async Task FollowUpAsync(string doctor, string reception, JsonElement visit, int sessionId, string phone)
+    {
+        var id = visit.GetProperty("id").GetInt64();
+        var branchId = visit.GetProperty("branchId").GetInt32();
+        var given = await GetAsync(reception, "FollowUp/GetForAppointment?id=" + id);
+        given.GetProperty("remaining").GetInt32().ShouldBe(2);
+        given.GetProperty("canBook").GetBoolean().ShouldBeTrue();
+        var today = EgyptTime.Today(DateTime.UtcNow);
+        var next = today.AddDays(7).ToString("yyyy-MM-dd");
+        var times = $"Availability/Get?branchId={branchId}&serviceId={visit.GetProperty("serviceId").GetInt32()}&channel=1" +
+            $"&from={next}&to={today.AddDays(21):yyyy-MM-dd}&originalAppointmentId={id}";
+        var free = (await GetAsync(reception, times)).GetProperty("slots").EnumerateArray()
+            .Where(s => !s.TryGetProperty("reason", out var reason) || reason.ValueKind == JsonValueKind.Null)
+            .Select(s => Text(s, "date")).ToList();
+        free.ShouldContain(next);
+        free.Max().CompareTo(today.AddDays(14).ToString("yyyy-MM-dd")).ShouldBeLessThanOrEqualTo(0);
+
+        var booking = new
+        {
+            key = Guid.NewGuid(), originalAppointmentId = id, branchId, scheduleSessionId = sessionId,
+            sessionDate = today.ToString("yyyy-MM-dd"), isWalkIn = true
+        };
+        (await SendAsync(HttpMethod.Post, Services + "FollowUp/Book", await StaffWithoutPermissionAsync(), JsonContent.Create(booking)))
+            .StatusCode.ShouldBe(HttpStatusCode.Forbidden);
+        var booked = await CallAsync(reception, "FollowUp/Book", booking);
+        (await CallAsync(reception, "FollowUp/Book", booking)).GetProperty("id").GetInt64()
+            .ShouldBe(booked.GetProperty("id").GetInt64());
+        var followUp = await GetAsync(doctor, "Appointment/Get?id=" + booked.GetProperty("id").GetInt64());
+        followUp.GetProperty("type").GetInt32().ShouldBe(2);
+        followUp.GetProperty("originalAppointmentId").GetInt64().ShouldBe(id);
+        Text(followUp, "patientName").ShouldBe("هدى علي");
+        followUp.GetProperty("price").GetDecimal().ShouldBe(20);
+
+        await new GuestVisitor(Api, phone).FollowUpAsync(Text(visit, "number"));
+        given = await GetAsync(reception, "FollowUp/GetForAppointment?id=" + id);
+        given.GetProperty("remaining").GetInt32().ShouldBe(0);
+        given.GetProperty("canBook").GetBoolean().ShouldBeFalse();
+        given.GetProperty("items").GetArrayLength().ShouldBe(2);
+
+        // Where it is now is no place to move it to
+        var online = given.GetProperty("items").EnumerateArray()
+            .Single(i => i.GetProperty("id").GetInt64() != booked.GetProperty("id").GetInt64());
+        var places = (await GetAsync(reception, times.Replace("originalAppointmentId=" + id,
+                "movedAppointmentId=" + online.GetProperty("id").GetInt64()))).GetProperty("slots").EnumerateArray()
+            .Select(s => Text(s, "date") + Text(s, "startTime")).ToList();
+        places.ShouldNotBeEmpty();
+        places.ShouldNotContain(Text(online, "date") + Text(online, "startTime"));
     }
 
     /// <summary>The page, its photo and the sitemap must always agree.</summary>

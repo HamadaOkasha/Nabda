@@ -293,6 +293,22 @@ For deployment: set `DataProtection__KeysPath` to a folder that survives a resta
 | Can the patient see them? | Not yet. The spec does not ask for it in this release |
 | When may real patient data be stored? | Only after the conditions of spec 25.1. Uploaded files are **not yet encrypted at rest**, which it requires, and the consent text needs a legal review for medical data |
 
+## 26. Follow-ups
+
+| Question | For now |
+|---|---|
+| Which plans include them? | Every plan (D2), unless the platform turns them off for one |
+| What happens after a change to a smaller plan? | Patients keep the follow-ups they were given. New visits give none |
+| What does a visit give? | What the doctor's rules were on the day it was completed: number, period, price, duration and payment. Branches, approval and online booking follow the rules of today |
+| Do visits from before the doctor turned it on count? | No |
+| How long are they valid? | From the day the visit was completed (D4). The date the doctor advises is advice only and must be inside the period |
+| Does a missed follow-up count as used? | Yes. A cancelled one can be booked again. **To decide:** whether a missed one should count |
+| Can a follow-up be after the last day? | Only if the clinic itself moves one that is already booked |
+| What happens when a branch is deleted? | It is taken out of the rules. If it was the only one listed, new visits give no follow-ups until the doctor chooses again |
+| Does reception see the date the doctor advised? | Yes, only the date, because they book the follow-up |
+| Is consent asked again? | No. The consent of the original visit covers it |
+| What about an online follow-up with a deposit? | It waits for the clinic, and the patient sends the receipt from the page of the booking. Its time is kept meanwhile |
+
 ## Decided
 
 | Date | Decision |

@@ -5,6 +5,7 @@ using Abp.Timing;
 using Abp.UI;
 using Microsoft.EntityFrameworkCore;
 using Nabda.Authorization.Login;
+using Nabda.FollowUps;
 using Nabda.Otp;
 using Nabda.Outbox;
 using Nabda.Patients;
@@ -25,8 +26,10 @@ namespace Nabda.Bookings;
 
 /// <summary>A place, as chosen from the list of free times.</summary>
 /// <param name="StartUtc">Null for a session that is booked without times, and for a walk-in.</param>
+/// <param name="OriginalAppointmentId">For a follow-up: the visit it belongs to.</param>
 public record SlotChoice(
-    int DoctorId, int BranchId, int ServiceId, int ScheduleSessionId, DateOnly SessionDate, DateTime? StartUtc);
+    int DoctorId, int BranchId, int ServiceId, int ScheduleSessionId, DateOnly SessionDate, DateTime? StartUtc,
+    long? OriginalAppointmentId = null);
 
 /// <summary>A time that is kept for a patient. Whoever has the token may confirm or release it.</summary>
 /// <param name="IsLive">False if a repeated request asked for a time that was given back or booked since.</param>
@@ -63,6 +66,7 @@ public class BookingManager : DomainService
     private readonly IRepository<AppointmentHold, long> _holds;
     private readonly IRepository<QueueEntry, long> _queue;
     private readonly ProcedureRules _procedures;
+    private readonly FollowUpManager _followUps;
 
     public BookingManager(
         BookingTransaction transaction,
@@ -82,7 +86,8 @@ public class BookingManager : DomainService
         IRepository<ScheduleSession> sessions,
         IRepository<AppointmentHold, long> holds,
         IRepository<QueueEntry, long> queue,
-        ProcedureRules procedures)
+        ProcedureRules procedures,
+        FollowUpManager followUps)
     {
         _transaction = transaction;
         _availability = availability;
@@ -102,6 +107,7 @@ public class BookingManager : DomainService
         _holds = holds;
         _queue = queue;
         _procedures = procedures;
+        _followUps = followUps;
         LocalizationSourceName = NabdaConsts.LocalizationSourceName;
     }
 
@@ -355,6 +361,95 @@ public class BookingManager : DomainService
     }
 
     /// <summary>
+    /// Books a follow-up of a completed visit for its patient, with the terms that the visit gave. Nothing new is asked:
+    /// name, phone and consent are those of the visit. The caller has checked the permission.
+    /// </summary>
+    /// <param name="choice">With the visit it belongs to.</param>
+    /// <param name="isWalkIn">As in <see cref="BookByClinicAsync"/>.</param>
+    /// <returns>The number of the appointment.</returns>
+    public Task<string> BookFollowUpByClinicAsync(Guid key, SlotChoice choice, bool isWalkIn)
+    {
+        if (isWalkIn && choice.StartUtc != null)
+        {
+            throw new ArgumentException("A walk-in has no time.", nameof(choice));
+        }
+
+        return BookFollowUpAsync(key, choice, SlotChannel.Clinic, isWalkIn, null);
+    }
+
+    /// <summary>
+    /// The same by the patient, who has proven their phone. It waits for the clinic for the same reasons as another
+    /// online booking, or for its deposit.
+    /// </summary>
+    public Task<string> BookFollowUpByPatientAsync(Guid key, SlotChoice choice, string language)
+    {
+        return BookFollowUpAsync(key, choice, SlotChannel.Online, false, language);
+    }
+
+    private async Task<string> BookFollowUpAsync(
+        Guid key, SlotChoice choice, SlotChannel channel, bool isWalkIn, string language)
+    {
+        var originalId = choice.OriginalAppointmentId
+            ?? throw new ArgumentException("A follow-up belongs to a visit.", nameof(choice));
+
+        return await _transaction.RunOnceAsync(
+            new IdempotentRequest("FollowUp", key, new { choice, channel, isWalkIn }),
+            choice.DoctorId,
+            await GetDatesAsync(choice),
+            async context =>
+            {
+                await _followUps.RequireOneLeftAsync(context, originalId, channel);
+                var original = await _appointments.GetAsync(originalId);
+                var (slot, availability) = await RequireAsync(context, choice, channel);
+                CheckWithoutTime(context, choice, isWalkIn, availability);
+
+                var isOnline = channel == SlotChannel.Online;
+                var appointment = NewAppointment(
+                    availability,
+                    isOnline ? AppointmentSource.Online : isWalkIn ? AppointmentSource.WalkIn : AppointmentSource.Reception,
+                    AppointmentStatus.Confirmed);
+                appointment.Type = AppointmentType.FollowUp;
+                appointment.OriginalAppointmentId = originalId;
+                appointment.TenantPatientId = original.TenantPatientId;
+                appointment.Language = language ?? original.Language;
+                appointment.Price = availability.Service.Price;
+                if (isOnline)
+                {
+                    await RequireOnlineTermsAsync(context, appointment, availability, slot.Date);
+                }
+
+                Fill(appointment, choice, slot);
+                await _appointmentManager.CreateAsync(
+                    context, appointment, isOnline ? AppointmentActor.Patient : AppointmentActor.Staff);
+                if (!isWalkIn)
+                {
+                    await NotifyAsync(appointment, appointment.Status == AppointmentStatus.Confirmed
+                        ? PatientMessage.Confirmed : PatientMessage.Received);
+                }
+
+                return appointment.Number;
+            },
+            () => LooksTakenAsync(choice, channel));
+    }
+
+    private async Task RequireOnlineTermsAsync(
+        BookingContext context, Appointment appointment, Availability availability, DateOnly date)
+    {
+        var phone = await GetPhoneAsync(appointment);
+        await _phoneBookings.CheckNewBookingAsync(context, phone, date);
+
+        var settings = availability.Request.Settings;
+        var needsNoDoctor = settings.AutoConfirm && !availability.Service.NeedsApproval;
+        appointment.DepositDue = await _deposit.GetAsync(availability.Service);
+        appointment.KeepDeposit = appointment.DepositDue > 0 && settings.KeepDepositAfterDeadline;
+        appointment.ConfirmWhenPaid = needsNoDoctor && appointment.DepositDue > 0;
+        if (!needsNoDoctor || appointment.DepositDue > 0 || await _phoneBookings.NeedsApprovalAsync(context, phone))
+        {
+            appointment.Status = AppointmentStatus.Pending;
+        }
+    }
+
+    /// <summary>
     /// The patient cancels, no later than the deadline that they were shown when they booked. Doing it again changes
     /// nothing. The caller has proven their phone.
     /// </summary>
@@ -480,7 +575,8 @@ public class BookingManager : DomainService
         var channel = isPatient ? SlotChannel.Online : SlotChannel.Clinic;
         var appointmentId = current.Id;
         var choice = new SlotChoice(
-            current.DoctorId, branchId, current.ServiceId, scheduleSessionId, sessionDate, startUtc);
+            current.DoctorId, branchId, current.ServiceId, scheduleSessionId, sessionDate, startUtc,
+            current.OriginalAppointmentId);
 
         await _transaction.RunOnceAsync(
             new IdempotentRequest("Reschedule", key, new { appointmentId, choice, isPatient }),
@@ -640,7 +736,7 @@ public class BookingManager : DomainService
     {
         return new AvailabilityQuery(
             choice.DoctorId, choice.BranchId, choice.ServiceId, choice.SessionDate, choice.SessionDate.AddDays(1),
-            channel, now, holdId, appointmentId);
+            channel, now, holdId, appointmentId, choice.OriginalAppointmentId);
     }
 
     private async Task<IReadOnlyList<DateOnly>> GetDatesAsync(SlotChoice choice)

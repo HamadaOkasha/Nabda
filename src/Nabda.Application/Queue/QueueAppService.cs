@@ -242,6 +242,7 @@ public class QueueAppService : NabdaAppServiceBase, IQueueAppService
             AppointmentNumber = appointment.Number,
             AppointmentStatus = appointment.Status,
             Source = appointment.Source,
+            Type = appointment.Type,
             PatientName = patientName,
             ServiceName = appointment.ServiceName,
             StartTime = appointment.StartTime,

@@ -1,0 +1,40 @@
+@if (failed()) {
+    <p role="alert">{{ 'LoadFailed' | localize }}</p>
+}
+@if (followUps()?.validUntil; as validUntil) {
+    <h5>{{ 'FollowUps' | localize }}</h5>
+    <dl class="facts">
+        <div>
+            <dt>{{ 'FollowUpsLeft' | localize }}</dt>
+            <dd>{{ 'CountOf' | localize: followUps().remaining : followUps().maxCount }}</dd>
+        </div>
+        <div>
+            <dt>{{ 'FollowUpValidUntil' | localize }}</dt>
+            <dd>{{ validUntil | day }}</dd>
+        </div>
+        @if (followUps().recommendedOn) {
+            <div>
+                <dt>{{ 'FollowUpRecommendedOn' | localize }}</dt>
+                <dd>{{ followUps().recommendedOn | day }}</dd>
+            </div>
+        }
+        <div>
+            <dt>{{ 'Price' | localize }}</dt>
+            <dd>
+                {{ followUps().price ? ('PriceInPounds' | localize: followUps().price) : ('PublicFree' | localize) }}
+            </dd>
+        </div>
+    </dl>
+    @if (followUps().items.length) {
+        <ul class="history">
+            @for (item of followUps().items; track item.id) {
+                <li>
+                    {{ item.date | day }} {{ item.startTime | clock }}
+                    <span class="badge" [class]="badges[item.status]">
+                        {{ 'AppointmentStatus_' + AppointmentStatus[item.status] | localize }}
+                    </span>
+                </li>
+            }
+        </ul>
+    }
+}

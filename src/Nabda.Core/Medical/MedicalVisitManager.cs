@@ -4,6 +4,7 @@ using Abp.Domain.Uow;
 using Abp.UI;
 using Microsoft.EntityFrameworkCore;
 using Nabda.Bookings;
+using Nabda.FollowUps;
 using Nabda.Queue;
 using System;
 using System.Collections.Generic;
@@ -35,19 +36,22 @@ public class MedicalVisitManager : DomainService
     private readonly IRepository<MedicalVisitVersion, long> _versions;
     private readonly IRepository<Appointment, long> _appointments;
     private readonly IRepository<QueueEntry, long> _entries;
+    private readonly FollowUpManager _followUps;
 
     public MedicalVisitManager(
         MedicalLock @lock,
         IRepository<MedicalVisit, long> visits,
         IRepository<MedicalVisitVersion, long> versions,
         IRepository<Appointment, long> appointments,
-        IRepository<QueueEntry, long> entries)
+        IRepository<QueueEntry, long> entries,
+        FollowUpManager followUps)
     {
         _lock = @lock;
         _visits = visits;
         _versions = versions;
         _appointments = appointments;
         _entries = entries;
+        _followUps = followUps;
         LocalizationSourceName = NabdaConsts.LocalizationSourceName;
     }
 
@@ -94,10 +98,13 @@ public class MedicalVisitManager : DomainService
             throw new UserFriendlyException(L("MedicalVisitEmpty"));
         }
 
-        if (version.RecommendedFollowUpDate <= appointment.LocalDate
-            || version.RecommendedFollowUpDate > appointment.LocalDate.AddDays(MaxFollowUpDays))
+        if (version.RecommendedFollowUpDate != null)
         {
-            throw new UserFriendlyException(L("FollowUpDateWrong"));
+            var last = await GetLastFollowUpDateAsync(appointment, visit?.RecommendedFollowUpDate);
+            if (version.RecommendedFollowUpDate <= appointment.LocalDate || version.RecommendedFollowUpDate > last)
+            {
+                throw new UserFriendlyException(L("FollowUpDateWrong", $"{last:yyyy-MM-dd}"));
+            }
         }
 
         if (visit == null)
@@ -112,6 +119,14 @@ public class MedicalVisitManager : DomainService
         await AddAsync(visit, version);
 
         return visit;
+    }
+
+    /// <param name="saved">The date that was advised before. It stays allowed, also if the period is shorter now.</param>
+    public async Task<DateOnly> GetLastFollowUpDateAsync(Appointment appointment, DateOnly? saved)
+    {
+        var last = await _followUps.FindLastDayAsync(appointment) ?? appointment.LocalDate.AddDays(MaxFollowUpDays);
+
+        return saved > last ? saved.Value : last;
     }
 
     /// <summary>It was written for the wrong patient, for example. What was written stays, crossed out.</summary>

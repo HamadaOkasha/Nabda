@@ -14,6 +14,7 @@ import {
     ServiceDto,
     ServiceServiceProxy,
 } from '@shared/service-proxies/service-proxies';
+import { FollowUpPolicyDialogComponent } from './follow-up-policy-dialog.component';
 import { ServiceDialogComponent } from './service-dialog.component';
 import { SetupDialogs } from './setup-dialogs.service';
 
@@ -53,6 +54,14 @@ export class ServicesComponent extends LoadedPage<Data> {
 
     edit(service?: ServiceDto): void {
         this.dialogs.open(ServiceDialogComponent, { service, branches: this.data().branches }, () => this.reload());
+    }
+
+    editFollowUps(service: ServiceDto): void {
+        this.dialogs.open(
+            FollowUpPolicyDialogComponent,
+            { service, name: this.nameOf(service), branches: this.data().branches },
+            () => {}
+        );
     }
 
     setActive({ id }: ServiceDto, isActive: boolean): void {

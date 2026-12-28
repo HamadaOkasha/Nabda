@@ -5,6 +5,7 @@ import { VisitDialogComponent } from '../medical/visit-dialog.component';
 import { MoneyDialogComponent } from '../payments/money-dialog.component';
 import { SetupDialogs } from '../setup/setup-dialogs.service';
 import { AppointmentDetailsDialogComponent } from './appointment-details-dialog.component';
+import { BookFollowUpDialogComponent } from './book-follow-up-dialog.component';
 import { CancelAppointmentDialogComponent } from './cancel-appointment-dialog.component';
 import { CreateAppointmentDialogComponent, WalkInSession } from './create-appointment-dialog.component';
 import { RescheduleAppointmentDialogComponent } from './reschedule-appointment-dialog.component';
@@ -22,7 +23,7 @@ export class AppointmentDialogs {
     details(id: number, changed: () => void): void {
         const dialog = this.show(AppointmentDetailsDialogComponent, { id }).content;
         dialog.onSave.subscribe(changed);
-        dialog.onNext.subscribe(({ step, appointment, leftToPay }) => {
+        dialog.onNext.subscribe(({ step, appointment, leftToPay, followUps }) => {
             switch (step) {
                 case 'move':
                     return this.move(appointment, changed);
@@ -30,6 +31,9 @@ export class AppointmentDialogs {
                     return this.cancel(appointment, changed);
                 case 'visit':
                     this.dialogs.open(VisitDialogComponent, { appointmentId: appointment.id }, changed);
+                    return;
+                case 'followUp':
+                    this.dialogs.open(BookFollowUpDialogComponent, { original: appointment, followUps }, changed);
                     return;
                 case 'pay':
                     return this.pay(appointment, leftToPay, changed);

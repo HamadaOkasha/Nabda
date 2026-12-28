@@ -21,6 +21,9 @@ public class NabdaFeatureProvider : FeatureProvider
     /// <inheritdoc cref="DefaultMaxBranches"/>
     public const bool DefaultMedicalAttachments = false;
 
+    /// <inheritdoc cref="DefaultMaxBranches"/>
+    public const bool DefaultFollowUps = true;
+
     public override void SetFeatures(IFeatureDefinitionContext context)
     {
         context.Create(
@@ -51,6 +54,12 @@ public class NabdaFeatureProvider : FeatureProvider
             NabdaFeatures.MedicalAttachments,
             defaultValue: ToText(DefaultMedicalAttachments),
             displayName: new LocalizableString("PlanMedicalAttachments", NabdaConsts.LocalizationSourceName),
+            inputType: new CheckboxInputType());
+
+        context.Create(
+            NabdaFeatures.FollowUps,
+            defaultValue: ToText(DefaultFollowUps),
+            displayName: new LocalizableString("PlanFollowUps", NabdaConsts.LocalizationSourceName),
             inputType: new CheckboxInputType());
     }
 

@@ -40,6 +40,7 @@ public class Authorization_Tests
         ("BranchAppService", "DoctorAccess checks the permission, because a doctor who has not paid yet has none"),
         ("DoctorPageAppService", "DoctorAccess checks the permission, because a doctor who has not paid yet has none"),
         ("ServiceAppService", "DoctorAccess checks the permission, because a doctor who has not paid yet has none"),
+        ("FollowUpAppService", "DoctorAccess checks the permission, because a doctor who has not paid yet has none"),
         ("AvailabilityAppService", "DoctorAccess checks the permission, because a doctor who has not paid yet has none"),
         ("ScheduleSessionAppService", "DoctorAccess checks the permission, because a doctor who has not paid yet has none"),
         ("ScheduleExceptionAppService", "DoctorAccess checks the permission, because a doctor who has not paid yet has none")

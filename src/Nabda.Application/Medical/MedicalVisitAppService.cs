@@ -109,6 +109,7 @@ public class MedicalVisitAppService : NabdaAppServiceBase, IMedicalVisitAppServi
             CanWrite = await PermissionChecker.IsGrantedAsync(PermissionNames.Clinic_Medical_Edit)
                 && await _doctorAccess.IsOpenForWorkAsync(doctorId)
                 && await _plan.IncludesRecordsAsync() && await _manager.CanWriteAsync(appointment),
+            LastFollowUpDate = await _manager.GetLastFollowUpDateAsync(appointment, row.Visit.RecommendedFollowUpDate),
             Visit = ToDto(row, branches)
         };
     }

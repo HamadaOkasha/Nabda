@@ -1298,7 +1298,7 @@
     <text name="MedicalChangedMeanwhile" value="تم تعديل هذه البيانات من شاشة أخرى، لذلك لم يُحفظ شيء. انسخ ما كتبته ثم أعد تحميل الصفحة وأضفه مرة أخرى." />
     <text name="MedicalVisitNotStarted" value="يمكن كتابة الكشف بعد دخول المريض إلى الطبيب." />
     <text name="MedicalVisitEmpty" value="اكتب شيئًا عن الكشف أولًا." />
-    <text name="FollowUpDateWrong" value="يجب أن يكون موعد المتابعة بعد يوم الكشف وخلال سنتين." />
+    <text name="FollowUpDateWrong" value="يجب أن يكون موعد المتابعة بعد يوم الكشف، وبحد أقصى {0}." />
     <text name="MedicineNameRequired" value="اكتب اسم كل دواء." />
     <text name="AttachmentTitleRequired" value="اكتب عنوانًا للملف." />
     <text name="AttachmentsTooMany" value="الحد الأقصى لملفات المريض الواحد هو {0}." />
@@ -1359,5 +1359,35 @@
     <text name="ValidationDay" value="اكتب التاريخ كاملًا: اليوم والشهر والسنة" />
     <text name="ValidationFirstDay" value="اختر {0} أو يومًا بعده" />
     <text name="ValidationLastDay" value="اختر {0} أو يومًا قبله" />
+    <text name="PlanFollowUps" value="زيارات المتابعة" />
+    <text name="PlanWithoutFollowUps" value="باقتك لا تشمل زيارات المتابعة. غيّر الباقة لاستخدامها." />
+    <text name="FollowUpPolicyInvalid" value="أدخل عدد المتابعات من 1 إلى {0}، والمدة من 1 إلى {1} يوم" />
+    <text name="FollowUpNotAvailable" value="لا يمكن حجز متابعة لهذه الزيارة الآن" />
+    <text name="FollowUpsUsed" value="تم حجز كل متابعات هذه الزيارة بالفعل" />
+    <text name="PublicFollowUpBook" value="احجز متابعة" />
+    <text name="PublicFollowUpGiven" value="تشمل هذه الزيارة متابعة حتى {0}." />
+    <text name="PublicFollowUpIntro" value="متابعة مع {0} حتى {1}." />
+    <text name="PublicFollowUpBranch" value="مواعيد {0}" />
+    <text name="PublicFollowUpDeposit" value="لتأكيد المتابعة حوّل {0} بعد الحجز وأرسل الإيصال في الصفحة التالية." />
+    <text name="PublicFollowUpQuestion" value="اختر موعدًا لحجزه." />
+    <text name="PublicDepositAwaited" value="حوّل {0} وأرسل الإيصال هنا حتى تؤكد العيادة حجزك." />
+    <text name="FollowUp" value="متابعة" />
+    <text name="FollowUps" value="المتابعات" />
+    <text name="BookFollowUp" value="حجز متابعة" />
+    <text name="FollowUpPolicyHint" value="ما يحق للمريض من متابعات بعد زيارة بهذه الخدمة. أي تغيير يسري على الزيارات التي تنتهي من الآن." />
+    <text name="GiveFollowUps" value="الزيارة تشمل متابعات" />
+    <text name="FollowUpMaxCount" value="عدد المتابعات لكل زيارة" />
+    <text name="FollowUpValidityDays" value="المدة بالأيام" />
+    <text name="FollowUpValidityHint" value="تُحسب من يوم انتهاء الزيارة. وتاريخ المتابعة الذي توصي به في سجل الزيارة يكون خلالها." />
+    <text name="FollowUpPriceHint" value="لكل متابعة. اكتب 0 إذا كانت مجانية." />
+    <text name="FollowUpOnline" value="يمكن للمريض حجزها من الموقع" />
+    <text name="FollowUpBranches" value="فروع المتابعة" />
+    <text name="FollowUpBranchesHint" value="إذا لم تختر أي فرع تكون المتابعة متاحة في كل الفروع." />
+    <text name="FollowUpsLeft" value="المتبقي" />
+    <text name="CountOf" value="{0} من {1}" />
+    <text name="FollowUpValidUntil" value="متاحة حتى" />
+    <text name="FollowUpRecommendedOn" value="اليوم الموصى به" />
+    <text name="PatientIsHere" value="المريض موجود الآن بدون موعد" />
+    <text name="Session" value="الفترة" />
   </texts>
 </localizationDictionary>

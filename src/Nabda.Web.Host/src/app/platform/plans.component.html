@@ -50,6 +50,7 @@
                                 {{ 'PlanMedicalAttachments' | localize }}:
                                 {{ (plan.medicalAttachments ? 'Yes' : 'No') | localize }}
                             </p>
+                            <p>{{ 'PlanFollowUps' | localize }}: {{ (plan.followUps ? 'Yes' : 'No') | localize }}</p>
                             @if (!plan.isActive) {
                                 <p class="badges">
                                     <span class="badge badge-warning">{{ 'NotOnSale' | localize }}</span>

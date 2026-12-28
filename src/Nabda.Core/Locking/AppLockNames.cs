@@ -5,6 +5,9 @@ public static class AppLockNames
     /// <summary>Shared for bookings, exclusive for changes of the doctor's setup.</summary>
     public static string Doctor(int doctorId) => $"Doctor:{doctorId}";
 
+    /// <summary>The follow-ups of one visit. After the locks of a booking.</summary>
+    public static string FollowUp(long originalAppointmentId) => $"FollowUp:{originalAppointmentId}";
+
     /// <summary>The patients and bookings of one phone number, in every clinic. After the locks of a booking.</summary>
     public static string PatientPhone(string phone) => $"Patient:{phone}";
 

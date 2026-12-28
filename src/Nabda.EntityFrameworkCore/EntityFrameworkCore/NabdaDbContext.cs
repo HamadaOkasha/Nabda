@@ -18,6 +18,7 @@ using Nabda.Patients;
 using Nabda.Payments;
 using Nabda.Branches;
 using Nabda.Bookings;
+using Nabda.Queue;
 using Nabda.Subscriptions;
 using Microsoft.EntityFrameworkCore;
 
@@ -75,6 +76,8 @@ public partial class NabdaDbContext : AbpZeroDbContext<Tenant, Role, User, Nabda
     public DbSet<AppointmentHold> AppointmentHolds { get; set; }
     public DbSet<Appointment> Appointments { get; set; }
     public DbSet<AppointmentStatusHistory> AppointmentStatusHistory { get; set; }
+    public DbSet<QueueEntry> QueueEntries { get; set; }
+    public DbSet<QueueStatusHistory> QueueStatusHistories { get; set; }
     public DbSet<IdempotencyRecord> IdempotencyRecords { get; set; }
 
     public DbSet<SubscriptionPlan> SubscriptionPlans { get; set; }

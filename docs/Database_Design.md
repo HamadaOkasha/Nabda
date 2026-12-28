@@ -285,7 +285,7 @@ erDiagram
 | `AppointmentHolds` | Clinic | BranchId, ServiceId, ScheduleSessionId, LocalDate, StartTime, EndTime, Phone, TokenHash, ExpiresAt, AppointmentId | Index (TenantId, LocalDate, ExpiresAt) |
 | `Appointments` | Clinic | See below | See below |
 | `AppointmentStatusHistories` | Clinic | AppointmentId, Action, FromStatus, ToStatus, OldStart, NewStart, Reason, ActorType | Append only |
-| `QueueEntries` | Clinic | AppointmentId, BranchId, ScheduleSessionId, QueueDate, QueueNumber, Status, CheckInTime, CalledTime, StartTime, EndTime, IsUrgent, UrgentReason, SkipCount, RowVersion | Unique `AppointmentId`. Unique (TenantId, BranchId, ScheduleSessionId, QueueDate, QueueNumber). Unique `TenantId` where status is InConsultation |
+| `QueueEntries` | Clinic | AppointmentId, BranchId, ScheduleSessionId, QueueDate, QueueNumber, Status, CheckInTime, CalledTime, StartTime, EndTime, SkippedTime, IsUrgent, UrgentReason, SkipCount, RowVersion | Unique `AppointmentId`. Unique (TenantId, ScheduleSessionId, QueueDate, QueueNumber): a session belongs to one branch. Unique `TenantId` where status is InConsultation |
 | `QueueStatusHistories` | Clinic | QueueEntryId, FromStatus, ToStatus | Append only |
 | `AppointmentPayments` | Clinic | AppointmentId, Method, Type, Amount, Status, ReferenceNumber, RowVersion | Unique (TenantId, Method, ReferenceNumber) where paid |
 | `PaymentReceipts` | Clinic | AppointmentPaymentId, FileId | |
@@ -373,4 +373,4 @@ Each group is one migration, reviewed before the next begins.
 | 6 | `AbpEditions` plan columns, Subscriptions, SubscriptionPeriods, PlatformPayments, `Tenant.DoctorApplicationId`. Later: PlatformRefunds | 9 |
 | 7 | Patients, TenantPatients and PatientConsents (built with guest booking). Later: PersonalDataRequests, DataBreachIncidents | 11 |
 | 8 | ClinicPaymentAccounts, AppointmentPayments, PaymentReceipts, PaymentVerificationLogs, PaymentRefunds | 12 |
-| 9 | QueueEntries, QueueStatusHistories | 13 |
+| 9 | QueueEntries and QueueStatusHistories (built with the reception) | 13 |

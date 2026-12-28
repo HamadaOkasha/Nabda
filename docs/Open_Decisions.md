@@ -172,6 +172,20 @@ These come from the plan for phases 8 and 9. None is needed for the trial.
 
 For deployment: the ASP.NET Core data protection keys must be stored where they survive a restart and are shared by all servers. Otherwise patients lose a booking that they have not confirmed yet.
 
+## 16. Reception and the daily queue
+
+| Question | For now |
+|---|---|
+| How does the reception record consent? | The patient reads or hears the text at the clinic and agrees, and the receptionist ticks the box. It is saved as consent on paper, with the version of the text |
+| May the clinic move an appointment more than once, or after the patient's deadline? | Yes. The patient gets a message each time |
+| Who cancelled, if the patient calls the clinic? | The receptionist says that the patient asked for it. It then does not count as cancelled by the doctor |
+| May someone in the queue cancel or move? | No. The reception marks them as left first |
+| How does a missed appointment get its status? | Only when the clinic closes the session. Nothing closes by itself, because a clinic that does not use the queue would mark all its patients as missed |
+| What happens to someone who came but left before the visit? | When the session closes, their appointment is cancelled by the patient. It does not count as missed |
+| What happens to online requests that were never answered? | When the session closes, they are cancelled by the clinic, and the patient gets a message |
+| Can a session close early? | Not while an appointment is still to come. Move or cancel those first |
+| Who sees phone numbers? | Only staff with the permission to view patients. The names show to everyone who can see appointments or the queue |
+
 ## Decided
 
 | Date | Decision |

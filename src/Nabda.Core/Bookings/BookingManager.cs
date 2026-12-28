@@ -8,6 +8,7 @@ using Nabda.Authorization.Login;
 using Nabda.Otp;
 using Nabda.Outbox;
 using Nabda.Patients;
+using Nabda.Queue;
 using Nabda.Scheduling;
 using Nabda.Timing;
 using Nabda.Validation;
@@ -56,6 +57,7 @@ public class BookingManager : DomainService
     private readonly IRepository<Patient, long> _people;
     private readonly IRepository<ScheduleSession> _sessions;
     private readonly IRepository<AppointmentHold, long> _holds;
+    private readonly IRepository<QueueEntry, long> _queue;
 
     public BookingManager(
         BookingTransaction transaction,
@@ -72,7 +74,8 @@ public class BookingManager : DomainService
         IRepository<TenantPatient, long> tenantPatients,
         IRepository<Patient, long> people,
         IRepository<ScheduleSession> sessions,
-        IRepository<AppointmentHold, long> holds)
+        IRepository<AppointmentHold, long> holds,
+        IRepository<QueueEntry, long> queue)
     {
         _transaction = transaction;
         _availability = availability;
@@ -89,6 +92,7 @@ public class BookingManager : DomainService
         _people = people;
         _sessions = sessions;
         _holds = holds;
+        _queue = queue;
         LocalizationSourceName = NabdaConsts.LocalizationSourceName;
     }
 
@@ -274,6 +278,7 @@ public class BookingManager : DomainService
                 return false;
             }
 
+            await RequireNotPresentAsync(context, appointmentId, isPatient: true);
             await RequireBeforeDeadlineAsync(context, appointment);
             await _appointmentManager.ChangeStatusAsync(
                 appointment, AppointmentStatus.CancelledByPatient, AppointmentActor.Patient);
@@ -291,31 +296,116 @@ public class BookingManager : DomainService
         Guid key, long appointmentId, int scheduleSessionId, DateOnly sessionDate, DateTime? startUtc)
     {
         var current = await _transaction.ReadAsync(() => _appointments.GetAsync(appointmentId));
+
+        await MoveAsync(key, current, current.BranchId, scheduleSessionId, sessionDate, startUtc, AppointmentActor.Patient);
+    }
+
+    /// <summary>
+    /// The clinic moves an open appointment to another free time of the same service, in any branch. An appointment that
+    /// had lost its time is confirmed with it, and otherwise the status stays.
+    /// </summary>
+    public async Task RescheduleByClinicAsync(
+        Guid key, long appointmentId, int branchId, int scheduleSessionId, DateOnly sessionDate, DateTime? startUtc)
+    {
+        var current = await _transaction.ReadAsync(() => _appointments.GetAsync(appointmentId));
+
+        await MoveAsync(key, current, branchId, scheduleSessionId, sessionDate, startUtc, AppointmentActor.Staff);
+    }
+
+    /// <summary>Approves an online request. Doing it again changes nothing.</summary>
+    public async Task ConfirmByClinicAsync(long appointmentId)
+    {
+        var current = await _transaction.ReadAsync(() => _appointments.GetAsync(appointmentId));
+
+        await _transaction.RunAsync(current.DoctorId, GetDates(current), async context =>
+        {
+            var appointment = await _appointments.GetAsync(appointmentId);
+            if (appointment.Status == AppointmentStatus.Confirmed)
+            {
+                return false;
+            }
+
+            await _appointmentManager.ChangeStatusAsync(
+                appointment, AppointmentStatus.Confirmed, AppointmentActor.Staff);
+            await NotifyAsync(appointment, PatientMessage.Confirmed);
+
+            return true;
+        });
+    }
+
+    /// <summary>
+    /// The clinic cancels, at any time before the visit. Doing it again changes nothing.
+    /// </summary>
+    /// <param name="isForPatient">The patient asked for it, so it is not the clinic that let them down.</param>
+    public async Task CancelByClinicAsync(long appointmentId, bool isForPatient, string reason)
+    {
+        var current = await _transaction.ReadAsync(() => _appointments.GetAsync(appointmentId));
+
+        await _transaction.RunAsync(current.DoctorId, GetDates(current), async context =>
+        {
+            var appointment = await _appointments.GetAsync(appointmentId);
+            if (appointment.Status is AppointmentStatus.CancelledByDoctor or AppointmentStatus.CancelledByPatient)
+            {
+                return false;
+            }
+
+            await RequireNotPresentAsync(context, appointmentId, isPatient: false);
+            await _appointmentManager.ChangeStatusAsync(
+                appointment,
+                isForPatient ? AppointmentStatus.CancelledByPatient : AppointmentStatus.CancelledByDoctor,
+                AppointmentActor.Staff,
+                reason);
+            if (await GetStartAsync(appointment) > context.Now)
+            {
+                await NotifyAsync(
+                    appointment, isForPatient ? PatientMessage.CancelledByPatient : PatientMessage.CancelledByClinic);
+            }
+
+            return true;
+        });
+    }
+
+    private async Task MoveAsync(
+        Guid key, Appointment current, int branchId, int scheduleSessionId, DateOnly sessionDate, DateTime? startUtc,
+        AppointmentActor actor)
+    {
+        var isPatient = actor == AppointmentActor.Patient;
+        var channel = isPatient ? SlotChannel.Online : SlotChannel.Clinic;
+        var appointmentId = current.Id;
         var choice = new SlotChoice(
-            current.DoctorId, current.BranchId, current.ServiceId, scheduleSessionId, sessionDate, startUtc);
+            current.DoctorId, branchId, current.ServiceId, scheduleSessionId, sessionDate, startUtc);
 
         await _transaction.RunOnceAsync(
-            new IdempotentRequest("Reschedule", key, new { appointmentId, choice }),
+            new IdempotentRequest("Reschedule", key, new { appointmentId, choice, isPatient }),
             current.DoctorId,
             GetDates(current).Concat(await GetDatesAsync(choice)).ToList(),
             async context =>
             {
                 var appointment = await _appointments.GetAsync(appointmentId);
-                await RequireBeforeDeadlineAsync(context, appointment);
+                await RequireNotPresentAsync(context, appointmentId, isPatient);
+                if (isPatient)
+                {
+                    await RequireBeforeDeadlineAsync(context, appointment);
+                }
+
                 var isSame = appointment.ScheduleSessionId == scheduleSessionId &&
                              appointment.SessionDate == sessionDate && appointment.StartUtc == startUtc;
-                if (appointment.RescheduleCount >= Appointment.MaxPatientReschedules || isSame ||
-                    appointment.Status == AppointmentStatus.ReschedulingPending)
+                var hasLostTime = appointment.Status == AppointmentStatus.ReschedulingPending;
+                if (isPatient && (appointment.RescheduleCount >= Appointment.MaxPatientReschedules || isSame || hasLostTime))
                 {
                     throw context.Refuse(BookingRefusal.ChangeNotAllowed);
                 }
 
+                if (!Appointment.OpenStatuses.Contains(appointment.Status) || isSame && !hasLostTime)
+                {
+                    throw new UserFriendlyException(L("AppointmentCannotMove"));
+                }
+
                 // Its old dates are locked too, or another request could be moving it
                 context.RequireLocked(appointment.SessionDate, appointment.StartUtc, appointment.BlockedUntilUtc);
-                var (slot, availability) = await RequireAsync(
-                    context, choice, SlotChannel.Online, appointmentId: appointmentId);
+                var (slot, availability) = await RequireAsync(context, choice, channel, appointmentId: appointmentId);
                 CheckWithoutTime(context, choice, false, availability);
-                if (appointment.Source == AppointmentSource.Online)
+                if (isPatient && appointment.Source == AppointmentSource.Online)
                 {
                     await _phoneBookings.CheckNewBookingAsync(
                         context, await GetPhoneAsync(appointment), slot.Date, appointmentId);
@@ -325,11 +415,23 @@ public class BookingManager : DomainService
                 Fill(appointment, choice, slot);
                 appointment.DurationMinutes = availability.Service.DurationMinutes;
                 appointment.BufferMinutes = availability.Service.BufferMinutes;
-                await _appointmentManager.RescheduleAsync(context, appointment, oldStart, AppointmentActor.Patient);
+                await _appointmentManager.RescheduleAsync(context, appointment, oldStart, actor);
                 await NotifyAsync(appointment, PatientMessage.Rescheduled);
 
                 return appointment.Number;
             });
+    }
+
+    /// <summary>The queue decides about someone who is in the clinic now.</summary>
+    private async Task RequireNotPresentAsync(BookingContext context, long appointmentId, bool isPatient)
+    {
+        var entry = await _queue.FirstOrDefaultAsync(e => e.AppointmentId == appointmentId);
+        if (entry?.IsPresent == true)
+        {
+            throw isPatient
+                ? context.Refuse(BookingRefusal.ChangeNotAllowed)
+                : new UserFriendlyException(L("AppointmentPatientIsPresent"));
+        }
     }
 
     /// <summary>When the patient has to be there: without a time of their own, when the session starts.</summary>

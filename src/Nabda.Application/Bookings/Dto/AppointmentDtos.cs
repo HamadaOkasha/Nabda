@@ -1,0 +1,182 @@
+using Abp.Application.Services.Dto;
+using Abp.Authorization.Users;
+using Nabda.Dto;
+using Nabda.Patients;
+using System;
+using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
+
+namespace Nabda.Bookings.Dto;
+
+public class GetAppointmentsDto : PagedRequestDto, IValidatableObject
+{
+    public const int MaxDays = 92;
+
+    /// <summary>Not needed for the appointments of one patient.</summary>
+    public DateOnly? From { get; set; }
+
+    /// <summary>At most <see cref="MaxDays"/> days after <see cref="From"/>.</summary>
+    public DateOnly? To { get; set; }
+
+    public int? BranchId { get; set; }
+
+    [EnumDataType(typeof(AppointmentStatus))]
+    public AppointmentStatus? Status { get; set; }
+
+    public long? PatientId { get; set; }
+
+    /// <summary>
+    /// A part of the patient's name or the whole number of the appointment, and for a user who may see patients also
+    /// their whole mobile number.
+    /// </summary>
+    [StringLength(Patient.MaxNameLength)]
+    public string Keyword { get; set; }
+
+    public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
+    {
+        var isPeriod = From != null && To != null && From <= To && To.Value.DayNumber - From.Value.DayNumber <= MaxDays;
+        if (!isPeriod && (PatientId == null || From != null || To != null))
+        {
+            yield return new ValidationResult(
+                $"From and To must span at most {MaxDays} days.", new[] { nameof(From), nameof(To) });
+        }
+    }
+}
+
+public class AppointmentDto : EntityDto<long>
+{
+    public string Number { get; set; }
+
+    public AppointmentStatus Status { get; set; }
+
+    public AppointmentSource Source { get; set; }
+
+    public long PatientId { get; set; }
+
+    public string PatientName { get; set; }
+
+    /// <summary>Null for a user who may not see patients.</summary>
+    public string PatientPhone { get; set; }
+
+    public int BranchId { get; set; }
+
+    /// <summary>Null if the branch was deleted since.</summary>
+    public string BranchName { get; set; }
+
+    public int ServiceId { get; set; }
+
+    public string ServiceName { get; set; }
+
+    public decimal Price { get; set; }
+
+    /// <summary>The Egypt date of the start, or the session date without one.</summary>
+    public DateOnly Date { get; set; }
+
+    public TimeOnly? StartTime { get; set; }
+
+    public TimeOnly? EndTime { get; set; }
+
+    public int ScheduleSessionId { get; set; }
+
+    public DateOnly SessionDate { get; set; }
+
+    public int RescheduleCount { get; set; }
+}
+
+public class AppointmentDetailsDto : AppointmentDto
+{
+    public List<AppointmentChangeDto> History { get; set; }
+}
+
+public class AppointmentChangeDto
+{
+    public DateTime Time { get; set; }
+
+    public AppointmentAction Action { get; set; }
+
+    public AppointmentActor ActorType { get; set; }
+
+    public AppointmentStatus? FromStatus { get; set; }
+
+    public AppointmentStatus ToStatus { get; set; }
+
+    public DateTime? OldStart { get; set; }
+
+    public DateTime? NewStart { get; set; }
+
+    public string Reason { get; set; }
+}
+
+/// <summary>What the patient has to agree to before the reception may save anything about them.</summary>
+public class PatientConsentDto
+{
+    public string Version { get; set; }
+
+    public string Text { get; set; }
+}
+
+public class CreateAppointmentDto
+{
+    /// <summary>A new one for each booking. A request that is sent again with its key books once.</summary>
+    [Required]
+    public Guid? Key { get; set; }
+
+    public int BranchId { get; set; }
+
+    public int ServiceId { get; set; }
+
+    public int ScheduleSessionId { get; set; }
+
+    [Required]
+    public DateOnly? SessionDate { get; set; }
+
+    /// <summary>As in the list of free times. Null for a walk-in and in a session without times.</summary>
+    public DateTime? StartUtc { get; set; }
+
+    /// <summary>The patient is here without an appointment.</summary>
+    public bool IsWalkIn { get; set; }
+
+    [Required]
+    [StringLength(Patient.MaxNameLength)]
+    public string FullName { get; set; }
+
+    [Required]
+    [StringLength(AbpUserBase.MaxPhoneNumberLength)]
+    public string PhoneNumber { get; set; }
+
+    /// <summary>Of the text that the patient agreed to, from <c>GetConsent</c>.</summary>
+    [Required]
+    [StringLength(PatientConsent.MaxVersionLength)]
+    public string ConsentVersion { get; set; }
+
+    /// <summary>For the messages to the patient.</summary>
+    [Required]
+    [RegularExpression("^(ar|en)$")]
+    public string Language { get; set; } = "ar";
+}
+
+public class CancelAppointmentDto : EntityDto<long>
+{
+    /// <summary>The patient asked for it. Otherwise the clinic cancels on them.</summary>
+    public bool IsForPatient { get; set; }
+
+    [Required]
+    [StringLength(AppointmentStatusHistory.MaxReasonLength)]
+    public string Reason { get; set; }
+}
+
+public class RescheduleAppointmentDto : EntityDto<long>
+{
+    /// <summary>A new one for each change, as in <see cref="CreateAppointmentDto.Key"/>.</summary>
+    [Required]
+    public Guid? Key { get; set; }
+
+    public int BranchId { get; set; }
+
+    public int ScheduleSessionId { get; set; }
+
+    [Required]
+    public DateOnly? SessionDate { get; set; }
+
+    public DateTime? StartUtc { get; set; }
+}

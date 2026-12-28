@@ -56,6 +56,12 @@
                                     {{ 'MaxBranches' | localize }}: {{ plan.maxBranches }} -
                                     {{ 'MaxReceptionists' | localize }}: {{ plan.maxReceptionists }} -
                                     {{ 'MaxMonthlyMessages' | localize }}: {{ plan.maxMonthlyMessages }}
+                                    @if (plan.medicalRecords) {
+                                        - {{ 'PlanMedicalRecords' | localize }}
+                                    }
+                                    @if (plan.medicalAttachments) {
+                                        - {{ 'PlanMedicalAttachments' | localize }}
+                                    }
                                 </small>
                             </li>
                         }

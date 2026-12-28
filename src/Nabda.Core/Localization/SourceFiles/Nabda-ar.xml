@@ -1306,5 +1306,55 @@
     <text name="PlanWithoutMedicalAttachments" value="باقتك لا تشمل ملفات السجلات الطبية. الملفات الموجودة لديك تظل متاحة." />
     <text name="DateOfBirthWrong" value="تاريخ الميلاد غير صحيح." />
     <text name="PatientChangedMeanwhile" value="قام شخص آخر بتعديل بيانات هذا المريض. أعد تحميل الصفحة ثم حاول مرة أخرى." />
+    <text name="DiscardTypedQuestion" value="ما كتبته لم يُحفظ. هل تريد الإغلاق رغم ذلك؟" />
+    <text name="Allergies" value="الحساسية" />
+    <text name="ChronicDiseases" value="الأمراض المزمنة" />
+    <text name="CurrentMedications" value="الأدوية الحالية" />
+    <text name="MedicalHistory" value="التاريخ المرضي" />
+    <text name="MedicalNotes" value="ملاحظات" />
+    <text name="Complaint" value="الشكوى" />
+    <text name="Diagnosis" value="التشخيص" />
+    <text name="Treatment" value="العلاج" />
+    <text name="Recommendations" value="التوصيات" />
+    <text name="Medicines" value="الأدوية" />
+    <text name="RecommendedFollowUpDate" value="موعد المتابعة المقترح" />
+    <text name="MedicalVersions" value="الإصدارات السابقة" />
+    <text name="MedicalVersion" value="الإصدار {0}" />
+    <text name="VisitWasVoided" value="سجل ملغي. السبب: {0}" />
+    <text name="MedicalSummary" value="الملخص الطبي" />
+    <text name="NoAllergiesWritten" value="لم تُكتب أي حساسية. اسأل المريض." />
+    <text name="LastChangedAt" value="آخر تعديل {0}" />
+    <text name="MedicalSummaryEmpty" value="لم يُكتب شيء بعد." />
+    <text name="MedicalVisits" value="الزيارات" />
+    <text name="VisitVoided" value="ملغي" />
+    <text name="VoidVisit" value="إلغاء هذا السجل" />
+    <text name="VoidVisitHint" value="تظهر الزيارة كملغاة مع السبب. ما كُتب يبقى في الإصدارات السابقة." />
+    <text name="AddMedicalFile" value="إضافة ملف" />
+    <text name="NoMedicalVisits" value="لم تُكتب أي زيارة بعد. اكتبها من شاشة الدور أو من موعد مكتمل." />
+    <text name="MedicalVisit" value="سجل الزيارة" />
+    <text name="AgeInYears" value="العمر {0}" />
+    <text name="VoidedVisitCanBeWritten" value="الحفظ يكتبه من جديد." />
+    <text name="MedicineName" value="الدواء" />
+    <text name="MedicineInstructions" value="الجرعة والمواعيد والمدة" />
+    <text name="RemoveMedicine" value="إزالة" />
+    <text name="AddMedicine" value="إضافة دواء" />
+    <text name="NothingWrittenYet" value="لم يُكتب شيء عن هذه الزيارة." />
+    <text name="MedicalFiles" value="التحاليل والأشعة وملفات أخرى" />
+    <text name="OfVisitOn" value="زيارة {0}" />
+    <text name="DiscardMedicalFile" value="إزالة" />
+    <text name="DiscardMedicalFileHint" value="لن يستطيع أحد فتح &quot;{0}&quot; بعد ذلك." />
+    <text name="NoMedicalFiles" value="لا توجد ملفات." />
+    <text name="MedicalFileTitle" value="ما هو الملف" />
+    <text name="MedicalFile" value="صورة أو PDF" />
+    <text name="PatientDetails" value="بيانات المريض" />
+    <text name="OtherPhone" value="رقم هاتف آخر" />
+    <text name="DateOfBirth" value="تاريخ الميلاد" />
+    <text name="Gender" value="النوع" />
+    <text name="PatientAddress" value="العنوان" />
+    <text name="AdminNotes" value="ملاحظات للعيادة" />
+    <text name="AdminNotesHint" value="يستطيع موظفو العيادة قراءة هذا. لا تكتب هنا أي شيء طبي." />
+    <text name="NotWritten" value="غير مكتوب" />
+    <text name="StaffMedicalWarning" value="سيقرأ هذا الشخص التشخيصات والأدوية والملفات لكل مرضاك. تُسجَّل كل قراءة." />
+    <text name="WriteVisit" value="كتابة الزيارة" />
   </texts>
 </localizationDictionary>

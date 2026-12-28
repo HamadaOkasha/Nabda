@@ -58,7 +58,7 @@
                                         <span>{{ record.patientNumber }}</span>
                                     </td>
                                     <td role="cell" [attr.data-label]="'PatientName' | localize">
-                                        <span>{{ record.fullName }}</span>
+                                        <a [routerLink]="['/app/patients', record.id]">{{ record.fullName }}</a>
                                     </td>
                                     <td role="cell" [attr.data-label]="'PhoneNumber' | localize">
                                         <span dir="ltr">{{ record.phoneNumber }}</span>

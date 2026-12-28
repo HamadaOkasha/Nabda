@@ -281,6 +281,17 @@ For deployment: set `DataProtection__KeysPath` to a folder that survives a resta
 | How does a patient ask about their data? | From their account, or by phone and an employee writes it down. Due after 6 working days, without counting public holidays. An employee does the work by hand |
 | What happens when a patient withdraws consent? | The withdrawal is recorded at once, and nothing is deleted. Each new booking asks for consent again. **To decide:** with the legal adviser, whether open bookings are cancelled |
 
+## 25. Medical records
+
+| Question | For now |
+|---|---|
+| Who writes them? | Only the doctor. A receptionist may be allowed to read them, which is never ticked in advance, and the form warns the doctor |
+| Which plans include them? | Writing records: every plan. Files in them: only plans where the platform turns it on. **To decide:** which plans |
+| What happens after a change to a smaller plan? | Everything stays readable and files can still be opened. Only new writing stops |
+| Can a visit be deleted? | No. The doctor cancels it with a reason, and the earlier versions stay |
+| Can the patient see them? | Not yet. The spec does not ask for it in this release |
+| When may real patient data be stored? | Only after the conditions of spec 25.1. Uploaded files are **not yet encrypted at rest**, which it requires, and the consent text needs a legal review for medical data |
+
 ## Decided
 
 | Date | Decision |

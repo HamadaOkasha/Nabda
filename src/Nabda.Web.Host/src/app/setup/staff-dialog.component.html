@@ -69,6 +69,9 @@
                         (change)="toggle(permission)" />
                     <label class="custom-control-label" [for]="permission">{{ permission | localize }}</label>
                 </div>
+                @if (permission === 'Clinic.Medical.View' && permissions().has(permission)) {
+                    <p class="alert alert-warning">{{ 'StaffMedicalWarning' | localize }}</p>
+                }
             }
         </fieldset>
     </div>

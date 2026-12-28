@@ -1,6 +1,7 @@
 import { inject, Injectable, Type } from '@angular/core';
 import { BsModalRef, BsModalService } from 'ngx-bootstrap/modal';
 import { AppointmentDto } from '@shared/service-proxies/service-proxies';
+import { VisitDialogComponent } from '../medical/visit-dialog.component';
 import { MoneyDialogComponent } from '../payments/money-dialog.component';
 import { SetupDialogs } from '../setup/setup-dialogs.service';
 import { AppointmentDetailsDialogComponent } from './appointment-details-dialog.component';
@@ -27,6 +28,9 @@ export class AppointmentDialogs {
                     return this.move(appointment, changed);
                 case 'cancel':
                     return this.cancel(appointment, changed);
+                case 'visit':
+                    this.dialogs.open(VisitDialogComponent, { appointmentId: appointment.id }, changed);
+                    return;
                 case 'pay':
                     return this.pay(appointment, leftToPay, changed);
             }

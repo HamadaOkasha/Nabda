@@ -50,6 +50,14 @@
                             <dt>{{ 'MaxMonthlyMessages' | localize }}</dt>
                             <dd>{{ s.maxMonthlyMessages }}</dd>
                         </div>
+                        <div>
+                            <dt>{{ 'PlanMedicalRecords' | localize }}</dt>
+                            <dd>{{ (s.medicalRecords ? 'Yes' : 'No') | localize }}</dd>
+                        </div>
+                        <div>
+                            <dt>{{ 'PlanMedicalAttachments' | localize }}</dt>
+                            <dd>{{ (s.medicalAttachments ? 'Yes' : 'No') | localize }}</dd>
+                        </div>
                     </dl>
                 </div>
                 @if (isDoctor && s.stage !== ClinicStage.Rejected) {

@@ -2,7 +2,7 @@
 
 **Status:** Approved on 26 December 2026
 **Stack:** ASP.NET Boilerplate 10.5.2, EF Core 9, SQL Server
-**Scope:** Phases 1 to 13. Medical records, follow-ups, emergency absence and offline tables are designed when Release 2 starts. Section 9 lists what Release 1 already prepares for them.
+**Scope:** Phases 1 to 13, and medical records of Release 2. Follow-ups, emergency absence and offline tables are designed when their phase starts. Section 9 has what exists for Release 2.
 
 "Spec 5.4" refers to the Master Specification v2.6. Decisions D1 to D9 are in [Technical_Audit_and_Architecture.md](Technical_Audit_and_Architecture.md).
 
@@ -215,7 +215,7 @@ Rows of the clinic setup have a foreign key (`OwnerDoctorId`, `TenantId`) to `Do
 
 ABP `Tenant` gets a `DoctorApplicationId` column, unique where not null. This guarantees one tenant per application even if payment is confirmed twice.
 
-Features: `Nabda.MaxBranches`, `Nabda.MaxReceptionists`, `Nabda.AdvancedReports`, `Nabda.AdvancedProcedures`. Release 2 adds `Nabda.MedicalRecords` and `Nabda.FollowUps` (D2).
+Features: `Nabda.MaxBranches`, `Nabda.MaxReceptionists`, `Nabda.AdvancedReports`, `Nabda.AdvancedProcedures`. Release 2 has `Nabda.MedicalRecords` and `Nabda.MedicalAttachments`, and adds `Nabda.FollowUps` (D2).
 
 A subscription starts as `PendingApproval` when the tenant is created. Doctors with no tenant have no subscription row, and the API reports them as `PendingPayment`.
 
@@ -360,10 +360,27 @@ Each waits at most 5 seconds; then nothing is saved and the patient is asked to 
 
 OTP messages are the exception to the outbox. The code is sent directly after the transaction commits, because the code is not stored.
 
-## 9. Prepared for Release 2
+## 9. Release 2
+
+### Medical records
+
+| Table | Type | Main columns | Rules |
+|---|---|---|---|
+| `MedicalRecords` | Clinic | TenantPatientId, VersionNumber | One for each patient of the clinic |
+| `MedicalRecordVersions` | Clinic | MedicalRecordId, VersionNumber, History, ChronicDiseases, Allergies, CurrentMedications, Notes | Append only |
+| `MedicalVisits` | Clinic | AppointmentId, TenantPatientId, VersionNumber, IsVoided | One for each appointment, from the moment that the patient is with the doctor |
+| `MedicalVisitVersions` | Clinic | MedicalVisitId, VersionNumber, Complaint, Diagnosis, Notes, Treatment, MedicinesJson, Recommendations, RecommendedFollowUpDate, IsVoided, VoidReason | Append only |
+| `MedicalAttachments` | Clinic | TenantPatientId, MedicalVisitId, FileId, Title, RemovedAt, RemovedReason | A removed file stays stored, and nobody can open it |
+
+- `TenantPatients` gets DateOfBirth, Gender, Address, OtherPhone and a RowVersion. The mobile number stays in `Patients`, because it belongs to the patient.
+- Saving never overwrites: it adds a version. It sends the version that was on the screen, and is refused if another one counts by now. The lock is `Medical:{TenantPatientId}`.
+- Each reading and change is written to `SensitiveAccessLogs`. The text is never in the ordinary audit log.
+- What the plan includes limits writing only. What is already written stays readable.
+
+### Prepared for the later phases
+
 
 - **Follow-ups:** `Appointments.Type` and `OriginalAppointmentId` already exist. `FollowUpPolicies` is added later.
-- **Medical records:** they will link to `TenantPatientId` as Clinic tables. `SensitiveAccessLogs` is ready.
 - **Emergency absence:** `ReschedulingPending` exists. Release 1 uses `ScheduleExceptions` and a list of affected appointments.
 - **Offline:** `ClinicReservedSlots` and `IdempotencyRecords` exist. Device and sync tables are added later.
 
@@ -382,3 +399,4 @@ Each group is one migration, reviewed before the next begins.
 | 7 | Patients, TenantPatients and PatientConsents (built with guest booking). Later: PersonalDataRequests, DataBreachIncidents | 11 |
 | 8 | ClinicPaymentAccounts, AppointmentPayments, PaymentVerificationLogs, PaymentRefunds | 12 |
 | 9 | QueueEntries and QueueStatusHistories (built with the reception) | 13 |
+| 10 | MedicalRecords, MedicalRecordVersions, MedicalVisits, MedicalVisitVersions, MedicalAttachments, and the new columns of TenantPatients | 15 |

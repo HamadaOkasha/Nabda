@@ -23,6 +23,8 @@ export class PlanDialogComponent extends SetupDialog implements OnInit {
         maxBranches: 1,
         maxReceptionists: 1,
         maxMonthlyMessages: 1000,
+        medicalRecords: true,
+        medicalAttachments: false,
         isActive: true,
         sortOrder: 0,
     };

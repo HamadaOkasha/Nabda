@@ -18,7 +18,7 @@ Phases 1 to 4 are broken into tasks that can start now. Phases 5 to 13 list scop
 | Languages | Arabic and English only |
 | Messages | WhatsApp first, with SMS as the backup |
 | Public site | ASP.NET Core Razor Pages in `Nabda.Web.Host`, with the rest of the front end. Angular is for the portal only |
-| Plans | Visit records and follow-ups are not sold until Release 2 |
+| Plans | Visit records are part of a plan, and files in them are for higher plans. Follow-ups are not sold until their phase is ready |
 | Payments | Cash, wallets and InstaPay with manual receipt review. No payment gateway |
 | Booking hold | 10 minutes to finish OTP. 30 minutes to upload a receipt when a transfer is required |
 | Expired subscription | Existing appointments can be completed, cancelled and refunded. No new ones from any source |
@@ -89,8 +89,8 @@ These rules apply to the portal and the public site.
 | Side | Permissions |
 |---|---|
 | Platform | `Platform.Dashboard`, `Platform.Doctors`, `Platform.Doctors.ReviewLicense`, `Platform.Doctors.Approve`, `Platform.Doctors.Hide`, `Platform.Tenants`, `Platform.Plans`, `Platform.Payments`, `Platform.Payments.Confirm`, `Platform.Refunds`, `Platform.Specialties`, `Platform.Geography`, `Platform.Reports`, `Platform.AuditLogs`, `Platform.Settings`, `Platform.NotificationTemplates`, `Platform.Monitoring`, `Platform.Privacy` |
-| Clinic, doctor only | `Clinic.Settings`, `Clinic.Branches`, `Clinic.Services`, `Clinic.Schedule`, `Clinic.Staff`, `Clinic.Subscription`, `Clinic.Reports`, `Clinic.Payments.Refund` |
-| Clinic, can be given to receptionists | `Clinic.Appointments.View`, `.Create`, `.Edit`, `.Confirm`, `.Cancel`, `Clinic.Patients.View`, `Clinic.Payments.View`, `Clinic.Payments.Verify`, `Clinic.Queue` |
+| Clinic, doctor only | `Clinic.Settings`, `Clinic.Branches`, `Clinic.Services`, `Clinic.Schedule`, `Clinic.Staff`, `Clinic.Subscription`, `Clinic.Reports`, `Clinic.Payments.Refund`, `Clinic.Medical.Edit` |
+| Clinic, can be given to receptionists | `Clinic.Appointments.View`, `.Create`, `.Edit`, `.Confirm`, `.Cancel`, `Clinic.Patients.View`, `.Edit`, `Clinic.Medical.View`, `Clinic.Payments.View`, `Clinic.Payments.Verify`, `Clinic.Queue` |
 
 - The clinic roles are Doctor and Receptionist. The Receptionist role starts with no permissions, and the doctor grants them per person.
 - Patients and applicants have no permissions. Their services check `UserType` and work only on the signed-in person's own data.

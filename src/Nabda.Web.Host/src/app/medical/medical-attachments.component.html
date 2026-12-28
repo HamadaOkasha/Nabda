@@ -1,0 +1,47 @@
+<section class="card table-wrapper">
+    <div class="card-header page-title">
+        <h2>{{ 'MedicalFiles' | localize }}</h2>
+        @if (canWrite) {
+            <div class="page-actions">
+                <button type="button" class="btn btn-default" (click)="add()">{{ 'AddMedicalFile' | localize }}</button>
+            </div>
+        }
+    </div>
+    @if (mayWrite && !canWrite) {
+        <p class="card-body mb-0 text-muted">{{ 'PlanWithoutMedicalAttachments' | localize }}</p>
+    }
+    <app-page-state [loaded]="!!data()" [failed]="failed()" (retry)="reload()"></app-page-state>
+    @if (data()) {
+        <ul class="setup-list">
+            @for (file of data().items; track file.id) {
+                <li class="row-line">
+                    <div>
+                        <strong>{{ file.title }}</strong>
+                        <div class="text-muted">
+                            {{ file.creationTime | instant }}
+                            @if (file.visitDate) {
+                                - {{ 'OfVisitOn' | localize: (file.visitDate | day) }}
+                            }
+                        </div>
+                    </div>
+                    <div class="page-actions">
+                        <button type="button" class="btn btn-default" [disabled]="busy()" (click)="download(file)">
+                            {{ 'Download' | localize }}
+                        </button>
+                        @if (mayWrite) {
+                            <button
+                                type="button"
+                                class="btn btn-row btn-row-danger"
+                                [disabled]="busy()"
+                                (click)="discard(file)">
+                                {{ 'DiscardMedicalFile' | localize }}
+                            </button>
+                        }
+                    </div>
+                </li>
+            } @empty {
+                <li class="empty-state">{{ 'NoMedicalFiles' | localize }}</li>
+            }
+        </ul>
+    }
+</section>

@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, EventEmitter, inject, Injector, OnInit, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { BsModalRef } from 'ngx-bootstrap/modal';
 import { AppComponentBase } from '@shared/app-component-base';
 import { AbpModalHeaderComponent } from '@shared/components/modal/abp-modal-header.component';
@@ -19,7 +20,7 @@ import { AppointmentMoneyComponent } from '../payments/appointment-money.compone
 import { STATUS_BADGES } from './appointment-status';
 import { ProcedureRequirementsComponent } from './procedure-requirements.component';
 
-export type NextStep = 'move' | 'cancel' | 'pay';
+export type NextStep = 'move' | 'cancel' | 'pay' | 'visit';
 
 /** Everything about one appointment, and what can still be done with it. */
 @Component({
@@ -35,6 +36,7 @@ export type NextStep = 'move' | 'cancel' | 'pay';
         LocalizePipe,
         ProcedureRequirementsComponent,
         PulseLoaderComponent,
+        RouterLink,
     ],
 })
 export class AppointmentDetailsDialogComponent extends AppComponentBase implements OnInit {
@@ -49,6 +51,7 @@ export class AppointmentDetailsDialogComponent extends AppComponentBase implemen
     /** Null until it is known. */
     readonly leftToPay = signal<number | null>(null);
     readonly seesPayments = this.isGranted('Clinic.Payments.View');
+    readonly canOpenPatient = this.isGranted('Clinic.Patients.View');
     readonly badges = STATUS_BADGES;
     readonly AppointmentStatus = AppointmentStatus;
     readonly AppointmentSource = AppointmentSource;
@@ -74,6 +77,11 @@ export class AppointmentDetailsDialogComponent extends AppComponentBase implemen
 
     canPay(): boolean {
         return this.leftToPay() > 0 && this.isGranted('Clinic.Payments.Verify');
+    }
+
+    /** The dialog itself tells whether writing is still possible. */
+    canOpenVisit(): boolean {
+        return this.appointment().status === AppointmentStatus.Completed && this.isGranted('Clinic.Medical.View');
     }
 
     confirm(): void {

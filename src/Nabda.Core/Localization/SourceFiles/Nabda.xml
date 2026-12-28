@@ -1306,5 +1306,55 @@
     <text name="PlanWithoutMedicalAttachments" value="Your plan does not include files in medical records. The files you already have stay available." />
     <text name="DateOfBirthWrong" value="The date of birth is not possible." />
     <text name="PatientChangedMeanwhile" value="Someone else changed this patient&#x27;s details. Reload the page and try again." />
+    <text name="DiscardTypedQuestion" value="What you wrote is not saved. Close anyway?" />
+    <text name="Allergies" value="Allergies" />
+    <text name="ChronicDiseases" value="Chronic diseases" />
+    <text name="CurrentMedications" value="Current medicines" />
+    <text name="MedicalHistory" value="Medical history" />
+    <text name="MedicalNotes" value="Notes" />
+    <text name="Complaint" value="Complaint" />
+    <text name="Diagnosis" value="Diagnosis" />
+    <text name="Treatment" value="Treatment" />
+    <text name="Recommendations" value="Recommendations" />
+    <text name="Medicines" value="Medicines" />
+    <text name="RecommendedFollowUpDate" value="Recommended follow-up date" />
+    <text name="MedicalVersions" value="Earlier versions" />
+    <text name="MedicalVersion" value="Version {0}" />
+    <text name="VisitWasVoided" value="Cancelled record. Reason: {0}" />
+    <text name="MedicalSummary" value="Medical summary" />
+    <text name="NoAllergiesWritten" value="No allergies are written down. Ask the patient." />
+    <text name="LastChangedAt" value="Last changed {0}" />
+    <text name="MedicalSummaryEmpty" value="Nothing has been written yet." />
+    <text name="MedicalVisits" value="Visits" />
+    <text name="VisitVoided" value="Cancelled" />
+    <text name="VoidVisit" value="Cancel this record" />
+    <text name="VoidVisitHint" value="The visit is shown as cancelled with your reason. What was written stays in the earlier versions." />
+    <text name="AddMedicalFile" value="Add a file" />
+    <text name="NoMedicalVisits" value="No visits have been written yet. Write one from the queue, or from a completed appointment." />
+    <text name="MedicalVisit" value="Visit record" />
+    <text name="AgeInYears" value="Age {0}" />
+    <text name="VoidedVisitCanBeWritten" value="Saving writes it again." />
+    <text name="MedicineName" value="Medicine" />
+    <text name="MedicineInstructions" value="Dose, times and duration" />
+    <text name="RemoveMedicine" value="Remove" />
+    <text name="AddMedicine" value="Add a medicine" />
+    <text name="NothingWrittenYet" value="Nothing has been written about this visit." />
+    <text name="MedicalFiles" value="Tests, scans and other files" />
+    <text name="OfVisitOn" value="visit of {0}" />
+    <text name="DiscardMedicalFile" value="Remove" />
+    <text name="DiscardMedicalFileHint" value="Nobody can open &quot;{0}&quot; after this." />
+    <text name="NoMedicalFiles" value="There are no files." />
+    <text name="MedicalFileTitle" value="What the file is" />
+    <text name="MedicalFile" value="Photo or PDF" />
+    <text name="PatientDetails" value="Patient details" />
+    <text name="OtherPhone" value="Another phone number" />
+    <text name="DateOfBirth" value="Date of birth" />
+    <text name="Gender" value="Sex" />
+    <text name="PatientAddress" value="Address" />
+    <text name="AdminNotes" value="Notes for the clinic" />
+    <text name="AdminNotesHint" value="Your staff can read this. Do not write anything medical here." />
+    <text name="NotWritten" value="Not written" />
+    <text name="StaffMedicalWarning" value="This person will read the diagnoses, medicines and files of all your patients. Each reading is recorded." />
+    <text name="WriteVisit" value="Write the visit" />
   </texts>
 </localizationDictionary>

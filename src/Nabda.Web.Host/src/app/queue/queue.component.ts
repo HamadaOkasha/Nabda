@@ -34,6 +34,8 @@ import {
 } from '@shared/service-proxies/service-proxies';
 import { STATUS_BADGES } from '../appointments/appointment-status';
 import { AppointmentDialogs } from '../appointments/appointment-dialogs.service';
+import { VisitDialogComponent } from '../medical/visit-dialog.component';
+import { SetupDialogs } from '../setup/setup-dialogs.service';
 import { UrgentDialogComponent } from './urgent-dialog.component';
 
 const REFRESH_EVERY = 15000;
@@ -77,12 +79,14 @@ export class QueueComponent extends AppComponentBase implements OnInit {
     readonly canCreate = this.isGranted('Clinic.Appointments.Create');
     readonly canConfirm = this.isGranted('Clinic.Appointments.Confirm');
     readonly canView = this.isGranted('Clinic.Appointments.View');
+    readonly canWriteVisits = this.isGranted('Clinic.Medical.Edit') && this.feature.isEnabled('Nabda.MedicalRecords');
 
     private readonly reload = new Subject<void>();
     private readonly service = inject(QueueServiceProxy);
     private readonly appointments = inject(AppointmentServiceProxy);
     private readonly branchService = inject(BranchServiceProxy);
     private readonly dialogs = inject(AppointmentDialogs);
+    private readonly setupDialogs = inject(SetupDialogs);
     private readonly modals = inject(BsModalService);
     private readonly destroyRef = inject(DestroyRef);
     private changes = 0;
@@ -205,6 +209,10 @@ export class QueueComponent extends AppComponentBase implements OnInit {
 
     showDetails(item: QueueItemDto): void {
         this.dialogs.details(item.appointmentId, () => this.refresh());
+    }
+
+    writeVisit(item: QueueItemDto): void {
+        this.setupDialogs.open(VisitDialogComponent, { appointmentId: item.appointmentId }, () => this.refresh());
     }
 
     private group(session: QueueSessionDto): SessionView {

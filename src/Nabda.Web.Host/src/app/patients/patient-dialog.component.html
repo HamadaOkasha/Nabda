@@ -1,0 +1,95 @@
+<form autocomplete="off" (validSubmit)="save()">
+    <abp-modal-header [title]="'PatientDetails' | localize" (onCloseClick)="close()"></abp-modal-header>
+    <div class="modal-body" [attr.inert]="saving() ? '' : null">
+        <div class="form-group required">
+            <label for="fullName">{{ 'PatientName' | localize }}</label>
+            <input
+                type="text"
+                class="form-control"
+                id="fullName"
+                name="fullName"
+                required
+                maxChars="128"
+                [(ngModel)]="input.fullName"
+                #nameModel="ngModel"
+                #nameEl />
+            <abp-validation-summary [control]="nameModel" [controlEl]="nameEl"></abp-validation-summary>
+        </div>
+        <div class="form-row">
+            <div class="form-group col-md-6">
+                <label for="dateOfBirth">{{ 'DateOfBirth' | localize }}</label>
+                <input
+                    type="date"
+                    class="form-control"
+                    id="dateOfBirth"
+                    name="dateOfBirth"
+                    [min]="earliest"
+                    [max]="today"
+                    [(ngModel)]="input.dateOfBirth"
+                    #birthModel="ngModel"
+                    #birthEl />
+                <abp-validation-summary [control]="birthModel" [controlEl]="birthEl"></abp-validation-summary>
+            </div>
+            <div class="form-group col-md-6">
+                <label for="gender">{{ 'Gender' | localize }}</label>
+                <select
+                    class="custom-select"
+                    id="gender"
+                    name="gender"
+                    [(ngModel)]="input.gender"
+                    #genderModel="ngModel"
+                    #genderEl>
+                    <option [ngValue]="null">{{ 'NotWritten' | localize }}</option>
+                    @for (option of genders; track option) {
+                        <option [ngValue]="option">{{ 'Gender_' + Gender[option] | localize }}</option>
+                    }
+                </select>
+                <abp-validation-summary [control]="genderModel" [controlEl]="genderEl"></abp-validation-summary>
+            </div>
+            <div class="form-group col-md-6">
+                <label for="otherPhone">{{ 'OtherPhone' | localize }}</label>
+                <input
+                    type="tel"
+                    class="form-control"
+                    id="otherPhone"
+                    name="otherPhone"
+                    dir="ltr"
+                    maxChars="20"
+                    phoneFormat="any"
+                    [(ngModel)]="input.otherPhone"
+                    #otherPhoneModel="ngModel"
+                    #otherPhoneEl />
+                <abp-validation-summary [control]="otherPhoneModel" [controlEl]="otherPhoneEl"></abp-validation-summary>
+            </div>
+            <div class="form-group col-md-6">
+                <label for="address">{{ 'PatientAddress' | localize }}</label>
+                <input
+                    type="text"
+                    class="form-control"
+                    id="address"
+                    name="address"
+                    maxChars="300"
+                    [(ngModel)]="input.address"
+                    #addressModel="ngModel"
+                    #addressEl />
+                <abp-validation-summary [control]="addressModel" [controlEl]="addressEl"></abp-validation-summary>
+            </div>
+        </div>
+        <div class="form-group">
+            <label for="adminNotes">{{ 'AdminNotes' | localize }}</label>
+            <textarea
+                class="form-control"
+                id="adminNotes"
+                name="adminNotes"
+                rows="3"
+                maxChars="1000"
+                aria-describedby="notes-hint"
+                [(ngModel)]="input.adminNotes"
+                #notesModel="ngModel"
+                #notesEl></textarea>
+            <small class="form-text text-muted" id="notes-hint">{{ 'AdminNotesHint' | localize }}</small>
+            <abp-validation-summary [control]="notesModel" [controlEl]="notesEl"></abp-validation-summary>
+        </div>
+    </div>
+    <abp-modal-footer [saving]="saving()" (onCancelClick)="close()"></abp-modal-footer>
+</form>

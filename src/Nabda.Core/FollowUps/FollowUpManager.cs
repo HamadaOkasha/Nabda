@@ -181,14 +181,20 @@ public class FollowUpManager : DomainService
     }
 
     /// <summary>The last day on which a follow-up of this visit can be, for the advice of the doctor.</summary>
-    /// <returns>Null if the visit gives none, so that nothing limits the advice.</returns>
+    /// <returns>Null if there is none to book after it, so that nothing limits the advice.</returns>
     public async Task<DateOnly?> FindLastDayAsync(Appointment appointment)
     {
+        if (appointment.OriginalAppointmentId != null)
+        {
+            var status = await FindAsync(appointment.OriginalAppointmentId.Value);
+
+            return status?.CanBook(appointment.LocalDate.AddDays(1)) == true ? status.Terms.ValidUntil : null;
+        }
+
         var granted = await (await _entitlements.GetAllAsync())
             .Where(e => e.OriginalAppointmentId == appointment.Id).Select(e => (DateOnly?)e.ValidUntil)
             .FirstOrDefaultAsync();
-        if (granted != null || appointment.Type != AppointmentType.Regular ||
-            appointment.Status == AppointmentStatus.Completed || !await _features.IsEnabledAsync(NabdaFeatures.FollowUps))
+        if (granted != null || appointment.Status == AppointmentStatus.Completed || !await _features.IsEnabledAsync(NabdaFeatures.FollowUps))
         {
             return granted;
         }

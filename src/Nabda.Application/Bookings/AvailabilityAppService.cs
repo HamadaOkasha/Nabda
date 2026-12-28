@@ -39,20 +39,18 @@ public class AvailabilityAppService : NabdaAppServiceBase, IAvailabilityAppServi
             PermissionNames.Clinic_Schedule, PermissionNames.Clinic_Appointments_Create,
             PermissionNames.Clinic_Appointments_Edit);
         var now = Clock.Now;
-        var originalId = input.OriginalAppointmentId;
-        if (input.MovedAppointmentId != null)
-        {
-            originalId = (await _appointments.GetAsync(input.MovedAppointmentId.Value)).OriginalAppointmentId;
-        }
+        var moved = input.MovedAppointmentId == null
+            ? null
+            : await _appointments.GetAsync(input.MovedAppointmentId.Value);
 
         var slots = await _availability.GetAsync(new AvailabilityQuery(
             doctorId, input.BranchId, input.ServiceId, input.From.Value, input.To.Value, input.Channel, now,
-            WithoutAppointmentId: input.MovedAppointmentId, OriginalAppointmentId: originalId));
+            WithoutAppointmentId: input.MovedAppointmentId, OriginalAppointmentId: moved == null ? input.OriginalAppointmentId : moved.OriginalAppointmentId));
 
         return new AvailabilityDto
         {
             NotBookableReason = await _eligibility.GetReasonAsync(doctorId, input.Channel, now),
-            Slots = slots.Select(s => new SlotDto
+            Slots = slots.Where(s => !IsCurrentTime(s, moved)).Select(s => new SlotDto
             {
                 Date = s.Date,
                 ScheduleSessionId = s.ScheduleSessionId,
@@ -62,5 +60,13 @@ public class AvailabilityAppService : NabdaAppServiceBase, IAvailabilityAppServi
                 Reason = s.Reason
             }).ToList()
         };
+    }
+
+    /// <summary>Moving it to where it is changes nothing, unless it had lost that time.</summary>
+    private static bool IsCurrentTime(Slot slot, Appointment moved)
+    {
+        return moved != null && moved.Status != AppointmentStatus.ReschedulingPending &&
+               slot.ScheduleSessionId == moved.ScheduleSessionId && slot.SessionDate == moved.SessionDate &&
+               slot.StartUtc == moved.StartUtc;
     }
 }

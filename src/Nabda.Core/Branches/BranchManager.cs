@@ -4,6 +4,7 @@ using Abp.Runtime.Session;
 using Abp.UI;
 using Microsoft.EntityFrameworkCore;
 using Nabda.Bookings;
+using Nabda.FollowUps;
 using Nabda.Geography;
 using Nabda.Scheduling;
 using Nabda.Services;
@@ -29,6 +30,8 @@ public class BranchManager : DomainService
     private readonly IRepository<Branch> _branches;
     private readonly IRepository<ServiceBranch> _serviceBranches;
     private readonly IRepository<ScheduleSession> _sessions;
+    private readonly IRepository<FollowUpPolicy> _followUpPolicies;
+    private readonly IRepository<FollowUpPolicyBranch> _followUpBranches;
     private readonly GeoUnitManager _geoUnitManager;
     private readonly IBranchLimit _branchLimit;
     private readonly IAffectedAppointments _affectedAppointments;
@@ -39,6 +42,8 @@ public class BranchManager : DomainService
         IRepository<Branch> branches,
         IRepository<ServiceBranch> serviceBranches,
         IRepository<ScheduleSession> sessions,
+        IRepository<FollowUpPolicy> followUpPolicies,
+        IRepository<FollowUpPolicyBranch> followUpBranches,
         GeoUnitManager geoUnitManager,
         IBranchLimit branchLimit,
         IAffectedAppointments affectedAppointments)
@@ -46,6 +51,8 @@ public class BranchManager : DomainService
         _branches = branches;
         _serviceBranches = serviceBranches;
         _sessions = sessions;
+        _followUpPolicies = followUpPolicies;
+        _followUpBranches = followUpBranches;
         _geoUnitManager = geoUnitManager;
         _branchLimit = branchLimit;
         _affectedAppointments = affectedAppointments;
@@ -145,9 +152,27 @@ public class BranchManager : DomainService
         }
 
         await _serviceBranches.DeleteAsync(l => l.BranchId == branch.Id);
+        await RemoveFromFollowUpsAsync(branch.Id);
         // Their rows of services stay, as for a deleted service
         await _sessions.DeleteAsync(s => s.BranchId == branch.Id);
         await _branches.DeleteAsync(branch);
+    }
+
+    /// <summary>
+    /// Without branches a policy means all of them. So if this was its only one, it stops for new visits until the doctor
+    /// chooses, and patients who already have a follow-up can use any branch.
+    /// </summary>
+    private async Task RemoveFromFollowUpsAsync(int branchId)
+    {
+        foreach (var link in await _followUpBranches.GetAllListAsync(b => b.BranchId == branchId))
+        {
+            if (await _followUpBranches.CountAsync(b => b.ServiceId == link.ServiceId && b.BranchId != branchId) == 0)
+            {
+                (await _followUpPolicies.GetAsync(link.ServiceId)).IsEnabled = false;
+            }
+
+            await _followUpBranches.DeleteAsync(link);
+        }
     }
 
     private async Task<ChangeResult> CheckAffectedAsync(Branch branch, int confirmedCount)

@@ -652,6 +652,15 @@ public class ClinicActivation_Tests : ApiTestBase
         given.GetProperty("remaining").GetInt32().ShouldBe(0);
         given.GetProperty("canBook").GetBoolean().ShouldBeFalse();
         given.GetProperty("items").GetArrayLength().ShouldBe(2);
+
+        // Where it is now is no place to move it to
+        var online = given.GetProperty("items").EnumerateArray()
+            .Single(i => i.GetProperty("id").GetInt64() != booked.GetProperty("id").GetInt64());
+        var places = (await GetAsync(reception, times.Replace("originalAppointmentId=" + id,
+                "movedAppointmentId=" + online.GetProperty("id").GetInt64()))).GetProperty("slots").EnumerateArray()
+            .Select(s => Text(s, "date") + Text(s, "startTime")).ToList();
+        places.ShouldNotBeEmpty();
+        places.ShouldNotContain(Text(online, "date") + Text(online, "startTime"));
     }
 
     /// <summary>The page, its photo and the sitemap must always agree.</summary>

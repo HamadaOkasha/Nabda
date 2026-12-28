@@ -18,7 +18,7 @@ Phases 1 to 4 are broken into tasks that can start now. Phases 5 to 13 list scop
 | Languages | Arabic and English only |
 | Messages | WhatsApp first, with SMS as the backup |
 | Public site | ASP.NET Core Razor Pages in `Nabda.Web.Host`, with the rest of the front end. Angular is for the portal only |
-| Plans | Visit records are part of a plan, and files in them are for higher plans. Follow-ups are part of a plan where the platform turns them on |
+| Plans | Visit records are part of a plan, and files in them are for higher plans. Follow-ups are part of a plan too (D2). The platform can turn each of them off for a plan |
 | Payments | Cash, wallets and InstaPay with manual receipt review. No payment gateway |
 | Booking hold | 10 minutes to finish OTP. 30 minutes to upload a receipt when a transfer is required |
 | Expired subscription | Existing appointments can be completed, cancelled and refunded. No new ones from any source |

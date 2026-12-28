@@ -3,6 +3,7 @@ using Abp.Timing;
 using Abp.UI;
 using Microsoft.EntityFrameworkCore;
 using Nabda.Bookings;
+using Nabda.Branches;
 using Nabda.FollowUps;
 using Nabda.Medical;
 using Nabda.Payments;
@@ -127,6 +128,39 @@ public class FollowUp_Tests : OpenClinicSqlTestBase, IDisposable
         await SetPolicyAsync(clinic, p => p with { IsEnabled = false });
         var (visit, _) = await CompleteAsync(clinic, 11);
         await AdviseAsync(visit, 0, LastDay.AddDays(90));
+    }
+
+    [Fact]
+    public async Task During_A_Follow_Up_The_Same_Period_Counts_While_One_Is_Left()
+    {
+        var clinic = await CreateOpenClinicAsync();
+        using var session = ActFor(clinic);
+        await SetPolicyAsync(clinic, p => p with { MaxCount = 2 });
+        var (visit, _) = await CompleteAsync(clinic, 10);
+        var first = await BookAsync(clinic, visit, Monday.AddDays(7), 10);
+        SetTime(Monday.AddDays(7), 10, 0);
+        await FinishAsync(clinic, first);
+        await Should.ThrowAsync<UserFriendlyException>(() => AdviseAsync(first, 0, LastDay.AddDays(1)));
+        await AdviseAsync(first, 0, LastDay);
+
+        var last = await BookAsync(clinic, visit, LastDay, 10);
+        SetTime(LastDay, 10, 0);
+        await FinishAsync(clinic, last);
+        await AdviseAsync(last, 0, LastDay.AddDays(60));
+    }
+
+    [Fact]
+    public async Task Deleting_Its_Only_Branch_Stops_The_Policy_Until_It_Is_Saved_Again()
+    {
+        var clinic = await CreateOpenClinicAsync();
+        using var session = ActFor(clinic);
+        await SetPolicyAsync(clinic, p => p with { BranchIds = new[] { clinic.BranchId } });
+        await InUnitOfWorkAsync(async () => await Resolve<BranchManager>().DeleteAsync(
+            await (await ContextAsync()).Branches.SingleAsync(b => b.Id == clinic.BranchId)));
+
+        var policy = (await InUnitOfWorkAsync(() => Resolve<FollowUpManager>().FindPolicyAsync(clinic.ServiceId))).Value;
+        (policy.Policy.IsEnabled, policy.BranchIds.Count).ShouldBe((false, 0));
+        await SetPolicyAsync(clinic, p => p);
     }
 
     [Fact]

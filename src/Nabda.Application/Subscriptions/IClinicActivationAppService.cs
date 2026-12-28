@@ -19,4 +19,8 @@ public interface IClinicActivationAppService : IApplicationService
     Task SuspendAsync(SuspendDoctorInput input);
 
     Task ReactivateAsync(ReactivateDoctorInput input);
+
+    Task HideAsync(SuspendDoctorInput input);
+
+    Task ShowAsync(ReactivateDoctorInput input);
 }

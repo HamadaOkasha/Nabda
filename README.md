@@ -57,6 +57,8 @@ User secrets and `appsettings.Development.json` are read only in the `Developmen
 - `Authentication__JwtBearer__SecurityKey`
 - `App__InitialAdminPassword` (only while admin users have to be created)
 
+Set `DataProtection__KeysPath` too, to a folder that survives a restart and that all servers share. It holds the keys of the booking cookies: without it, a restart makes patients start an unconfirmed booking again. Only the account that runs the API may read it.
+
 When deploying, turn on read committed snapshot for the database once (`ALTER DATABASE [<name>] SET READ_COMMITTED_SNAPSHOT ON WITH ROLLBACK IMMEDIATE;`), so that reading does not wait for writing. The SQL tests run with it. Booking does not depend on it.
 
 `dotnet run` uses the launch profile, which sets `Development`. Outside `Development`, run the published Migrator, or use `dotnet run --no-launch-profile` with `ASPNETCORE_ENVIRONMENT` set.

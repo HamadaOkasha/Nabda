@@ -19,7 +19,7 @@ namespace Nabda.Subscriptions;
 /// <summary>For platform staff, after a doctor has paid outside the system.</summary>
 [AbpAuthorize(
     PermissionNames.Platform_Payments, PermissionNames.Platform_Payments_Confirm,
-    PermissionNames.Platform_Doctors_Approve, PermissionNames.Platform_Tenants)]
+    PermissionNames.Platform_Doctors_Approve, PermissionNames.Platform_Doctors_Hide, PermissionNames.Platform_Tenants)]
 public class ClinicActivationAppService : NabdaAppServiceBase, IClinicActivationAppService
 {
     private readonly ClinicActivationManager _activationManager;
@@ -77,6 +77,8 @@ public class ClinicActivationAppService : NabdaAppServiceBase, IClinicActivation
             Stage = GetStage(r.subscription, today),
             AccountStatus = r.doctor.AccountStatus,
             AccountStatusReason = r.doctor.AccountStatusReason,
+            IsHidden = r.doctor.HiddenAt != null,
+            HiddenReason = r.doctor.HiddenReason,
             VerificationStatus = r.doctor.VerificationStatus,
             RequestedTitle = r.doctor.RequestedTitle,
             ApplicationId = r.application.Id,
@@ -125,6 +127,20 @@ public class ClinicActivationAppService : NabdaAppServiceBase, IClinicActivation
     public virtual Task ReactivateAsync(ReactivateDoctorInput input)
     {
         return _activationManager.ReactivateAsync(input.DoctorId);
+    }
+
+    [AbpAuthorize(PermissionNames.Platform_Doctors_Hide)]
+    [UnitOfWork(IsDisabled = true)]
+    public virtual Task HideAsync(SuspendDoctorInput input)
+    {
+        return _activationManager.HideAsync(input.DoctorId, input.Reason);
+    }
+
+    [AbpAuthorize(PermissionNames.Platform_Doctors_Hide)]
+    [UnitOfWork(IsDisabled = true)]
+    public virtual Task ShowAsync(ReactivateDoctorInput input)
+    {
+        return _activationManager.ShowAsync(input.DoctorId);
     }
 
     internal static ClinicStage GetStage(Subscription subscription, DateOnly today)

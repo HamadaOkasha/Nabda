@@ -4308,6 +4308,37 @@ namespace Nabda.Migrations
                         });
                 });
 
+            modelBuilder.Entity("Nabda.Subscriptions.SubscriptionReminder", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<DateTime>("CreationTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<long?>("CreatorUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateOnly>("PeriodEnd")
+                        .HasColumnType("date");
+
+                    b.Property<int>("SubscriptionId")
+                        .HasColumnType("int");
+
+                    b.Property<byte>("Threshold")
+                        .HasColumnType("tinyint");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("SubscriptionId", "PeriodEnd", "Threshold")
+                        .IsUnique();
+
+                    b.ToTable("SubscriptionReminders");
+                });
+
             modelBuilder.Entity("Nabda.Subscriptions.SubscriptionPlan", b =>
                 {
                     b.HasBaseType("Abp.Application.Editions.Edition");
@@ -5122,6 +5153,15 @@ namespace Nabda.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.HasOne("Nabda.Subscriptions.Subscription", null)
+                        .WithMany()
+                        .HasForeignKey("SubscriptionId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Nabda.Subscriptions.SubscriptionReminder", b =>
+                {
                     b.HasOne("Nabda.Subscriptions.Subscription", null)
                         .WithMany()
                         .HasForeignKey("SubscriptionId")

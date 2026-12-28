@@ -292,6 +292,70 @@ public class ClinicActivation_Tests : DoctorSqlTestBase
         await ActivateAsync(userId, planId);
     }
 
+    [Theory]
+    [InlineData(8, null)]
+    [InlineData(7, SubscriptionThreshold.SevenDays)]
+    [InlineData(3, SubscriptionThreshold.SevenDays)]
+    [InlineData(2, SubscriptionThreshold.TwoDays)]
+    [InlineData(0, SubscriptionThreshold.TwoDays)]
+    [InlineData(-1, SubscriptionThreshold.Ended)]
+    [InlineData(-7, SubscriptionThreshold.Ended)]
+    [InlineData(-8, null)]
+    public void Reminders_Should_Start_A_Week_Before_The_End(int daysLeft, SubscriptionThreshold? expected)
+    {
+        SubscriptionReminderManager.GetThreshold(Today.AddDays(daysLeft), Today).ShouldBe(expected);
+    }
+
+    [Fact]
+    public async Task Reminders_Should_Be_Sent_Once_For_Each_Step_And_Start_Again_After_A_Renewal()
+    {
+        var userId = await PublishedDoctorAsync();
+        await ActivateAsync(userId, await PlanAsync());
+        await ApproveAsync(userId);
+        var doctor = await DoctorAsync(userId);
+        var subscription = await SubscriptionAsync(doctor.TenantId.Value);
+        async Task<List<DoctorMessage>> RemindersAsync(int daysLeft)
+        {
+            await SetPeriodEndAsync(subscription.Id, Today.AddDays(daysLeft));
+            // Two servers at once, and once more later
+            await ParallelAsync(2, _ => ErrorAsync(() => Resolve<SubscriptionReminderManager>().RunAsync()));
+            await Resolve<SubscriptionReminderManager>().RunAsync();
+            return (await MessagesAsync(userId)).Where(m => m >= DoctorMessage.SubscriptionEnding).ToList();
+        }
+
+        (await RemindersAsync(20)).ShouldBeEmpty();
+        (await RemindersAsync(5)).ShouldBe(new[] { DoctorMessage.SubscriptionEnding });
+        (await RemindersAsync(5)).Count.ShouldBe(1);
+        (await RemindersAsync(-1)).ShouldBe(new[] { DoctorMessage.SubscriptionEnding, DoctorMessage.SubscriptionEnded });
+
+        // Another end date is another time that ends
+        (await RemindersAsync(6)).Count.ShouldBe(3);
+
+        await Activation.SuspendAsync(doctor.Id, "Complaint");
+        (await RemindersAsync(1)).Count.ShouldBe(3);
+    }
+
+    [Fact]
+    public async Task Hiding_Should_Need_A_Reason_And_Be_Undone()
+    {
+        var userId = await PublishedDoctorAsync();
+        var doctorId = (await DoctorAsync(userId)).Id;
+
+        await ShouldBeRefusedAsync(() => Activation.HideAsync(doctorId, " "), "RejectReasonRequired");
+        await ShouldBeRefusedAsync(() => Activation.ShowAsync(doctorId), "DoctorAccountStatusChangeNotAllowed");
+        await Activation.HideAsync(doctorId, "Wrong photo");
+        await ShouldBeRefusedAsync(() => Activation.HideAsync(doctorId, "Again"), "DoctorAccountStatusChangeNotAllowed");
+        var hidden = await DoctorAsync(userId);
+        hidden.HiddenAt.ShouldNotBeNull();
+        hidden.HiddenReason.ShouldBe("Wrong photo");
+        hidden.AccountStatus.ShouldBe(AccountStatus.Active);
+
+        await Activation.ShowAsync(doctorId);
+        var shown = await DoctorAsync(userId);
+        shown.HiddenAt.ShouldBeNull();
+        shown.HiddenReason.ShouldBeNull();
+    }
+
     [Fact]
     public async Task Payments_Should_Not_Be_Changed_Or_Deleted()
     {

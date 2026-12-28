@@ -211,21 +211,33 @@ public class ClinicActivationManager : DomainService
     /// <summary>Stops new bookings and changes at once. The clinic can still sign in and read its data.</summary>
     public Task SuspendAsync(int doctorId, string reason)
     {
-        return ChangeAccountAsync(doctorId, AccountStatus.Suspended, reason);
+        return ChangeDoctorAsync(
+            doctorId, doctor => _statusManager.ChangeAccount(doctor, AccountStatus.Suspended, reason));
     }
 
     public Task ReactivateAsync(int doctorId)
     {
-        return ChangeAccountAsync(doctorId, AccountStatus.Active, null);
+        return ChangeDoctorAsync(doctorId, doctor => _statusManager.ChangeAccount(doctor, AccountStatus.Active));
     }
 
-    private Task ChangeAccountAsync(int doctorId, AccountStatus status, string reason)
+    /// <summary>Takes the page away from visitors, so online bookings stop. The clinic goes on working.</summary>
+    public Task HideAsync(int doctorId, string reason)
+    {
+        return ChangeDoctorAsync(doctorId, doctor => _statusManager.ChangeVisibility(doctor, true, reason));
+    }
+
+    public Task ShowAsync(int doctorId)
+    {
+        return ChangeDoctorAsync(doctorId, doctor => _statusManager.ChangeVisibility(doctor, false));
+    }
+
+    private Task ChangeDoctorAsync(int doctorId, Action<Doctor> change)
     {
         return RunAsync(() => _applicationManager.ChangeForReviewAsync(doctorId, async (doctor, _) =>
         {
             // Exclusive, so that no booking is half way
             await _appLock.AcquireAsync(AppLockNames.Doctor(doctor.Id));
-            _statusManager.ChangeAccount(doctor, status, reason);
+            change(doctor);
             return true;
         }));
     }

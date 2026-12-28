@@ -51,6 +51,7 @@ export class ClinicsComponent extends PagedPage<ClinicDto> {
     readonly canPay = this.isGranted('Platform.Payments.Confirm');
     readonly canApprove = this.isGranted('Platform.Doctors.Approve');
     readonly canSuspend = this.isGranted('Platform.Tenants');
+    readonly canHide = this.isGranted('Platform.Doctors.Hide');
     readonly canReview = this.isGranted('Platform.Doctors.ReviewLicense');
 
     // Not in the address, because what is typed is a name
@@ -102,6 +103,16 @@ export class ClinicsComponent extends PagedPage<ClinicDto> {
         this.ask('ReactivateQuestion', doctorName, () =>
             this.run(this.service.reactivate(new ReactivateDoctorInput({ doctorId })))
         );
+    }
+
+    hide({ doctorId, doctorName }: ClinicDto): void {
+        const act = (reason: string) => this.service.hide(new SuspendDoctorInput({ doctorId, reason }));
+        const initialState = { heading: this.l('HidePageOf', doctorName), hint: this.l('HidePageHint'), act };
+        this.dialogs.open(ReasonDialogComponent, initialState, () => {}).onHidden.subscribe(() => this.reload());
+    }
+
+    show({ doctorId }: ClinicDto): void {
+        this.run(this.service.show(new ReactivateDoctorInput({ doctorId })));
     }
 
     protected fetch(max: number, skip: number): Observable<ClinicDtoPagedResultDto> {

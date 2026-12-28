@@ -781,7 +781,7 @@
     <text name="Suspend" value="إيقاف" />
     <text name="Reactivate" value="إعادة التفعيل" />
     <text name="SuspendDoctor" value="إيقاف {0}" />
-    <text name="SuspendHint" value="تتوقف الحجوزات الجديدة فورًا. يمكن للعيادة تسجيل الدخول وقراءة بياناتها، وستقرأ هذا السبب." />
+    <text name="SuspendHint" value="تتوقف الحجوزات الجديدة فورًا. يمكن للعيادة تسجيل الدخول وقراءة بياناتها. يرى السبب موظفو المنصة فقط." />
     <text name="ReactivateQuestion" value="هل تريد إعادة تفعيل حساب {0}؟" />
     <text name="NoClinics" value="لم يتم العثور على عيادات." />
     <text name="OpenClinicHint" value="تُنشأ العيادة فورًا. تبدأ المدة المدفوعة لاحقًا مع الموافقة النهائية." />
@@ -827,5 +827,12 @@
     <text name="ValidationMoney" value="استخدم رقمين عشريين على الأكثر" />
     <text name="ApplicationNotSent" value="لم يُرسل الطلب لأن هناك شيئًا ناقصًا. تعرض الصفحة الآن ما هو مطلوب." />
     <text name="StartAgain" value="البدء من جديد برقم الموبايل" />
+    <text name="DoctorMessage_SubscriptionEnding" value="نبضة: اشتراكك سارٍ حتى {0}. جدّده حتى لا تتوقف الحجوزات." />
+    <text name="DoctorMessage_SubscriptionEnded" value="نبضة: انتهى اشتراكك في {0} وتوقفت الحجوزات الجديدة. جدّده لفتحها مرة أخرى." />
+    <text name="PageHidden" value="الصفحة مخفية" />
+    <text name="HidePage" value="إخفاء الصفحة" />
+    <text name="ShowPage" value="إظهار الصفحة" />
+    <text name="HidePageOf" value="إخفاء صفحة {0}" />
+    <text name="HidePageHint" value="لن يجد الزوار الصفحة ويتوقف الحجز عبر الإنترنت. تستمر العيادة في الحجز بنفسها. يرى السبب موظفو المنصة فقط." />
   </texts>
 </localizationDictionary>

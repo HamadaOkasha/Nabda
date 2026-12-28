@@ -1375,6 +1375,110 @@ export class ClinicActivationServiceProxy {
         }
         return _observableOf(null as any);
     }
+
+    /**
+     * @param body (optional) 
+     * @return OK
+     */
+    hide(body: SuspendDoctorInput | undefined): Observable<void> {
+        let url_ = this.baseUrl + "/api/services/app/ClinicActivation/Hide";
+        url_ = url_.replace(/[?&]$/, "");
+
+        const content_ = JSON.stringify(body);
+
+        let options_ : any = {
+            body: content_,
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Content-Type": "application/json",
+            })
+        };
+
+        return this.http.request("post", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processHide(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processHide(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<void>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<void>;
+        }));
+    }
+
+    protected processHide(response: HttpResponseBase): Observable<void> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return _observableOf(null as any);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    /**
+     * @param body (optional) 
+     * @return OK
+     */
+    show(body: ReactivateDoctorInput | undefined): Observable<void> {
+        let url_ = this.baseUrl + "/api/services/app/ClinicActivation/Show";
+        url_ = url_.replace(/[?&]$/, "");
+
+        const content_ = JSON.stringify(body);
+
+        let options_ : any = {
+            body: content_,
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Content-Type": "application/json",
+            })
+        };
+
+        return this.http.request("post", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processShow(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processShow(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<void>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<void>;
+        }));
+    }
+
+    protected processShow(response: HttpResponseBase): Observable<void> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return _observableOf(null as any);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
 }
 
 @Injectable()
@@ -9598,6 +9702,8 @@ export class ClinicDto implements IClinicDto {
     stage: ClinicStage;
     accountStatus: AccountStatus;
     accountStatusReason: string | undefined;
+    isHidden: boolean;
+    hiddenReason: string | undefined;
     verificationStatus: VerificationStatus;
     requestedTitle: DoctorTitle | undefined;
     applicationId: number;
@@ -9625,6 +9731,8 @@ export class ClinicDto implements IClinicDto {
             this.stage = _data["stage"];
             this.accountStatus = _data["accountStatus"];
             this.accountStatusReason = _data["accountStatusReason"];
+            this.isHidden = _data["isHidden"];
+            this.hiddenReason = _data["hiddenReason"];
             this.verificationStatus = _data["verificationStatus"];
             this.requestedTitle = _data["requestedTitle"];
             this.applicationId = _data["applicationId"];
@@ -9652,6 +9760,8 @@ export class ClinicDto implements IClinicDto {
         data["stage"] = this.stage;
         data["accountStatus"] = this.accountStatus;
         data["accountStatusReason"] = this.accountStatusReason;
+        data["isHidden"] = this.isHidden;
+        data["hiddenReason"] = this.hiddenReason;
         data["verificationStatus"] = this.verificationStatus;
         data["requestedTitle"] = this.requestedTitle;
         data["applicationId"] = this.applicationId;
@@ -9679,6 +9789,8 @@ export interface IClinicDto {
     stage: ClinicStage;
     accountStatus: AccountStatus;
     accountStatusReason: string | undefined;
+    isHidden: boolean;
+    hiddenReason: string | undefined;
     verificationStatus: VerificationStatus;
     requestedTitle: DoctorTitle | undefined;
     applicationId: number;

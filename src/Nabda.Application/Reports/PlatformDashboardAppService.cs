@@ -24,6 +24,7 @@ public class PlatformDashboardAppService : NabdaAppServiceBase, IPlatformDashboa
     private readonly IRepository<SubscriptionPlan> _plans;
     private readonly IRepository<PlatformPayment, long> _payments;
     private readonly IRepository<PaymentRequest, long> _requests;
+    private readonly IRepository<PlatformRefund, long> _refunds;
 
     public PlatformDashboardAppService(
         IRepository<Doctor> doctors,
@@ -32,7 +33,8 @@ public class PlatformDashboardAppService : NabdaAppServiceBase, IPlatformDashboa
         IRepository<SubscriptionPeriod, long> periods,
         IRepository<SubscriptionPlan> plans,
         IRepository<PlatformPayment, long> payments,
-        IRepository<PaymentRequest, long> requests)
+        IRepository<PaymentRequest, long> requests,
+        IRepository<PlatformRefund, long> refunds)
     {
         _doctors = doctors;
         _applications = applications;
@@ -41,6 +43,7 @@ public class PlatformDashboardAppService : NabdaAppServiceBase, IPlatformDashboa
         _plans = plans;
         _payments = payments;
         _requests = requests;
+        _refunds = refunds;
     }
 
     public async Task<PlatformDashboardDto> GetAsync()
@@ -68,8 +71,15 @@ public class PlatformDashboardAppService : NabdaAppServiceBase, IPlatformDashboa
             SuspendedDoctors = await _doctors.CountAsync(d => d.AccountStatus == AccountStatus.Suspended),
             MonthlyRevenue = await GetMonthlyRevenueAsync(today),
             PaidThisMonth = await _payments.GetAll()
-                .Where(p => p.PaidOn >= month && p.PaidOn < nextMonth)
-                .SumAsync(p => p.Amount),
+                .Where(p => p.PaidOn >= month && p.PaidOn < nextMonth).SumAsync(p => p.Amount)
+                - await _refunds.GetAll()
+                    .Where(r => r.RefundedOn >= month && r.RefundedOn < nextMonth).SumAsync(r => r.Amount),
+            RefundsDue = await (
+                from payment in _payments.GetAll()
+                join doctor in _doctors.GetAll() on payment.DoctorId equals doctor.Id
+                where doctor.VerificationStatus == VerificationStatus.Rejected && payment.Amount > 0 &&
+                      !_refunds.GetAll().Any(r => r.PlatformPaymentId == payment.Id)
+                select payment.Id).CountAsync(),
             WaitingPayments = await _requests.CountAsync(r => r.Status == PaymentRequestStatus.Pending),
             Plans = names.Select(p => new PlanCountDto
             {

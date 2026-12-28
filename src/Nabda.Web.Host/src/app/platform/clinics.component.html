@@ -40,11 +40,16 @@
                                         <span class="badge" [class]="stageBadges[clinic.stage]">
                                             {{ 'ClinicStage_' + ClinicStage[clinic.stage] | localize }}
                                         </span>
-                                        @if (clinic.accountStatus !== AccountStatus.Active) {
+                                        @if (clinic.accountStatus === AccountStatus.Suspended) {
                                             <span class="badge badge-danger">{{ 'Suspended' | localize }}</span>
                                         }
                                         @if (clinic.hasPaymentRequest) {
                                             <span class="badge badge-warning">{{ 'ReceiptWaiting' | localize }}</span>
+                                        }
+                                        @if (clinic.refundDue) {
+                                            <span class="badge badge-warning">
+                                                {{ 'RefundDueAmount' | localize: clinic.refundDue }}
+                                            </span>
                                         }
                                         @if (clinic.isHidden) {
                                             <span class="badge badge-secondary">{{ 'PageHidden' | localize }}</span>
@@ -88,7 +93,18 @@
                                             <button type="button" class="btn btn-primary" (click)="approve(clinic)">
                                                 {{ 'FinalApproval' | localize }}
                                             </button>
+                                            <button
+                                                type="button"
+                                                class="btn btn-default text-danger"
+                                                (click)="reject(clinic)">
+                                                {{ 'RejectFinally' | localize }}
+                                            </button>
                                         }
+                                    }
+                                    @if (canRefund && clinic.refundDue) {
+                                        <button type="button" class="btn btn-primary" (click)="refund(clinic)">
+                                            {{ 'RecordRefund' | localize }}
+                                        </button>
                                     }
                                     @if (
                                         canPay &&
@@ -106,7 +122,7 @@
                                             {{ 'DetailsAndDocuments' | localize }}
                                         </a>
                                     }
-                                    @if (canHide) {
+                                    @if (canHide && clinic.stage !== ClinicStage.Rejected) {
                                         <button
                                             type="button"
                                             class="btn btn-default"
@@ -114,7 +130,7 @@
                                             {{ (clinic.isHidden ? 'ShowPage' : 'HidePage') | localize }}
                                         </button>
                                     }
-                                    @if (canSuspend) {
+                                    @if (canSuspend && clinic.stage !== ClinicStage.Rejected) {
                                         @if (clinic.accountStatus === AccountStatus.Active) {
                                             <button
                                                 type="button"

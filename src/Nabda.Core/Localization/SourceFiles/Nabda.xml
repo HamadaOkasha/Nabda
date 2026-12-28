@@ -1105,5 +1105,18 @@
     <text name="FigureDay" value="Today" />
     <text name="BranchFigures" value="{0} appointments, {1} completed" />
     <text name="AllPages" value="All pages" />
+    <text name="DoctorMessage_FinallyRejected" value="Nabda: your application was not approved and your page is closed. Sign in to Nabda to read the reason. If you paid, we will return the whole amount." />
+    <text name="DoctorMessage_PaymentReturned" value="Nabda: we have returned your subscription payment in full." />
+    <text name="RefundDateInvalid" value="Enter the day the money was returned, not before the day it was paid and not in the future." />
+    <text name="NothingToRefund" value="There is no payment to return, or it has already been returned." />
+    <text name="ClinicStage_Rejected" value="Rejected" />
+    <text name="RejectFinally" value="Reject for good" />
+    <text name="RejectFinallyOf" value="Reject {0} for good" />
+    <text name="RejectFinallyHint" value="This cannot be undone. The page closes, the doctor cannot take bookings, and the whole payment must be returned. The doctor will read this reason." />
+    <text name="RefundDueAmount" value="To return: {0} EGP" />
+    <text name="RefundDoctorHint" value="Return the whole amount, {0} EGP, then record it here. It is recorded once." />
+    <text name="RefundedOn" value="Day of the refund" />
+    <text name="FigureRefunds" value="Payments to return" />
+    <text name="FinallyRejectedNotice" value="Your application was not approved, and this decision is final." />
   </texts>
 </localizationDictionary>

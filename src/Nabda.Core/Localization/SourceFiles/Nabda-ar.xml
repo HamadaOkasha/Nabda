@@ -1105,5 +1105,18 @@
     <text name="FigureDay" value="اليوم" />
     <text name="BranchFigures" value="المواعيد: {0}، المكتملة: {1}" />
     <text name="AllPages" value="كل الصفحات" />
+    <text name="DoctorMessage_FinallyRejected" value="نبضة: لم يتم اعتماد طلبك وتم إغلاق صفحتك. سجّل الدخول إلى نبضة لمعرفة السبب. إذا كنت قد دفعت فسنرد لك المبلغ كاملًا." />
+    <text name="DoctorMessage_PaymentReturned" value="نبضة: تم رد مبلغ اشتراكك كاملًا." />
+    <text name="RefundDateInvalid" value="أدخل يوم رد المبلغ، ولا يكون قبل يوم الدفع ولا في المستقبل." />
+    <text name="NothingToRefund" value="لا يوجد مبلغ لرده، أو تم رده من قبل." />
+    <text name="ClinicStage_Rejected" value="مرفوض" />
+    <text name="RejectFinally" value="رفض نهائي" />
+    <text name="RejectFinallyOf" value="رفض {0} نهائيًا" />
+    <text name="RejectFinallyHint" value="لا يمكن التراجع عن هذا القرار. ستُغلق الصفحة ولن يستقبل الطبيب حجوزات، ويجب رد المبلغ المدفوع كاملًا. سيقرأ الطبيب هذا السبب." />
+    <text name="RefundDueAmount" value="مطلوب رده: {0} جنيه" />
+    <text name="RefundDoctorHint" value="رُد المبلغ كاملًا وهو {0} جنيه، ثم سجّله هنا. يُسجَّل الرد مرة واحدة فقط." />
+    <text name="RefundedOn" value="يوم رد المبلغ" />
+    <text name="FigureRefunds" value="مبالغ مطلوب ردها" />
+    <text name="FinallyRejectedNotice" value="لم يتم اعتماد طلبك، وهذا القرار نهائي." />
   </texts>
 </localizationDictionary>

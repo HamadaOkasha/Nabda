@@ -12,6 +12,12 @@
                 @if (endsSoon(s) || s.stage === ClinicStage.Expired) {
                     <p class="alert alert-warning" role="alert">{{ 'RenewHint' | localize }}</p>
                 }
+                @if (s.stage === ClinicStage.Rejected) {
+                    <div class="alert alert-danger" role="alert">
+                        <strong>{{ 'FinallyRejectedNotice' | localize }}</strong>
+                        <p class="mb-0">{{ s.rejectReason }}</p>
+                    </div>
+                }
                 <div class="card">
                     <dl class="card-body facts facts-grid">
                         <div>
@@ -46,7 +52,7 @@
                         </div>
                     </dl>
                 </div>
-                @if (isDoctor) {
+                @if (isDoctor && s.stage !== ClinicStage.Rejected) {
                     <app-pay-subscription></app-pay-subscription>
                 }
             }

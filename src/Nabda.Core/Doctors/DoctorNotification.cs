@@ -30,7 +30,9 @@ public enum DoctorMessage : byte
     SubscriptionRenewed = 11,
     SubscriptionEnding = 12,
     SubscriptionEnded = 13,
-    PaymentRejected = 14
+    PaymentRejected = 14,
+    FinallyRejected = 15,
+    PaymentReturned = 16
 }
 
 /// <summary>

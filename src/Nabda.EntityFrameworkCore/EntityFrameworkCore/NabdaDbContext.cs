@@ -94,6 +94,8 @@ public partial class NabdaDbContext : AbpZeroDbContext<Tenant, Role, User, Nabda
     public DbSet<PaymentRequest> PaymentRequests { get; set; }
     public DbSet<PlatformPayment> PlatformPayments { get; set; }
 
+    public DbSet<PlatformRefund> PlatformRefunds { get; set; }
+
     public NabdaDbContext(DbContextOptions<NabdaDbContext> options)
         : base(options)
     {

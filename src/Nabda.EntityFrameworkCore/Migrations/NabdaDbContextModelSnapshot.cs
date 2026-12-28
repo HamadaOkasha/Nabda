@@ -4502,6 +4502,56 @@ namespace Nabda.Migrations
                         });
                 });
 
+            modelBuilder.Entity("Nabda.Subscriptions.PlatformRefund", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<decimal>("Amount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<DateTime>("CreationTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<long?>("CreatorUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<byte>("Method")
+                        .HasColumnType("tinyint");
+
+                    b.Property<string>("Note")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<long>("PlatformPaymentId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("ReferenceNumber")
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<DateOnly>("RefundedOn")
+                        .HasColumnType("date");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PlatformPaymentId")
+                        .IsUnique();
+
+                    b.HasIndex("ReferenceNumber")
+                        .IsUnique()
+                        .HasFilter("[ReferenceNumber] IS NOT NULL");
+
+                    b.ToTable("PlatformRefunds", t =>
+                        {
+                            t.HasCheckConstraint("CK_PlatformRefunds_Amount", "[Amount] > 0");
+                        });
+                });
+
             modelBuilder.Entity("Nabda.Subscriptions.Subscription", b =>
                 {
                     b.Property<int>("Id")
@@ -5510,6 +5560,15 @@ namespace Nabda.Migrations
                     b.HasOne("Nabda.Subscriptions.SubscriptionPlan", null)
                         .WithMany()
                         .HasForeignKey("PlanId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Nabda.Subscriptions.PlatformRefund", b =>
+                {
+                    b.HasOne("Nabda.Subscriptions.PlatformPayment", null)
+                        .WithMany()
+                        .HasForeignKey("PlatformPaymentId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });

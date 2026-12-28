@@ -71,8 +71,11 @@ public class PlatformDashboardDto
     /// <summary>What the clinics pay for a month like this one, in Egyptian pounds. Free time counts as nothing.</summary>
     public decimal MonthlyRevenue { get; set; }
 
-    /// <summary>What was paid to Nabda in this month.</summary>
+    /// <summary>What was paid to Nabda in this month, less what was given back.</summary>
     public decimal PaidThisMonth { get; set; }
+
+    /// <summary>Rejected doctors who wait for their money.</summary>
+    public int RefundsDue { get; set; }
 
     public int WaitingPayments { get; set; }
 

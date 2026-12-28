@@ -218,6 +218,7 @@ export class HomeComponent extends AppComponentBase implements OnInit {
                     { label: 'FigureLicense', value: data.waitingForLicense },
                     { label: 'FigureApproval', value: data.waitingForApproval },
                     { label: 'PaymentRequests', value: data.waitingPayments },
+                    { label: 'FigureRefunds', value: data.refundsDue },
                 ],
             },
             {

@@ -1,4 +1,5 @@
 using Abp.Localization;
+using Nabda.PublicPages;
 
 namespace Nabda.Web.Host.Pages
 {

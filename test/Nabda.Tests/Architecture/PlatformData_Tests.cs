@@ -15,6 +15,7 @@ using Nabda.Geography;
 using Nabda.Notifications;
 using Nabda.Otp;
 using Nabda.Outbox;
+using Nabda.PublicPages;
 using Nabda.Specialties;
 using Nabda.Staff;
 using Nabda.Subscriptions;
@@ -55,6 +56,10 @@ public class PlatformData_Tests : NabdaTestBase
         (typeof(DoctorStatusManager), "The only way to change a status"),
         (typeof(DoctorDocumentFileAccessPolicy), "Checks who may read a doctor's document"),
         (typeof(DoctorProfileImageFileAccessPolicy), "Checks who may read a doctor's photo"),
+        (typeof(DoctorSlugManager), "Changes the page link of one doctor, for callers that hold the lock of that doctor"),
+        (typeof(PublicDoctorFinder), "Finds only doctors who have a public page"),
+        (typeof(PublicDoctorAppService), "The names of the specialty and places on a public page"),
+        (typeof(DoctorPageAppService), "The page link of the doctor whom DoctorAccess allows"),
         (typeof(DoctorIdLookup), "Finds the doctor of the account that is signing in"),
         (typeof(DoctorSpecialtyUsage), "Only asks whether a specialty is in use"),
         (typeof(UserStore), "ABP Identity's store, used through UserManager"),
@@ -73,19 +78,6 @@ public class PlatformData_Tests : NabdaTestBase
         (typeof(SpecialtyAppService), "Needs Platform.Specialties, except for reading the active specialties"),
         (typeof(BookingEligibility), "Tells only whether a doctor can be booked, and why not"),
         (typeof(DoctorAccess), "Finds the caller's own doctor and checks that both accounts are active"),
-        (typeof(DoctorSpecialtyUsage), "Tells only whether any doctor uses a specialty"),
-        (typeof(DoctorReviewManager), "What a reviewer decides, for callers that need Platform.Doctors.ReviewLicense"),
-        (typeof(ClinicActivationManager), "Creates and extends clinics, for callers that need Platform permissions"),
-        (typeof(ClinicActivationAppService), "Needs Platform permissions"),
-        (typeof(PlatformPaymentManager), "Records a payment, for ClinicActivationManager"),
-        (typeof(PlanAppService), "Needs Platform.Plans or Platform.Payments.Confirm"),
-        (typeof(SubscriptionAppService), "The subscription of the caller's own clinic"),
-        (typeof(SubscriptionStatus), "Whether the clinic that is asked about may take bookings"),
-        (typeof(DoctorReviewAppService), "Needs Platform.Doctors.ReviewLicense"),
-        (typeof(DoctorProfileChangeManager), "A doctor's own request, found from the signed-in account"),
-        (typeof(DocumentExpiryManager), "Reminds of expiring documents, for the worker only"),
-        (typeof(DoctorNotification), "Reads the phone number of the doctor a message is for"),
-        (typeof(DoctorStatusManager), "Writes the status history of an application"),
         (typeof(NotificationManager), "Reads the templates and writes the notification log"),
         (typeof(OtpManager), "The rules of one-time codes"),
         (typeof(Nabda.Outbox.Outbox), "Only adds messages"),

@@ -9,7 +9,7 @@ using System.Threading.Tasks;
 namespace Nabda.Doctors;
 
 /// <summary>
-/// A doctor's current photo: the doctor and a licence reviewer. Public pages get their own endpoint in phase 8.
+/// A doctor's current photo: the doctor and a licence reviewer. Visitors load it from the public page instead.
 /// </summary>
 public class DoctorProfileImageFileAccessPolicy : IFileAccessPolicy
 {

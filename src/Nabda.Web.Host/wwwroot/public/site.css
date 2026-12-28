@@ -104,6 +104,139 @@ main {
     inset-block-start: 0.5rem;
 }
 
+/* Doctor page */
+h2 {
+    margin-block: 2rem 0.75rem;
+    font-size: 1.375rem;
+}
+
+h3,
+h4 {
+    margin-block: 0 0.5rem;
+    font-size: 1.125rem;
+}
+
+h4 {
+    font-size: 1rem;
+}
+
+.doctor-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem;
+}
+
+.doctor-head h1,
+.doctor-head p {
+    margin-block: 0 0.25rem;
+}
+
+.doctor-photo {
+    inline-size: 8rem;
+    block-size: 8rem;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+.lead {
+    font-size: 1.1875rem;
+}
+
+.notice {
+    padding: 0.75rem 1rem;
+    border: 1px solid var(--line);
+    border-inline-start: 0.25rem solid var(--brand);
+    border-radius: 0.5rem;
+}
+
+/* As many columns as fit, and one on phones */
+.cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+    gap: 1rem;
+}
+
+.card {
+    padding: 1rem;
+    border: 1px solid var(--line);
+    border-radius: 0.75rem;
+}
+
+.card p:first-of-type {
+    margin-block-start: 0;
+}
+
+.hours {
+    margin: 0;
+}
+
+.hours > div {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-block: 0.25rem;
+    border-block-end: 1px solid var(--line);
+}
+
+.hours dd {
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    text-align: end;
+}
+
+.actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-block-end: 0;
+}
+
+.actions .action {
+    padding-inline: 1rem;
+    border: 1px solid var(--brand);
+    border-radius: 0.5rem;
+    text-decoration: none;
+}
+
+.actions .primary {
+    color: var(--background);
+    background: var(--brand);
+}
+
+.services {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.services li {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-block: 0.75rem;
+    border-block-end: 1px solid var(--line);
+}
+
+.services p {
+    margin-block: 0.25rem 0;
+}
+
+.price {
+    flex: none;
+    font-weight: 600;
+}
+
+.hint {
+    font-size: 0.9375rem;
+}
+
+/* Written by the doctor: keep the line breaks */
+.text {
+    white-space: pre-line;
+}
+
 @media (min-width: 48rem) {
     main {
         padding-block: 3rem;

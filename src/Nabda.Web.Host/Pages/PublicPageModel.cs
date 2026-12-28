@@ -3,6 +3,7 @@ using Abp.Localization;
 using Abp.Localization.Sources;
 using Abp.Web.Models;
 using Microsoft.AspNetCore.Mvc.RazorPages;
+using Nabda.PublicPages;
 using System.Globalization;
 
 namespace Nabda.Web.Host.Pages
@@ -31,6 +32,12 @@ namespace Nabda.Web.Host.Pages
         /// <summary>False for a page that must not be indexed even in production. It then has no canonical link.</summary>
         public virtual bool IsIndexable => true;
 
+        /// <summary>What a link to the page shows when it is shared: a file of the public site.</summary>
+        public virtual string ShareImagePath => "/public/img/apple-touch-icon.png";
+
+        /// <summary>Schema.org data as JSON, which must say what the page shows. Null for none.</summary>
+        public virtual string StructuredData => null;
+
         public string Language => CultureInfo.CurrentUICulture.Name;
 
         public string L(string name)
@@ -45,7 +52,7 @@ namespace Nabda.Web.Host.Pages
         }
 
         /// <summary>This page in the given language: the path without its language, after the new one.</summary>
-        public string PathIn(string language)
+        public virtual string PathIn(string language)
         {
             var rest = (Request.Path.Value ?? "").Trim('/');
             var slash = rest.IndexOf('/');
@@ -54,7 +61,18 @@ namespace Nabda.Web.Host.Pages
 
         public string AddressIn(string language)
         {
-            return _address.Root + PathIn(language);
+            return Address(PathIn(language));
+        }
+
+        public string Address(string path)
+        {
+            return _address.Root + path;
+        }
+
+        /// <summary>A text with {0} and so on, filled in as the page's language writes numbers.</summary>
+        public string Format(string name, params object[] values)
+        {
+            return string.Format(CultureInfo.CurrentCulture, L(name), values);
         }
     }
 }

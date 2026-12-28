@@ -112,8 +112,8 @@ protected override Expression<Func<TEntity, bool>> CreateFilterExpression<TEntit
 Rules for using them:
 
 - Never use `IMustHaveTenant` directly on a Nabda entity. Use `IClinicData`.
-- Only three places may turn off a filter: the licence review service (`OwnerDoctor`), the patient's own bookings service (`ClinicData`, always with a `PatientId` condition) and the branches' geography usage check (`OwnerDoctor` and ABP's `MayHaveTenant`, returning only whether a unit is in use, so that platform staff cannot delete a used one).
-- The public doctor page and public booking do not turn filters off. They find the doctor from the page link, then switch to that clinic with `SetTenantId`.
+- Besides the public pages below, only three places may turn off a filter: the licence review service (`OwnerDoctor`), the patient's own bookings service (`ClinicData`, always with a `PatientId` condition) and the branches' geography usage check (`OwnerDoctor` and ABP's `MayHaveTenant`, returning only whether a unit is in use, so that platform staff cannot delete a used one).
+- The public doctor page and public booking find the doctor from the page link, then switch to that clinic with `SetTenantId`. `PublicDoctorFinder` turns off `OwnerDoctor` and ABP's `MayHaveTenant` to ask which doctors have a published branch, and returns only doctors. `PublicDoctorAppService` turns off `OwnerDoctor`, because a visitor is no doctor and an unpaid doctor has no clinic yet; every query names the doctor.
 - Do not enable ABP's `UseAbpQueryCompiler` option. Its cache key does not include these filters.
 - Raw SQL bypasses all filters, so it must include the tenant condition itself.
 - Every ID a client sends is loaded through a filtered repository before it is saved on a row.
@@ -170,10 +170,11 @@ erDiagram
 | `Specialties` | Platform | NameAr, NameEn, IsActive, SortOrder | |
 | `GeoUnits` | Platform | ParentId, Level, NameAr, NameEn, IsActive | One table for all six levels in spec 8 (country to area), so new governorates need no schema change |
 | `Doctors` | Platform | UserId, TenantId, Slug, FullName, NormalizedName, SpecialtyId, RequestedTitle, ApprovedTitle, YearsOfExperience, Qualifications, Bio, ContactEmail, ProfileImageId, LicenseNumber, SyndicateNumber, AccountStatus, VerificationStatus, HiddenAt, HiddenReason | Unique `Slug`. Unique `LicenseNumber` where not null and not deleted. Unique `UserId`. Unique `TenantId` where not null |
+| `DoctorSlugs` | Platform, append only | DoctorId, Slug | Unique `Slug`. Every page link a doctor has had. An old one redirects and is never given to another doctor |
 | `DoctorApplications` | Platform | DoctorId, Status, EditionId, AgreementVersion, AgreementAcceptedAt, RejectReason, TenantId | Unique `DoctorId`. Unique `TenantId` where not null |
 | `DoctorDocuments` | Platform | DoctorId, Type, FileId, Number, ExpiryDate, Status, ReviewedBy, ReviewedAt, RejectReason | Index `ExpiryDate` for the 60, 30 and 7 day reminders |
 | `DoctorProfileChanges` | Platform | DoctorId, NewName, NewSpecialtyId, NewLicenseNumber, NewTitle, Status, ReviewedBy | The old values stay public until approval (spec 5.5). One pending request per doctor |
-| `DoctorDirectoryProfiles` | Platform | DoctorId (key), Slug, DisplayName, NormalizedName, SpecialtyId, Title, ImageId, IsVisible, CanBook, BlockReason | Public search reads this and `DirectoryLocations` only |
+| `DoctorDirectoryProfiles` (not built: comes with search, and until then the page reads the tables above) | Platform | DoctorId (key), Slug, DisplayName, NormalizedName, SpecialtyId, Title, ImageId, IsVisible, CanBook, BlockReason | Public search reads this and `DirectoryLocations` only |
 | `DirectoryLocations` | Platform | DoctorId, BranchId, GeoUnitId, GovernorateId, MarkazId | Index (MarkazId, DoctorId) |
 | `ProfileReports` | Platform | DoctorId, Reason, Details, Status | Visitors can report a page (spec 6.4) |
 | `StoredFiles` | Platform | Id (Guid), Category, TenantId, OwnerDoctorId, UploadedBy, ContentType, Size, Sha256, StoragePath | Downloads are checked by category. The path is never sent to the client |

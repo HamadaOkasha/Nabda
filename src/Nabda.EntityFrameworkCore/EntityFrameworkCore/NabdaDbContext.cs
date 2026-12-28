@@ -12,6 +12,7 @@ using Nabda.Specialties;
 using Nabda.Notifications;
 using Nabda.Otp;
 using Nabda.Services;
+using Nabda.PublicPages;
 using Nabda.Scheduling;
 using Nabda.Payments;
 using Nabda.Branches;
@@ -40,6 +41,7 @@ public partial class NabdaDbContext : AbpZeroDbContext<Tenant, Role, User, Nabda
     public DbSet<DoctorApplicationStatusHistory> DoctorApplicationStatusHistory { get; set; }
     public DbSet<DoctorDocument> DoctorDocuments { get; set; }
     public DbSet<DoctorProfileChange> DoctorProfileChanges { get; set; }
+    public DbSet<DoctorSlug> DoctorSlugs { get; set; }
     public DbSet<DocumentExpiryReminder> DocumentExpiryReminders { get; set; }
 
     public DbSet<GeoUnit> GeoUnits { get; set; }

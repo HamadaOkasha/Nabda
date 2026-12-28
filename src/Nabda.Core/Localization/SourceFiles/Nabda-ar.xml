@@ -260,5 +260,33 @@
     <text name="PublicTooManyRequestsText" value="يرجى الانتظار قليلاً ثم المحاولة مرة أخرى." />
     <text name="PublicErrorTitle" value="حدث خطأ" />
     <text name="PublicErrorText" value="تعذر عرض الصفحة. يرجى المحاولة لاحقاً." />
+    <text name="PublicDoctorTitle" value="{0}، {1}" />
+    <text name="PublicDoctorTitleWithPlace" value="{0}، {1} في {2}" />
+    <text name="PublicDoctorDescription" value="العناوين ومواعيد العمل والخدمات والأسعار." />
+    <text name="PublicTitleSpecialist" value="أخصائي {0}" />
+    <text name="PublicTitleConsultant" value="استشاري {0}" />
+    <text name="PublicYearsOfExperience" value="سنوات الخبرة: {0}" />
+    <text name="PublicLicenseReviewed" value="تمت مراجعة ترخيص الطبيب، والاعتماد النهائي لم يكتمل بعد." />
+    <text name="PublicBookByPhone" value="للحجز، اتصل بالعيادة." />
+    <text name="PublicBookingNotSubscribed" value="لا يمكن الحجز الإلكتروني حاليًا لأن الطبيب غير مشترك في منصة نبضة." />
+    <text name="PublicBookingUnderReview" value="الحجز الإلكتروني غير متاح حاليًا، وبيانات الطبيب قيد المراجعة." />
+    <text name="PublicBookingUnavailable" value="الحجز الإلكتروني غير متاح حاليًا." />
+    <text name="PublicBranches" value="الفروع" />
+    <text name="PublicListSeparator" value="، " />
+    <text name="PublicHours" value="مواعيد العمل" />
+    <text name="PublicFromTo" value="من {0} إلى {1}" />
+    <text name="PublicCall" value="اتصل" />
+    <text name="PublicMap" value="افتح الخريطة" />
+    <text name="PublicServices" value="الخدمات والأسعار" />
+    <text name="PublicOnlyIn" value="في فرع: {0} فقط" />
+    <text name="PublicFree" value="مجانًا" />
+    <text name="PublicPrice" value="{0} جنيه" />
+    <text name="PublicAbout" value="نبذة عن الطبيب" />
+    <text name="PublicQualifications" value="المؤهلات" />
+    <text name="SlugInvalid" value="رابط الصفحة يتكون من {0} إلى {1} من الحروف الإنجليزية الصغيرة أو الأرقام، مع شرطة واحدة بين الكلمات." />
+    <text name="SlugTaken" value="هذا الرابط مستخدم لطبيب آخر. اختر رابطًا آخر." />
+    <text name="TooManySlugs" value="يمكن استخدام {0} روابط مختلفة للصفحة كحد أقصى. ويمكنك الرجوع إلى رابط سابق." />
+    <text name="ImageDamaged" value="تعذرت قراءة الصورة. احفظها مرة أخرى بصيغة JPG أو PNG، أو اختر صورة أخرى." />
+    <text name="ProfileImageTooLarge" value="يجب ألا يزيد حجم الصورة عن {0} كيلوبايت." />
   </texts>
 </localizationDictionary>

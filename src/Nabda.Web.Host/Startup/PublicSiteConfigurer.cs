@@ -10,6 +10,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Nabda.Configuration;
+using Nabda.PublicPages;
 using Nabda.Web.Host.Pages;
 using System;
 using System.Globalization;
@@ -18,6 +19,7 @@ using System.Linq;
 using System.Text.Encodings.Web;
 using System.Text.Unicode;
 using System.Threading.Tasks;
+using System.Xml.Linq;
 
 namespace Nabda.Web.Host.Startup
 {
@@ -94,10 +96,71 @@ namespace Nabda.Web.Host.Startup
                         return Task.CompletedTask;
                     });
                     endpoints.MapGet("/robots.txt", context => context.Response.WriteAsync(
-                        env.IsProduction() ? "User-agent: *\nAllow: /\n" : "User-agent: *\nDisallow: /\n"));
+                        env.IsProduction()
+                            ? "User-agent: *\nAllow: /\n\nSitemap: " + GetSite(context).Root + "/sitemap.xml\n"
+                            : "User-agent: *\nDisallow: /\n"));
+                    endpoints.MapGet("/sitemap.xml", WriteSitemapAsync);
+                    endpoints.MapGet("/public/photos/{id:guid}", WritePhotoAsync);
+                    // Short, for a card or a phone call
+                    endpoints.MapGet("/doctors/{slug}", context =>
+                    {
+                        context.Response.Redirect(
+                            PublicSiteAddress.DoctorPath(
+                                SiteLanguages.Default, Uri.EscapeDataString((string)context.Request.RouteValues["slug"])),
+                            permanent: true);
+                        return Task.CompletedTask;
+                    });
                     endpoints.MapRazorPages();
                 });
             });
+        }
+
+        private static PublicSiteAddress GetSite(HttpContext context)
+        {
+            return context.RequestServices.GetRequiredService<PublicSiteAddress>();
+        }
+
+        /// <summary>The home page and the page of every doctor who has one, in each language, as they are now.</summary>
+        private static async Task WriteSitemapAsync(HttpContext context)
+        {
+            var root = GetSite(context).Root;
+            var slugs = await context.RequestServices.GetRequiredService<IPublicDoctorAppService>().GetSlugsAsync();
+            var pages = new Func<string, string>[] { language => "/" + language }
+                .Concat(slugs.Select(slug => (Func<string, string>)(language => PublicSiteAddress.DoctorPath(language, slug))));
+
+            XNamespace sitemap = "http://www.sitemaps.org/schemas/sitemap/0.9";
+            XNamespace xhtml = "http://www.w3.org/1999/xhtml";
+            var document = new XElement(sitemap + "urlset", new XAttribute(XNamespace.Xmlns + "xhtml", xhtml),
+                pages.SelectMany(page => SiteLanguages.All.Select(language => new XElement(sitemap + "url",
+                    new XElement(sitemap + "loc", root + page(language)),
+                    SiteLanguages.All.Select(other => new XElement(xhtml + "link",
+                        new XAttribute("rel", "alternate"),
+                        new XAttribute("hreflang", other),
+                        new XAttribute("href", root + page(other))))))));
+
+            context.Response.ContentType = "application/xml; charset=utf-8";
+            await context.Response.WriteAsync(
+                "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n" + document.ToString(SaveOptions.DisableFormatting));
+        }
+
+        private static async Task WritePhotoAsync(HttpContext context)
+        {
+            var photo = await context.RequestServices.GetRequiredService<IPublicDoctorAppService>()
+                .FindPhotoAsync(Guid.Parse((string)context.Request.RouteValues["id"]));
+            if (photo == null)
+            {
+                context.Response.StatusCode = StatusCodes.Status404NotFound;
+                return;
+            }
+
+            using (photo.Content)
+            {
+                context.Response.ContentType = photo.ContentType;
+                context.Response.ContentLength = photo.Content.Length;
+                // The photo behind an address never changes, but the page can be hidden
+                context.Response.Headers["Cache-Control"] = "public, max-age=3600";
+                await photo.Content.CopyToAsync(context.Response.Body, context.RequestAborted);
+            }
         }
 
         /// <summary>
@@ -107,6 +170,7 @@ namespace Nabda.Web.Host.Startup
         private static bool IsPublic(PathString path, PathString[] reserved)
         {
             if (path.StartsWithSegments("/public") || path.Equals("/robots.txt", StringComparison.OrdinalIgnoreCase)
+                || path.Equals("/sitemap.xml", StringComparison.OrdinalIgnoreCase)
                 || SiteLanguages.All.Any(language => path.StartsWithSegments("/" + language)))
             {
                 return true;

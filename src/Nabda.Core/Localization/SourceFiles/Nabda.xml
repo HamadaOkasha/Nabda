@@ -260,5 +260,33 @@
     <text name="PublicTooManyRequestsText" value="Please wait a little and try again." />
     <text name="PublicErrorTitle" value="Something went wrong" />
     <text name="PublicErrorText" value="The page could not be shown. Please try again later." />
+    <text name="PublicDoctorTitle" value="{0}, {1}" />
+    <text name="PublicDoctorTitleWithPlace" value="{0}, {1} in {2}" />
+    <text name="PublicDoctorDescription" value="Addresses, working hours, services and prices." />
+    <text name="PublicTitleSpecialist" value="Specialist, {0}" />
+    <text name="PublicTitleConsultant" value="Consultant, {0}" />
+    <text name="PublicYearsOfExperience" value="Years of experience: {0}" />
+    <text name="PublicLicenseReviewed" value="The doctor's licence has been reviewed. The final approval is not finished yet." />
+    <text name="PublicBookByPhone" value="To book, call the clinic." />
+    <text name="PublicBookingNotSubscribed" value="Online booking is not possible now, because the doctor is not subscribed to Nabda." />
+    <text name="PublicBookingUnderReview" value="Online booking is not available now. The doctor's details are under review." />
+    <text name="PublicBookingUnavailable" value="Online booking is not available now." />
+    <text name="PublicBranches" value="Branches" />
+    <text name="PublicListSeparator" value=", " />
+    <text name="PublicHours" value="Working hours" />
+    <text name="PublicFromTo" value="{0} to {1}" />
+    <text name="PublicCall" value="Call" />
+    <text name="PublicMap" value="Open the map" />
+    <text name="PublicServices" value="Services and prices" />
+    <text name="PublicOnlyIn" value="Only in: {0}" />
+    <text name="PublicFree" value="Free" />
+    <text name="PublicPrice" value="EGP {0}" />
+    <text name="PublicAbout" value="About the doctor" />
+    <text name="PublicQualifications" value="Qualifications" />
+    <text name="SlugInvalid" value="A page link needs {0} to {1} small English letters or digits, with single hyphens between words." />
+    <text name="SlugTaken" value="This link is used by another doctor. Choose another one." />
+    <text name="TooManySlugs" value="The page link can be changed to at most {0} different links. You can go back to an earlier one." />
+    <text name="ImageDamaged" value="The photo cannot be read. Save it again as JPG or PNG, or choose another one." />
+    <text name="ProfileImageTooLarge" value="The photo must be at most {0} KB." />
   </texts>
 </localizationDictionary>

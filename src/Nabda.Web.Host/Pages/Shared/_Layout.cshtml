@@ -23,6 +23,18 @@
             <link rel="alternate" hreflang="@alternate" href="@view.AddressIn(alternate)" />
         }
         <link rel="alternate" hreflang="x-default" href="@view.AddressIn(SiteLanguages.Default)" />
+        <meta property="og:type" content="website" />
+        <meta property="og:site_name" content="@view.L("PublicProductName")" />
+        <meta property="og:title" content="@view.Title" />
+        <meta property="og:description" content="@view.Description" />
+        <meta property="og:url" content="@view.AddressIn(language)" />
+        <meta property="og:image" content="@view.Address(view.ShareImagePath)" />
+        <meta property="og:locale" content="@(language == SiteLanguages.Arabic ? "ar_EG" : "en_GB")" />
+        if (view.StructuredData != null)
+        {
+            @* Data, not a script: the browser runs nothing. The JSON escapes every character that could end the element. *@
+            @Html.Raw("<script type=\"application/ld+json\">" + view.StructuredData + "</script>")
+        }
     }
     <link rel="stylesheet" href="~/public/site.css" asp-append-version="true" />
     <link rel="icon" href="~/public/favicon.ico" sizes="32x32" />

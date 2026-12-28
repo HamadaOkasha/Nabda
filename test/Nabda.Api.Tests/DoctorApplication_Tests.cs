@@ -247,7 +247,7 @@ public class DoctorApplication_Tests : ApiTestBase
     {
         return new MultipartFormDataContent
         {
-            { new ByteArrayContent(new byte[] { 0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 0 }), "file", "a.png" }
+            { new ByteArrayContent(Png), "file", "a.png" }
         };
     }
 

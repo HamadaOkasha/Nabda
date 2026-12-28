@@ -153,7 +153,7 @@ These come from the plan for phases 8 and 9. None is needed for the trial.
 | What does a visitor see when documents expired or booking is paused? | "Online booking is not available now", without the reason |
 | Does the page say that a doctor is not subscribed? | Yes, with the sentence of the specification. It may put doctors off, so ask the trial doctors |
 | How large may a photo be? | 1 MB after the portal has made it smaller. Location and other hidden data are removed |
-| Can visitors report a page, and can staff hide one? | Staff can hide a page, with a reason. Visitors cannot report one yet |
+| Can visitors report a page, and can staff hide one? | Yes, both. See section 18 |
 | When does a doctor hear that the paid time ends? | 7 days before, 2 days before, and when it has ended |
 
 ## 15. Booking without an account
@@ -203,7 +203,7 @@ For deployment: set `DataProtection__KeysPath` to a folder that survives a resta
 |---|---|
 | Which doctors does the search show? | Everyone who has a page, also without a subscription (spec 3.4). Those with the final approval come first, then by name. Nobody can pay for a higher place |
 | Which places have a page of their own? | Each markaz, by specialty. A governorate or city often has the same name as its markaz, and two pages for one name would compete with each other |
-| When do search engines get a list? | From 3 doctors (the setting `App.PublicPages.MinDoctorsToIndex`). Smaller lists still work for visitors |
+| When do search engines get a list? | From 3 doctors (the setting `App.PublicPages.MinDoctorsToIndex`). Smaller lists still work for visitors. The full list of doctors is the way into the search, so it is shown from the first doctor |
 | Who can report a page? | Any visitor, without a name or phone number, 20 times an hour from one address, because phones on one network can share it. A doctor has 50 open reports at most |
 | Does the doctor hear about a report? | No. An employee reads it, and can hide the page or close the report |
 | How long are closed reports kept? | One year |

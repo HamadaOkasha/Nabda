@@ -12,6 +12,9 @@ public class DoctorSearchWords_Tests
     [InlineData("عبدالرحمن", "عبد رحمن")]
     [InlineData("عبد الرحمن", "عبد رحمن")]
     [InlineData("عبده آلاء", "عبده الاء")] // Names, not "abd" or an article
+    [InlineData("النساء والتوليد", "نساء توليد")]
+    [InlineData("الأنف و الأذن والحنجرة", "انف اذن حنجره")]
+    [InlineData("محمد والي", "محمد والي")]
     [InlineData("Dr. Mona, ENT", "mona ent")]
     [InlineData("احمد احمد", "احمد")]
     [InlineData("a b c e f g h i", "a b c e f g")] // Six at most

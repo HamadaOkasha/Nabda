@@ -20,7 +20,7 @@ public static class DoctorSearchWords
     // True of every doctor, or not part of a name. Written as ArabicText leaves them.
     private static readonly HashSet<string> Ignored = new()
     {
-        "د", "دكتور", "دكتوره", "دكاتره", "طبيب", "طبيبه", "اطباء", "عياده", "في",
+        "د", "دكتور", "دكتوره", "دكاتره", "طبيب", "طبيبه", "اطباء", "عياده", "في", "و",
         "dr", "doctor", "doctors", "clinic", "in", "and", "the"
     };
 
@@ -41,9 +41,15 @@ public static class DoctorSearchWords
             .ToList();
     }
 
-    // "الاسنان" also has to find "اسنان". Short words can be names that only look like it, such as "الاء"
+    // "الاسنان" also has to find "اسنان", and "والتوليد" "وتوليد". Short words can be names that only look like it,
+    // such as "الاء" and "والي"
     private static string WithoutArticle(string word)
     {
+        if (word.Length > 5 && word.StartsWith("وال", StringComparison.Ordinal))
+        {
+            return word.Substring(3);
+        }
+
         return word.Length > 4 && word.StartsWith("ال", StringComparison.Ordinal) ? word.Substring(2) : word;
     }
 

@@ -1,4 +1,5 @@
 using Abp.Application.Services.Dto;
+using Nabda.Dto;
 using System;
 using System.Collections.Generic;
 
@@ -32,7 +33,7 @@ public class PageReportDto
     public DateTime CreationTime { get; set; }
 }
 
-public class GetPageReportsInput : PagedResultRequestDto
+public class GetPageReportsInput : PagedRequestDto
 {
 }
 

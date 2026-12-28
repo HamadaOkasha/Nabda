@@ -63,3 +63,5 @@ CI runs on pull requests and on pushes to `main` and `phase-*` branches. Merge i
 - `Nabda.Web.Core` and `Nabda.Web.Host` are pinned to `LangVersion` 7.2: no file-scoped namespaces or other newer C# syntax there. The other projects use the default version.
 - `dotnet publish` on `Web.Host` publishes the API only. The client is built and served from its own image (`Dockerfile.client`).
 - EF Core stays on 9: ABP 10.5.2 fails at startup with EF Core 10. `Directory.Build.props` lists the accepted package risks.
+- Keep `UseAbpQueryCompiler` on. Without it, every clinic query scans the appointments of all clinics. `test/load` measures it.
+- Services for daily clinic work (appointments, payments, queue) check `DoctorAccess.CheckForWorkAsync`, which also refuses a suspended clinic. A permission check alone does not.

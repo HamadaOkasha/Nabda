@@ -228,7 +228,7 @@ Steps can overlap where their needs allow. Deposits, receipts and refunds (phase
 
 Activation by hand still creates the clinic through the same code that phase 9 will use, with a subscription and an end date. Expiry therefore works as decided in section 1, and trial doctors need no migration later.
 
-**Status:** the code of steps 1 to 10 is written, with the portal screens for doctors, reception and platform staff. Search with S-04, the online payment of plans with renewals and plan changes, patients' deposits with receipts and refunds (phase 12), patient accounts, the other dashboards, the list of appointments when a doctor is away, final rejection with a full refund, and procedures with their requirements are written too. With them, the code of phases 1 to 13 is complete. Before the first trial doctor: connect the WhatsApp and SMS providers (they are replaced by a fake sender), restore a backup once, and meet the conditions of spec 25.1.
+**Status:** the code of steps 1 to 10 is written, with the portal screens for doctors, reception and platform staff. Search with S-04, the online payment of plans with renewals and plan changes, patients' deposits with receipts and refunds (phase 12), patient accounts, the other dashboards, the list of appointments when a doctor is away, final rejection with a full refund, and procedures with their requirements are written too. With them, the code of phases 1 to 13 is complete. Before the first trial doctor: connect the WhatsApp and SMS providers (they are replaced by a fake sender), restore a backup on another server together with the file folder, and meet the conditions of spec 25.1.
 
 **Public site and SEO tasks**
 

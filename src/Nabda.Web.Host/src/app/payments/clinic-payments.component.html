@@ -25,7 +25,7 @@
                             <li class="row-line">
                                 <div>
                                     <strong>{{ payment.patientName }}</strong>
-                                    <span class="badge" [class]="reviewBadges[payment.status]">
+                                    <span class="badge mx-1" [class]="reviewBadges[payment.status]">
                                         {{
                                             'AppointmentPaymentReview_' + AppointmentPaymentReview[payment.status]
                                                 | localize

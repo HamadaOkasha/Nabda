@@ -1,0 +1,169 @@
+using Abp.Application.Services.Dto;
+using Nabda.Bookings;
+using Nabda.Dto;
+using System;
+using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
+
+namespace Nabda.Payments.Dto;
+
+public class PaymentAccountInputDto
+{
+    /// <summary>A wallet or InstaPay.</summary>
+    [EnumDataType(typeof(ClinicPaymentMethod))]
+    public ClinicPaymentMethod Method { get; set; }
+
+    [Required]
+    [StringLength(ClinicPaymentAccount.MaxAccountNumberLength)]
+    public string AccountNumber { get; set; }
+
+    [Required]
+    [StringLength(ClinicPaymentAccount.MaxAccountNameLength)]
+    public string AccountName { get; set; }
+
+    public bool IsActive { get; set; } = true;
+}
+
+public class PaymentAccountDto : PaymentAccountInputDto, IEntityDto
+{
+    public int Id { get; set; }
+}
+
+public enum PaymentListFilter : byte
+{
+    /// <summary>Receipts that nobody has checked, oldest first.</summary>
+    Waiting = 1,
+
+    /// <summary>What the clinic has to give back.</summary>
+    RefundDue = 2,
+    All = 3
+}
+
+public class GetPaymentsDto : PagedRequestDto
+{
+    [EnumDataType(typeof(PaymentListFilter))]
+    public PaymentListFilter Filter { get; set; } = PaymentListFilter.Waiting;
+}
+
+public class PaymentDto : EntityDto<long>
+{
+    public long AppointmentId { get; set; }
+
+    public string AppointmentNumber { get; set; }
+
+    public AppointmentStatus AppointmentStatus { get; set; }
+
+    public DateOnly AppointmentDate { get; set; }
+
+    public string PatientName { get; set; }
+
+    public string ServiceName { get; set; }
+
+    public decimal Price { get; set; }
+
+    public ClinicPaymentMethod Method { get; set; }
+
+    public decimal Amount { get; set; }
+
+    public AppointmentPaymentReview Status { get; set; }
+
+    public string ReferenceNumber { get; set; }
+
+    public Guid? ReceiptFileId { get; set; }
+
+    public string RejectReason { get; set; }
+
+    public DateTime Time { get; set; }
+
+    public decimal Refunded { get; set; }
+
+    /// <summary>The appointment was cancelled or missed, and this money is not the clinic's to keep.</summary>
+    public bool OwesRefund { get; set; }
+}
+
+public class RefundDto : EntityDto<long>
+{
+    public long PaymentId { get; set; }
+
+    public decimal Amount { get; set; }
+
+    public ClinicPaymentMethod Method { get; set; }
+
+    public string ReferenceNumber { get; set; }
+
+    public string Reason { get; set; }
+
+    public DateTime Time { get; set; }
+}
+
+/// <summary>All the money of one appointment.</summary>
+public class AppointmentMoneyDto
+{
+    public decimal Price { get; set; }
+
+    /// <summary>What the patient had to transfer when they booked.</summary>
+    public decimal DepositDue { get; set; }
+
+    /// <summary>Accepted, less what was given back.</summary>
+    public decimal Held { get; set; }
+
+    public List<PaymentDto> Payments { get; set; }
+
+    public List<RefundDto> Refunds { get; set; }
+}
+
+public class AcceptPaymentDto : EntityDto<long>
+{
+    /// <summary>What was received.</summary>
+    public decimal Amount { get; set; }
+
+    [Required]
+    [StringLength(AppointmentPayment.MaxReferenceNumberLength)]
+    public string ReferenceNumber { get; set; }
+}
+
+public class RejectPaymentDto : EntityDto<long>
+{
+    /// <summary>The patient reads it.</summary>
+    [Required]
+    [StringLength(PaymentVerificationLog.MaxReasonLength)]
+    public string Reason { get; set; }
+}
+
+public class RecordPaymentDto
+{
+    /// <summary>A new one for each payment. A request that is sent again with its key is recorded once.</summary>
+    [Required]
+    public Guid? Key { get; set; }
+
+    public long AppointmentId { get; set; }
+
+    [EnumDataType(typeof(ClinicPaymentMethod))]
+    public ClinicPaymentMethod Method { get; set; }
+
+    public decimal Amount { get; set; }
+
+    /// <summary>Of a transfer.</summary>
+    [StringLength(AppointmentPayment.MaxReferenceNumberLength)]
+    public string ReferenceNumber { get; set; }
+}
+
+public class RefundPaymentDto : EntityDto<long>
+{
+    /// <summary>As in <see cref="RecordPaymentDto.Key"/>.</summary>
+    [Required]
+    public Guid? Key { get; set; }
+
+    [EnumDataType(typeof(ClinicPaymentMethod))]
+    public ClinicPaymentMethod Method { get; set; }
+
+    public decimal Amount { get; set; }
+
+    /// <summary>Of a transfer.</summary>
+    [StringLength(AppointmentPayment.MaxReferenceNumberLength)]
+    public string ReferenceNumber { get; set; }
+
+    [Required]
+    [StringLength(PaymentVerificationLog.MaxReasonLength)]
+    public string Reason { get; set; }
+}

@@ -33,7 +33,7 @@ public abstract class ApiTestBase
     public const int FailureDelayMilliseconds = 300;
 
     /// <summary>A real picture of 24 by 16 pixels.</summary>
-    protected static readonly byte[] Png = Convert.FromBase64String(
+    internal static readonly byte[] Png = Convert.FromBase64String(
         "iVBORw0KGgoAAAANSUhEUgAAABgAAAAQCAYAAAAMJL+VAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAADsMAAA7DAcdvqGQAAABPSURBVDhPrcyhDQAwEMPAH73LdM6Wx8B6KeCIgefdeRtzzk4ODAYmBwYDkwODgcmBwcDkwGBgcmAwMDkwGBiENoQ2hDaENoQ2hDaENoSyD+lxPC73eFfcAAAAAElFTkSuQmCC");
 
     protected ApiFixture Api { get; }

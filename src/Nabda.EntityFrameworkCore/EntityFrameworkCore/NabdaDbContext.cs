@@ -75,6 +75,9 @@ public partial class NabdaDbContext : AbpZeroDbContext<Tenant, Role, User, Nabda
 
     public DbSet<AppointmentHold> AppointmentHolds { get; set; }
     public DbSet<Appointment> Appointments { get; set; }
+    public DbSet<AppointmentPayment> AppointmentPayments { get; set; }
+    public DbSet<PaymentVerificationLog> PaymentVerificationLogs { get; set; }
+    public DbSet<PaymentRefund> PaymentRefunds { get; set; }
     public DbSet<AppointmentStatusHistory> AppointmentStatusHistory { get; set; }
     public DbSet<QueueEntry> QueueEntries { get; set; }
     public DbSet<QueueStatusHistory> QueueStatusHistories { get; set; }

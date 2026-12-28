@@ -15,7 +15,7 @@ public class AppointmentHold : BookedSlot
 
     public static readonly TimeSpan Lifetime = TimeSpan.FromMinutes(10);
 
-    /// <summary>From the verification of the phone, for uploading a receipt.</summary>
+    /// <summary>From the verification of the phone, for making a transfer and uploading its receipt.</summary>
     public static readonly TimeSpan ExtendedLifetime = TimeSpan.FromMinutes(30);
 
     /// <summary>What the token is derived from, see <see cref="HoldTokens"/>.</summary>
@@ -33,7 +33,13 @@ public class AppointmentHold : BookedSlot
 
     public DateTime? ReleasedAt { get; set; }
 
+    /// <summary>Set when the phone was proven and only the receipt is missing.</summary>
     public DateTime? ExtendedAt { get; set; }
+
+    /// <summary>The rules of cancelling, as the patient read them. They go to the appointment.</summary>
+    public int CancellationDeadlineHours { get; set; }
+
+    public bool KeepDeposit { get; set; }
 
     /// <summary>Set when the hold became an appointment.</summary>
     public long? AppointmentId { get; set; }

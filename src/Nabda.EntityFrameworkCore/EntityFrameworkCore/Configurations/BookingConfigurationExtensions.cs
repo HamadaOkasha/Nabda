@@ -39,6 +39,7 @@ internal static class BookingConfigurationExtensions
         builder.Property(e => e.StartTime).HasColumnType("time(0)");
         builder.Property(e => e.EndTime).HasColumnType("time(0)");
         builder.Property(e => e.Price).HasPrecision(10, 2);
+        builder.Property(e => e.DepositDue).HasPrecision(10, 2);
 
         builder.HasIndex(e => new { e.TenantId, e.SessionDate, e.ScheduleSessionId });
     }

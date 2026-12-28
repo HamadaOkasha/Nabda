@@ -1,6 +1,7 @@
 using Abp.Application.Services;
 using Nabda.PublicPages.Dto;
 using System;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 
 namespace Nabda.PublicPages;
@@ -27,6 +28,19 @@ public interface IGuestBookingAppService : IApplicationService
 
     /// <returns>The proof to confirm with, or null if the code is wrong or too old.</returns>
     Task<string> VerifyAsync(Guid reference, string phone, string code);
+
+    /// <summary>For a time with a deposit, instead of <see cref="ConfirmAsync"/>. Doing it again changes nothing.</summary>
+    /// <returns>Until when the time is kept for the transfer.</returns>
+    Task<DateTime> StartPaymentAsync(string slug, Guid publicId, string token, string proof);
+
+    /// <returns>As <see cref="StartPaymentAsync"/>, or null if no receipt is awaited.</returns>
+    Task<DateTime?> FindPaymentDeadlineAsync(string slug, Guid publicId, string token);
+
+    Task<List<GuestPaymentAccountDto>> GetPaymentAccountsAsync(string slug);
+
+    /// <summary>Books the time with the receipt of its deposit.</summary>
+    /// <returns>The number of the appointment.</returns>
+    Task<string> PayAsync(ConfirmTimeDto input, GuestReceiptDto receipt);
 
     /// <returns>The number of the appointment.</returns>
     Task<string> ConfirmAsync(ConfirmTimeDto input);

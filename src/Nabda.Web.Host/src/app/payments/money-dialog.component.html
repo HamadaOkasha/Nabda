@@ -1,0 +1,90 @@
+<form autocomplete="off" (validSubmit)="save()">
+    <abp-modal-header [title]="title | localize: patientName" (onCloseClick)="close()"></abp-modal-header>
+    <div class="modal-body" [attr.inert]="saving() ? '' : null">
+        @if (kind === 'accept') {
+            <p>{{ 'AcceptPaymentHint' | localize }}</p>
+        } @else if (kind === 'refund') {
+            <p>{{ 'RefundHint' | localize }}</p>
+        }
+        <div class="form-row">
+            @if (kind !== 'accept') {
+                <div class="form-group required col-md-6">
+                    <label for="method">{{ 'PaymentMethod' | localize }}</label>
+                    <select
+                        class="custom-select"
+                        id="method"
+                        name="method"
+                        required
+                        [ngModel]="method()"
+                        (ngModelChange)="method.set($event)"
+                        #methodModel="ngModel"
+                        #methodEl>
+                        @for (option of methods; track option) {
+                            <option [ngValue]="option">
+                                {{ 'PlatformPaymentMethod_' + ClinicPaymentMethod[option] | localize }}
+                            </option>
+                        }
+                    </select>
+                    <abp-validation-summary [control]="methodModel" [controlEl]="methodEl"></abp-validation-summary>
+                </div>
+            }
+            <div class="form-group required col-md-6">
+                <label for="amount">{{ 'AmountInPounds' | localize }}</label>
+                <input
+                    type="number"
+                    class="form-control"
+                    id="amount"
+                    name="amount"
+                    dir="ltr"
+                    step="any"
+                    money
+                    required
+                    min="0.01"
+                    [max]="max"
+                    [(ngModel)]="amount"
+                    #amountModel="ngModel"
+                    #amountEl />
+                <abp-validation-summary [control]="amountModel" [controlEl]="amountEl"></abp-validation-summary>
+            </div>
+            @if (method() !== ClinicPaymentMethod.Cash) {
+                <div class="form-group required col-md-6">
+                    <label for="referenceNumber">{{ 'TransferReference' | localize }}</label>
+                    <input
+                        type="text"
+                        class="form-control"
+                        id="referenceNumber"
+                        name="referenceNumber"
+                        dir="ltr"
+                        required
+                        maxChars="64"
+                        [(ngModel)]="referenceNumber"
+                        #referenceModel="ngModel"
+                        #referenceEl />
+                    <abp-validation-summary
+                        [control]="referenceModel"
+                        [controlEl]="referenceEl"></abp-validation-summary>
+                </div>
+            }
+        </div>
+        @if (kind === 'refund') {
+            <div class="form-group required">
+                <label for="reason">{{ 'Reason' | localize }}</label>
+                <textarea
+                    class="form-control"
+                    id="reason"
+                    name="reason"
+                    rows="2"
+                    required
+                    maxChars="500"
+                    [(ngModel)]="reason"
+                    #reasonModel="ngModel"
+                    #reasonEl></textarea>
+                <abp-validation-summary [control]="reasonModel" [controlEl]="reasonEl"></abp-validation-summary>
+            </div>
+        }
+    </div>
+    <abp-modal-footer
+        [saving]="saving()"
+        [saveLabel]="'Confirm' | localize"
+        (onCancelClick)="close()"></abp-modal-footer>
+</form>

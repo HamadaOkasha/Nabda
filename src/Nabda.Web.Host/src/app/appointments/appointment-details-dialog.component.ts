@@ -15,26 +15,38 @@ import {
     AppointmentStatus,
     Int64EntityDto,
 } from '@shared/service-proxies/service-proxies';
+import { AppointmentMoneyComponent } from '../payments/appointment-money.component';
 import { STATUS_BADGES } from './appointment-status';
 
-export type NextStep = 'move' | 'cancel';
+export type NextStep = 'move' | 'cancel' | 'pay';
 
 /** Everything about one appointment, and what can still be done with it. */
 @Component({
     templateUrl: './appointment-details-dialog.component.html',
     changeDetection: ChangeDetectionStrategy.OnPush,
     standalone: true,
-    imports: [AbpModalHeaderComponent, ClockPipe, DayPipe, InstantPipe, LocalizePipe, PulseLoaderComponent],
+    imports: [
+        AbpModalHeaderComponent,
+        AppointmentMoneyComponent,
+        ClockPipe,
+        DayPipe,
+        InstantPipe,
+        LocalizePipe,
+        PulseLoaderComponent,
+    ],
 })
 export class AppointmentDetailsDialogComponent extends AppComponentBase implements OnInit {
     id: number;
     onSave = new EventEmitter<void>();
     /** This dialog closes and another one goes on. */
-    onNext = new EventEmitter<{ step: NextStep; appointment: AppointmentDetailsDto }>();
+    onNext = new EventEmitter<{ step: NextStep; appointment: AppointmentDetailsDto; leftToPay: number }>();
 
     readonly bsModalRef = inject(BsModalRef);
     readonly appointment = signal<AppointmentDetailsDto | null>(null);
     readonly saving = signal(false);
+    /** Null until it is known. */
+    readonly leftToPay = signal<number | null>(null);
+    readonly seesPayments = this.isGranted('Clinic.Payments.View');
     readonly badges = STATUS_BADGES;
     readonly AppointmentStatus = AppointmentStatus;
     readonly AppointmentSource = AppointmentSource;
@@ -58,6 +70,10 @@ export class AppointmentDetailsDialogComponent extends AppComponentBase implemen
         );
     }
 
+    canPay(): boolean {
+        return this.leftToPay() > 0 && this.isGranted('Clinic.Payments.Verify');
+    }
+
     confirm(): void {
         this.saving.set(true);
         this.appointments.confirm(new Int64EntityDto({ id: this.id })).subscribe({
@@ -72,6 +88,6 @@ export class AppointmentDetailsDialogComponent extends AppComponentBase implemen
 
     goTo(step: NextStep): void {
         this.bsModalRef.hide();
-        this.onNext.emit({ step, appointment: this.appointment() });
+        this.onNext.emit({ step, appointment: this.appointment(), leftToPay: this.leftToPay() });
     }
 }

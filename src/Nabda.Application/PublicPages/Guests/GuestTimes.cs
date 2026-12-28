@@ -2,6 +2,7 @@ using Abp.Dependency;
 using Abp.Domain.Entities;
 using Abp.Timing;
 using Nabda.Bookings;
+using Nabda.Payments;
 using Nabda.PublicPages.Dto;
 using Nabda.Scheduling;
 using Nabda.Timing;
@@ -23,9 +24,11 @@ public class GuestTimes : ITransientDependency
 
     private readonly BookingTransaction _transaction;
     private readonly AvailabilityManager _availability;
+    private readonly ServiceDeposit _deposit;
 
-    public GuestTimes(BookingTransaction transaction, AvailabilityManager availability)
+    public GuestTimes(BookingTransaction transaction, AvailabilityManager availability, ServiceDeposit deposit)
     {
+        _deposit = deposit;
         _transaction = transaction;
         _availability = availability;
     }
@@ -85,14 +88,19 @@ public class GuestTimes : ITransientDependency
         var slot = SlotCalculator.GetSlot(
             availability.Request, code.ScheduleSessionId, code.SessionDate, code.StartUtc);
 
-        return slot?.IsAvailable != true
-            ? null
-            : new PublicOfferDto
-            {
-                Slot = ToDto(slot, availability.Request),
-                Price = availability.Service.Price,
-                CancellationDeadlineHours = availability.Request.Settings.CancellationDeadlineHours
-            };
+        if (slot?.IsAvailable != true)
+        {
+            return null;
+        }
+
+        return new PublicOfferDto
+        {
+            Slot = ToDto(slot, availability.Request),
+            Price = availability.Service.Price,
+            DepositDue = await _transaction.ReadAsync(() => _deposit.GetAsync(availability.Service)),
+            KeepDeposit = availability.Request.Settings.KeepDepositAfterDeadline,
+            CancellationDeadlineHours = availability.Request.Settings.CancellationDeadlineHours
+        };
     }
 
     private static PublicSlotDto ToDto(Slot slot, SlotRequest request)

@@ -1,0 +1,111 @@
+<div [@routerTransition]>
+    <section class="content-header">
+        <div class="container-fluid page-title">
+            <h1>{{ 'PatientPayments' | localize }}</h1>
+            <select
+                #filterBox
+                class="custom-select status-box"
+                [attr.aria-label]="'Status' | localize"
+                (change)="setFilter(+filterBox.value)">
+                @for (option of filters; track option) {
+                    <option [value]="option" [selected]="filter() === option">
+                        {{ 'PaymentListFilter_' + PaymentListFilter[option] | localize }}
+                    </option>
+                }
+            </select>
+        </div>
+    </section>
+    <section class="content px-2 pb-3">
+        <div class="container-fluid">
+            <app-page-state [loaded]="!!data()" [failed]="failed()" (retry)="reload()"></app-page-state>
+            @if (data()) {
+                <div class="card table-wrapper">
+                    <ul class="setup-list" [attr.inert]="busy() ? '' : null">
+                        @for (payment of data().items; track payment.id) {
+                            <li class="row-line">
+                                <div>
+                                    <strong>{{ payment.patientName }}</strong>
+                                    <span class="badge mx-1" [class]="reviewBadges[payment.status]">
+                                        {{
+                                            'AppointmentPaymentReview_' + AppointmentPaymentReview[payment.status]
+                                                | localize
+                                        }}
+                                    </span>
+                                    <p>
+                                        {{ 'PriceInPounds' | localize: payment.amount }} -
+                                        {{ 'PlatformPaymentMethod_' + ClinicPaymentMethod[payment.method] | localize }}
+                                        @if (payment.referenceNumber) {
+                                            <br />
+                                            {{ 'TransferReference' | localize }}:
+                                            <bdi>{{ payment.referenceNumber }}</bdi>
+                                        }
+                                        <br />
+                                        {{ payment.serviceName }} ({{ 'PriceInPounds' | localize: payment.price }})
+                                        <br />
+                                        {{ payment.appointmentDate | day }}
+                                        <span class="badge" [class]="statusBadges[payment.appointmentStatus]">
+                                            {{
+                                                'AppointmentStatus_' + AppointmentStatus[payment.appointmentStatus]
+                                                    | localize
+                                            }}
+                                        </span>
+                                        @if (payment.refunded > 0) {
+                                            <br />
+                                            {{
+                                                'RefundedAmount'
+                                                    | localize: ('PriceInPounds' | localize: payment.refunded)
+                                            }}
+                                        }
+                                    </p>
+                                    <p class="text-muted">{{ 'SentOn' | localize: (payment.time | instant) }}</p>
+                                    @if (payment.rejectReason) {
+                                        <p class="text-danger">{{ payment.rejectReason }}</p>
+                                    }
+                                    @if (payment.owesRefund && payment.refunded < payment.amount) {
+                                        <p class="text-danger">{{ 'MustRefund' | localize }}</p>
+                                    }
+                                </div>
+                                <div class="page-actions">
+                                    @if (payment.receiptFileId) {
+                                        <button type="button" class="btn btn-default" (click)="openReceipt(payment)">
+                                            {{ 'OpenReceipt' | localize }}
+                                        </button>
+                                    }
+                                    @if (payment.status === AppointmentPaymentReview.Waiting && canVerify) {
+                                        <button type="button" class="btn btn-primary" (click)="accept(payment)">
+                                            {{ 'AcceptPayment' | localize }}
+                                        </button>
+                                        <button
+                                            type="button"
+                                            class="btn btn-default text-danger"
+                                            (click)="reject(payment)">
+                                            {{ 'RejectPayment' | localize }}
+                                        </button>
+                                    }
+                                    @if (
+                                        payment.status === AppointmentPaymentReview.Accepted &&
+                                        payment.refunded < payment.amount &&
+                                        canRefund
+                                    ) {
+                                        <button type="button" class="btn btn-default" (click)="refund(payment)">
+                                            {{ 'RecordRefund' | localize }}
+                                        </button>
+                                    }
+                                </div>
+                            </li>
+                        } @empty {
+                            <li class="empty-state">{{ 'NoPatientPayments' | localize }}</li>
+                        }
+                    </ul>
+                    @if (data().totalCount > rows) {
+                        <p-paginator
+                            [rows]="rows"
+                            [first]="first()"
+                            [totalRecords]="data().totalCount"
+                            (onPageChange)="changePage($event.first)"></p-paginator>
+                    }
+                </div>
+            }
+        </div>
+    </section>
+</div>

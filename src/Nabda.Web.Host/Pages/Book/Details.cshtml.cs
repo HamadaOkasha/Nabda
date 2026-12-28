@@ -168,7 +168,8 @@ namespace Nabda.Web.Host.Pages.Book
                 Time = held.Time,
                 Reference = held.Code.Reference,
                 CanSendBySms = held.Code.CanSendBySms,
-                ExpiresAt = held.ExpiresAt
+                ExpiresAt = held.ExpiresAt,
+                DepositDue = held.DepositDue
             }, held.ExpiresAt - Clock.Now);
 
             return Redirect($"/{Language}/book/code");

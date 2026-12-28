@@ -293,7 +293,8 @@ public class QueueManager : DomainService
                         await SetStatusAsync(entry, QueueStatus.Left, context.Now);
                     }
 
-                    // They came, so it must not count as missed
+                    // They came, so it must not count as missed. For a deposit it is the same as not coming
+                    appointment.KeepsPayment = appointment.KeepDeposit;
                     await CloseAsync(appointment, AppointmentStatus.CancelledByPatient, L("QueueReasonLeft"));
                 }
                 else

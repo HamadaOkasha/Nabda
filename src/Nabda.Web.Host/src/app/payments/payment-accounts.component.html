@@ -1,0 +1,40 @@
+<div class="card">
+    <div class="card-header page-title">
+        <h2 class="card-title">{{ 'PaymentAccounts' | localize }}</h2>
+        <button type="button" class="btn btn-default" (click)="edit()">
+            <i class="fas fa-plus" aria-hidden="true"></i>
+            {{ 'NewPaymentAccount' | localize }}
+        </button>
+    </div>
+    <app-page-state [loaded]="!!data()" [failed]="failed()" (retry)="reload()"></app-page-state>
+    @if (data()) {
+        <ul class="setup-list" [attr.inert]="busy() ? '' : null">
+            @for (account of data(); track account.id) {
+                <li class="row-line">
+                    <div>
+                        <strong>
+                            <bdi dir="ltr">{{ account.accountNumber }}</bdi>
+                        </strong>
+                        @if (!account.isActive) {
+                            <span class="badge mx-1 badge-secondary">{{ 'Hidden' | localize }}</span>
+                        }
+                        <p>
+                            {{ 'PlatformPaymentMethod_' + ClinicPaymentMethod[account.method] | localize }} -
+                            {{ account.accountName }}
+                        </p>
+                    </div>
+                    <div class="page-actions">
+                        <button type="button" class="btn btn-default" (click)="edit(account)">
+                            {{ 'Edit' | localize }}
+                        </button>
+                        <button type="button" class="btn btn-default text-danger" (click)="remove(account)">
+                            {{ 'Delete' | localize }}
+                        </button>
+                    </div>
+                </li>
+            } @empty {
+                <li class="empty-state">{{ 'NoPaymentAccounts' | localize }}</li>
+            }
+        </ul>
+    }
+</div>

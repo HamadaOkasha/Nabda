@@ -138,7 +138,7 @@ public class GuestBooking_Tests : OpenClinicSqlTestBase
         var hold = await InClinicAsync(clinic,
             context => context.AppointmentHolds.AsNoTracking().SingleAsync(h => h.AppointmentId == null));
 
-        return new HeldSlot(hold.PublicId, Resolve<HoldTokens>().Create(hold.PublicId), default, default, null, 0);
+        return new HeldSlot(hold.PublicId, Resolve<HoldTokens>().Create(hold.PublicId), default, default, null, 0, 0);
     }
 
     [Fact]

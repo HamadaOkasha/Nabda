@@ -31,6 +31,8 @@ export class ServiceDialogComponent extends SetupDialog implements OnInit {
 
     readonly types = [ServiceType.Consultation, ServiceType.MedicalService];
     readonly ServiceType = ServiceType;
+    readonly policies = [PaymentPolicy.AtClinic, PaymentPolicy.Deposit, PaymentPolicy.Full];
+    readonly PaymentPolicy = PaymentPolicy;
     readonly branchIds = signal<ReadonlySet<number>>(new Set());
 
     nameAr = '';
@@ -40,6 +42,8 @@ export class ServiceDialogComponent extends SetupDialog implements OnInit {
     price: number | null = null;
     durationMinutes: number | null = 15;
     bufferMinutes: number | null = 0;
+    readonly policy = signal(PaymentPolicy.AtClinic);
+    depositAmount: number | null = null;
     needsApproval = false;
     bookingEnabled = true;
 
@@ -63,6 +67,8 @@ export class ServiceDialogComponent extends SetupDialog implements OnInit {
             this.price = service.price;
             this.durationMinutes = service.durationMinutes;
             this.bufferMinutes = service.bufferMinutes;
+            this.policy.set(service.paymentPolicy);
+            this.depositAmount = service.depositAmount ?? null;
             this.needsApproval = service.needsApproval;
             this.bookingEnabled = service.bookingEnabled;
         }
@@ -95,8 +101,8 @@ export class ServiceDialogComponent extends SetupDialog implements OnInit {
             price: this.price,
             durationMinutes: this.durationMinutes,
             bufferMinutes: this.bufferMinutes ?? 0,
-            paymentPolicy: PaymentPolicy.AtClinic,
-            depositAmount: undefined,
+            paymentPolicy: this.policy(),
+            depositAmount: this.policy() === PaymentPolicy.Deposit ? this.depositAmount : undefined,
             needsApproval: this.needsApproval,
             bookingEnabled: this.bookingEnabled,
         };

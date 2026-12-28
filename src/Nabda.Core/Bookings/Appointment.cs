@@ -68,6 +68,14 @@ public class Appointment : BookedSlot
     /// <summary>For queries: whether the status is one of <see cref="TimeTakingStatuses"/>.</summary>
     public static Expression<Func<Appointment, bool>> TakesTime { get; } = BuildTakesTime();
 
+    /// <summary>For queries: whether the clinic still has money that it must give back.</summary>
+    public static Expression<Func<Appointment, bool>> OwesRefund { get; } = a =>
+        (a.PaymentStatus == AppointmentPaymentStatus.PartiallyPaid || a.PaymentStatus == AppointmentPaymentStatus.Paid ||
+         a.PaymentStatus == AppointmentPaymentStatus.PartiallyRefunded) &&
+        (a.Status == AppointmentStatus.CancelledByDoctor ||
+         a.Status == AppointmentStatus.CancelledByPatient && !a.KeepsPayment ||
+         a.Status == AppointmentStatus.NoShow && !a.KeepDeposit);
+
     /// <summary>Random, so that numbers cannot be guessed. Unique across the platform.</summary>
     [StringLength(NumberLength)]
     public string Number { get; set; }
@@ -97,7 +105,14 @@ public class Appointment : BookedSlot
 
     public int CancellationDeadlineHours { get; set; }
 
+    /// <summary>What was paid is not given back after the deadline, as the patient was shown.</summary>
     public bool KeepDeposit { get; set; }
+
+    /// <summary>It waits only for its deposit. Otherwise the doctor also has to approve it.</summary>
+    public bool ConfirmWhenPaid { get; set; }
+
+    /// <summary>It was cancelled for the patient after the deadline, and <see cref="KeepDeposit"/> applies.</summary>
+    public bool KeepsPayment { get; set; }
 
     [StringLength(MaxRequirementsLength)]
     public string Requirements { get; set; }

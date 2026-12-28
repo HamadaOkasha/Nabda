@@ -1,6 +1,8 @@
 import { inject, Injectable, Type } from '@angular/core';
 import { BsModalRef, BsModalService } from 'ngx-bootstrap/modal';
 import { AppointmentDto } from '@shared/service-proxies/service-proxies';
+import { MoneyDialogComponent } from '../payments/money-dialog.component';
+import { SetupDialogs } from '../setup/setup-dialogs.service';
 import { AppointmentDetailsDialogComponent } from './appointment-details-dialog.component';
 import { CancelAppointmentDialogComponent } from './cancel-appointment-dialog.component';
 import { CreateAppointmentDialogComponent, WalkInSession } from './create-appointment-dialog.component';
@@ -10,6 +12,7 @@ import { RescheduleAppointmentDialogComponent } from './reschedule-appointment-d
 @Injectable({ providedIn: 'root' })
 export class AppointmentDialogs {
     private readonly modals = inject(BsModalService);
+    private readonly dialogs = inject(SetupDialogs);
 
     create(walkIn: WalkInSession | null, changed: () => void): void {
         this.show(CreateAppointmentDialogComponent, { walkIn }).content.onSave.subscribe(changed);
@@ -18,9 +21,23 @@ export class AppointmentDialogs {
     details(id: number, changed: () => void): void {
         const dialog = this.show(AppointmentDetailsDialogComponent, { id }).content;
         dialog.onSave.subscribe(changed);
-        dialog.onNext.subscribe(({ step, appointment }) =>
-            step === 'move' ? this.move(appointment, changed) : this.cancel(appointment, changed)
-        );
+        dialog.onNext.subscribe(({ step, appointment, leftToPay }) => {
+            switch (step) {
+                case 'move':
+                    return this.move(appointment, changed);
+                case 'cancel':
+                    return this.cancel(appointment, changed);
+                case 'pay':
+                    return this.pay(appointment, leftToPay, changed);
+            }
+        });
+    }
+
+    private pay({ id, patientName }: AppointmentDto, max: number, changed: () => void): void {
+        this.dialogs.open(MoneyDialogComponent, { kind: 'record', appointmentId: id, patientName, max }, () => {
+            changed();
+            this.details(id, changed);
+        });
     }
 
     private move(appointment: AppointmentDto, changed: () => void): void {

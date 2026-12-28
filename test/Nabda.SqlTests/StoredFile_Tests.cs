@@ -21,6 +21,9 @@ public class StoredFile_Tests : NabdaSqlTestBase, IDisposable
 {
     private static readonly byte[] Pdf = Encoding.ASCII.GetBytes("%PDF-1.7\n%%EOF");
 
+    /// <summary>No policy of the application is for it.</summary>
+    private const FileCategory WithoutPolicy = (FileCategory)99;
+
     internal static readonly string Root = Path.Combine(Path.GetTempPath(), "nabda-sql-files-" + Guid.NewGuid().ToString("N"));
 
     public StoredFile_Tests(SqlTestFixture fixture)
@@ -31,7 +34,7 @@ public class StoredFile_Tests : NabdaSqlTestBase, IDisposable
         {
             // Named, because the test module's convention registration already has the class by its own name
             iocManager.IocContainer.Register(
-                Component.For<IFileAccessPolicy>().Instance(new AllowClinicReceipts()).Named("StoredFileTestsPolicy"));
+                Component.For<IFileAccessPolicy>().Instance(new AllowAll()).Named("StoredFileTestsPolicy"));
         }
     }
 
@@ -43,10 +46,13 @@ public class StoredFile_Tests : NabdaSqlTestBase, IDisposable
         }
     }
 
-    private Task<StoredFile> SaveAsync()
+    private async Task<StoredFile> SaveAsync()
     {
-        return Resolve<StoredFileManager>()
-            .SaveAsync(new MemoryStream(Pdf), FileCategory.ClinicReceipt, new StoredFileOwner());
+        var file = await Resolve<StoredFileManager>()
+            .SaveAsync(new MemoryStream(Pdf), FileCategory.PlatformReceipt, new StoredFileOwner());
+        file.Category = WithoutPolicy;
+
+        return file;
     }
 
     [Fact]
@@ -94,9 +100,9 @@ public class StoredFile_Tests : NabdaSqlTestBase, IDisposable
             .CountAsync(l => l.EntityId == id))).ShouldBe(1);
     }
 
-    private sealed class AllowClinicReceipts : IFileAccessPolicy
+    private sealed class AllowAll : IFileAccessPolicy
     {
-        public FileCategory Category => FileCategory.ClinicReceipt;
+        public FileCategory Category => WithoutPolicy;
 
         public Task<bool> CanReadAsync(StoredFile file, long userId, int? tenantId) => Task.FromResult(true);
     }

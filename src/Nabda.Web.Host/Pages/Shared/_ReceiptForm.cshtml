@@ -1,0 +1,55 @@
+@model Nabda.Web.Host.Pages.ReceiptFormView
+@{
+    var site = Model.Page;
+    var amount = site.FieldError("Amount");
+    var reference = site.FieldError("Reference");
+    var file = site.FieldError("File");
+}
+@if (Model.Accounts.Count == 0)
+{
+    <p class="notice">@site.L("PublicNoAccounts")</p>
+}
+else
+{
+    <h2>@site.L("PublicTransferTo")</h2>
+    <dl class="summary">
+        @foreach (var account in Model.Accounts)
+        {
+            <div><dt>@Model.NameOf(account.Method)</dt><dd><strong><bdi dir="ltr">@account.AccountNumber</bdi></strong><br />@account.AccountName</dd></div>
+        }
+    </dl>
+}
+<h2>@site.L("PublicReceiptTitle")</h2>
+<p class="hint">@site.L("PublicRequiredHint")</p>
+<form method="post" enctype="multipart/form-data" class="form" asp-page-handler="@Model.Handler">
+    <div class="field">
+        <label for="Method">@site.L("PublicTransferMethod") <span aria-hidden="true">*</span></label>
+        <select id="Method" name="Receipt.Method" required>
+            @foreach (var method in Model.Methods)
+            {
+                <option value="@method" selected="@(method == Model.Form.Method)">@Model.NameOf(method)</option>
+            }
+        </select>
+    </div>
+    <div class="field">
+        <label for="Amount">@site.L("PublicTransferAmount") <span aria-hidden="true">*</span></label>
+        <input id="Amount" name="Receipt.Amount" type="text" inputmode="decimal" maxlength="12" required dir="ltr" value="@Model.Form.Amount"
+               aria-invalid="@(amount == null ? "false" : "true")" aria-describedby="AmountError" />
+        <p class="field-error" id="AmountError">@amount</p>
+    </div>
+    <div class="field">
+        <label for="Reference">@site.L("PublicTransferReference") <span aria-hidden="true">*</span></label>
+        <input id="Reference" name="Receipt.Reference" type="text" autocomplete="off" maxlength="@Nabda.Payments.AppointmentPayment.MaxReferenceNumberLength" required dir="ltr" value="@Model.Form.Reference"
+               aria-invalid="@(reference == null ? "false" : "true")" aria-describedby="ReferenceHint ReferenceError" />
+        <p class="hint" id="ReferenceHint">@site.L("PublicTransferReferenceHint")</p>
+        <p class="field-error" id="ReferenceError">@reference</p>
+    </div>
+    <div class="field">
+        <label for="File">@site.L("PublicReceiptFile") <span aria-hidden="true">*</span></label>
+        <input id="File" name="Receipt.File" type="file" accept="image/jpeg,image/png,application/pdf" required
+               aria-invalid="@(file == null ? "false" : "true")" aria-describedby="FileHint FileError" />
+        <p class="hint" id="FileHint">@site.L("PublicReceiptFileHint")</p>
+        <p class="field-error" id="FileError">@file</p>
+    </div>
+    <button class="button primary">@site.L("PublicSendReceipt")</button>
+</form>

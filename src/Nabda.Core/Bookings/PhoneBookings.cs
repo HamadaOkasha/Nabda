@@ -82,6 +82,12 @@ public class PhoneBookings : DomainService
 
             var upcoming = await open.CountAsync(a => a.StartUtc > now || a.StartUtc == null && a.LocalDate >= today);
             var onDate = await open.CountAsync(a => a.DoctorId == doctorId && a.LocalDate == date);
+
+            // Patients who transfer a deposit now were let through before, and book as soon as they send the receipt
+            var paying = (await _holds.GetAllAsync())
+                .Where(AppointmentHold.LiveAt(now)).Where(h => h.Phone == phone && h.ExtendedAt != null);
+            upcoming += await paying.CountAsync();
+            onDate += await paying.CountAsync(h => h.DoctorId == doctorId && h.LocalDate == date);
             if (upcoming >= maxUpcoming || onDate >= maxOnDate)
             {
                 throw context.Refuse(BookingRefusal.TooManyBookings);

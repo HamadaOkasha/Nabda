@@ -37,8 +37,10 @@ public class BookingWrites_Tests
     {
         var adding = NabdaCode.SourceFiles().Where(f => Adds(f.Text)).Select(f => f.File);
 
-        // Adds entries of the queue, and reads the appointments they are for
-        adding.ShouldBe(Managers.Append("Nabda.Core/Queue/QueueManager.cs"), ignoreOrder: true);
+        // Add entries of the queue and payments, and read the appointments they are for
+        adding.ShouldBe(
+            Managers.Append("Nabda.Core/Queue/QueueManager.cs").Append("Nabda.Core/Payments/AppointmentPaymentManager.cs"),
+            ignoreOrder: true);
     }
 
     [Theory]

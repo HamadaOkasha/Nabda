@@ -31,8 +31,30 @@ public class PlatformPaymentManager : DomainService
         return exception.InnerException?.Message.Contains("IX_PlatformPayments_ReferenceNumber") == true;
     }
 
-    public async Task<PlatformPayment> RecordAsync(int doctorId, SubscriptionPlan plan, PaymentDetails details)
+    /// <summary>Runs work that records a payment, and says it if the transfer has already been recorded.</summary>
+    internal static async Task ExplainAsync(Func<string, string> localize, Func<Task> work)
     {
+        try
+        {
+            await work();
+        }
+        catch (DbUpdateException exception) when (IsReferenceUsed(exception))
+        {
+            throw new UserFriendlyException(localize("PaymentReferenceUsed"));
+        }
+    }
+
+    /// <summary>Refuses details that cannot be right.</summary>
+    /// <param name="topUp">Added to the price of the months, for a clinic that moves to a more expensive plan.</param>
+    /// <returns>The reference as it is stored, or null for a payment that has none.</returns>
+    public (string Reference, decimal Expected, string Note) Check(
+        SubscriptionPlan plan, PaymentDetails details, decimal topUp = 0)
+    {
+        if (!Enum.IsDefined(details.Method))
+        {
+            throw new UserFriendlyException(L("PaymentMethodNotAllowed"));
+        }
+
         if (details.Months is < 1 or > PlatformPayment.MaxMonths)
         {
             throw new UserFriendlyException(L("PaymentMonthsOutOfRange", PlatformPayment.MaxMonths));
@@ -62,13 +84,20 @@ public class PlatformPaymentManager : DomainService
             throw new UserFriendlyException(L("PaymentReferenceRequired"));
         }
 
-        var expected = plan.MonthlyPrice * details.Months;
+        var expected = plan.MonthlyPrice * details.Months + topUp;
         var note = Clean(details.Note);
         if (details.Amount < expected && note == null)
         {
             throw new UserFriendlyException(L("PaymentNoteRequired"));
         }
 
+        return (reference, expected, note);
+    }
+
+    public async Task<PlatformPayment> RecordAsync(
+        int doctorId, SubscriptionPlan plan, PaymentDetails details, decimal topUp = 0)
+    {
+        var (reference, expected, note) = Check(plan, details, topUp);
         var payment = new PlatformPayment
         {
             DoctorId = doctorId,

@@ -1,0 +1,28 @@
+@page
+@model Nabda.Web.Host.Pages.ContactModel
+@{
+    var contact = Model.Contact;
+}
+
+<h1>@Model.Title</h1>
+<p>@Model.L("PublicContactAppointment")</p>
+<p><a class="action" href="@PublicSiteAddress.TrackingPath(Model.Language)" rel="nofollow">@Model.L("PublicTrackLink")</a></p>
+<p>@Model.L("PublicContactReport")</p>
+@if (!contact.IsEmpty)
+{
+    <h2>@Model.L("PublicContactNabda")</h2>
+    <ul class="links">
+        @if (!string.IsNullOrWhiteSpace(contact.Phone))
+        {
+            <li><a class="action" href="tel:@contact.Phone">@Model.L("PublicContactPhone") <bdi dir="ltr">@Model.LocalPhone(contact.Phone)</bdi></a></li>
+        }
+        @if (!string.IsNullOrWhiteSpace(contact.WhatsApp))
+        {
+            <li><a class="action" href="https://wa.me/@contact.WhatsApp.TrimStart('+')" rel="noopener">@Model.L("PublicContactWhatsApp") <bdi dir="ltr">@Model.LocalPhone(contact.WhatsApp)</bdi></a></li>
+        }
+        @if (!string.IsNullOrWhiteSpace(contact.Email))
+        {
+            <li><a class="action" href="mailto:@contact.Email">@Model.L("PublicContactEmail") <bdi dir="ltr">@contact.Email</bdi></a></li>
+        }
+    </ul>
+}

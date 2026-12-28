@@ -6,7 +6,13 @@ import { daysBetween, today } from '@shared/helpers/dates';
 import { LoadedPage } from '@shared/loaded-page';
 import { DayPipe } from '@shared/pipes/dates.pipe';
 import { LocalizePipe } from '@shared/pipes/localize.pipe';
-import { ClinicStage, SubscriptionDto, SubscriptionServiceProxy } from '@shared/service-proxies/service-proxies';
+import {
+    ClinicStage,
+    SubscriptionDto,
+    SubscriptionServiceProxy,
+    UserType,
+} from '@shared/service-proxies/service-proxies';
+import { PaySubscriptionComponent } from '../payments/pay-subscription.component';
 
 const WARN_DAYS = 7;
 
@@ -15,11 +21,12 @@ const WARN_DAYS = 7;
     animations: [appModuleAnimation()],
     changeDetection: ChangeDetectionStrategy.OnPush,
     standalone: true,
-    imports: [DayPipe, LocalizePipe, PageStateComponent],
+    imports: [DayPipe, LocalizePipe, PageStateComponent, PaySubscriptionComponent],
 })
 export class SubscriptionComponent extends LoadedPage<SubscriptionDto> {
     readonly ClinicStage = ClinicStage;
     readonly isArabic = abp.localization.currentLanguage.name === 'ar';
+    readonly isDoctor = this.appSession.user?.userType === UserType.Doctor;
     private readonly service = inject(SubscriptionServiceProxy);
 
     constructor(injector: Injector) {

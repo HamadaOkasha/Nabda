@@ -1,0 +1,79 @@
+<section class="card" id="pay">
+    <h2 class="card-header">{{ 'PaySubscription' | localize }}</h2>
+    <div class="card-body">
+        <app-page-state [loaded]="!!data()" [failed]="failed()" (retry)="reload()"></app-page-state>
+        @if (data()) {
+            @let options = data();
+            @let last = options.lastRequest;
+            @if (last?.status === PaymentRequestStatus.Pending) {
+                <p class="alert alert-info">{{ 'PaymentBeingChecked' | localize }}</p>
+                <dl class="facts">
+                    <div>
+                        <dt>{{ 'Plan' | localize }}</dt>
+                        <dd>{{ isArabic ? last.planNameAr : last.planNameEn }}</dd>
+                    </div>
+                    <div>
+                        <dt>{{ 'MonthsPaid' | localize }}</dt>
+                        <dd>{{ last.months }}</dd>
+                    </div>
+                    <div>
+                        <dt>{{ 'AmountPaid' | localize }}</dt>
+                        <dd>{{ 'PriceInPounds' | localize: last.amount }}</dd>
+                    </div>
+                    <div>
+                        <dt>{{ 'PaymentMethod' | localize }}</dt>
+                        <dd>{{ 'PlatformPaymentMethod_' + PlatformPaymentMethod[last.method] | localize }}</dd>
+                    </div>
+                    <div>
+                        <dt>{{ 'TransferReference' | localize }}</dt>
+                        <dd>
+                            <bdi>{{ last.referenceNumber }}</bdi>
+                        </dd>
+                    </div>
+                    <div>
+                        <dt>{{ 'PaidOn' | localize }}</dt>
+                        <dd>{{ last.paidOn | day }}</dd>
+                    </div>
+                </dl>
+                <p class="text-muted">{{ 'SentOn' | localize: (last.sentAt | instant) }}</p>
+                <button type="button" class="btn btn-default" (click)="openReceipt(last)">
+                    {{ 'OpenReceipt' | localize }}
+                </button>
+            }
+            @if (options.canSend) {
+                @if (last?.status === PaymentRequestStatus.Rejected) {
+                    <p class="alert alert-warning">{{ 'PaymentWasRejected' | localize }} {{ last.rejectReason }}</p>
+                }
+                @if (instructionsOf(options) && options.plans.length) {
+                    <ul class="plan-list">
+                        @for (plan of options.plans; track plan.id) {
+                            <li>
+                                <strong>{{ isArabic ? plan.nameAr : plan.nameEn }}</strong>
+                                <span>
+                                    {{ 'PriceInPounds' | localize: plan.monthlyPrice }} {{ 'PerMonth' | localize }}
+                                </span>
+                                <small class="text-muted">
+                                    {{ 'MaxBranches' | localize }}: {{ plan.maxBranches }} -
+                                    {{ 'MaxReceptionists' | localize }}: {{ plan.maxReceptionists }} -
+                                    {{ 'MaxMonthlyMessages' | localize }}: {{ plan.maxMonthlyMessages }}
+                                </small>
+                            </li>
+                        }
+                    </ul>
+                    <h3>{{ 'HowToPay' | localize }}</h3>
+                    <p class="typed-text">{{ instructionsOf(options) }}</p>
+                    <p>{{ 'AfterYouPay' | localize }}</p>
+                    <button type="button" class="btn btn-primary" (click)="send(options)">
+                        {{ 'SendReceipt' | localize }}
+                    </button>
+                } @else {
+                    <p>{{ 'PayContactUs' | localize }}</p>
+                }
+            } @else if (!options.isAccountActive) {
+                <p>{{ 'PayContactUs' | localize }}</p>
+            } @else if (last?.status !== PaymentRequestStatus.Pending) {
+                <p>{{ 'SubscriptionNotStarted' | localize }}</p>
+            }
+        }
+    </div>
+</section>

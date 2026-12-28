@@ -32,8 +32,8 @@ public class PublicSite_Tests : ApiTestBase
     }
 
     [Theory]
-    [InlineData("ar", "rtl", "مواعيد الأطباء | نبضة", "نبضة خدمة قيد الإنشاء", "en", "English")]
-    [InlineData("en", "ltr", "Doctor appointments | Nabda", "Nabda is being built", "ar", "العربية")]
+    [InlineData("ar", "rtl", "مواعيد الأطباء | نبضة", "ابحث عن طبيب بالاسم", "en", "English")]
+    [InlineData("en", "ltr", "Doctor appointments | Nabda", "Find a doctor by name", "ar", "العربية")]
     public async Task A_Page_Has_Its_Language_And_Links(string language, string direction, string title, string sentence, string other, string otherName)
     {
         var html = await GetPageAsync("/" + language, HttpStatusCode.OK);
@@ -49,6 +49,24 @@ public class PublicSite_Tests : ApiTestBase
         html.ShouldNotContain("[Public"); // ABP shows a missing text as [Name]
         html.ShouldNotContain("<script");
         html.ShouldNotContain("style=\"");
+    }
+
+    [Theory]
+    [InlineData("/ar/about", "عن نبضة", true)]
+    [InlineData("/en/about", "About Nabda", true)]
+    [InlineData("/ar/contact", "تواصل معنا", true)]
+    [InlineData("/en/contact", "Contact us", true)]
+    [InlineData("/ar/privacy", "سياسة الخصوصية", false)] // The text is temporary
+    [InlineData("/en/privacy", "Privacy policy", false)]
+    public async Task The_Pages_About_Nabda_Can_Be_Read(string path, string title, bool isIndexed)
+    {
+        var html = await GetPageAsync(path, HttpStatusCode.OK);
+
+        html.ShouldContain($"<h1>{title}</h1>");
+        html.ShouldContain("href=\"http://localhost:4144/account/register\"");
+        html.ShouldNotContain("[Public");
+        html.Contains("noindex").ShouldBe(!isIndexed);
+        (await Api.Client.GetStringAsync("/sitemap.xml")).Contains($"<loc>{Root}{path}</loc>").ShouldBe(isIndexed);
     }
 
     [Fact]
@@ -71,7 +89,7 @@ public class PublicSite_Tests : ApiTestBase
         var html = await (await Api.Client.SendAsync(request)).Content.ReadAsStringAsync();
 
         html.ShouldContain("<html lang=\"ar\" dir=\"rtl\">");
-        html.ShouldContain("نبضة خدمة قيد الإنشاء");
+        html.ShouldContain("ابحث عن طبيب بالاسم");
         html.ShouldContain($"<link rel=\"canonical\" href=\"{Root}/ar\" />");
         html.ShouldNotContain("attacker.example");
     }

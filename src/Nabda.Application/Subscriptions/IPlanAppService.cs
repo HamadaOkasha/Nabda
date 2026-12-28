@@ -12,4 +12,9 @@ public interface IPlanAppService : IApplicationService
     Task<PlanDto> CreateAsync(SavePlanInput input);
 
     Task<PlanDto> UpdateAsync(SavePlanInput input);
+
+    Task<PaymentInstructionsDto> GetPaymentInstructionsAsync();
+
+    /// <summary>Doctors can send receipts only after this has been written.</summary>
+    Task UpdatePaymentInstructionsAsync(PaymentInstructionsDto input);
 }

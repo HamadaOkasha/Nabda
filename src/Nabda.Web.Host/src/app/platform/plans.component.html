@@ -11,11 +11,27 @@
     <section class="content px-2 pb-3">
         <div class="container-fluid">
             <app-page-state [loaded]="!!data()" [failed]="failed()" (retry)="reload()"></app-page-state>
-            @if (data() && !data().length) {
+            @if (data()) {
+                @let instructions = data().instructions;
+                <section class="card">
+                    <h2 class="card-header">{{ 'PaymentInstructions' | localize }}</h2>
+                    <div class="card-body">
+                        @if (instructions.textAr) {
+                            <p class="typed-text">{{ isArabic ? instructions.textAr : instructions.textEn }}</p>
+                        } @else {
+                            <p class="alert alert-warning">{{ 'NoPaymentInstructions' | localize }}</p>
+                        }
+                        <button type="button" class="btn btn-default" (click)="editInstructions(instructions)">
+                            {{ 'Edit' | localize }}
+                        </button>
+                    </div>
+                </section>
+            }
+            @if (data() && !data().plans.length) {
                 <p class="card card-body empty-state">{{ 'NoPlans' | localize }}</p>
             }
             <div class="setup-cards">
-                @for (plan of data(); track plan.id) {
+                @for (plan of data()?.plans; track plan.id) {
                     <article class="card">
                         <div class="card-body">
                             <h2>{{ isArabic ? plan.nameAr : plan.nameEn }}</h2>

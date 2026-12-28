@@ -287,7 +287,7 @@
     <text name="PublicLanguageName" value="العربية" />
     <text name="PublicSkipToContent" value="انتقل إلى المحتوى" />
     <text name="PublicHomeTitle" value="مواعيد الأطباء" />
-    <text name="PublicHomeSentence" value="نبضة خدمة قيد الإنشاء لمساعدة المرضى على حجز مواعيدهم مع الطبيب ومساعدة الطبيب على تنظيمها." />
+    <text name="PublicHomeSentence" value="ابحث عن طبيب بالاسم أو التخصص أو المكان، واعرف مواعيده وأسعاره، واحجز موعدك عبر الإنترنت مجانًا." />
     <text name="PublicHomeLink" value="العودة إلى الصفحة الرئيسية" />
     <text name="PublicNotFoundTitle" value="الصفحة غير موجودة" />
     <text name="PublicNotFoundText" value="لا توجد صفحة بهذا العنوان." />
@@ -685,7 +685,7 @@
     <text name="ApplicationHint_Draft" value="أكمل البيانات الناقصة ثم أرسل الطلب." />
     <text name="ApplicationHint_LicenseReview" value="يمكنك تعديل بياناتك بعد انتهاء المراجعة، وسنرسل لك رسالة." />
     <text name="ApplicationHint_LicenseRejected" value="صحح المكتوب بالأسفل ثم أرسل الطلب مرة أخرى." />
-    <text name="ApplicationHint_Published" value="يمكن للمرضى رؤية صفحتك. لفتح الحجوزات، تواصل مع نبضة لدفع الاشتراك." />
+    <text name="ApplicationHint_Published" value="يستطيع المرضى رؤية صفحتك. لفتح الحجوزات ادفع اشتراكًا." />
     <text name="ApplicationHint_PaymentUnderReview" value="سنرسل لك رسالة عند تأكيدها." />
     <text name="ApplicationHint_Provisioning" value="يستغرق ذلك دقائق قليلة، وسنرسل لك رسالة." />
     <text name="ApplicationHint_Completed" value="حافظ على تحديث بياناتك ومستنداتك." />
@@ -882,5 +882,66 @@
     <text name="OpenPage" value="فتح الصفحة" />
     <text name="CloseReports" value="تم، إغلاق البلاغات" />
     <text name="CloseReportsQuestion" value="إغلاق البلاغات عن {0}؟" />
+    <text name="PaymentRequestWaiting" value="ما زلنا نراجع آخر إيصال أرسلته. يمكنك إرسال إيصال آخر بعد ذلك." />
+    <text name="PaymentRequestToReview" value="أرسل هذا الطبيب إيصالًا ينتظر المراجعة. راجعه أولًا." />
+    <text name="PaymentMethodNotAllowed" value="اختر إنستاباي أو محفظة إلكترونية أو تحويلًا بنكيًا." />
+    <text name="PlanChangeTooEarly" value="يمكن الانتقال إلى باقة أقل في آخر {0} أيام من المدة المدفوعة." />
+    <text name="DoctorMessage_PaymentRejected" value="نبضة: لم نتمكن من تأكيد دفعتك. افتح نبضة لمعرفة السبب." />
+    <text name="PaySubscription" value="دفع الاشتراك" />
+    <text name="HowToPay" value="طريقة الدفع" />
+    <text name="PayContactUs" value="لدفع الاشتراك تواصل مع نبضة." />
+    <text name="AfterYouPay" value="بعد التحويل أرسل لنا الإيصال، وسنراجعه ونرسل لك رسالة." />
+    <text name="SendReceipt" value="إرسال الإيصال" />
+    <text name="ReceiptSent" value="وصلنا الإيصال. سنرسل لك رسالة عند تأكيده." />
+    <text name="PaymentBeingChecked" value="نراجع دفعتك الآن، وسنرسل لك رسالة عند تأكيدها." />
+    <text name="PaymentWasRejected" value="لم نتمكن من تأكيد دفعتك الأخيرة." />
+    <text name="ReceiptFile" value="صورة الإيصال" />
+    <text name="ReceiptFileHint" value="JPG أو PNG أو PDF حتى 5 ميجابايت، ويجب أن يظهر المبلغ والرقم المرجعي بوضوح." />
+    <text name="OpenReceipt" value="فتح الإيصال" />
+    <text name="LowerPlansLater" value="يمكنك اختيار باقة أقل بدءًا من {0}." />
+    <text name="LowerPlanHint" value="هذه الباقة أقل من باقتك. عند تأكيد الدفع تتوقف الفروع وحسابات الاستقبال الزائدة عن حدودها، ولا يُحذف شيء." />
+    <text name="HigherPlanHint" value="تبدأ الباقة الجديدة فور تأكيد الدفع. يشمل المبلغ فرق السعر عن المدة التي دفعت مقابلها من قبل." />
+    <text name="PaymentRequests" value="المدفوعات" />
+    <text name="NoPaymentRequests" value="لا توجد مدفوعات هنا." />
+    <text name="PaymentRequestStatus_Pending" value="في الانتظار" />
+    <text name="PaymentRequestStatus_Confirmed" value="مؤكدة" />
+    <text name="PaymentRequestStatus_Rejected" value="مرفوضة" />
+    <text name="FirstPayment" value="أول دفعة" />
+    <text name="RenewalPayment" value="تجديد" />
+    <text name="PlanChangeFrom" value="تغيير من باقة {0}" />
+    <text name="MonthsCount" value="عدد الأشهر: {0}" />
+    <text name="PaidOnDay" value="تاريخ الدفع: {0}" />
+    <text name="SentOn" value="أُرسل في {0}" />
+    <text name="LessThanPrice" value="أقل من السعر: {0}" />
+    <text name="ConfirmPayment" value="تأكيد الدفعة" />
+    <text name="ConfirmPaymentHint" value="قارنها بالمبلغ الذي وصل وصحح أي اختلاف. لا يمكن التراجع عن التأكيد." />
+    <text name="RejectPayment" value="رفض الدفعة" />
+    <text name="RejectPaymentOf" value="رفض دفعة {0}" />
+    <text name="RejectPaymentHint" value="يقرأ الطبيب السبب ويمكنه إرسال إيصال آخر." />
+    <text name="ReceiptWaiting" value="إيصال ينتظر المراجعة" />
+    <text name="ReviewReceipt" value="مراجعة الإيصال" />
+    <text name="PaymentInstructions" value="تعليمات الدفع" />
+    <text name="PaymentInstructionsHint" value="يقرأ الأطباء هذا قبل التحويل: عنوان إنستاباي أو رقم المحفظة أو الحساب البنكي." />
+    <text name="NoPaymentInstructions" value="لا يستطيع الأطباء إرسال الإيصالات بعد، لأن تعليمات الدفع غير مكتوبة." />
+    <text name="InstructionsAr" value="بالعربية" />
+    <text name="InstructionsEn" value="بالإنجليزية" />
+    <text name="PublicAboutWhat" value="نبضة خدمة مواعيد للأطباء والمرضى في مصر. يبحث المريض عن الطبيب ويرى مواعيد العمل والأسعار ويحجز عبر الإنترنت، وتنظم بها العيادة مواعيدها وقائمة الانتظار." />
+    <text name="PublicAboutPatients" value="للمرضى" />
+    <text name="PublicAboutFree" value="البحث والحجز مجانيان ولا يحتاجان إلى حساب. تدفع سعر الكشف في العيادة." />
+    <text name="PublicAboutReviewed" value="نراجع ترخيص مزاولة المهنة لكل طبيب قبل نشر صفحته." />
+    <text name="PublicAboutNotMedical" value="نبضة لا تقدم استشارات طبية. في حالات الطوارئ اتصل بالإسعاف على 123." />
+    <text name="PublicForDoctors" value="للأطباء" />
+    <text name="PublicForDoctorsText" value="احصل على صفحة خاصة بك برابط ورمز QR، واستقبل الحجوزات عبر الإنترنت، وأدر الاستقبال وقائمة الانتظار والتذكيرات من مكان واحد." />
+    <text name="PublicRegisterDoctor" value="سجّل كطبيب" />
+    <text name="PublicContact" value="تواصل معنا" />
+    <text name="PublicContactAppointment" value="للاستفسار عن موعد اتصل بالعيادة، ورقمها في صفحة الطبيب. ويمكنك تعديل الحجز أو إلغاؤه بنفسك باستخدام رقمه." />
+    <text name="PublicContactReport" value="إذا كانت في صفحة طبيب بيانات خاطئة فاستخدم رابط الإبلاغ في نهاية الصفحة." />
+    <text name="PublicContactNabda" value="لأي أمر آخر تواصل مع نبضة:" />
+    <text name="PublicContactPhone" value="الهاتف" />
+    <text name="PublicContactWhatsApp" value="واتساب" />
+    <text name="PublicContactEmail" value="البريد الإلكتروني" />
+    <text name="PublicPrivacy" value="سياسة الخصوصية" />
+    <text name="PublicPrivacyDescription" value="ما تحفظه نبضة عند الحجز، ومن يمكنه الاطلاع عليه، وما يمكنك طلبه." />
+    <text name="PublicAboutNabda" value="عن نبضة" />
   </texts>
 </localizationDictionary>

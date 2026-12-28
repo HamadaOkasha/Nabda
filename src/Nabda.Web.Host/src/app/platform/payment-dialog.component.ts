@@ -9,15 +9,22 @@ import {
     ClinicActivationServiceProxy,
     ClinicDto,
     ClinicStage,
+    ConfirmPaymentRequestInput,
     PaymentInput,
+    PaymentRequestDto,
+    PaymentRequestServiceProxy,
     PlanDto,
     PlanServiceProxy,
     PlatformPaymentMethod,
     RenewSubscriptionInput,
 } from '@shared/service-proxies/service-proxies';
+import { priceOf } from '../payments/price-of';
 import { SetupDialog } from '../setup/setup-dialog';
 
-/** Records a payment that was made outside the system. The first one opens the clinic, and the next ones renew it. */
+/**
+ * Records a payment that was made outside the system. The first one opens the clinic, and the next ones renew it. It is
+ * entered by hand for a clinic, or starts from what the doctor sent.
+ */
 @Component({
     templateUrl: './payment-dialog.component.html',
     changeDetection: ChangeDetectionStrategy.OnPush,
@@ -25,17 +32,19 @@ import { SetupDialog } from '../setup/setup-dialog';
     imports: [...FORM_IMPORTS, AbpModalHeaderComponent, AbpModalFooterComponent, LocalizePipe],
 })
 export class PaymentDialogComponent extends SetupDialog implements OnInit {
-    clinic: ClinicDto;
+    /** One of the two. */
+    clinic?: ClinicDto;
+    request?: PaymentRequestDto;
 
     readonly PlatformPaymentMethod = PlatformPaymentMethod;
-    readonly methods = [
+    readonly today = today();
+    methods = [
         PlatformPaymentMethod.Cash,
         PlatformPaymentMethod.InstaPay,
         PlatformPaymentMethod.Wallet,
         PlatformPaymentMethod.BankTransfer,
         PlatformPaymentMethod.Free,
     ];
-    readonly today = today();
     readonly isArabic = abp.localization.currentLanguage.name === 'ar';
 
     readonly plans = signal<PlanDto[] | null>(null);
@@ -43,11 +52,14 @@ export class PaymentDialogComponent extends SetupDialog implements OnInit {
     readonly months = signal<number | null>(1);
     readonly method = signal<PlatformPaymentMethod | null>(null);
     readonly amount = signal<number | null>(null);
-    readonly expected = computed(() => {
-        const plan = this.plans()?.find((p) => p.id === this.planId());
-        // In piastres, because 299.9 * 3 is not exactly 899.7 here
-        return plan && this.months() ? (Math.round(plan.monthlyPrice * 100) * this.months()) / 100 : null;
-    });
+    readonly expected = computed(() =>
+        priceOf(
+            this.find(this.planId()),
+            this.months(),
+            this.find(this.request ? this.request.currentPlanId : this.clinic.planId),
+            (this.request ?? this.clinic).monthsToTopUp
+        )
+    );
     readonly isFree = computed(() => this.method() === PlatformPaymentMethod.Free);
     readonly needsReference = computed(
         () => this.method() !== null && !this.isFree() && this.method() !== PlatformPaymentMethod.Cash
@@ -58,6 +70,7 @@ export class PaymentDialogComponent extends SetupDialog implements OnInit {
     note = '';
 
     private readonly service = inject(ClinicActivationServiceProxy);
+    private readonly requests = inject(PaymentRequestServiceProxy);
     private readonly planService = inject(PlanServiceProxy);
 
     constructor(injector: Injector) {
@@ -65,15 +78,36 @@ export class PaymentDialogComponent extends SetupDialog implements OnInit {
     }
 
     get isFirst(): boolean {
-        return this.clinic.stage === ClinicStage.WaitingForPayment;
+        return this.request ? this.request.isFirst : this.clinic.stage === ClinicStage.WaitingForPayment;
+    }
+
+    get heading(): string {
+        return this.request ? 'ConfirmPayment' : this.isFirst ? 'OpenClinic' : 'RenewSubscription';
+    }
+
+    get hint(): string {
+        return this.request ? 'ConfirmPaymentHint' : this.isFirst ? 'OpenClinicHint' : 'RenewClinicHint';
     }
 
     ngOnInit(): void {
+        const planId = this.request?.planId ?? this.clinic?.planId;
+        if (this.request) {
+            const others = [PlatformPaymentMethod.Cash, PlatformPaymentMethod.Free];
+            this.methods = this.methods.filter((method) => !others.includes(method)); // A receipt has a reference
+        }
         this.planService.getAll().subscribe({
             next: ({ items }) => {
                 // A clinic keeps its plan when it is no longer on sale
-                this.plans.set(items.filter((plan) => (this.isFirst ? plan.isActive : plan.id === this.clinic.planId)));
-                this.setPlan(this.isFirst ? null : this.clinic.planId);
+                const known = [planId, this.request?.currentPlanId];
+                this.plans.set(items.filter((plan) => known.includes(plan.id) || (plan.isActive && !this.request)));
+                this.setPlan(planId ?? null);
+                if (this.request) {
+                    this.months.set(this.request.months);
+                    this.method.set(this.request.method);
+                    this.amount.set(this.request.amount);
+                    this.referenceNumber = this.request.referenceNumber;
+                    this.paidOn = this.request.paidOn;
+                }
             },
             error: () => this.close(),
         });
@@ -102,6 +136,11 @@ export class PaymentDialogComponent extends SetupDialog implements OnInit {
             paidOn: this.paidOn,
             note: this.note || undefined,
         });
+        if (this.request) {
+            const { id, rowVersion } = this.request;
+            this.submit(this.requests.confirm(new ConfirmPaymentRequestInput({ id, rowVersion, payment })));
+            return;
+        }
         const { applicationId, applicationRowVersion, subscriptionId, subscriptionRowVersion } = this.clinic;
         this.submit(
             this.isFirst
@@ -114,8 +153,17 @@ export class PaymentDialogComponent extends SetupDialog implements OnInit {
                       })
                   )
                 : this.service.renew(
-                      new RenewSubscriptionInput({ subscriptionId, rowVersion: subscriptionRowVersion, payment })
+                      new RenewSubscriptionInput({
+                          subscriptionId,
+                          rowVersion: subscriptionRowVersion,
+                          planId: this.planId(),
+                          payment,
+                      })
                   )
         );
+    }
+
+    private find(id: number | undefined): PlanDto | undefined {
+        return this.plans()?.find((plan) => plan.id === id);
     }
 }

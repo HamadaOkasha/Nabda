@@ -3,15 +3,28 @@ using System.Text.RegularExpressions;
 
 namespace Nabda.PublicPages;
 
-/// <summary>Where visitors reach the public site, from the setting App:ServerRootAddress.</summary>
+/// <summary>
+/// Where visitors reach the public site and the portal, from the settings App:ServerRootAddress and
+/// App:ClientRootAddress.
+/// </summary>
 public class PublicSiteAddress
 {
-    public PublicSiteAddress(string root)
+    public PublicSiteAddress(string root, string portalRoot)
     {
         Root = root.TrimEnd('/');
+        DoctorRegistration = portalRoot.TrimEnd('/') + "/account/register";
     }
 
     public string Root { get; }
+
+    /// <summary>The whole address, because the portal can be on another host.</summary>
+    public string DoctorRegistration { get; }
+
+    public static string AboutPath(string language) => $"/{language}/about";
+
+    public static string ContactPath(string language) => $"/{language}/contact";
+
+    public static string PrivacyPath(string language) => $"/{language}/privacy";
 
     /// <summary>The address of a doctor's page, without the root.</summary>
     public static string DoctorPath(string language, string slug) => $"/{language}/doctor/{slug}";

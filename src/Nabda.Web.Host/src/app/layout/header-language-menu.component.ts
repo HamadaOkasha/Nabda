@@ -1,41 +1,28 @@
-import { Component, ChangeDetectionStrategy, OnInit, Injector } from '@angular/core';
-import { AppComponentBase } from '@shared/app-component-base';
+import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { LanguageSwitchComponent } from '@shared/components/language-switch/language-switch.component';
 import { rememberLanguage } from '@shared/helpers/LanguageDirection';
-import { ProfileServiceProxy, ChangeUserLanguageDto } from '@shared/service-proxies/service-proxies';
-import { filter as _filter } from 'lodash-es';
-import { BsDropdownDirective, BsDropdownToggleDirective, BsDropdownMenuDirective } from 'ngx-bootstrap/dropdown';
+import { ChangeUserLanguageDto, ProfileServiceProxy } from '@shared/service-proxies/service-proxies';
 
 @Component({
     selector: 'header-language-menu',
     templateUrl: './header-language-menu.component.html',
     changeDetection: ChangeDetectionStrategy.OnPush,
     standalone: true,
-    imports: [BsDropdownDirective, BsDropdownToggleDirective, BsDropdownMenuDirective],
+    imports: [LanguageSwitchComponent],
 })
-export class HeaderLanguageMenuComponent extends AppComponentBase implements OnInit {
-    languages: abp.localization.ILanguageInfo[];
-    currentLanguage: abp.localization.ILanguageInfo;
-
-    constructor(
-        injector: Injector,
-        private _profileService: ProfileServiceProxy
-    ) {
-        super(injector);
-    }
-
-    ngOnInit() {
-        this.languages = _filter(this.localization.languages, (l) => !l.isDisabled);
-        this.currentLanguage = this.localization.currentLanguage;
-    }
+export class HeaderLanguageMenuComponent {
+    readonly changingTo = signal<string | null>(null);
+    private readonly profile = inject(ProfileServiceProxy);
 
     changeLanguage(languageName: string): void {
-        const input = new ChangeUserLanguageDto();
-        input.languageName = languageName;
-
-        this._profileService.changeLanguage(input).subscribe(() => {
-            rememberLanguage(languageName);
-
-            window.location.reload();
+        this.changingTo.set(languageName);
+        this.profile.changeLanguage(new ChangeUserLanguageDto({ languageName })).subscribe({
+            next: () => {
+                rememberLanguage(languageName);
+                window.location.reload();
+            },
+            // The HTTP layer has already told the user
+            error: () => this.changingTo.set(null),
         });
     }
 }

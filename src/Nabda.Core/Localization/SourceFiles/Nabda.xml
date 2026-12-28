@@ -90,6 +90,8 @@
     <text name="LogInToResetPassword" value="Please log in before attempting to reset password." />
     <text name="IncorrectAdminPassword" value="Your admin password did not match the one on record. Please try again." />
     <text name="OnlyAdminsCanResetPasswords" value="Only administrators may reset passwords." />
+    <text name="Language" value="Language" />
+    <text name="ShowPassword" value="Show the password" />
     <text name="Favorites" value="Favorites" />
     <text name="ValidationMaxLength" value="Please enter no more than {1} characters" />
     <text name="ValidationMinLength" value="Please enter at least {1} characters" />

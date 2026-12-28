@@ -1,0 +1,69 @@
+<div [@routerTransition]>
+    <section class="content-header">
+        <div class="container-fluid page-title">
+            <h1>{{ 'DoctorAwayAppointments' | localize }}</h1>
+            <a class="btn btn-default" routerLink="/app/appointments">{{ 'Appointments' | localize }}</a>
+        </div>
+    </section>
+    <section class="content px-2 pb-3">
+        <div class="container-fluid">
+            <p>{{ 'DoctorAwayHint' | localize }}</p>
+            <app-page-state [loaded]="!!data()" [failed]="failed()" (retry)="reload()"></app-page-state>
+            @if (data()) {
+                <div class="card table-wrapper">
+                    <ul class="setup-list" [attr.inert]="busy() ? '' : null">
+                        @for (appointment of data(); track appointment.id) {
+                            <li class="row-line">
+                                <div>
+                                    <strong>
+                                        <bdi>{{ appointment.patientName }}</bdi>
+                                    </strong>
+                                    @if (appointment.contactedAt) {
+                                        <span class="badge badge-success">
+                                            {{ 'PatientContacted' | localize }}
+                                        </span>
+                                        <span class="text-muted">{{ appointment.contactedAt | instant }}</span>
+                                    } @else {
+                                        <span class="badge badge-warning">{{ 'PatientNotContacted' | localize }}</span>
+                                    }
+                                    <br />
+                                    {{ appointment.date | day }} {{ appointment.startTime | clock }}
+                                    <br />
+                                    <span class="text-muted">
+                                        {{ appointment.serviceName }} -
+                                        {{ appointment.branchName || ('DeletedBranch' | localize) }}
+                                    </span>
+                                </div>
+                                <div class="page-actions">
+                                    @if (appointment.patientPhone) {
+                                        <a class="btn btn-default" [href]="'tel:' + appointment.patientPhone">
+                                            <i class="fas fa-phone" aria-hidden="true"></i>
+                                            &ngsp;
+                                            <bdi dir="ltr">{{ appointment.patientPhone }}</bdi>
+                                        </a>
+                                    }
+                                    @if (canContact) {
+                                        <button
+                                            type="button"
+                                            class="btn btn-default"
+                                            (click)="setContacted(appointment, !appointment.contactedAt)">
+                                            {{
+                                                (appointment.contactedAt ? 'MarkNotContacted' : 'MarkContacted')
+                                                    | localize
+                                            }}
+                                        </button>
+                                    }
+                                    <button type="button" class="btn btn-primary" (click)="show(appointment)">
+                                        {{ 'MoveOrCancel' | localize }}
+                                    </button>
+                                </div>
+                            </li>
+                        } @empty {
+                            <li class="empty-state">{{ 'NoDoctorAwayAppointments' | localize }}</li>
+                        }
+                    </ul>
+                </div>
+            }
+        </div>
+    </section>
+</div>

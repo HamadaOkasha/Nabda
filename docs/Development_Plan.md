@@ -228,7 +228,7 @@ Steps can overlap where their needs allow. Deposits, receipts and refunds (phase
 
 Activation by hand still creates the clinic through the same code that phase 9 will use, with a subscription and an end date. Expiry therefore works as decided in section 1, and trial doctors need no migration later.
 
-**Status:** the code of steps 1 to 10 is written, with the portal screens for doctors, reception and platform staff. Search with S-04, the online payment of plans with renewals and plan changes, and patients' deposits with receipts and refunds (phase 12), and patient accounts are written too. Before the first trial doctor: connect the WhatsApp and SMS providers (they are replaced by a fake sender), restore a backup once, and meet the conditions of spec 25.1.
+**Status:** the code of steps 1 to 10 is written, with the portal screens for doctors, reception and platform staff. Search with S-04, the online payment of plans with renewals and plan changes, patients' deposits with receipts and refunds (phase 12), patient accounts, the other dashboards, the list of appointments when a doctor is away, final rejection with a full refund, and procedures with their requirements are written too. With them, the code of phases 1 to 13 is complete. Before the first trial doctor: connect the WhatsApp and SMS providers (they are replaced by a fake sender), restore a backup once, and meet the conditions of spec 25.1.
 
 **Public site and SEO tasks**
 
@@ -256,7 +256,7 @@ Use one domain for all doctors, with no subdomain per doctor, so that every page
 - The isolation tests and the 200-request booking test pass, and a backup has been restored once.
 - The conditions in spec 25.1 are met. A trial with real patients uses real data, so these cannot wait for the full launch. Until then, show the system to doctors with invented data only.
 
-**After the trial:** finish Release 1 in the order trial doctors ask for: the other dashboards next. Visit records remain first in Release 2, because doctors are less likely to leave a system that holds their patient history.
+**After the trial:** change Release 1 in the order trial doctors ask for, and then go through phase 20 (section 10). Visit records remain first in Release 2, because doctors are less likely to leave a system that holds their patient history.
 
 ## 10. Before launch
 

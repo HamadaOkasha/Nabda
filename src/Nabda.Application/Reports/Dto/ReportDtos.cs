@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 
 namespace Nabda.Reports.Dto;
@@ -9,6 +10,18 @@ public class GetMonthlyReportDto
 
     [Range(1, 12)]
     public int Month { get; set; }
+}
+
+public class BranchFiguresDto
+{
+    /// <summary>Null if the branch was deleted since.</summary>
+    public string Name { get; set; }
+
+    public int Total { get; set; }
+
+    public int Completed { get; set; }
+
+    public decimal CompletedValue { get; set; }
 }
 
 /// <summary>The appointments whose day is in the month, whenever they were booked.</summary>
@@ -38,6 +51,9 @@ public class MonthlyReportDto
 
     /// <summary>Still to come, or in a session that was not closed.</summary>
     public int Open { get; set; }
+
+    /// <summary>The branches with appointments in the month, the busiest first.</summary>
+    public List<BranchFiguresDto> Branches { get; set; }
 
     public int MessagesSent { get; set; }
 

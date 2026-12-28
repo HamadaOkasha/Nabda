@@ -1,4 +1,5 @@
 using Abp.Application.Services.Dto;
+using Abp.Auditing;
 using Nabda.Bookings;
 using System;
 using System.Collections.Generic;
@@ -113,6 +114,7 @@ public class MarkUrgentDto : EntityDto<long>
 {
     [Required]
     [StringLength(QueueEntry.MaxUrgentReasonLength)]
+    [DisableAuditing] // About the patient's health
     public string Reason { get; set; }
 }
 

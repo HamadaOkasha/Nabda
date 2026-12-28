@@ -103,6 +103,11 @@ public class DocumentExpiryManager : DomainService
     /// <summary>Under the doctor's lock, so another server or a reviewer may have been here first.</summary>
     private async Task HandleAsync(Doctor doctor, long documentId, DateOnly today)
     {
+        if (doctor.VerificationStatus == VerificationStatus.Rejected)
+        {
+            return; // For good: there is nothing left to renew
+        }
+
         var document = await _documents.GetAsync(documentId);
         var threshold = GetThreshold(document.ExpiryDate.Value, today);
         if (document.Status != DocumentStatus.Accepted || threshold == null ||

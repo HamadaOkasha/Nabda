@@ -4,6 +4,10 @@
     var name = Model.FieldError("FullName");
     var phone = Model.FieldError("Phone");
     var consent = Model.FieldError("Consent");
+    var age = Model.FieldError("Age");
+    var gender = Model.FieldError("Gender");
+    var referral = Model.FieldError("HasReferral");
+    var requirements = Model.ServiceDetails.Requirements;
 }
 
 <h1>@Model.Title</h1>
@@ -33,6 +37,12 @@ else
     }
     <p><a class="action" href="@Model.TimesPath">@Model.L("PublicOtherTime")</a></p>
 
+    @if (Model.RequirementLines(requirements).Count > 0)
+    {
+        <h2>@Model.L("ProcedureRequirements")</h2>
+        <partial name="_Requirements" model="Model.RequirementLines(requirements)" />
+    }
+
     <h2>@Model.L("PublicYourDetails")</h2>
     <p class="hint">@Model.L("PublicRequiredHint")</p>
     <form method="post" class="form">
@@ -50,6 +60,38 @@ else
             <p class="hint" id="PhoneHint">@Model.L("PublicPhoneHint")</p>
             <p class="field-error" id="PhoneError">@phone</p>
         </div>
+        @if (Model.AsksAge)
+        {
+            <div class="field">
+                <label for="Age">@Model.L("PatientAge") <span aria-hidden="true">*</span></label>
+                <input id="Age" name="Age" type="number" inputmode="numeric" min="0" max="@Nabda.Services.ProcedureRequirement.MaxPatientAge" step="1" required dir="ltr" value="@Model.Age"
+                       aria-invalid="@(age == null ? "false" : "true")" aria-describedby="AgeError" />
+                <p class="field-error" id="AgeError">@age</p>
+            </div>
+        }
+        @if (requirements?.Gender != null)
+        {
+            <div class="field">
+                <label for="Gender">@Model.L("PatientGender") <span aria-hidden="true">*</span></label>
+                <select id="Gender" name="Gender" required aria-invalid="@(gender == null ? "false" : "true")" aria-describedby="GenderError">
+                    <option value="">@Model.L("Choose")</option>
+                    <option value="1" selected="@(Model.Gender == "1")">@Model.L("Gender_Male")</option>
+                    <option value="2" selected="@(Model.Gender == "2")">@Model.L("Gender_Female")</option>
+                </select>
+                <p class="field-error" id="GenderError">@gender</p>
+            </div>
+        }
+        @if (requirements?.ReferralRequired == true)
+        {
+            <div class="field">
+                <label class="check">
+                    <input name="HasReferral" type="checkbox" value="true" required checked="@Model.HasReferral"
+                           aria-invalid="@(referral == null ? "false" : "true")" aria-describedby="ReferralError" />
+                    <span>@Model.L("HasReferral") <span aria-hidden="true">*</span></span>
+                </label>
+                <p class="field-error" id="ReferralError">@referral</p>
+            </div>
+        }
         <details class="fold">
             <summary>@Model.L("PublicConsentRead")</summary>
             <p class="text">@Model.ConsentWords</p>

@@ -31,6 +31,9 @@ public class ServiceDto : EntityDto
 
     public bool IsActive { get; set; }
 
+    /// <summary>Null for a service that asks nothing of the patient.</summary>
+    public ProcedureRequirementDto Requirements { get; set; }
+
     public List<int> BranchIds { get; set; }
 }
 
@@ -62,6 +65,9 @@ public abstract class ServiceInputDto
     public decimal? DepositAmount { get; set; }
 
     public bool NeedsApproval { get; set; }
+
+    /// <summary>For a procedure only: leaving it out means that it asks nothing.</summary>
+    public ProcedureRequirementDto Requirements { get; set; }
 }
 
 public class CreateServiceDto : ServiceInputDto

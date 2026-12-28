@@ -4,10 +4,12 @@ using Abp.Runtime.Session;
 using Microsoft.EntityFrameworkCore;
 using Nabda.Authorization;
 using Nabda.Bookings;
+using Nabda.Branches;
 using Nabda.Doctors;
 using Nabda.Notifications;
 using Nabda.Reports.Dto;
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 
@@ -19,12 +21,18 @@ public class ReportAppService : NabdaAppServiceBase, IReportAppService
     private readonly DoctorAccess _doctorAccess;
     private readonly MessageUsage _usage;
     private readonly IRepository<Appointment, long> _appointments;
+    private readonly IRepository<Branch> _branches;
 
-    public ReportAppService(DoctorAccess doctorAccess, MessageUsage usage, IRepository<Appointment, long> appointments)
+    public ReportAppService(
+        DoctorAccess doctorAccess,
+        MessageUsage usage,
+        IRepository<Appointment, long> appointments,
+        IRepository<Branch> branches)
     {
         _doctorAccess = doctorAccess;
         _usage = usage;
         _appointments = appointments;
+        _branches = branches;
     }
 
     public async Task<MonthlyReportDto> GetMonthAsync(GetMonthlyReportDto input)
@@ -35,9 +43,10 @@ public class ReportAppService : NabdaAppServiceBase, IReportAppService
         var end = first.AddMonths(1);
         var groups = await _appointments.GetAll()
             .Where(a => a.LocalDate >= first && a.LocalDate < end)
-            .GroupBy(a => new { a.Status, a.Source })
-            .Select(g => new { g.Key.Status, g.Key.Source, Count = g.Count(), Value = g.Sum(a => a.Price) })
+            .GroupBy(a => new { a.Status, a.Source, a.BranchId })
+            .Select(g => new { g.Key.Status, g.Key.Source, g.Key.BranchId, Count = g.Count(), Value = g.Sum(a => a.Price) })
             .ToListAsync();
+        var names = await _branches.GetAll().ToDictionaryAsync(b => b.Id, b => b.Name);
 
         return new MonthlyReportDto
         {
@@ -53,6 +62,16 @@ public class ReportAppService : NabdaAppServiceBase, IReportAppService
             CancelledByPatient = CountStatus(AppointmentStatus.CancelledByPatient),
             Missed = CountStatus(AppointmentStatus.NoShow),
             Open = groups.Where(g => Appointment.OpenStatuses.Contains(g.Status)).Sum(g => g.Count),
+            Branches = groups.GroupBy(g => g.BranchId)
+                .Select(b => new BranchFiguresDto
+                {
+                    Name = names.GetValueOrDefault(b.Key),
+                    Total = b.Sum(g => g.Count),
+                    Completed = b.Where(g => g.Status == AppointmentStatus.Completed).Sum(g => g.Count),
+                    CompletedValue = b.Where(g => g.Status == AppointmentStatus.Completed).Sum(g => g.Value)
+                })
+                .OrderByDescending(b => b.Total).ThenBy(b => b.Name)
+                .ToList(),
             MessagesSent = await _usage.CountAsync(tenantId, first),
             MessageAllowance = await _usage.GetAllowanceAsync(tenantId)
         };

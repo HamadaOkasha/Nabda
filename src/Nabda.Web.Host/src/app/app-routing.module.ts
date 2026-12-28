@@ -48,6 +48,13 @@ import { CLINICS_PERMISSIONS } from './layout/app-menu';
                         canActivate: [AppRouteGuard],
                     },
                     {
+                        path: 'appointments/doctor-away',
+                        loadComponent: () =>
+                            import('./appointments/doctor-away.component').then((m) => m.DoctorAwayComponent),
+                        data: { permission: 'Clinic.Appointments.View' },
+                        canActivate: [AppRouteGuard],
+                    },
+                    {
                         path: 'patients',
                         loadComponent: () => import('./patients/patients.component').then((m) => m.PatientsComponent),
                         data: { permission: 'Clinic.Patients.View' },

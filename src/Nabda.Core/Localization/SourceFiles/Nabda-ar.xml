@@ -282,7 +282,6 @@
     <text name="ScheduleBreakOutsideSession" value="يجب أن تقع كل استراحة داخل فترة العمل." />
     <text name="ScheduleIncompleteTimes" value="أدخل وقتي البداية والنهاية معًا، أو اتركهما فارغين." />
     <text name="ScheduleSettingOutOfRange" value="إحدى القيم خارج الحدود المسموحة. أقصى مهلة للإلغاء 48 ساعة." />
-    <text name="ProcedureNotAvailable">الإجراءات غير متاحة حاليًا. اختر نوعًا آخر.</text>
     <text name="PleaseTryAgain">شخص آخر يعدّل نفس البيانات الآن. من فضلك حاول مرة أخرى.</text>
     <text name="PublicProductName" value="نبضة" />
     <text name="PublicLanguageName" value="العربية" />
@@ -1070,5 +1069,88 @@
     <text name="PatientProofNotAccepted" value="انتهت صلاحية هذا الطلب. اطلب رمزًا جديدًا." />
     <text name="PatientAlreadyRegistered" value="هذا الرقم له حساب بالفعل. سجّل الدخول أو اطلب كلمة مرور جديدة." />
     <text name="PublicAccountPhoneHint" value="سنرسل إليه رمزًا، مثال: 01012345678" />
+    <text name="DoctorAwayAppointments" value="مواعيد في غياب الطبيب" />
+    <text name="DoctorAwayHint" value="هذه المواعيد حُجزت قبل تسجيل الإجازة أو الإغلاق. بلّغ كل مريض، ثم غيّر الموعد أو ألغِه." />
+    <text name="PatientContacted" value="تم إبلاغ المريض" />
+    <text name="PatientNotContacted" value="لم يُبلَّغ بعد" />
+    <text name="MarkContacted" value="أبلغت المريض" />
+    <text name="MarkNotContacted" value="لم يتم الإبلاغ" />
+    <text name="MoveOrCancel" value="تغيير أو إلغاء" />
+    <text name="NoDoctorAwayAppointments" value="لا توجد مواعيد في وقت إجازة أو إغلاق." />
+    <text name="DoctorAwayCount" value="مواعيد تقع في إجازة أو إغلاق: {0}. بلّغ المرضى." />
+    <text name="DoctorAwayOpen" value="عرض المواعيد" />
+    <text name="FigureToday" value="مواعيد اليوم" />
+    <text name="FigureCancelled" value="ملغاة" />
+    <text name="FigurePending" value="في انتظار الموافقة أو المقدم" />
+    <text name="FigureNextDays" value="خلال 7 أيام" />
+    <text name="FigureReceipts" value="إيصالات تنتظر المراجعة" />
+    <text name="FigureValue" value="قيمة الزيارات المكتملة" />
+    <text name="FigureNewPatients" value="مرضى جدد" />
+    <text name="FigureComing" value="القادم" />
+    <text name="FigureThisMonth" value="هذا الشهر" />
+    <text name="FigureWaiting" value="في انتظارنا" />
+    <text name="FigureLicense" value="تراخيص تنتظر المراجعة" />
+    <text name="FigureApproval" value="دفعوا وينتظرون الاعتماد" />
+    <text name="FigureActive" value="اشتراكات سارية" />
+    <text name="FigureEnded" value="اشتراكات منتهية" />
+    <text name="FigureUnpaid" value="صفحة منشورة بدون اشتراك" />
+    <text name="FigureMonthlyRevenue" value="الدخل الشهري" />
+    <text name="FigurePaidThisMonth" value="المدفوع هذا الشهر" />
+    <text name="FigureDoctors" value="الأطباء المسجلون" />
+    <text name="FigureNewDoctors" value="الجدد هذا الشهر" />
+    <text name="FigureSuspended" value="الموقوفون" />
+    <text name="FigurePlans" value="العيادات في كل باقة" />
+    <text name="Subscriptions" value="الاشتراكات" />
+    <text name="FigureDay" value="اليوم" />
+    <text name="BranchFigures" value="المواعيد: {0}، المكتملة: {1}" />
+    <text name="AllPages" value="كل الصفحات" />
+    <text name="DoctorMessage_FinallyRejected" value="نبضة: لم يتم اعتماد طلبك وتم إغلاق صفحتك. سجّل الدخول إلى نبضة لمعرفة السبب. إذا كنت قد دفعت فسنرد لك المبلغ كاملًا." />
+    <text name="DoctorMessage_PaymentReturned" value="نبضة: تم رد مبلغ اشتراكك كاملًا." />
+    <text name="RefundDateInvalid" value="أدخل يوم رد المبلغ، ولا يكون قبل يوم الدفع ولا في المستقبل." />
+    <text name="NothingToRefund" value="لا يوجد مبلغ لرده، أو تم رده من قبل." />
+    <text name="ClinicStage_Rejected" value="مرفوض" />
+    <text name="RejectFinally" value="رفض نهائي" />
+    <text name="RejectFinallyOf" value="رفض {0} نهائيًا" />
+    <text name="RejectFinallyHint" value="لا يمكن التراجع عن هذا القرار. ستُغلق الصفحة ولن يستقبل الطبيب حجوزات، ويجب رد المبلغ المدفوع كاملًا. سيقرأ الطبيب هذا السبب." />
+    <text name="RefundDueAmount" value="مطلوب رده: {0} جنيه" />
+    <text name="RefundDoctorHint" value="رُد المبلغ كاملًا وهو {0} جنيه، ثم سجّله هنا. يُسجَّل الرد مرة واحدة فقط." />
+    <text name="RefundedOn" value="يوم رد المبلغ" />
+    <text name="FigureRefunds" value="مبالغ مطلوب ردها" />
+    <text name="FinallyRejectedNotice" value="لم يتم اعتماد طلبك، وهذا القرار نهائي." />
+    <text name="ProcedureAgesInvalid" value="أدخل أعمارًا من 0 إلى {0}، ولا يكون الحد الأدنى أكبر من الحد الأقصى." />
+    <text name="ProcedureGenderReasonRequired" value="اكتب السبب الطبي لقصر هذا الإجراء على الرجال أو النساء." />
+    <text name="PatientAgeRequired" value="أدخل عمر المريض بالسنوات." />
+    <text name="PatientAgeNotAllowed" value="هذا الإجراء غير مناسب لهذا العمر. الأعمار المسموحة: {0}." />
+    <text name="PatientGenderRequired" value="اختر هل المريض ذكر أم أنثى." />
+    <text name="PatientGenderMenOnly" value="هذا الإجراء للرجال فقط." />
+    <text name="PatientGenderWomenOnly" value="هذا الإجراء للنساء فقط." />
+    <text name="PatientReferralRequired" value="يحتاج هذا الإجراء إلى خطاب تحويل من طبيب. أكّد وجوده مع المريض." />
+    <text name="AgesFromTo" value="من {0} إلى {1} سنة" />
+    <text name="AgesFrom" value="{0} سنة فأكثر" />
+    <text name="AgesUpTo" value="حتى {0} سنة" />
+    <text name="ProcedureRequirements" value="قبل هذا الإجراء" />
+    <text name="ProcedureAges" value="الأعمار" />
+    <text name="ProcedureFor" value="مناسب لـ" />
+    <text name="Gender_Male" value="ذكر" />
+    <text name="Gender_Female" value="أنثى" />
+    <text name="GenderOnly_Male" value="الرجال فقط" />
+    <text name="GenderOnly_Female" value="النساء فقط" />
+    <text name="GenderOnly_Anyone" value="الجميع" />
+    <text name="Referral" value="التحويل" />
+    <text name="ReferralNeeded" value="يلزم خطاب تحويل من طبيب" />
+    <text name="Preparation" value="التحضير" />
+    <text name="RequiredDocuments" value="المستندات المطلوبة" />
+    <text name="RequiredTests" value="التحاليل والفحوصات المطلوبة" />
+    <text name="MinAge" value="أقل عمر" />
+    <text name="MaxAge" value="أكبر عمر" />
+    <text name="GenderReason" value="السبب الطبي" />
+    <text name="GenderReasonHint" value="سيقرأ المرضى هذا السبب." />
+    <text name="ProcedureRequirementsHint" value="اترك ما لا يحتاجه الإجراء فارغًا. تسري التعديلات على الحجوزات الجديدة فقط." />
+    <text name="PatientAge" value="عمر المريض بالسنوات" />
+    <text name="PatientGender" value="المريض" />
+    <text name="HasReferral" value="مع المريض خطاب تحويل من طبيب وسيحضره معه" />
+    <text name="ServiceType_Procedure" value="إجراء طبي" />
+    <text name="AppointmentNotAffected" value="الطبيب ليس غائبًا في وقت هذا الموعد الآن. حدّث القائمة." />
+    <text name="PublicCodeUsed" value="تم استخدام هذا الرمز، لكن الحجز لم يكتمل. اطلب رمزًا جديدًا وحاول مرة أخرى." />
   </texts>
 </localizationDictionary>

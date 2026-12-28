@@ -102,11 +102,7 @@ public class ServiceAppService_Tests : ClinicSetupTestBase
 
         await Should.ThrowAsync<AbpValidationException>(() => Service.CreateAsync(Input(s => s.NameAr = " ")));
         await Should.ThrowAsync<AbpValidationException>(() => Service.CreateAsync(Input(s => s.Type = 0)));
-        await Should.ThrowAsync<UserFriendlyException>(
-            () => Service.CreateAsync(Input(s => s.Type = ServiceType.Procedure)));
         var id = (await Service.CreateAsync(Input(s => s.BookingEnabled = false))).Id;
-        await Should.ThrowAsync<UserFriendlyException>(
-            () => Service.UpdateAsync(Update(id, s => s.Type = ServiceType.Procedure)));
         await Should.ThrowAsync<AbpValidationException>(
             () => Service.UpdateAsync(Update(id, s => s.BookingEnabled = null)));
         (await GetAsync(id)).BookingEnabled.ShouldBeFalse();
@@ -117,6 +113,46 @@ public class ServiceAppService_Tests : ClinicSetupTestBase
             s.DurationMinutes = 480;
             s.BufferMinutes = 120;
         }));
+    }
+
+    [Fact]
+    public async Task A_Procedure_Should_Keep_What_It_Asks()
+    {
+        ActAsNewApplicant();
+        var bad = new Action<ProcedureRequirementDto>[]
+        {
+            r => (r.MinAge, r.MaxAge) = (30, 20),
+            r => r.Gender = Gender.Female,
+            r => (r.Gender, r.GenderReason) = (Gender.Female, " ")
+        };
+        foreach (var change in bad)
+        {
+            await Should.ThrowAsync<UserFriendlyException>(() => Service.CreateAsync(Input(s => Ask(s, change))));
+        }
+
+        await Should.ThrowAsync<AbpValidationException>(
+            () => Service.CreateAsync(Input(s => Ask(s, r => r.MaxAge = 121))));
+        await Should.ThrowAsync<AbpValidationException>(
+            () => Service.CreateAsync(Input(s => Ask(s, r => r.Preparation = new string('x', 1001)))));
+
+        var made = await Service.CreateAsync(Input(s => Ask(s, r =>
+        {
+            (r.MinAge, r.Gender, r.GenderReason) = (18, Gender.Female, " reason ");
+            (r.ReferralRequired, r.Preparation, r.RequiredTests) = (true, "صيام 6 ساعات", " ");
+        })));
+        var asked = made.Requirements;
+        (asked.MinAge, asked.MaxAge, asked.Gender, asked.GenderReason).ShouldBe((18, null, Gender.Female, "reason"));
+        (asked.ReferralRequired, asked.Preparation, asked.RequiredTests).ShouldBe((true, "صيام 6 ساعات", null));
+
+        // A gender that is taken away takes its reason with it
+        await Service.UpdateAsync(Update(made.Id, s => Ask(s, r => (r.MaxAge, r.GenderReason) = (60, "left"))));
+        asked = (await GetAsync(made.Id)).Requirements;
+        (asked.MinAge, asked.MaxAge, asked.Gender, asked.GenderReason, asked.Preparation).ShouldBe((null, 60, null, null, null));
+
+        // Not a procedure any more, and one again
+        (await Service.UpdateAsync(Update(made.Id, s => s.Requirements = new ProcedureRequirementDto { MinAge = 5 })))
+            .Requirements.ShouldBeNull();
+        (await Service.UpdateAsync(Update(made.Id, s => Ask(s, r => r.MinAge = 7)))).Requirements.MinAge.ShouldBe(7);
     }
 
     [Fact]
@@ -259,6 +295,13 @@ public class ServiceAppService_Tests : ClinicSetupTestBase
     private Task<Nabda.Bookings.ChangeResult> SetBranchesAsync(int id, params int[] branchIds)
     {
         return Service.SetBranchesAsync(new SetServiceBranchesDto { Id = id, BranchIds = branchIds.ToList() });
+    }
+
+    private static void Ask(ServiceInputDto service, Action<ProcedureRequirementDto> change)
+    {
+        service.Type = ServiceType.Procedure;
+        service.Requirements = new ProcedureRequirementDto();
+        change(service.Requirements);
     }
 
     private static CreateServiceDto Input(Action<CreateServiceDto> change = null)

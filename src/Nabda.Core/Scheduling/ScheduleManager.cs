@@ -209,6 +209,7 @@ public class ScheduleManager : DomainService
             await _affectedAppointments.GetFutureAsync(new AppointmentScope(Period: exception)), confirmedCount);
         if (result.Saved)
         {
+            await _affectedAppointments.ForgetContactedAsync(result.AffectedAppointmentIds);
             await _exceptions.InsertAndGetIdAsync(exception);
         }
 

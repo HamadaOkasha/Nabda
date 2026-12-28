@@ -1,0 +1,7 @@
+@model System.Collections.Generic.IReadOnlyList<System.Collections.Generic.KeyValuePair<string, string>>
+<dl class="summary long">
+    @foreach (var line in Model)
+    {
+        <div><dt>@line.Key</dt><dd class="text">@line.Value</dd></div>
+    }
+</dl>

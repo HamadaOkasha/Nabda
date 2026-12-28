@@ -26,11 +26,16 @@ public class AffectedAppointments : DomainService, IAffectedAppointments
 {
     private readonly IRepository<Appointment, long> _appointments;
     private readonly IRepository<ScheduleSession> _sessions;
+    private readonly IRepository<ScheduleException> _exceptions;
 
-    public AffectedAppointments(IRepository<Appointment, long> appointments, IRepository<ScheduleSession> sessions)
+    public AffectedAppointments(
+        IRepository<Appointment, long> appointments,
+        IRepository<ScheduleSession> sessions,
+        IRepository<ScheduleException> exceptions)
     {
         _appointments = appointments;
         _sessions = sessions;
+        _exceptions = exceptions;
     }
 
     public Task<IReadOnlyList<long>> GetFutureAsync(int? branchId, int? serviceId)
@@ -52,20 +57,27 @@ public class AffectedAppointments : DomainService, IAffectedAppointments
             Appointment.OpenStatuses.Contains(a.Status));
     }
 
+    public async Task ForgetContactedAsync(IReadOnlyList<long> appointmentIds)
+    {
+        var told = await (await _appointments.GetAllAsync())
+            .Where(a => a.ContactedAt != null && appointmentIds.Contains(a.Id)).ToListAsync();
+        if (told.Count == 0)
+        {
+            return;
+        }
+
+        // Another leave still takes these, and it is the one that the patient knows about
+        var known = (await GetWithoutDoctorAsync()).Select(a => a.Id).ToHashSet();
+        foreach (var appointment in told.Where(a => !known.Contains(a.Id)))
+        {
+            (appointment.ContactedAt, appointment.ContactedByUserId) = (null, null);
+        }
+    }
+
     /// <summary>Not tracked, earliest first. Empty before payment, when there are no appointments.</summary>
     public async Task<List<Appointment>> GetAsync(AppointmentScope scope)
     {
-        var now = Clock.Now;
-        // A session that runs past midnight has yesterday's date
-        var yesterday = EgyptTime.Today(now).AddDays(-1);
-
-        var query = (await _appointments.GetAllAsync())
-            .AsNoTracking()
-            .Where(a => a.Status == AppointmentStatus.Pending ||
-                        a.Status == AppointmentStatus.Confirmed ||
-                        a.Status == AppointmentStatus.ReschedulingPending)
-            .Where(a => a.EndUtc > now || (a.EndUtc == null && a.SessionDate >= yesterday));
-
+        var query = await GetComingAsync();
         var period = scope.Period;
         foreach (var branchId in new[] { scope.BranchId, period?.BranchId }.OfType<int>())
         {
@@ -91,11 +103,48 @@ public class AffectedAppointments : DomainService, IAffectedAppointments
 
         var appointments = await query.OrderBy(a => a.SessionDate).ThenBy(a => a.StartUtc).ToListAsync();
 
-        return period == null ? appointments : await InPeriodAsync(appointments, period);
+        return period == null ? appointments : await InPeriodsAsync(appointments, new[] { period });
     }
 
-    /// <summary>By the same date rule as the places the period takes away (<see cref="SlotCalculator"/>).</summary>
-    private async Task<List<Appointment>> InPeriodAsync(List<Appointment> appointments, ScheduleException period)
+    /// <summary>
+    /// Those that the doctor will not be there for: a leave or closure was saved after they were booked. They stay here
+    /// until the clinic moves or cancels them. Not tracked, earliest first.
+    /// </summary>
+    public async Task<List<Appointment>> GetWithoutDoctorAsync()
+    {
+        var yesterday = EgyptTime.Today(Clock.Now).AddDays(-1);
+        var periods = await (await _exceptions.GetAllAsync()).AsNoTracking().Where(e => e.ToDate >= yesterday).ToListAsync();
+        if (periods.Count == 0)
+        {
+            return new List<Appointment>();
+        }
+
+        var (from, to) = (periods.Min(p => p.FromDate).AddDays(-1), periods.Max(p => p.ToDate).AddDays(1));
+        var appointments = await (await GetComingAsync())
+            .Where(a => a.SessionDate >= from && a.SessionDate <= to)
+            .OrderBy(a => a.SessionDate).ThenBy(a => a.StartUtc).ThenBy(a => a.Id)
+            .ToListAsync();
+
+        return await InPeriodsAsync(appointments, periods);
+    }
+
+    private async Task<IQueryable<Appointment>> GetComingAsync()
+    {
+        var now = Clock.Now;
+        // A session that runs past midnight has yesterday's date
+        var yesterday = EgyptTime.Today(now).AddDays(-1);
+
+        return (await _appointments.GetAllAsync())
+            .AsNoTracking()
+            .Where(a => a.Status == AppointmentStatus.Pending ||
+                        a.Status == AppointmentStatus.Confirmed ||
+                        a.Status == AppointmentStatus.ReschedulingPending)
+            .Where(a => a.EndUtc > now || (a.EndUtc == null && a.SessionDate >= yesterday));
+    }
+
+    /// <summary>By the same date rule as the places that the periods take away (<see cref="SlotCalculator"/>).</summary>
+    private async Task<List<Appointment>> InPeriodsAsync(
+        List<Appointment> appointments, IReadOnlyCollection<ScheduleException> periods)
     {
         var ids = appointments.Select(a => a.ScheduleSessionId).Distinct().ToList();
         var sessions = await (await _sessions.GetAllAsync())
@@ -103,8 +152,16 @@ public class AffectedAppointments : DomainService, IAffectedAppointments
             .Where(s => ids.Contains(s.Id))
             .ToDictionaryAsync(s => s.Id);
 
-        return appointments.Where(a =>
+        return appointments.Where(a => periods.Any(period => IsIn(a, period))).ToList();
+
+        bool IsIn(Appointment a, ScheduleException period)
         {
+            if ((period.BranchId != null && period.BranchId != a.BranchId) ||
+                (period.ScheduleSessionId != null && period.ScheduleSessionId != a.ScheduleSessionId))
+            {
+                return false;
+            }
+
             // Without a time, the date alone tells.
             if (period.StartTime == null || a.StartUtc == null)
             {
@@ -113,6 +170,6 @@ public class AffectedAppointments : DomainService, IAffectedAppointments
 
             return SlotCalculator.GetAwayPeriods(period, sessions[a.ScheduleSessionId], a.SessionDate)
                 .Any(p => p.From < a.EndUtc && a.StartUtc < p.To);
-        }).ToList();
+        }
     }
 }

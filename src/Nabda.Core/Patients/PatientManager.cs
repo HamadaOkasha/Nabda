@@ -4,6 +4,7 @@ using Abp.UI;
 using Microsoft.EntityFrameworkCore;
 using Nabda.Bookings;
 using Nabda.Locking;
+using Nabda.Services;
 using Nabda.Text;
 using System;
 using System.Linq;
@@ -15,7 +16,9 @@ namespace Nabda.Patients;
 /// <summary>Who an appointment is for, as they or the reception wrote it.</summary>
 /// <param name="ConsentVersion">The <see cref="ConsentText"/> that the patient read and agreed to.</param>
 /// <param name="Language">For the messages about the appointment: "ar" or "en".</param>
-public record PatientDetails(string FullName, string ConsentVersion, string Language = "ar");
+/// <param name="Answers">For a procedure that the reception books. Online they are given with the hold.</param>
+public record PatientDetails(
+    string FullName, string ConsentVersion, string Language = "ar", PatientAnswers Answers = null);
 
 /// <summary>Finds or adds the patient of a booking. Nothing is saved without their consent.</summary>
 public class PatientManager : DomainService

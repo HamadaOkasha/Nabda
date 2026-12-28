@@ -18,7 +18,10 @@ public enum ClinicStage : byte
     Active = 3,
 
     /// <summary>The paid time is over.</summary>
-    Expired = 4
+    Expired = 4,
+
+    /// <summary>The final review said no, after the payment. For good.</summary>
+    Rejected = 5
 }
 
 public class GetClinicsInput : PagedRequestDto
@@ -73,6 +76,9 @@ public class ClinicDto
 
     public DateOnly? PeriodEnd { get; set; }
 
+    /// <summary>What Nabda has to give back to a rejected doctor. Null if nothing.</summary>
+    public decimal? RefundDue { get; set; }
+
     /// <summary>How many times a more expensive plan costs the difference of the prices, besides its own months.</summary>
     public int MonthsToTopUp { get; set; }
 
@@ -121,6 +127,41 @@ public class ActivateClinicInput
     public PaymentInput Payment { get; set; }
 }
 
+public class RejectDoctorInput
+{
+    public int ApplicationId { get; set; }
+
+    [Required]
+    public byte[] RowVersion { get; set; }
+
+    /// <summary>The doctor reads it.</summary>
+    [Required]
+    [StringLength(Doctor.MaxReasonLength)]
+    [DisableAuditing] // It is on the doctor
+    public string Reason { get; set; }
+}
+
+public class RefundDoctorInput
+{
+    public int DoctorId { get; set; }
+
+    [EnumDataType(typeof(PlatformPaymentMethod))]
+    public PlatformPaymentMethod Method { get; set; }
+
+    /// <summary>Of the transfer. Not needed for cash.</summary>
+    [StringLength(PlatformPayment.MaxReferenceNumberLength)]
+    [DisableAuditing] // It is on the refund
+    public string ReferenceNumber { get; set; }
+
+    /// <summary>The day in Egypt.</summary>
+    [Required]
+    public DateOnly? RefundedOn { get; set; }
+
+    [StringLength(PlatformPayment.MaxNoteLength)]
+    [DisableAuditing] // It is on the refund
+    public string Note { get; set; }
+}
+
 public class ApproveDoctorInput
 {
     public int ApplicationId { get; set; }
@@ -164,6 +205,9 @@ public class ReactivateDoctorInput
 
 public class SubscriptionDto
 {
+    /// <summary>Why the final review rejected the doctor. Null for others.</summary>
+    public string RejectReason { get; set; }
+
     public string PlanNameAr { get; set; }
 
     public string PlanNameEn { get; set; }

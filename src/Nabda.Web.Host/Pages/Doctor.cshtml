@@ -100,6 +100,13 @@
                             {
                                 <p class="hint">@Model.Format("PublicServiceDeposit", Model.Price(service.DepositDue))</p>
                             }
+                            @if (Model.RequirementLines(service.Requirements).Count > 0)
+                            {
+                                <details class="fold">
+                                    <summary>@Model.L("ProcedureRequirements")</summary>
+                                    <partial name="_Requirements" model="Model.RequirementLines(service.Requirements)" />
+                                </details>
+                            }
                         </div>
                         <span class="price">@Model.Price(service.Price)</span>
                     </li>

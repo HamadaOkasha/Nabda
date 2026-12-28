@@ -120,6 +120,109 @@ export class AppointmentServiceProxy {
     }
 
     /**
+     * @return OK
+     */
+    getWithoutDoctor(): Observable<AppointmentDtoListResultDto> {
+        let url_ = this.baseUrl + "/api/services/app/Appointment/GetWithoutDoctor";
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_ : any = {
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Accept": "text/plain"
+            })
+        };
+
+        return this.http.request("get", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processGetWithoutDoctor(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processGetWithoutDoctor(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<AppointmentDtoListResultDto>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<AppointmentDtoListResultDto>;
+        }));
+    }
+
+    protected processGetWithoutDoctor(response: HttpResponseBase): Observable<AppointmentDtoListResultDto> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result200 = AppointmentDtoListResultDto.fromJS(resultData200);
+            return _observableOf(result200);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    /**
+     * @param body (optional) 
+     * @return OK
+     */
+    setContacted(body: SetContactedDto | undefined): Observable<void> {
+        let url_ = this.baseUrl + "/api/services/app/Appointment/SetContacted";
+        url_ = url_.replace(/[?&]$/, "");
+
+        const content_ = JSON.stringify(body);
+
+        let options_ : any = {
+            body: content_,
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Content-Type": "application/json",
+            })
+        };
+
+        return this.http.request("post", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processSetContacted(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processSetContacted(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<void>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<void>;
+        }));
+    }
+
+    protected processSetContacted(response: HttpResponseBase): Observable<void> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return _observableOf(null as any);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    /**
      * @param id (optional) 
      * @return OK
      */
@@ -1566,6 +1669,110 @@ export class ClinicActivationServiceProxy {
      * @param body (optional) 
      * @return OK
      */
+    reject(body: RejectDoctorInput | undefined): Observable<void> {
+        let url_ = this.baseUrl + "/api/services/app/ClinicActivation/Reject";
+        url_ = url_.replace(/[?&]$/, "");
+
+        const content_ = JSON.stringify(body);
+
+        let options_ : any = {
+            body: content_,
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Content-Type": "application/json",
+            })
+        };
+
+        return this.http.request("post", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processReject(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processReject(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<void>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<void>;
+        }));
+    }
+
+    protected processReject(response: HttpResponseBase): Observable<void> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return _observableOf(null as any);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    /**
+     * @param body (optional) 
+     * @return OK
+     */
+    refund(body: RefundDoctorInput | undefined): Observable<void> {
+        let url_ = this.baseUrl + "/api/services/app/ClinicActivation/Refund";
+        url_ = url_.replace(/[?&]$/, "");
+
+        const content_ = JSON.stringify(body);
+
+        let options_ : any = {
+            body: content_,
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Content-Type": "application/json",
+            })
+        };
+
+        return this.http.request("post", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processRefund(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processRefund(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<void>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<void>;
+        }));
+    }
+
+    protected processRefund(response: HttpResponseBase): Observable<void> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return _observableOf(null as any);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    /**
+     * @param body (optional) 
+     * @return OK
+     */
     renew(body: RenewSubscriptionInput | undefined): Observable<void> {
         let url_ = this.baseUrl + "/api/services/app/ClinicActivation/Renew";
         url_ = url_.replace(/[?&]$/, "");
@@ -1996,6 +2203,69 @@ export class ConfigurationServiceProxy {
         if (status === 200) {
             return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
             return _observableOf(null as any);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+}
+
+@Injectable()
+export class DashboardServiceProxy {
+    private http: HttpClient;
+    private baseUrl: string;
+    protected jsonParseReviver: ((key: string, value: any) => any) | undefined = undefined;
+
+    constructor(@Inject(HttpClient) http: HttpClient, @Optional() @Inject(API_BASE_URL) baseUrl?: string) {
+        this.http = http;
+        this.baseUrl = baseUrl ?? "";
+    }
+
+    /**
+     * @return OK
+     */
+    getClinic(): Observable<ClinicDashboardDto> {
+        let url_ = this.baseUrl + "/api/services/app/Dashboard/GetClinic";
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_ : any = {
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Accept": "text/plain"
+            })
+        };
+
+        return this.http.request("get", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processGetClinic(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processGetClinic(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<ClinicDashboardDto>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<ClinicDashboardDto>;
+        }));
+    }
+
+    protected processGetClinic(response: HttpResponseBase): Observable<ClinicDashboardDto> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result200 = ClinicDashboardDto.fromJS(resultData200);
+            return _observableOf(result200);
             }));
         } else if (status !== 200 && status !== 204) {
             return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
@@ -5098,6 +5368,69 @@ export class PlanServiceProxy {
         if (status === 200) {
             return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
             return _observableOf(null as any);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+}
+
+@Injectable()
+export class PlatformDashboardServiceProxy {
+    private http: HttpClient;
+    private baseUrl: string;
+    protected jsonParseReviver: ((key: string, value: any) => any) | undefined = undefined;
+
+    constructor(@Inject(HttpClient) http: HttpClient, @Optional() @Inject(API_BASE_URL) baseUrl?: string) {
+        this.http = http;
+        this.baseUrl = baseUrl ?? "";
+    }
+
+    /**
+     * @return OK
+     */
+    get(): Observable<PlatformDashboardDto> {
+        let url_ = this.baseUrl + "/api/services/app/PlatformDashboard/Get";
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_ : any = {
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Accept": "text/plain"
+            })
+        };
+
+        return this.http.request("get", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processGet(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processGet(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<PlatformDashboardDto>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<PlatformDashboardDto>;
+        }));
+    }
+
+    protected processGet(response: HttpResponseBase): Observable<PlatformDashboardDto> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result200 = PlatformDashboardDto.fromJS(resultData200);
+            return _observableOf(result200);
             }));
         } else if (status !== 200 && status !== 204) {
             return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
@@ -9919,6 +10252,7 @@ export class AppointmentDetailsDto implements IAppointmentDetailsDto {
     serviceName: string | undefined;
     price: number;
     paymentStatus: AppointmentPaymentStatus | undefined;
+    contactedAt: moment.Moment | undefined;
     date: string;
     startTime: string | undefined;
     endTime: string | undefined;
@@ -9926,6 +10260,9 @@ export class AppointmentDetailsDto implements IAppointmentDetailsDto {
     sessionDate: string;
     rescheduleCount: number;
     history: AppointmentChangeDto[] | undefined;
+    requirements: ProcedureRequirementDto;
+    patientAge: number | undefined;
+    patientGender: Gender | undefined;
 
     constructor(data?: IAppointmentDetailsDto) {
         if (data) {
@@ -9951,6 +10288,7 @@ export class AppointmentDetailsDto implements IAppointmentDetailsDto {
             this.serviceName = _data["serviceName"];
             this.price = _data["price"];
             this.paymentStatus = _data["paymentStatus"];
+            this.contactedAt = _data["contactedAt"] ? moment(_data["contactedAt"].toString()) : <any>undefined;
             this.date = _data["date"];
             this.startTime = _data["startTime"];
             this.endTime = _data["endTime"];
@@ -9962,6 +10300,9 @@ export class AppointmentDetailsDto implements IAppointmentDetailsDto {
                 for (let item of _data["history"])
                     this.history.push(AppointmentChangeDto.fromJS(item));
             }
+            this.requirements = _data["requirements"] ? ProcedureRequirementDto.fromJS(_data["requirements"]) : <any>undefined;
+            this.patientAge = _data["patientAge"];
+            this.patientGender = _data["patientGender"];
         }
     }
 
@@ -9987,6 +10328,7 @@ export class AppointmentDetailsDto implements IAppointmentDetailsDto {
         data["serviceName"] = this.serviceName;
         data["price"] = this.price;
         data["paymentStatus"] = this.paymentStatus;
+        data["contactedAt"] = this.contactedAt ? this.contactedAt.toISOString() : <any>undefined;
         data["date"] = this.date;
         data["startTime"] = this.startTime;
         data["endTime"] = this.endTime;
@@ -9998,6 +10340,9 @@ export class AppointmentDetailsDto implements IAppointmentDetailsDto {
             for (let item of this.history)
                 data["history"].push(item.toJSON());
         }
+        data["requirements"] = this.requirements ? this.requirements.toJSON() : <any>undefined;
+        data["patientAge"] = this.patientAge;
+        data["patientGender"] = this.patientGender;
         return data;
     }
 
@@ -10023,6 +10368,7 @@ export interface IAppointmentDetailsDto {
     serviceName: string | undefined;
     price: number;
     paymentStatus: AppointmentPaymentStatus | undefined;
+    contactedAt: moment.Moment | undefined;
     date: string;
     startTime: string | undefined;
     endTime: string | undefined;
@@ -10030,6 +10376,9 @@ export interface IAppointmentDetailsDto {
     sessionDate: string;
     rescheduleCount: number;
     history: AppointmentChangeDto[] | undefined;
+    requirements: ProcedureRequirementDto;
+    patientAge: number | undefined;
+    patientGender: Gender | undefined;
 }
 
 export class AppointmentDto implements IAppointmentDto {
@@ -10046,6 +10395,7 @@ export class AppointmentDto implements IAppointmentDto {
     serviceName: string | undefined;
     price: number;
     paymentStatus: AppointmentPaymentStatus | undefined;
+    contactedAt: moment.Moment | undefined;
     date: string;
     startTime: string | undefined;
     endTime: string | undefined;
@@ -10077,6 +10427,7 @@ export class AppointmentDto implements IAppointmentDto {
             this.serviceName = _data["serviceName"];
             this.price = _data["price"];
             this.paymentStatus = _data["paymentStatus"];
+            this.contactedAt = _data["contactedAt"] ? moment(_data["contactedAt"].toString()) : <any>undefined;
             this.date = _data["date"];
             this.startTime = _data["startTime"];
             this.endTime = _data["endTime"];
@@ -10108,6 +10459,7 @@ export class AppointmentDto implements IAppointmentDto {
         data["serviceName"] = this.serviceName;
         data["price"] = this.price;
         data["paymentStatus"] = this.paymentStatus;
+        data["contactedAt"] = this.contactedAt ? this.contactedAt.toISOString() : <any>undefined;
         data["date"] = this.date;
         data["startTime"] = this.startTime;
         data["endTime"] = this.endTime;
@@ -10139,12 +10491,64 @@ export interface IAppointmentDto {
     serviceName: string | undefined;
     price: number;
     paymentStatus: AppointmentPaymentStatus | undefined;
+    contactedAt: moment.Moment | undefined;
     date: string;
     startTime: string | undefined;
     endTime: string | undefined;
     scheduleSessionId: number;
     sessionDate: string;
     rescheduleCount: number;
+}
+
+export class AppointmentDtoListResultDto implements IAppointmentDtoListResultDto {
+    items: AppointmentDto[] | undefined;
+
+    constructor(data?: IAppointmentDtoListResultDto) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            if (Array.isArray(_data["items"])) {
+                this.items = [] as any;
+                for (let item of _data["items"])
+                    this.items.push(AppointmentDto.fromJS(item));
+            }
+        }
+    }
+
+    static fromJS(data: any): AppointmentDtoListResultDto {
+        data = typeof data === 'object' ? data : {};
+        let result = new AppointmentDtoListResultDto();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        if (Array.isArray(this.items)) {
+            data["items"] = [];
+            for (let item of this.items)
+                data["items"].push(item.toJSON());
+        }
+        return data;
+    }
+
+    clone(): AppointmentDtoListResultDto {
+        const json = this.toJSON();
+        let result = new AppointmentDtoListResultDto();
+        result.init(json);
+        return result;
+    }
+}
+
+export interface IAppointmentDtoListResultDto {
+    items: AppointmentDto[] | undefined;
 }
 
 export class AppointmentDtoPagedResultDto implements IAppointmentDtoPagedResultDto {
@@ -10546,6 +10950,61 @@ export class BranchDtoPagedResultDto implements IBranchDtoPagedResultDto {
 export interface IBranchDtoPagedResultDto {
     items: BranchDto[] | undefined;
     totalCount: number;
+}
+
+export class BranchFiguresDto implements IBranchFiguresDto {
+    name: string | undefined;
+    total: number;
+    completed: number;
+    completedValue: number;
+
+    constructor(data?: IBranchFiguresDto) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.name = _data["name"];
+            this.total = _data["total"];
+            this.completed = _data["completed"];
+            this.completedValue = _data["completedValue"];
+        }
+    }
+
+    static fromJS(data: any): BranchFiguresDto {
+        data = typeof data === 'object' ? data : {};
+        let result = new BranchFiguresDto();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["name"] = this.name;
+        data["total"] = this.total;
+        data["completed"] = this.completed;
+        data["completedValue"] = this.completedValue;
+        return data;
+    }
+
+    clone(): BranchFiguresDto {
+        const json = this.toJSON();
+        let result = new BranchFiguresDto();
+        result.init(json);
+        return result;
+    }
+}
+
+export interface IBranchFiguresDto {
+    name: string | undefined;
+    total: number;
+    completed: number;
+    completedValue: number;
 }
 
 export enum BranchInactiveReason {
@@ -10972,6 +11431,124 @@ export interface IClinicChoiceModel {
     clinicName: string | undefined;
 }
 
+export class ClinicDashboardDto implements IClinicDashboardDto {
+    appointments: ClinicDayDto;
+    waitingReceipts: number | undefined;
+    figures: ClinicFiguresDto;
+
+    constructor(data?: IClinicDashboardDto) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.appointments = _data["appointments"] ? ClinicDayDto.fromJS(_data["appointments"]) : <any>undefined;
+            this.waitingReceipts = _data["waitingReceipts"];
+            this.figures = _data["figures"] ? ClinicFiguresDto.fromJS(_data["figures"]) : <any>undefined;
+        }
+    }
+
+    static fromJS(data: any): ClinicDashboardDto {
+        data = typeof data === 'object' ? data : {};
+        let result = new ClinicDashboardDto();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["appointments"] = this.appointments ? this.appointments.toJSON() : <any>undefined;
+        data["waitingReceipts"] = this.waitingReceipts;
+        data["figures"] = this.figures ? this.figures.toJSON() : <any>undefined;
+        return data;
+    }
+
+    clone(): ClinicDashboardDto {
+        const json = this.toJSON();
+        let result = new ClinicDashboardDto();
+        result.init(json);
+        return result;
+    }
+}
+
+export interface IClinicDashboardDto {
+    appointments: ClinicDayDto;
+    waitingReceipts: number | undefined;
+    figures: ClinicFiguresDto;
+}
+
+export class ClinicDayDto implements IClinicDayDto {
+    today: number;
+    completedToday: number;
+    missedToday: number;
+    cancelledToday: number;
+    pending: number;
+    nextDays: number;
+    withoutDoctor: number;
+
+    constructor(data?: IClinicDayDto) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.today = _data["today"];
+            this.completedToday = _data["completedToday"];
+            this.missedToday = _data["missedToday"];
+            this.cancelledToday = _data["cancelledToday"];
+            this.pending = _data["pending"];
+            this.nextDays = _data["nextDays"];
+            this.withoutDoctor = _data["withoutDoctor"];
+        }
+    }
+
+    static fromJS(data: any): ClinicDayDto {
+        data = typeof data === 'object' ? data : {};
+        let result = new ClinicDayDto();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["today"] = this.today;
+        data["completedToday"] = this.completedToday;
+        data["missedToday"] = this.missedToday;
+        data["cancelledToday"] = this.cancelledToday;
+        data["pending"] = this.pending;
+        data["nextDays"] = this.nextDays;
+        data["withoutDoctor"] = this.withoutDoctor;
+        return data;
+    }
+
+    clone(): ClinicDayDto {
+        const json = this.toJSON();
+        let result = new ClinicDayDto();
+        result.init(json);
+        return result;
+    }
+}
+
+export interface IClinicDayDto {
+    today: number;
+    completedToday: number;
+    missedToday: number;
+    cancelledToday: number;
+    pending: number;
+    nextDays: number;
+    withoutDoctor: number;
+}
+
 export class ClinicDto implements IClinicDto {
     doctorId: number;
     doctorName: string | undefined;
@@ -10990,6 +11567,7 @@ export class ClinicDto implements IClinicDto {
     planNameAr: string | undefined;
     planNameEn: string | undefined;
     periodEnd: string | undefined;
+    refundDue: number | undefined;
     monthsToTopUp: number;
     hasPaymentRequest: boolean;
 
@@ -11021,6 +11599,7 @@ export class ClinicDto implements IClinicDto {
             this.planNameAr = _data["planNameAr"];
             this.planNameEn = _data["planNameEn"];
             this.periodEnd = _data["periodEnd"];
+            this.refundDue = _data["refundDue"];
             this.monthsToTopUp = _data["monthsToTopUp"];
             this.hasPaymentRequest = _data["hasPaymentRequest"];
         }
@@ -11052,6 +11631,7 @@ export class ClinicDto implements IClinicDto {
         data["planNameAr"] = this.planNameAr;
         data["planNameEn"] = this.planNameEn;
         data["periodEnd"] = this.periodEnd;
+        data["refundDue"] = this.refundDue;
         data["monthsToTopUp"] = this.monthsToTopUp;
         data["hasPaymentRequest"] = this.hasPaymentRequest;
         return data;
@@ -11083,6 +11663,7 @@ export interface IClinicDto {
     planNameAr: string | undefined;
     planNameEn: string | undefined;
     periodEnd: string | undefined;
+    refundDue: number | undefined;
     monthsToTopUp: number;
     hasPaymentRequest: boolean;
 }
@@ -11140,6 +11721,61 @@ export class ClinicDtoPagedResultDto implements IClinicDtoPagedResultDto {
 export interface IClinicDtoPagedResultDto {
     items: ClinicDto[] | undefined;
     totalCount: number;
+}
+
+export class ClinicFiguresDto implements IClinicFiguresDto {
+    valueToday: number;
+    valueThisMonth: number;
+    patients: number;
+    newPatientsThisMonth: number;
+
+    constructor(data?: IClinicFiguresDto) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.valueToday = _data["valueToday"];
+            this.valueThisMonth = _data["valueThisMonth"];
+            this.patients = _data["patients"];
+            this.newPatientsThisMonth = _data["newPatientsThisMonth"];
+        }
+    }
+
+    static fromJS(data: any): ClinicFiguresDto {
+        data = typeof data === 'object' ? data : {};
+        let result = new ClinicFiguresDto();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["valueToday"] = this.valueToday;
+        data["valueThisMonth"] = this.valueThisMonth;
+        data["patients"] = this.patients;
+        data["newPatientsThisMonth"] = this.newPatientsThisMonth;
+        return data;
+    }
+
+    clone(): ClinicFiguresDto {
+        const json = this.toJSON();
+        let result = new ClinicFiguresDto();
+        result.init(json);
+        return result;
+    }
+}
+
+export interface IClinicFiguresDto {
+    valueToday: number;
+    valueThisMonth: number;
+    patients: number;
+    newPatientsThisMonth: number;
 }
 
 export enum ClinicPaymentMethod {
@@ -11220,6 +11856,7 @@ export enum ClinicStage {
     WaitingForApproval = 2,
     Active = 3,
     Expired = 4,
+    Rejected = 5,
 }
 
 export class ClosePageReportsInput implements IClosePageReportsInput {
@@ -11431,6 +12068,9 @@ export class CreateAppointmentDto implements ICreateAppointmentDto {
     isWalkIn: boolean;
     fullName: string;
     phoneNumber: string;
+    age: number | undefined;
+    gender: Gender | undefined;
+    hasReferral: boolean;
     consentVersion: string;
     language: string;
 
@@ -11454,6 +12094,9 @@ export class CreateAppointmentDto implements ICreateAppointmentDto {
             this.isWalkIn = _data["isWalkIn"];
             this.fullName = _data["fullName"];
             this.phoneNumber = _data["phoneNumber"];
+            this.age = _data["age"];
+            this.gender = _data["gender"];
+            this.hasReferral = _data["hasReferral"];
             this.consentVersion = _data["consentVersion"];
             this.language = _data["language"];
         }
@@ -11477,6 +12120,9 @@ export class CreateAppointmentDto implements ICreateAppointmentDto {
         data["isWalkIn"] = this.isWalkIn;
         data["fullName"] = this.fullName;
         data["phoneNumber"] = this.phoneNumber;
+        data["age"] = this.age;
+        data["gender"] = this.gender;
+        data["hasReferral"] = this.hasReferral;
         data["consentVersion"] = this.consentVersion;
         data["language"] = this.language;
         return data;
@@ -11500,6 +12146,9 @@ export interface ICreateAppointmentDto {
     isWalkIn: boolean;
     fullName: string;
     phoneNumber: string;
+    age: number | undefined;
+    gender: Gender | undefined;
+    hasReferral: boolean;
     consentVersion: string;
     language: string;
 }
@@ -11778,6 +12427,7 @@ export class CreateServiceDto implements ICreateServiceDto {
     paymentPolicy: PaymentPolicy;
     depositAmount: number | undefined;
     needsApproval: boolean;
+    requirements: ProcedureRequirementDto;
     bookingEnabled: boolean;
 
     constructor(data?: ICreateServiceDto) {
@@ -11801,6 +12451,7 @@ export class CreateServiceDto implements ICreateServiceDto {
             this.paymentPolicy = _data["paymentPolicy"];
             this.depositAmount = _data["depositAmount"];
             this.needsApproval = _data["needsApproval"];
+            this.requirements = _data["requirements"] ? ProcedureRequirementDto.fromJS(_data["requirements"]) : <any>undefined;
             this.bookingEnabled = _data["bookingEnabled"];
         }
     }
@@ -11824,6 +12475,7 @@ export class CreateServiceDto implements ICreateServiceDto {
         data["paymentPolicy"] = this.paymentPolicy;
         data["depositAmount"] = this.depositAmount;
         data["needsApproval"] = this.needsApproval;
+        data["requirements"] = this.requirements ? this.requirements.toJSON() : <any>undefined;
         data["bookingEnabled"] = this.bookingEnabled;
         return data;
     }
@@ -11847,6 +12499,7 @@ export interface ICreateServiceDto {
     paymentPolicy: PaymentPolicy;
     depositAmount: number | undefined;
     needsApproval: boolean;
+    requirements: ProcedureRequirementDto;
     bookingEnabled: boolean;
 }
 
@@ -12886,6 +13539,11 @@ export interface IFlatPermissionDto {
     description: string | undefined;
 }
 
+export enum Gender {
+    Male = 1,
+    Female = 2,
+}
+
 export enum GeoLevel {
     Country = 1,
     Governorate = 2,
@@ -13316,6 +13974,7 @@ export class MonthlyReportDto implements IMonthlyReportDto {
     cancelledByPatient: number;
     missed: number;
     open: number;
+    branches: BranchFiguresDto[] | undefined;
     messagesSent: number;
     messageAllowance: number;
 
@@ -13341,6 +14000,11 @@ export class MonthlyReportDto implements IMonthlyReportDto {
             this.cancelledByPatient = _data["cancelledByPatient"];
             this.missed = _data["missed"];
             this.open = _data["open"];
+            if (Array.isArray(_data["branches"])) {
+                this.branches = [] as any;
+                for (let item of _data["branches"])
+                    this.branches.push(BranchFiguresDto.fromJS(item));
+            }
             this.messagesSent = _data["messagesSent"];
             this.messageAllowance = _data["messageAllowance"];
         }
@@ -13366,6 +14030,11 @@ export class MonthlyReportDto implements IMonthlyReportDto {
         data["cancelledByPatient"] = this.cancelledByPatient;
         data["missed"] = this.missed;
         data["open"] = this.open;
+        if (Array.isArray(this.branches)) {
+            data["branches"] = [];
+            for (let item of this.branches)
+                data["branches"].push(item.toJSON());
+        }
         data["messagesSent"] = this.messagesSent;
         data["messageAllowance"] = this.messageAllowance;
         return data;
@@ -13391,6 +14060,7 @@ export interface IMonthlyReportDto {
     cancelledByPatient: number;
     missed: number;
     open: number;
+    branches: BranchFiguresDto[] | undefined;
     messagesSent: number;
     messageAllowance: number;
 }
@@ -14548,6 +15218,57 @@ export interface IPermissionDtoListResultDto {
     items: PermissionDto[] | undefined;
 }
 
+export class PlanCountDto implements IPlanCountDto {
+    nameAr: string | undefined;
+    nameEn: string | undefined;
+    count: number;
+
+    constructor(data?: IPlanCountDto) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.nameAr = _data["nameAr"];
+            this.nameEn = _data["nameEn"];
+            this.count = _data["count"];
+        }
+    }
+
+    static fromJS(data: any): PlanCountDto {
+        data = typeof data === 'object' ? data : {};
+        let result = new PlanCountDto();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["nameAr"] = this.nameAr;
+        data["nameEn"] = this.nameEn;
+        data["count"] = this.count;
+        return data;
+    }
+
+    clone(): PlanCountDto {
+        const json = this.toJSON();
+        let result = new PlanCountDto();
+        result.init(json);
+        return result;
+    }
+}
+
+export interface IPlanCountDto {
+    nameAr: string | undefined;
+    nameEn: string | undefined;
+    count: number;
+}
+
 export class PlanDto implements IPlanDto {
     id: number;
     nameAr: string;
@@ -14674,6 +15395,105 @@ export interface IPlanDtoListResultDto {
     items: PlanDto[] | undefined;
 }
 
+export class PlatformDashboardDto implements IPlatformDashboardDto {
+    doctors: number;
+    newDoctorsThisMonth: number;
+    waitingForLicense: number;
+    withoutSubscription: number;
+    waitingForApproval: number;
+    activeSubscriptions: number;
+    endedSubscriptions: number;
+    suspendedDoctors: number;
+    monthlyRevenue: number;
+    paidThisMonth: number;
+    refundsDue: number;
+    waitingPayments: number;
+    plans: PlanCountDto[] | undefined;
+
+    constructor(data?: IPlatformDashboardDto) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.doctors = _data["doctors"];
+            this.newDoctorsThisMonth = _data["newDoctorsThisMonth"];
+            this.waitingForLicense = _data["waitingForLicense"];
+            this.withoutSubscription = _data["withoutSubscription"];
+            this.waitingForApproval = _data["waitingForApproval"];
+            this.activeSubscriptions = _data["activeSubscriptions"];
+            this.endedSubscriptions = _data["endedSubscriptions"];
+            this.suspendedDoctors = _data["suspendedDoctors"];
+            this.monthlyRevenue = _data["monthlyRevenue"];
+            this.paidThisMonth = _data["paidThisMonth"];
+            this.refundsDue = _data["refundsDue"];
+            this.waitingPayments = _data["waitingPayments"];
+            if (Array.isArray(_data["plans"])) {
+                this.plans = [] as any;
+                for (let item of _data["plans"])
+                    this.plans.push(PlanCountDto.fromJS(item));
+            }
+        }
+    }
+
+    static fromJS(data: any): PlatformDashboardDto {
+        data = typeof data === 'object' ? data : {};
+        let result = new PlatformDashboardDto();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["doctors"] = this.doctors;
+        data["newDoctorsThisMonth"] = this.newDoctorsThisMonth;
+        data["waitingForLicense"] = this.waitingForLicense;
+        data["withoutSubscription"] = this.withoutSubscription;
+        data["waitingForApproval"] = this.waitingForApproval;
+        data["activeSubscriptions"] = this.activeSubscriptions;
+        data["endedSubscriptions"] = this.endedSubscriptions;
+        data["suspendedDoctors"] = this.suspendedDoctors;
+        data["monthlyRevenue"] = this.monthlyRevenue;
+        data["paidThisMonth"] = this.paidThisMonth;
+        data["refundsDue"] = this.refundsDue;
+        data["waitingPayments"] = this.waitingPayments;
+        if (Array.isArray(this.plans)) {
+            data["plans"] = [];
+            for (let item of this.plans)
+                data["plans"].push(item.toJSON());
+        }
+        return data;
+    }
+
+    clone(): PlatformDashboardDto {
+        const json = this.toJSON();
+        let result = new PlatformDashboardDto();
+        result.init(json);
+        return result;
+    }
+}
+
+export interface IPlatformDashboardDto {
+    doctors: number;
+    newDoctorsThisMonth: number;
+    waitingForLicense: number;
+    withoutSubscription: number;
+    waitingForApproval: number;
+    activeSubscriptions: number;
+    endedSubscriptions: number;
+    suspendedDoctors: number;
+    monthlyRevenue: number;
+    paidThisMonth: number;
+    refundsDue: number;
+    waitingPayments: number;
+    plans: PlanCountDto[] | undefined;
+}
+
 export enum PlatformPaymentMethod {
     Cash = 1,
     BankTransfer = 2,
@@ -14794,6 +15614,77 @@ export interface IPortalSessionDto {
     expireInSeconds: number;
     userId: number;
     userType: string | undefined;
+}
+
+export class ProcedureRequirementDto implements IProcedureRequirementDto {
+    minAge: number | undefined;
+    maxAge: number | undefined;
+    gender: Gender | undefined;
+    genderReason: string | undefined;
+    referralRequired: boolean;
+    preparation: string | undefined;
+    requiredDocuments: string | undefined;
+    requiredTests: string | undefined;
+
+    constructor(data?: IProcedureRequirementDto) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.minAge = _data["minAge"];
+            this.maxAge = _data["maxAge"];
+            this.gender = _data["gender"];
+            this.genderReason = _data["genderReason"];
+            this.referralRequired = _data["referralRequired"];
+            this.preparation = _data["preparation"];
+            this.requiredDocuments = _data["requiredDocuments"];
+            this.requiredTests = _data["requiredTests"];
+        }
+    }
+
+    static fromJS(data: any): ProcedureRequirementDto {
+        data = typeof data === 'object' ? data : {};
+        let result = new ProcedureRequirementDto();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["minAge"] = this.minAge;
+        data["maxAge"] = this.maxAge;
+        data["gender"] = this.gender;
+        data["genderReason"] = this.genderReason;
+        data["referralRequired"] = this.referralRequired;
+        data["preparation"] = this.preparation;
+        data["requiredDocuments"] = this.requiredDocuments;
+        data["requiredTests"] = this.requiredTests;
+        return data;
+    }
+
+    clone(): ProcedureRequirementDto {
+        const json = this.toJSON();
+        let result = new ProcedureRequirementDto();
+        result.init(json);
+        return result;
+    }
+}
+
+export interface IProcedureRequirementDto {
+    minAge: number | undefined;
+    maxAge: number | undefined;
+    gender: Gender | undefined;
+    genderReason: string | undefined;
+    referralRequired: boolean;
+    preparation: string | undefined;
+    requiredDocuments: string | undefined;
+    requiredTests: string | undefined;
 }
 
 export class ProfileChangeDto implements IProfileChangeDto {
@@ -15464,6 +16355,65 @@ export interface IRecordPaymentDto {
     referenceNumber: string | undefined;
 }
 
+export class RefundDoctorInput implements IRefundDoctorInput {
+    doctorId: number;
+    method: PlatformPaymentMethod;
+    referenceNumber: string | undefined;
+    refundedOn: string;
+    note: string | undefined;
+
+    constructor(data?: IRefundDoctorInput) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.doctorId = _data["doctorId"];
+            this.method = _data["method"];
+            this.referenceNumber = _data["referenceNumber"];
+            this.refundedOn = _data["refundedOn"];
+            this.note = _data["note"];
+        }
+    }
+
+    static fromJS(data: any): RefundDoctorInput {
+        data = typeof data === 'object' ? data : {};
+        let result = new RefundDoctorInput();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["doctorId"] = this.doctorId;
+        data["method"] = this.method;
+        data["referenceNumber"] = this.referenceNumber;
+        data["refundedOn"] = this.refundedOn;
+        data["note"] = this.note;
+        return data;
+    }
+
+    clone(): RefundDoctorInput {
+        const json = this.toJSON();
+        let result = new RefundDoctorInput();
+        result.init(json);
+        return result;
+    }
+}
+
+export interface IRefundDoctorInput {
+    doctorId: number;
+    method: PlatformPaymentMethod;
+    referenceNumber: string | undefined;
+    refundedOn: string;
+    note: string | undefined;
+}
+
 export class RefundDto implements IRefundDto {
     id: number;
     paymentId: number;
@@ -15760,6 +16710,57 @@ export interface IRejectApplicationInput {
     rowVersion: string;
     reason: string;
     documentIds: number[];
+}
+
+export class RejectDoctorInput implements IRejectDoctorInput {
+    applicationId: number;
+    rowVersion: string;
+    reason: string;
+
+    constructor(data?: IRejectDoctorInput) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.applicationId = _data["applicationId"];
+            this.rowVersion = _data["rowVersion"];
+            this.reason = _data["reason"];
+        }
+    }
+
+    static fromJS(data: any): RejectDoctorInput {
+        data = typeof data === 'object' ? data : {};
+        let result = new RejectDoctorInput();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["applicationId"] = this.applicationId;
+        data["rowVersion"] = this.rowVersion;
+        data["reason"] = this.reason;
+        return data;
+    }
+
+    clone(): RejectDoctorInput {
+        const json = this.toJSON();
+        let result = new RejectDoctorInput();
+        result.init(json);
+        return result;
+    }
+}
+
+export interface IRejectDoctorInput {
+    applicationId: number;
+    rowVersion: string;
+    reason: string;
 }
 
 export class RejectDocumentInput implements IRejectDocumentInput {
@@ -17594,6 +18595,7 @@ export class ServiceDto implements IServiceDto {
     needsApproval: boolean;
     bookingEnabled: boolean;
     isActive: boolean;
+    requirements: ProcedureRequirementDto;
     branchIds: number[] | undefined;
 
     constructor(data?: IServiceDto) {
@@ -17620,6 +18622,7 @@ export class ServiceDto implements IServiceDto {
             this.needsApproval = _data["needsApproval"];
             this.bookingEnabled = _data["bookingEnabled"];
             this.isActive = _data["isActive"];
+            this.requirements = _data["requirements"] ? ProcedureRequirementDto.fromJS(_data["requirements"]) : <any>undefined;
             if (Array.isArray(_data["branchIds"])) {
                 this.branchIds = [] as any;
                 for (let item of _data["branchIds"])
@@ -17650,6 +18653,7 @@ export class ServiceDto implements IServiceDto {
         data["needsApproval"] = this.needsApproval;
         data["bookingEnabled"] = this.bookingEnabled;
         data["isActive"] = this.isActive;
+        data["requirements"] = this.requirements ? this.requirements.toJSON() : <any>undefined;
         if (Array.isArray(this.branchIds)) {
             data["branchIds"] = [];
             for (let item of this.branchIds)
@@ -17680,6 +18684,7 @@ export interface IServiceDto {
     needsApproval: boolean;
     bookingEnabled: boolean;
     isActive: boolean;
+    requirements: ProcedureRequirementDto;
     branchIds: number[] | undefined;
 }
 
@@ -17955,6 +18960,53 @@ export class SessionModel implements ISessionModel {
 
 export interface ISessionModel {
     client: string;
+}
+
+export class SetContactedDto implements ISetContactedDto {
+    id: number;
+    isContacted: boolean;
+
+    constructor(data?: ISetContactedDto) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.id = _data["id"];
+            this.isContacted = _data["isContacted"];
+        }
+    }
+
+    static fromJS(data: any): SetContactedDto {
+        data = typeof data === 'object' ? data : {};
+        let result = new SetContactedDto();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["id"] = this.id;
+        data["isContacted"] = this.isContacted;
+        return data;
+    }
+
+    clone(): SetContactedDto {
+        const json = this.toJSON();
+        let result = new SetContactedDto();
+        result.init(json);
+        return result;
+    }
+}
+
+export interface ISetContactedDto {
+    id: number;
+    isContacted: boolean;
 }
 
 export class SetForgottenPasswordModel implements ISetForgottenPasswordModel {
@@ -18450,6 +19502,7 @@ export interface IStaffListDto {
 }
 
 export class SubscriptionDto implements ISubscriptionDto {
+    rejectReason: string | undefined;
     planNameAr: string | undefined;
     planNameEn: string | undefined;
     monthlyPrice: number;
@@ -18470,6 +19523,7 @@ export class SubscriptionDto implements ISubscriptionDto {
 
     init(_data?: any) {
         if (_data) {
+            this.rejectReason = _data["rejectReason"];
             this.planNameAr = _data["planNameAr"];
             this.planNameEn = _data["planNameEn"];
             this.monthlyPrice = _data["monthlyPrice"];
@@ -18490,6 +19544,7 @@ export class SubscriptionDto implements ISubscriptionDto {
 
     toJSON(data?: any) {
         data = typeof data === 'object' ? data : {};
+        data["rejectReason"] = this.rejectReason;
         data["planNameAr"] = this.planNameAr;
         data["planNameEn"] = this.planNameEn;
         data["monthlyPrice"] = this.monthlyPrice;
@@ -18510,6 +19565,7 @@ export class SubscriptionDto implements ISubscriptionDto {
 }
 
 export interface ISubscriptionDto {
+    rejectReason: string | undefined;
     planNameAr: string | undefined;
     planNameEn: string | undefined;
     monthlyPrice: number;
@@ -18975,6 +20031,7 @@ export class UpdateServiceDto implements IUpdateServiceDto {
     paymentPolicy: PaymentPolicy;
     depositAmount: number | undefined;
     needsApproval: boolean;
+    requirements: ProcedureRequirementDto;
     id: number;
     bookingEnabled: boolean;
 
@@ -18999,6 +20056,7 @@ export class UpdateServiceDto implements IUpdateServiceDto {
             this.paymentPolicy = _data["paymentPolicy"];
             this.depositAmount = _data["depositAmount"];
             this.needsApproval = _data["needsApproval"];
+            this.requirements = _data["requirements"] ? ProcedureRequirementDto.fromJS(_data["requirements"]) : <any>undefined;
             this.id = _data["id"];
             this.bookingEnabled = _data["bookingEnabled"];
         }
@@ -19023,6 +20081,7 @@ export class UpdateServiceDto implements IUpdateServiceDto {
         data["paymentPolicy"] = this.paymentPolicy;
         data["depositAmount"] = this.depositAmount;
         data["needsApproval"] = this.needsApproval;
+        data["requirements"] = this.requirements ? this.requirements.toJSON() : <any>undefined;
         data["id"] = this.id;
         data["bookingEnabled"] = this.bookingEnabled;
         return data;
@@ -19047,6 +20106,7 @@ export interface IUpdateServiceDto {
     paymentPolicy: PaymentPolicy;
     depositAmount: number | undefined;
     needsApproval: boolean;
+    requirements: ProcedureRequirementDto;
     id: number;
     bookingEnabled: boolean;
 }

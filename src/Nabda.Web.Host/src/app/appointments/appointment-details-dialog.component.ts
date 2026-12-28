@@ -17,6 +17,7 @@ import {
 } from '@shared/service-proxies/service-proxies';
 import { AppointmentMoneyComponent } from '../payments/appointment-money.component';
 import { STATUS_BADGES } from './appointment-status';
+import { ProcedureRequirementsComponent } from './procedure-requirements.component';
 
 export type NextStep = 'move' | 'cancel' | 'pay';
 
@@ -32,6 +33,7 @@ export type NextStep = 'move' | 'cancel' | 'pay';
         DayPipe,
         InstantPipe,
         LocalizePipe,
+        ProcedureRequirementsComponent,
         PulseLoaderComponent,
     ],
 })

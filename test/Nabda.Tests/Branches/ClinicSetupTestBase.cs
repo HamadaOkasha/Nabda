@@ -111,5 +111,7 @@ public abstract class ClinicSetupTestBase : NabdaTestBase
         {
             return Task.FromResult(Rows.Count > 0);
         }
+
+        public Task ForgetContactedAsync(IReadOnlyList<long> appointmentIds) => Task.CompletedTask;
     }
 }

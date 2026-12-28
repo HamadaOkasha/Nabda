@@ -39,6 +39,7 @@ public class ClinicActivationManager : DomainService
 
     private readonly DoctorApplicationManager _applicationManager;
     private readonly DoctorStatusManager _statusManager;
+    private readonly DoctorReviewManager _reviewManager;
     private readonly PlatformPaymentManager _paymentManager;
     private readonly RefreshTokenManager _refreshTokenManager;
     private readonly TenantManager _tenantManager;
@@ -60,10 +61,12 @@ public class ClinicActivationManager : DomainService
     private readonly IRepository<Subscription> _subscriptions;
     private readonly IRepository<SubscriptionPeriod, long> _periods;
     private readonly IRepository<PlatformPayment, long> _payments;
+    private readonly IRepository<PlatformRefund, long> _refunds;
 
     public ClinicActivationManager(
         DoctorApplicationManager applicationManager,
         DoctorStatusManager statusManager,
+        DoctorReviewManager reviewManager,
         PlatformPaymentManager paymentManager,
         RefreshTokenManager refreshTokenManager,
         TenantManager tenantManager,
@@ -84,10 +87,12 @@ public class ClinicActivationManager : DomainService
         IRepository<SubscriptionPlan> plans,
         IRepository<Subscription> subscriptions,
         IRepository<SubscriptionPeriod, long> periods,
-        IRepository<PlatformPayment, long> payments)
+        IRepository<PlatformPayment, long> payments,
+        IRepository<PlatformRefund, long> refunds)
     {
         _applicationManager = applicationManager;
         _statusManager = statusManager;
+        _reviewManager = reviewManager;
         _paymentManager = paymentManager;
         _refreshTokenManager = refreshTokenManager;
         _tenantManager = tenantManager;
@@ -109,6 +114,7 @@ public class ClinicActivationManager : DomainService
         _subscriptions = subscriptions;
         _periods = periods;
         _payments = payments;
+        _refunds = refunds;
         LocalizationSourceName = NabdaConsts.LocalizationSourceName;
     }
 
@@ -207,6 +213,51 @@ public class ClinicActivationManager : DomainService
             var payment = await _payments.SingleAsync(p => p.DoctorId == doctor.Id);
             await ExtendAsync(subscription, payment);
             await TellAsync(doctor, DoctorMessage.DoctorApproved, subscription.PeriodEnd);
+        }));
+    }
+
+    /// <summary>
+    /// The final review says no, after the doctor has paid: the clinic is closed for good, and Nabda owes the whole
+    /// payment. The doctor can still sign in, and reads the reason.
+    /// </summary>
+    /// <param name="version">Of the application that the caller saw.</param>
+    public Task RejectAsync(int applicationId, byte[] version, string reason)
+    {
+        return RunAsync(() => _applicationManager.ReviewAsync(applicationId, version, async (doctor, application) =>
+        {
+            await _appLock.AcquireAsync(AppLockNames.Doctor(doctor.Id));
+            if (application.Status != ApplicationStatus.Completed)
+            {
+                throw new UserFriendlyException(L("DoctorApplicationStatusChangeNotAllowed"));
+            }
+
+            _statusManager.RejectFinally(doctor, reason);
+            await _reviewManager.RejectWaitingAsync(doctor.Id, reason);
+            (await _subscriptions.SingleAsync(s => s.TenantId == doctor.TenantId)).State = SubscriptionState.Cancelled;
+            await TellAsync(doctor, DoctorMessage.FinallyRejected);
+        }));
+    }
+
+    /// <summary>Records that a rejected doctor got a payment back. Once for each payment, and they have made only one.</summary>
+    public Task RefundAsync(int doctorId, RefundDetails details)
+    {
+        return RunAsync(() => _applicationManager.ChangeForReviewAsync(doctorId, async (doctor, _) =>
+        {
+            await _appLock.AcquireAsync(AppLockNames.Doctor(doctor.Id));
+            var payment = doctor.VerificationStatus != VerificationStatus.Rejected ? null
+                : await _payments.GetAll()
+                    .Where(p => p.DoctorId == doctor.Id && p.Amount > 0 &&
+                                !_refunds.GetAll().Any(r => r.PlatformPaymentId == p.Id))
+                    .OrderBy(p => p.Id)
+                    .FirstOrDefaultAsync();
+            if (payment == null)
+            {
+                throw new UserFriendlyException(L("NothingToRefund"));
+            }
+
+            await _paymentManager.RecordRefundAsync(payment, details);
+            await TellAsync(doctor, DoctorMessage.PaymentReturned);
+            return true;
         }));
     }
 

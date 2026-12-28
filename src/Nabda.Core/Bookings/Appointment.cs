@@ -47,7 +47,6 @@ public enum AppointmentType : byte
 public class Appointment : BookedSlot
 {
     public const int NumberLength = 8;
-    public const int MaxRequirementsLength = 4000;
     public const int MaxLanguageLength = 5;
 
     /// <summary>How often a patient may move an appointment. The clinic may move it again.</summary>
@@ -114,13 +113,17 @@ public class Appointment : BookedSlot
     /// <summary>It was cancelled for the patient after the deadline, and <see cref="KeepDeposit"/> applies.</summary>
     public bool KeepsPayment { get; set; }
 
-    [StringLength(MaxRequirementsLength)]
-    public string Requirements { get; set; }
-
     public int RescheduleCount { get; set; }
 
     /// <summary>When a reminder was sent for the time it has now.</summary>
     public DateTime? RemindedAt { get; set; }
+
+    /// <summary>
+    /// When the clinic told the patient that the doctor will be away at the time it has now. Null if it did not yet.
+    /// </summary>
+    public DateTime? ContactedAt { get; set; }
+
+    public long? ContactedByUserId { get; set; }
 
     public long? OriginalAppointmentId { get; set; }
 

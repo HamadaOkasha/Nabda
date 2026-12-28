@@ -19,6 +19,14 @@
                     <button type="button" class="btn btn-default" (click)="retry()">{{ 'Retry' | localize }}</button>
                 </div>
             }
+            @if (withoutDoctor()) {
+                <div class="alert alert-warning home-failed">
+                    {{ 'DoctorAwayCount' | localize: withoutDoctor() }}
+                    <a class="btn btn-default" routerLink="/app/appointments/doctor-away">
+                        {{ 'DoctorAwayOpen' | localize }}
+                    </a>
+                </div>
+            }
             <nav [attr.aria-label]="'Dashboard' | localize">
                 @if (cards.length) {
                     <div class="home-cards">
@@ -42,6 +50,44 @@
                         }
                     </div>
                 }
+            </nav>
+            @let shown = groups();
+            @if (shown === 'loading') {
+                <div class="text-center p-4"><app-pulse-loader></app-pulse-loader></div>
+            } @else if (shown !== 'failed') {
+                @for (group of shown; track group.title) {
+                    <h2 class="home-heading">{{ group.title | localize }}</h2>
+                    <div class="figures home-figures">
+                        @for (figure of group.figures; track figure.label) {
+                            @if (figure.link) {
+                                <a class="card" [routerLink]="figure.link" [queryParams]="figure.query">
+                                    <span>{{ figure.label | localize }}</span>
+                                    <strong>{{ figure.value }}</strong>
+                                </a>
+                            } @else {
+                                <div class="card">
+                                    <span>{{ figure.label | localize }}</span>
+                                    <strong>{{ figure.value }}</strong>
+                                </div>
+                            }
+                        }
+                    </div>
+                }
+                @if (plans().length) {
+                    <div class="card">
+                        <h2 class="card-header">{{ 'FigurePlans' | localize }}</h2>
+                        <dl class="card-body facts">
+                            @for (plan of plans(); track $index) {
+                                <div>
+                                    <dt>{{ isArabic ? plan.nameAr : plan.nameEn }}</dt>
+                                    <dd>{{ plan.count }}</dd>
+                                </div>
+                            }
+                        </dl>
+                    </div>
+                }
+            }
+            <nav [attr.aria-label]="'AllPages' | localize">
                 @if (links.length) {
                     <div class="home-links">
                         @for (link of links; track link.route) {

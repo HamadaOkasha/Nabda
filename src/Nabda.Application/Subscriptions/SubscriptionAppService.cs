@@ -7,6 +7,7 @@ using Abp.Runtime.Session;
 using Abp.Timing;
 using Nabda.Authorization;
 using Nabda.Branches;
+using Nabda.Doctors;
 using Nabda.Features;
 using Nabda.Subscriptions.Dto;
 using Nabda.Timing;
@@ -19,17 +20,20 @@ public class SubscriptionAppService : NabdaAppServiceBase, ISubscriptionAppServi
 {
     private readonly IRepository<Subscription> _subscriptions;
     private readonly IRepository<SubscriptionPlan> _plans;
+    private readonly IRepository<Doctor> _doctors;
     private readonly IBranchLimit _branchLimit;
     private readonly IFeatureChecker _featureChecker;
 
     public SubscriptionAppService(
         IRepository<Subscription> subscriptions,
         IRepository<SubscriptionPlan> plans,
+        IRepository<Doctor> doctors,
         IBranchLimit branchLimit,
         IFeatureChecker featureChecker)
     {
         _subscriptions = subscriptions;
         _plans = plans;
+        _doctors = doctors;
         _branchLimit = branchLimit;
         _featureChecker = featureChecker;
     }
@@ -40,6 +44,7 @@ public class SubscriptionAppService : NabdaAppServiceBase, ISubscriptionAppServi
         var subscription = await _subscriptions.FirstOrDefaultAsync(s => s.TenantId == tenantId)
             ?? throw new EntityNotFoundException(typeof(Subscription), tenantId);
         var plan = await _plans.GetAsync(subscription.PlanId);
+        var isRejected = subscription.State == SubscriptionState.Cancelled;
 
         return new SubscriptionDto
         {
@@ -48,6 +53,8 @@ public class SubscriptionAppService : NabdaAppServiceBase, ISubscriptionAppServi
             MonthlyPrice = plan.MonthlyPrice,
             Stage = ClinicActivationAppService.GetStage(subscription, EgyptTime.Today(Clock.Now)),
             PeriodEnd = subscription.PeriodEnd,
+            RejectReason = isRejected
+                ? (await _doctors.SingleAsync(d => d.TenantId == tenantId)).AccountStatusReason : null,
             MaxBranches = await _branchLimit.GetMaxActiveAsync(tenantId),
             MaxReceptionists = int.Parse(await _featureChecker.GetValueAsync(tenantId, NabdaFeatures.MaxReceptionists)),
             MaxMonthlyMessages = int.Parse(await _featureChecker.GetValueAsync(tenantId, NabdaFeatures.MaxMonthlyMessages))

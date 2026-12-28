@@ -133,7 +133,9 @@ These come from the plan for phases 8 and 9.
 |---|---|
 | Does booking continue while a renewal receipt, sent before expiry, waits for review? | No |
 | What does an upgrade in the middle of a month cost? | The full price difference, with the same end date |
-| May a doctor who was finally rejected apply again? | Only through platform staff |
+| May a doctor who was finally rejected apply again? | No. The decision closes the account for good, and the same phone number cannot register again. The licence number is free, so that a wrong registration does not keep its real holder out. **To decide:** whether platform staff should be able to undo it |
+| What does a final rejection give back? | The whole payment, always. Staff transfer it outside the system and then record it once, with the transfer's reference unless it was cash. Until then the clinic list and the home page show that it is owed. A month given for free owes nothing |
+| What does a rejected doctor see? | They get a message, can still sign in, and read the reason on the subscription page |
 | May a doctor leave with a refund before approval? | Platform staff decide |
 | Must different people confirm payments and approve doctors? | No, but both names are recorded |
 | May staff accept less than the price, or give free time for the trial? | Yes, with a written reason that is kept with the payment |
@@ -241,6 +243,23 @@ For deployment: set `DataProtection__KeysPath` to a folder that survives a resta
 | What if a phone company gives the number to someone else? | The new owner can take over the account with a code, as with any service based on a number. **To decide:** whether an account unused for a year should be closed |
 | Is a robot check needed? | Not now. Codes have the limits of section 9, and the pages allow 30 requests per 5 minutes from one address |
 | Can a patient delete the account? | Not by themselves. They contact Nabda. Medical records stay with the clinic, see section 6 |
+
+## 21. Procedures
+
+| Question | For now |
+|---|---|
+| What can a doctor ask of a patient? | Lowest and highest age, men or women only, a referral, and texts for preparation, documents and tests. Patients read them on the doctor's page and before they book |
+| Who checks them? | The server, for online bookings and for bookings by the reception. Neither can book past them. The doctor can change the procedure |
+| Is a referral uploaded? | No. The patient says that they have it and brings it. **To decide:** whether to ask for a photo of it, which would be medical data |
+| When may a doctor limit a procedure to men or women? | Only with a medical reason, which patients also read. Nobody at Nabda reviews it. **To decide:** whether platform staff should |
+| What is kept of the answers? | Only what the procedure asked, with the appointment: the age and whether the patient is a man or a woman. The approved consent text should name them |
+| What if the doctor changes a procedure later? | Appointments and times that are already kept stay as they were |
+
+## 22. The doctor is away
+
+| Question | For now |
+|---|---|
+| Are appointments cancelled when the doctor adds leave? | No. The staff see a list of them, call each patient, and then move or cancel the appointment. They can mark who has been told, and the mark goes when the appointment is moved |
 
 ## Decided
 

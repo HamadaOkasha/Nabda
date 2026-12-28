@@ -40,7 +40,8 @@
                     id="type"
                     name="type"
                     required
-                    [(ngModel)]="type"
+                    [ngModel]="type()"
+                    (ngModelChange)="type.set($event)"
                     #typeModel="ngModel"
                     #typeEl>
                     @for (option of types; track option) {
@@ -157,6 +158,143 @@
                 #descriptionEl></textarea>
             <abp-validation-summary [control]="descriptionModel" [controlEl]="descriptionEl"></abp-validation-summary>
         </div>
+        @if (type() === ServiceType.Procedure) {
+            <fieldset class="form-group">
+                <legend class="field-title">{{ 'ProcedureRequirements' | localize }}</legend>
+                <p class="text-muted">{{ 'ProcedureRequirementsHint' | localize }}</p>
+                <div class="form-row">
+                    <div class="form-group col-md-6">
+                        <label for="minAge">{{ 'MinAge' | localize }}</label>
+                        <input
+                            type="number"
+                            class="form-control"
+                            id="minAge"
+                            name="minAge"
+                            dir="ltr"
+                            wholeNumber
+                            [min]="0"
+                            max="120"
+                            [(ngModel)]="asked.minAge"
+                            #minAgeModel="ngModel"
+                            #minAgeEl />
+                        <abp-validation-summary [control]="minAgeModel" [controlEl]="minAgeEl"></abp-validation-summary>
+                    </div>
+                    <div class="form-group col-md-6">
+                        <label for="maxAge">{{ 'MaxAge' | localize }}</label>
+                        <input
+                            type="number"
+                            class="form-control"
+                            id="maxAge"
+                            name="maxAge"
+                            dir="ltr"
+                            wholeNumber
+                            [min]="asked.minAge ?? 0"
+                            max="120"
+                            [(ngModel)]="asked.maxAge"
+                            #maxAgeModel="ngModel"
+                            #maxAgeEl />
+                        <abp-validation-summary [control]="maxAgeModel" [controlEl]="maxAgeEl"></abp-validation-summary>
+                    </div>
+                    <div class="form-group col-md-6">
+                        <label for="gender">{{ 'ProcedureFor' | localize }}</label>
+                        <select
+                            class="custom-select"
+                            id="gender"
+                            name="gender"
+                            [ngModel]="gender()"
+                            (ngModelChange)="gender.set($event)"
+                            #genderModel="ngModel"
+                            #genderEl>
+                            <option [ngValue]="null">{{ 'GenderOnly_Anyone' | localize }}</option>
+                            @for (option of genders; track option) {
+                                <option [ngValue]="option">{{ 'GenderOnly_' + Gender[option] | localize }}</option>
+                            }
+                        </select>
+                        <abp-validation-summary [control]="genderModel" [controlEl]="genderEl"></abp-validation-summary>
+                    </div>
+                    @if (gender()) {
+                        <div class="form-group required col-md-6">
+                            <label for="genderReason">{{ 'GenderReason' | localize }}</label>
+                            <input
+                                type="text"
+                                class="form-control"
+                                id="genderReason"
+                                dir="auto"
+                                name="genderReason"
+                                required
+                                maxChars="250"
+                                aria-describedby="gender-reason-hint"
+                                [(ngModel)]="asked.genderReason"
+                                #genderReasonModel="ngModel"
+                                #genderReasonEl />
+                            <abp-validation-summary
+                                [control]="genderReasonModel"
+                                [controlEl]="genderReasonEl"></abp-validation-summary>
+                            <small class="form-text text-muted" id="gender-reason-hint">
+                                {{ 'GenderReasonHint' | localize }}
+                            </small>
+                        </div>
+                    }
+                </div>
+                <div class="form-group">
+                    <label for="preparation">{{ 'Preparation' | localize }}</label>
+                    <textarea
+                        class="form-control"
+                        id="preparation"
+                        dir="auto"
+                        name="preparation"
+                        rows="2"
+                        maxChars="1000"
+                        [(ngModel)]="asked.preparation"
+                        #preparationModel="ngModel"
+                        #preparationEl></textarea>
+                    <abp-validation-summary
+                        [control]="preparationModel"
+                        [controlEl]="preparationEl"></abp-validation-summary>
+                </div>
+                <div class="form-group">
+                    <label for="requiredDocuments">{{ 'RequiredDocuments' | localize }}</label>
+                    <textarea
+                        class="form-control"
+                        id="requiredDocuments"
+                        dir="auto"
+                        name="requiredDocuments"
+                        rows="2"
+                        maxChars="1000"
+                        [(ngModel)]="asked.requiredDocuments"
+                        #requiredDocumentsModel="ngModel"
+                        #requiredDocumentsEl></textarea>
+                    <abp-validation-summary
+                        [control]="requiredDocumentsModel"
+                        [controlEl]="requiredDocumentsEl"></abp-validation-summary>
+                </div>
+                <div class="form-group">
+                    <label for="requiredTests">{{ 'RequiredTests' | localize }}</label>
+                    <textarea
+                        class="form-control"
+                        id="requiredTests"
+                        dir="auto"
+                        name="requiredTests"
+                        rows="2"
+                        maxChars="1000"
+                        [(ngModel)]="asked.requiredTests"
+                        #requiredTestsModel="ngModel"
+                        #requiredTestsEl></textarea>
+                    <abp-validation-summary
+                        [control]="requiredTestsModel"
+                        [controlEl]="requiredTestsEl"></abp-validation-summary>
+                </div>
+                <div class="custom-control custom-checkbox">
+                    <input
+                        type="checkbox"
+                        class="custom-control-input"
+                        id="referralRequired"
+                        name="referralRequired"
+                        [(ngModel)]="asked.referralRequired" />
+                    <label class="custom-control-label" for="referralRequired">{{ 'ReferralNeeded' | localize }}</label>
+                </div>
+            </fieldset>
+        }
         @if (branches.length) {
             <fieldset class="form-group">
                 <legend class="field-title">{{ 'ServiceBranches' | localize }}</legend>

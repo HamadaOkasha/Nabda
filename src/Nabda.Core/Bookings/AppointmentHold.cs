@@ -36,6 +36,11 @@ public class AppointmentHold : BookedSlot
     /// <summary>Set when the phone was proven and only the receipt is missing.</summary>
     public DateTime? ExtendedAt { get; set; }
 
+    /// <summary>The rules of cancelling, as the patient read them. They go to the appointment.</summary>
+    public int CancellationDeadlineHours { get; set; }
+
+    public bool KeepDeposit { get; set; }
+
     /// <summary>Set when the hold became an appointment.</summary>
     public long? AppointmentId { get; set; }
 

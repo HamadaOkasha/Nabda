@@ -35,6 +35,9 @@ namespace Nabda.Web.Host.Pages.Book
 
         public PendingBooking Pending { get; private set; }
 
+        /// <summary>The doctor has stopped taking bookings, maybe after the patient made the transfer.</summary>
+        public bool IsClosed { get; private set; }
+
         public override string Title => L("PublicPayTitle");
 
         /// <summary>In Egypt.</summary>
@@ -118,9 +121,10 @@ namespace Nabda.Web.Host.Pages.Book
 
                 _accounts = await _bookings.GetPaymentAccountsAsync(Pending.Slug);
             }
-            catch (UserFriendlyException)
+            catch (UserFriendlyException exception)
             {
-                return Expired(); // The doctor takes no bookings any more
+                (IsClosed, Error) = (true, exception.Message);
+                return Page();
             }
 
             return null;

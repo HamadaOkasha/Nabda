@@ -308,7 +308,7 @@ Clinic staff never query `Patients` directly. They start from `TenantPatients`, 
 | Source, Type | Online, Reception or WalkIn. Regular, or FollowUp in Release 2 |
 | UsesReservedSlot | Counts against `ClinicReservedSlots` |
 | ServiceName, Price, Duration, CancellationDeadlineHours, KeepDeposit, Requirements | Copies taken at booking time. Later changes by the doctor do not affect them |
-| DepositDue | What the patient had to transfer when they booked. Also on the hold, so that it does not change after they saw it |
+| DepositDue, KeepDeposit | What the patient had to transfer when they booked, and whether it is kept after the deadline. Also on the hold with CancellationDeadlineHours, so that nothing changes after they read it |
 | ConfirmWhenPaid | The clinic confirms by itself, so accepting the payment confirms the appointment |
 | KeepsPayment | Set when it is cancelled for the patient after the deadline and `KeepDeposit` applies. Otherwise the clinic owes the money back |
 | RescheduleCount, RemindedAt, OriginalAppointmentId, RowVersion | |

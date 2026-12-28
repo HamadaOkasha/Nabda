@@ -5,13 +5,20 @@
     var reference = site.FieldError("Reference");
     var file = site.FieldError("File");
 }
-<h2>@site.L("PublicTransferTo")</h2>
-<dl class="summary">
-    @foreach (var account in Model.Accounts)
-    {
-        <div><dt>@Model.NameOf(account.Method)</dt><dd><strong><bdi dir="ltr">@account.AccountNumber</bdi></strong><br />@account.AccountName</dd></div>
-    }
-</dl>
+@if (Model.Accounts.Count == 0)
+{
+    <p class="notice">@site.L("PublicNoAccounts")</p>
+}
+else
+{
+    <h2>@site.L("PublicTransferTo")</h2>
+    <dl class="summary">
+        @foreach (var account in Model.Accounts)
+        {
+            <div><dt>@Model.NameOf(account.Method)</dt><dd><strong><bdi dir="ltr">@account.AccountNumber</bdi></strong><br />@account.AccountName</dd></div>
+        }
+    </dl>
+}
 <h2>@site.L("PublicReceiptTitle")</h2>
 <p class="hint">@site.L("PublicRequiredHint")</p>
 <form method="post" enctype="multipart/form-data" class="form" asp-page-handler="@Model.Handler">

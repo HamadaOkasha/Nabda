@@ -1022,5 +1022,9 @@
     <text name="PaymentAccountName" value="Name of the account holder" />
     <text name="NoPaymentAccounts" value="No accounts yet. Until you add one, patients pay at the clinic." />
     <text name="Hidden" value="Hidden" />
+    <text name="ReviewReceiptFirst" value="The patient has sent a receipt that waits for you. Accept or reject it first." />
+    <text name="PatientMessage_DepositIncomplete" value="Nabda: the clinic received only part of the deposit for appointment {0} with {1} on {2} {3}. To see what is left and send its receipt: {4}" />
+    <text name="PublicDepositLeft" value="The clinic received part of the deposit. Transfer the rest and send its receipt here to complete the booking." />
+    <text name="PublicNoAccounts" value="The clinic does not show an account now. If you have already transferred the money, send the receipt here. If not, call the clinic first." />
   </texts>
 </localizationDictionary>

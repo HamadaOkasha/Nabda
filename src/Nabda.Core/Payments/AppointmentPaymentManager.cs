@@ -8,6 +8,7 @@ using Nabda.Files;
 using Nabda.Outbox;
 using Nabda.Patients;
 using Nabda.Scheduling;
+using Nabda.Validation;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -137,6 +138,10 @@ public class AppointmentPaymentManager : DomainService
             payment.ReferenceNumber = checkedReference;
             await SetStatusAsync(payment, AppointmentPaymentReview.Accepted, null);
             await ConfirmIfPaidAsync(context, appointment);
+            if (appointment.Status == AppointmentStatus.Pending && await CanSendReceiptAsync(appointment))
+            {
+                await NotifyAsync(appointment, PatientMessage.DepositIncomplete);
+            }
         });
     }
 
@@ -169,7 +174,13 @@ public class AppointmentPaymentManager : DomainService
             BookingManager.GetDates(current),
             async context =>
             {
-                var appointment = await _appointments.GetAsync(appointmentId);
+                var appointment = await GetLockedAsync(context, appointmentId);
+                if ((await GetPaymentsAsync(appointmentId)).Any(p => p.Status == AppointmentPaymentReview.Waiting))
+                {
+                    // Otherwise the price could be full before the clinic accepts what has already arrived
+                    throw new UserFriendlyException(L("ReviewReceiptFirst"));
+                }
+
                 await RequireRoomAsync(appointment, money.Amount);
                 await RequireNewReferenceAsync(money.Method, reference, null);
                 var id = await AddAsync(new AppointmentPayment
@@ -201,9 +212,9 @@ public class AppointmentPaymentManager : DomainService
             new IdempotentRequest("RefundPayment", key, new { paymentId, money, checkedReason }),
             current.DoctorId,
             BookingManager.GetDates(current),
-            async _ =>
+            async context =>
             {
-                var appointment = await _appointments.GetAsync(current.Id);
+                var appointment = await GetLockedAsync(context, current.Id);
                 payment = await _payments.GetAsync(paymentId);
                 var refunded = await (await _refunds.GetAllAsync())
                     .Where(r => r.AppointmentPaymentId == paymentId).SumAsync(r => r.Amount);
@@ -259,7 +270,7 @@ public class AppointmentPaymentManager : DomainService
             BookingManager.GetDates(current),
             async context =>
             {
-                var appointment = await _appointments.GetAsync(appointmentId);
+                var appointment = await GetLockedAsync(context, appointmentId);
                 await change(context, appointment);
                 await UpdateStatusAsync(appointment);
 
@@ -278,6 +289,15 @@ public class AppointmentPaymentManager : DomainService
         {
             throw new UserFriendlyException(L("PaymentReferenceUsed"));
         }
+    }
+
+    /// <summary>It may have moved to a date that is not locked since the dates were read.</summary>
+    private async Task<Appointment> GetLockedAsync(BookingContext context, long appointmentId)
+    {
+        var appointment = await _appointments.GetAsync(appointmentId);
+        context.RequireLocked(appointment.SessionDate, appointment.StartUtc, appointment.BlockedUntilUtc);
+
+        return appointment;
     }
 
     private Task<Appointment> GetAsync(long appointmentId)
@@ -413,7 +433,10 @@ public class AppointmentPaymentManager : DomainService
         }
 
         await _appointmentManager.ChangeStatusAsync(appointment, AppointmentStatus.Confirmed, AppointmentActor.Staff);
-        await NotifyAsync(appointment, PatientMessage.Confirmed);
+        if (await _bookings.GetStartAsync(appointment) > context.Now)
+        {
+            await NotifyAsync(appointment, PatientMessage.Confirmed);
+        }
     }
 
     private Task NotifyAsync(Appointment appointment, PatientMessage message)
@@ -444,7 +467,9 @@ public class AppointmentPaymentManager : DomainService
             return null;
         }
 
-        var reference = money.Reference?.Trim().ToUpperInvariant();
+        // The same transfer must look the same, however it is typed
+        var reference = AsciiDigits.From(string.Concat((money.Reference ?? "").Where(c => !char.IsWhiteSpace(c))))
+            .ToUpperInvariant();
         if (string.IsNullOrEmpty(reference) || reference.Length > AppointmentPayment.MaxReferenceNumberLength)
         {
             throw new UserFriendlyException(L("PaymentReferenceRequired"));

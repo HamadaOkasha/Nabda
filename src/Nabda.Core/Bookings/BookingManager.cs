@@ -119,6 +119,8 @@ public class BookingManager : DomainService
                 var (slot, availability) = await RequireAsync(context, choice, SlotChannel.Online);
                 var hold = new AppointmentHold { Phone = normalizedPhone, Price = availability.Service.Price };
                 hold.DepositDue = await _deposit.GetAsync(availability.Service);
+                hold.CancellationDeadlineHours = availability.Request.Settings.CancellationDeadlineHours;
+                hold.KeepDeposit = hold.DepositDue > 0 && availability.Request.Settings.KeepDepositAfterDeadline;
                 Fill(hold, choice, slot);
                 await _phoneBookings.CheckNewHoldAsync(context, normalizedPhone);
                 await _holdManager.CreateAsync(context, hold);
@@ -695,8 +697,7 @@ public class BookingManager : DomainService
             ServiceName = service.NameAr,
             DurationMinutes = service.DurationMinutes,
             BufferMinutes = service.BufferMinutes,
-            CancellationDeadlineHours = settings.CancellationDeadlineHours,
-            KeepDeposit = settings.KeepDepositAfterDeadline
+            CancellationDeadlineHours = settings.CancellationDeadlineHours
         };
     }
 

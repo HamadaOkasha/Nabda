@@ -34,6 +34,13 @@ namespace Nabda.Migrations
                 nullable: false,
                 defaultValue: false);
 
+            migrationBuilder.AddColumn<int>(
+                name: "CancellationDeadlineHours",
+                table: "AppointmentHolds",
+                type: "int",
+                nullable: false,
+                defaultValue: 0);
+
             migrationBuilder.AddColumn<decimal>(
                 name: "DepositDue",
                 table: "AppointmentHolds",
@@ -42,6 +49,13 @@ namespace Nabda.Migrations
                 scale: 2,
                 nullable: false,
                 defaultValue: 0m);
+
+            migrationBuilder.AddColumn<bool>(
+                name: "KeepDeposit",
+                table: "AppointmentHolds",
+                type: "bit",
+                nullable: false,
+                defaultValue: false);
 
             migrationBuilder.CreateTable(
                 name: "AppointmentPayments",
@@ -219,7 +233,15 @@ namespace Nabda.Migrations
                 table: "Appointments");
 
             migrationBuilder.DropColumn(
+                name: "CancellationDeadlineHours",
+                table: "AppointmentHolds");
+
+            migrationBuilder.DropColumn(
                 name: "DepositDue",
+                table: "AppointmentHolds");
+
+            migrationBuilder.DropColumn(
+                name: "KeepDeposit",
                 table: "AppointmentHolds");
         }
     }

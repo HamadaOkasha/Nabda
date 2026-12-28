@@ -28,7 +28,10 @@ public enum PatientMessage : byte
     Rescheduled = 4,
     CancelledByClinic = 5,
     Reminder = 6,
-    PaymentRejected = 7
+    PaymentRejected = 7,
+
+    /// <summary>The clinic received less than the deposit.</summary>
+    DepositIncomplete = 8
 }
 
 /// <summary>

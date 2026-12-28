@@ -223,9 +223,9 @@ For deployment: set `DataProtection__KeysPath` to a folder that survives a resta
 | What if the money was sent and the receipt came too late? | The patient calls. The clinic books by hand and records the payment |
 | Does accepting a payment confirm the appointment? | Yes, if the clinic confirms bookings by itself. If the doctor approves bookings or this service, it still waits for that |
 | What happens after a rejected receipt? | The patient gets a message and can send another, 3 in all. The time stays theirs until the clinic cancels |
-| When does a patient get the money back? | Always when the clinic cancels, and when the patient cancels in time. After the deadline, or if they do not come, as the clinic's setting says and as the patient read before booking. "Keep" is for everything they transferred, also a full price |
+| When does a patient get the money back? | Always when the clinic cancels, and when the patient cancels in time. After the deadline, or if they do not come, as the clinic's setting says and as the patient read before booking. "Keep" is for everything they transferred, also a full price. A patient who checks in and leaves is treated like one who did not come. Bookings by the reception and bookings without a deposit are always paid back, because those patients did not read this rule |
 | Cash or the original method? | The original method is suggested, and cash is possible. For cash the patient signs a paper that the clinic keeps. **To decide:** whether a photo of it must be uploaded |
-| Who can record a refund? | The doctor only. Receptionists with the permission can accept, reject and record payments |
+| Who can record a refund? | The doctor only. While a receipt waits, nothing else can be recorded for that appointment. Receptionists with the permission can accept, reject and record payments |
 | Does Nabda take part in the transfer? | No. Patients pay the doctor directly |
 
 ## Decided

@@ -1997,6 +1997,9 @@ namespace Nabda.Migrations
                     b.Property<int>("BranchId")
                         .HasColumnType("int");
 
+                    b.Property<int>("CancellationDeadlineHours")
+                        .HasColumnType("int");
+
                     b.Property<DateTime>("CreationTime")
                         .HasColumnType("datetime2");
 
@@ -2029,6 +2032,9 @@ namespace Nabda.Migrations
                         .HasColumnType("datetime2");
 
                     b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("KeepDeposit")
                         .HasColumnType("bit");
 
                     b.Property<DateTime?>("LastModificationTime")

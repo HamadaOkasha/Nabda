@@ -87,6 +87,128 @@ public class AppointmentPayment_Tests : OpenClinicSqlTestBase
         await BookAsync(first);
 
         await RefusedAsync(BookingRefusal.TooManyBookings, () => StartAsync(second, phone));
+
+        // Nor by starting both before the first is booked
+        phone = NewPhone();
+        first = await HoldAsync(clinic, 12, phone: phone);
+        second = await HoldAsync(clinic, 13, phone: phone);
+        await StartAsync(first, phone);
+        await RefusedAsync(BookingRefusal.TooManyBookings, () => StartAsync(second, phone));
+        await BookAsync(first);
+    }
+
+    [Fact]
+    public async Task A_Receipt_That_Is_Too_Late_Should_Leave_Nothing_Behind()
+    {
+        var clinic = await CreateDepositClinicAsync();
+        using var session = ActFor(clinic);
+        var phone = NewPhone();
+        var hold = await HoldAsync(clinic, 10, phone: phone);
+        await StartAsync(hold, phone);
+        await InClinicAsync(clinic, async c =>
+            (await c.AppointmentHolds.SingleAsync()).ExpiresAt = Abp.Timing.Clock.Now.AddSeconds(-1));
+
+        await RefusedAsync(BookingRefusal.HoldExpired, () => BookAsync(hold));
+
+        (await PaymentsAsync(clinic)).ShouldBeEmpty();
+        (await InClinicAsync(clinic, c => c.StoredFiles.CountAsync(f => f.TenantId == clinic.TenantId))).ShouldBe(0);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task What_The_Patient_Read_About_The_Deposit_Should_Not_Change(bool keeps)
+    {
+        var clinic = await CreateDepositClinicAsync((_, settings) => settings.KeepDepositAfterDeadline = keeps);
+        using var session = ActFor(clinic);
+        var phone = NewPhone();
+        var hold = await HoldAsync(clinic, 10, phone: phone);
+        await StartAsync(hold, phone);
+        var hours = await InClinicAsync(clinic, async c =>
+        {
+            var settings = await c.DoctorSettings.SingleAsync();
+            settings.KeepDepositAfterDeadline = !keeps;
+
+            return settings.CancellationDeadlineHours++;
+        });
+        await BookAsync(hold);
+
+        var (appointment, payment) = await SingleAsync(clinic);
+        (appointment.KeepDeposit, appointment.CancellationDeadlineHours).ShouldBe((keeps, hours));
+
+        // If they do not come, it decides who has the money
+        await Payments.AcceptAsync(payment.Id, Deposit, "REF-1");
+        await InClinicAsync(clinic, async c => (await c.Appointments.SingleAsync()).Status = AppointmentStatus.NoShow);
+        (await OwesAsync(clinic)).ShouldBe(!keeps);
+    }
+
+    [Fact]
+    public async Task Patients_Who_Read_Nothing_About_A_Deposit_Should_Get_Their_Money_Back()
+    {
+        var clinic = await CreateDepositClinicAsync((_, settings) => settings.KeepDepositAfterDeadline = true);
+        using var session = ActFor(clinic);
+        await BookByClinicAsync(Choice(clinic, 10));
+
+        (await SingleAppointmentAsync(clinic)).KeepDeposit.ShouldBeFalse();
+    }
+
+    [Fact]
+    public async Task A_Part_Of_The_Deposit_Should_Be_Followed_By_The_Rest()
+    {
+        var clinic = await CreateDepositClinicAsync();
+        using var session = ActFor(clinic);
+        var payment = await BookWithReceiptAsync(clinic, 10);
+        var id = payment.AppointmentId;
+        // The clinic must decide first, or the price could be full before it has accepted what arrived
+        await ShouldRefuseAsync(() => Payments.RecordAsync(Guid.NewGuid(), id, Cash(Price)));
+
+        await Payments.AcceptAsync(payment.Id, 40, "REF-1");
+        (await SingleAppointmentAsync(clinic)).Status.ShouldBe(AppointmentStatus.Pending);
+        // One transfer, typed in another way
+        await ShouldRefuseAsync(() => SendAgainAsync(id, "ref -\u0661"));
+        await SendAgainAsync(id, "REF-2");
+        await Payments.AcceptAsync((await PaymentsAsync(clinic)).Last().Id, 60, "REF-2");
+
+        (await SingleAppointmentAsync(clinic)).Status.ShouldBe(AppointmentStatus.Confirmed);
+        (await MessagesAsync(clinic)).ShouldBe(
+            new[] { PatientMessage.Received, PatientMessage.DepositIncomplete, PatientMessage.Confirmed });
+    }
+
+    [Fact]
+    public async Task A_Receipt_Should_Be_Decided_Once_While_The_Patient_Cancels()
+    {
+        var clinic = await CreateDepositClinicAsync();
+        AppointmentPayment payment;
+        using (ActFor(clinic))
+        {
+            payment = await BookWithReceiptAsync(clinic, 10);
+        }
+
+        var (turn, refused) = (-1, 0);
+        await AllAtOnceAsync(clinic, 3, async () =>
+        {
+            try
+            {
+                await (Interlocked.Increment(ref turn) switch
+                {
+                    0 => Payments.AcceptAsync(payment.Id, Deposit, "REF-1"),
+                    1 => Payments.RejectAsync(payment.Id, "Nothing arrived"),
+                    _ => (Task)Bookings.CancelByClinicAsync(payment.AppointmentId, true, "Called")
+                });
+            }
+            catch (UserFriendlyException)
+            {
+                Interlocked.Increment(ref refused);
+            }
+        });
+
+        refused.ShouldBe(1);
+        var (appointment, decided) = await SingleAsync(clinic);
+        appointment.Status.ShouldBe(AppointmentStatus.CancelledByPatient);
+        var isAccepted = decided.Status == AppointmentPaymentReview.Accepted;
+        appointment.PaymentStatus.ShouldBe(
+            isAccepted ? AppointmentPaymentStatus.PartiallyPaid : AppointmentPaymentStatus.Unpaid);
+        (await OwesAsync(clinic)).ShouldBe(isAccepted);
     }
 
     [Fact]

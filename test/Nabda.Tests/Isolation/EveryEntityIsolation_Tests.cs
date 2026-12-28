@@ -80,6 +80,11 @@ public class EveryEntityIsolation_Tests : IsolationTestBase
         var stored = await StoredAsync<TEntity>();
         (await CountAsync<TEntity>(tenantId, ownerSession)).ShouldBe(1, "the owner should see the row");
 
+        // What can only be added is refused before anyone asks who the owner is
+        var refusal = typeof(IAppendOnly).IsAssignableFrom(typeof(TEntity))
+            ? typeof(InvalidOperationException)
+            : typeof(AbpException);
+
         foreach (var (name, strangerTenant, strangerDoctor) in Strangers)
         {
             (await CountAsync<TEntity>(strangerTenant, strangerDoctor)).ShouldBe(0, $"{name} read the row");
@@ -89,20 +94,20 @@ public class EveryEntityIsolation_Tests : IsolationTestBase
                     (_, context) => AddAsync(context, NewRow<TEntity>(context, tenantId, ownerDoctorId, 2))),
                 $"{name} inserted a row as the owner");
 
-            await Should.ThrowAsync<AbpException>(
+            (await Should.ThrowAsync<Exception>(
                 () => ActAsAsync(strangerTenant, strangerDoctor, async (_, context) =>
                 {
                     var row = await context.Set<TEntity>().IgnoreQueryFilters().SingleAsync();
                     context.Entry(row).State = EntityState.Modified;
                 }),
-                $"{name} updated the row");
+                $"{name} updated the row")).ShouldBeAssignableTo(refusal);
 
-            await Should.ThrowAsync<AbpException>(
+            (await Should.ThrowAsync<Exception>(
                 () => ActAsAsync(strangerTenant, strangerDoctor, async (_, context) =>
                 {
                     context.Remove(await context.Set<TEntity>().IgnoreQueryFilters().SingleAsync());
                 }),
-                $"{name} deleted the row");
+                $"{name} deleted the row")).ShouldBeAssignableTo(refusal);
         }
 
         (await StoredAsync<TEntity>()).ShouldBe(stored);

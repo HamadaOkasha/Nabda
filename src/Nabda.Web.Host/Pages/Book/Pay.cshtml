@@ -12,6 +12,13 @@
     }
     <div><dt>@Model.L("PublicDepositLabel")</dt><dd><strong>@Model.Price(Model.Pending.DepositDue)</strong></dd></div>
 </dl>
-<p class="notice">@Model.Format("PublicPayUntil", Model.Until)</p>
-<partial name="_ReceiptForm" model="Model.ReceiptView" />
+@if (!Model.IsClosed)
+{
+    <p class="notice">@Model.Format("PublicPayUntil", Model.Until)</p>
+    <partial name="_ReceiptForm" model="Model.ReceiptView" />
+}
 <p class="hint">@Model.L("PublicPayLate")</p>
+@if (Model.IsClosed)
+{
+    <p><a class="action" href="@Nabda.PublicPages.PublicSiteAddress.DoctorPath(Model.Language, Model.Pending.Slug)">@Model.L("PublicBackToDoctor")</a></p>
+}

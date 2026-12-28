@@ -34,7 +34,10 @@ namespace Nabda.Web.Host.Pages
 
         public IReadOnlyList<GuestPaymentAccountDto> Accounts { get; set; }
 
-        public IEnumerable<ClinicPaymentMethod> Methods => Accounts.Select(a => a.Method).Distinct();
+        /// <summary>All, if the clinic has hidden its accounts since: the patient may have transferred before that.</summary>
+        public IEnumerable<ClinicPaymentMethod> Methods => Accounts.Count == 0
+            ? new[] { ClinicPaymentMethod.Wallet, ClinicPaymentMethod.InstaPay }
+            : Accounts.Select(a => a.Method).Distinct();
 
         public string NameOf(ClinicPaymentMethod method)
         {

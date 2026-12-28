@@ -1022,5 +1022,9 @@
     <text name="PaymentAccountName" value="اسم صاحب الحساب" />
     <text name="NoPaymentAccounts" value="لا توجد حسابات بعد. حتى تضيف حسابًا يكون الدفع في العيادة." />
     <text name="Hidden" value="مخفي" />
+    <text name="ReviewReceiptFirst" value="أرسل المريض إيصالًا ينتظر مراجعتك. اقبله أو ارفضه أولًا." />
+    <text name="PatientMessage_DepositIncomplete" value="نبضة: وصل إلى العيادة جزء فقط من المبلغ المطلوب للموعد رقم {0} مع {1} يوم {2} {3}. لمعرفة الباقي وإرسال إيصاله: {4}" />
+    <text name="PublicDepositLeft" value="وصل إلى العيادة جزء من المبلغ المطلوب. حوّل الباقي وأرسل إيصاله من هنا لإتمام الحجز." />
+    <text name="PublicNoAccounts" value="لا تعرض العيادة حسابًا للتحويل الآن. إذا كنت قد حوّلت المبلغ، فأرسل الإيصال من هنا. وإذا لم تحوّل بعد، فاتصل بالعيادة أولًا." />
   </texts>
 </localizationDictionary>

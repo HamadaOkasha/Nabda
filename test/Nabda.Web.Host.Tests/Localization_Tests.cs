@@ -1,3 +1,4 @@
+using Abp.AspNetCore.Localization;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Localization;
 using Nabda.Web.Host.Startup;
@@ -9,13 +10,16 @@ namespace Nabda.Web.Host.Tests;
 public class Localization_Tests
 {
     [Fact]
-    public void The_Browser_Language_Should_Not_Choose_The_Language()
+    public void Only_The_User_And_The_Portal_Should_Choose_The_Language()
     {
         var options = new RequestLocalizationOptions();
+        options.RequestCultureProviders.Insert(1, new AbpUserRequestCultureProvider());
 
-        LocalizationConfigurer.IgnoreBrowserLanguage(options);
+        LocalizationConfigurer.UseChosenLanguage(options);
 
         options.RequestCultureProviders.ShouldNotContain(p => p is AcceptLanguageHeaderRequestCultureProvider);
-        options.RequestCultureProviders.ShouldContain(p => p is CookieRequestCultureProvider);
+        options.RequestCultureProviders.ShouldNotContain(p => p is CookieRequestCultureProvider);
+        options.RequestCultureProviders.ShouldNotContain(p => p is AbpUserRequestCultureProvider);
+        options.RequestCultureProviders[1].ShouldBeOfType<UserLanguageProvider>();
     }
 }

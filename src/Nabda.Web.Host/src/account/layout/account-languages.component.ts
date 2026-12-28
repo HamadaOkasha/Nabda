@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { LanguageSwitchComponent } from '@shared/components/language-switch/language-switch.component';
-import { rememberLanguage } from '@shared/helpers/LanguageDirection';
+import { chooseBeforeSignIn } from '@shared/helpers/LanguageDirection';
 
 @Component({
     selector: 'account-languages',
@@ -14,7 +14,7 @@ export class AccountLanguagesComponent {
 
     changeLanguage(languageName: string): void {
         this.changingTo.set(languageName);
-        rememberLanguage(languageName);
+        chooseBeforeSignIn(languageName);
         location.reload();
     }
 }

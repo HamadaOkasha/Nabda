@@ -6,6 +6,7 @@ using Nabda.Otp;
 using Nabda.Patients;
 using Shouldly;
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Text.Json;
 using System.Threading;
@@ -112,9 +113,7 @@ public class GuestBooking_Tests : OpenClinicSqlTestBase
             await ConfirmAsync(hold);
 
             // Another on the same day with the same doctor
-            var second = await InClinicAsync(clinics[i],
-                context => context.AppointmentHolds.AsNoTracking().SingleAsync(h => h.AppointmentId == null));
-            var same = new HeldSlot(second.PublicId, Resolve<HoldTokens>().Create(second.PublicId), default, default, null, 0);
+            var same = await LiveHoldAsync(clinics[i]);
             await RefusedAsync(BookingRefusal.TooManyBookings, () => ConfirmAsync(same));
             await Bookings.ReleaseHoldAsync(same.PublicId, same.Token);
         }
@@ -134,6 +133,14 @@ public class GuestBooking_Tests : OpenClinicSqlTestBase
         await ConfirmAsync(third);
     }
 
+    private async Task<HeldSlot> LiveHoldAsync(Clinic clinic)
+    {
+        var hold = await InClinicAsync(clinic,
+            context => context.AppointmentHolds.AsNoTracking().SingleAsync(h => h.AppointmentId == null));
+
+        return new HeldSlot(hold.PublicId, Resolve<HoldTokens>().Create(hold.PublicId), default, default, null, 0);
+    }
+
     [Fact]
     public async Task Two_Confirmations_Of_One_Phone_At_Once_Should_Make_One_Appointment()
     {
@@ -150,6 +157,56 @@ public class GuestBooking_Tests : OpenClinicSqlTestBase
 
         results.OrderBy(r => r).ShouldBe(new BookingRefusal?[] { null, BookingRefusal.TooManyBookings });
         (await CountAsync<Appointment>(clinic)).ShouldBe(1);
+    }
+
+    [Fact]
+    public async Task The_Limits_Of_A_Phone_Should_Hold_For_Two_Clinics_At_Once()
+    {
+        var clinics = new[] { await CreateOpenClinicAsync(), await CreateOpenClinicAsync(), await CreateOpenClinicAsync() };
+        var phone = NewPhone();
+        using (ActFor(clinics[2]))
+        {
+            await HoldAsync(clinics[2], 10, phone: phone);
+        }
+
+        // Different clinics have different booking locks: only the lock of the phone is left
+        var holds = new HeldSlot[2];
+        (await InBothAsync(async i => holds[i] = await HoldAsync(clinics[i], 10, phone: phone)))
+            .ShouldBe(new BookingRefusal?[] { null, BookingRefusal.TooManyHolds });
+
+        using (ActFor(clinics[2]))
+        {
+            await ConfirmAsync(await LiveHoldAsync(clinics[2]));
+        }
+
+        for (var i = 0; i < 2; i++)
+        {
+            using var session = ActFor(clinics[i]);
+            holds[i] ??= await HoldAsync(clinics[i], 10, phone: phone);
+        }
+
+        (await InBothAsync(i => ConfirmAsync(holds[i])))
+            .ShouldBe(new BookingRefusal?[] { null, BookingRefusal.TooManyBookings });
+
+        async Task<IEnumerable<BookingRefusal?>> InBothAsync(Func<int, Task> work)
+        {
+            var results = await Task.WhenAll(new[] { 0, 1 }.Select(i => AllAtOnceAsync(clinics[i], 1, () => work(i))));
+            return results.SelectMany(r => r).OrderBy(r => r);
+        }
+    }
+
+    [Fact]
+    public async Task A_Booking_Of_The_Reception_Should_Move_Whatever_Is_Booked_Online()
+    {
+        var clinic = await CreateOpenClinicAsync();
+        using var session = ActFor(clinic);
+        var phone = NewPhone();
+        await BookByClinicAsync(Choice(clinic, 12), phone: phone);
+        var id = await AppointmentIdAsync(clinic);
+        await ConfirmAsync(await HoldAsync(clinic, 10, phone: phone));
+
+        var time = Choice(clinic, 11);
+        await Bookings.RescheduleByPatientAsync(Guid.NewGuid(), id, time.ScheduleSessionId, time.SessionDate, time.StartUtc);
     }
 
     [Theory]

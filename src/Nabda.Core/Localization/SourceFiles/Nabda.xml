@@ -312,6 +312,7 @@
     <text name="PublicWithoutTimeShort" value="The clinic starts at {0}" />
     <text name="PublicLaterTimes" value="Later times" />
     <text name="PublicFirstTimes" value="Earliest times" />
+    <text name="PublicChangeDetails" value="Change the name or number" />
     <text name="PublicOtherTime" value="Choose another time" />
     <text name="PublicBackToDoctor" value="Back to the doctor's page" />
     <text name="PublicYourDetails" value="Patient's details" />

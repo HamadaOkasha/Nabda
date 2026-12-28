@@ -37,6 +37,7 @@ public class GuestAppointmentAppService : NabdaAppServiceBase, IGuestAppointment
     private readonly BookingManager _bookings;
     private readonly BookingTransaction _transaction;
     private readonly PublicDoctorFinder _finder;
+    private readonly BookingEligibility _eligibility;
     private readonly IRepository<Appointment, long> _appointments;
     private readonly IRepository<TenantPatient, long> _tenantPatients;
     private readonly IRepository<Patient, long> _patients;
@@ -52,6 +53,7 @@ public class GuestAppointmentAppService : NabdaAppServiceBase, IGuestAppointment
         BookingManager bookings,
         BookingTransaction transaction,
         PublicDoctorFinder finder,
+        BookingEligibility eligibility,
         IRepository<Appointment, long> appointments,
         IRepository<TenantPatient, long> tenantPatients,
         IRepository<Patient, long> patients,
@@ -66,6 +68,7 @@ public class GuestAppointmentAppService : NabdaAppServiceBase, IGuestAppointment
         _bookings = bookings;
         _transaction = transaction;
         _finder = finder;
+        _eligibility = eligibility;
         _appointments = appointments;
         _tenantPatients = tenantPatients;
         _patients = patients;
@@ -204,9 +207,11 @@ public class GuestAppointmentAppService : NabdaAppServiceBase, IGuestAppointment
         return appointment.IsBeforeDeadline(await _bookings.GetStartAsync(appointment), Clock.Now);
     }
 
+    /// <summary>No time is given online while the clinic takes no online bookings, so none is offered.</summary>
     private async Task<bool> CanMoveAsync(Appointment appointment)
     {
         return appointment.RescheduleCount < Appointment.MaxPatientReschedules &&
-               appointment.Status != AppointmentStatus.ReschedulingPending && await IsBeforeDeadlineAsync(appointment);
+               appointment.Status != AppointmentStatus.ReschedulingPending && await IsBeforeDeadlineAsync(appointment) &&
+               await _eligibility.GetReasonAsync(appointment.DoctorId, SlotChannel.Online, Clock.Now) == null;
     }
 }

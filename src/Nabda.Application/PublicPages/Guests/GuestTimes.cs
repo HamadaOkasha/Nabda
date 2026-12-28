@@ -69,8 +69,10 @@ public class GuestTimes : ITransientDependency
         };
     }
 
+    /// <param name="ownHoldId">The visitor's, whose time is free for them.</param>
     /// <returns>Null if the time cannot be booked now.</returns>
-    public async Task<PublicOfferDto> FindAsync(int doctorId, int branchId, int serviceId, SlotCode code)
+    public async Task<PublicOfferDto> FindAsync(
+        int doctorId, int branchId, int serviceId, SlotCode code, long? ownHoldId = null)
     {
         if (code == null || code.SessionDate < ScheduleSession.MinDate || code.SessionDate > ScheduleSession.MaxDate)
         {
@@ -78,7 +80,8 @@ public class GuestTimes : ITransientDependency
         }
 
         var availability = await _transaction.ReadAsync(() => _availability.LoadAsync(new AvailabilityQuery(
-            doctorId, branchId, serviceId, code.SessionDate, code.SessionDate.AddDays(1), SlotChannel.Online, Clock.Now)));
+            doctorId, branchId, serviceId, code.SessionDate, code.SessionDate.AddDays(1), SlotChannel.Online, Clock.Now,
+            ownHoldId)));
         var slot = SlotCalculator.GetSlot(
             availability.Request, code.ScheduleSessionId, code.SessionDate, code.StartUtc);
 

@@ -19,6 +19,7 @@ namespace Nabda.Web.Host.Pages.Book
     {
         private readonly IPublicDoctorAppService _doctors;
         private readonly IGuestBookingAppService _bookings;
+        private PendingBooking _pending;
 
         public DetailsModel(
             ILocalizationManager localizationManager,
@@ -85,6 +86,11 @@ namespace Nabda.Web.Host.Pages.Book
             }
 
             Key = Guid.NewGuid();
+            if (IsHeld)
+            {
+                (FullName, Phone) = (_pending.FullName, LocalPhone(_pending.Phone));
+            }
+
             Error = Offer == null ? L("BookingNotAvailable") : null;
 
             return Page();
@@ -118,10 +124,10 @@ namespace Nabda.Web.Host.Pages.Book
             try
             {
                 // Another time was being booked: the visitor has gone back
-                var before = Cookies.Read<PendingBooking>(HttpContext, PendingBooking.Cookie);
-                if (before != null && before.FormKey != Key)
+                if (_pending != null && _pending.FormKey != Key)
                 {
-                    await _bookings.ReleaseAsync(before.Slug, before.PublicId, before.Token);
+                    await _bookings.ReleaseAsync(_pending.Slug, _pending.PublicId, _pending.Token);
+                    Cookies.Delete(HttpContext, PendingBooking.Cookie);
                 }
 
                 held = await _bookings.HoldAsync(new HoldTimeDto
@@ -150,6 +156,7 @@ namespace Nabda.Web.Host.Pages.Book
                 DoctorName = Doctor.Name,
                 BranchId = Branch,
                 ServiceId = Service,
+                Slot = Slot,
                 PublicId = held.PublicId,
                 Token = held.Token,
                 FormKey = Key,
@@ -161,11 +168,15 @@ namespace Nabda.Web.Host.Pages.Book
                 Time = held.Time,
                 Reference = held.Code.Reference,
                 CanSendBySms = held.Code.CanSendBySms,
-                ExpiresAt = Clock.Now + PendingBooking.Lifetime
-            }, PendingBooking.Lifetime);
+                ExpiresAt = held.ExpiresAt
+            }, held.ExpiresAt - Clock.Now);
 
             return Redirect($"/{Language}/book/code");
         }
+
+        /// <summary>Whether the visitor keeps this time already and has come back to change something.</summary>
+        private bool IsHeld =>
+            _pending != null && _pending.Slug == Doctor.Slug && _pending.Slot == Slot && _pending.ServiceId == Service;
 
         private async Task<bool> LoadAsync(string slug)
         {
@@ -177,7 +188,9 @@ namespace Nabda.Web.Host.Pages.Book
                 return false;
             }
 
-            Offer = await _bookings.FindOfferAsync(Doctor.Slug, Branch, Service, Slot);
+            _pending = Cookies.Read<PendingBooking>(HttpContext, PendingBooking.Cookie);
+            Offer = await _bookings.FindOfferAsync(
+                Doctor.Slug, Branch, Service, Slot, _pending?.PublicId, _pending?.Token);
             return true;
         }
     }

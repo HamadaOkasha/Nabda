@@ -192,6 +192,19 @@ public class BookingManager : DomainService
             : (await _transaction.ReadAsync(() => _appointments.GetAsync(held.AppointmentId.Value))).Number;
     }
 
+    /// <returns>The ID of the hold, or null if the token is not its own or it belongs to another clinic.</returns>
+    public async Task<long?> FindHoldIdAsync(Guid publicId, string token)
+    {
+        try
+        {
+            return (await GetHoldAsync(publicId, token)).Id;
+        }
+        catch (EntityNotFoundException)
+        {
+            return null;
+        }
+    }
+
     /// <summary>Gives the time back. Doing it again changes nothing.</summary>
     public async Task ReleaseHoldAsync(Guid publicId, string token)
     {
@@ -302,8 +315,11 @@ public class BookingManager : DomainService
                 var (slot, availability) = await RequireAsync(
                     context, choice, SlotChannel.Online, appointmentId: appointmentId);
                 CheckWithoutTime(context, choice, false, availability);
-                await _phoneBookings.CheckNewBookingAsync(
-                    context, await GetPhoneAsync(appointment), slot.Date, appointmentId);
+                if (appointment.Source == AppointmentSource.Online)
+                {
+                    await _phoneBookings.CheckNewBookingAsync(
+                        context, await GetPhoneAsync(appointment), slot.Date, appointmentId);
+                }
 
                 var oldStart = appointment.StartUtc;
                 Fill(appointment, choice, slot);

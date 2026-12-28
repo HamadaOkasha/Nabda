@@ -1,3 +1,4 @@
+using Abp.Domain.Entities;
 using Abp.Domain.Entities.Auditing;
 using Nabda.Data;
 using System;
@@ -7,13 +8,18 @@ namespace Nabda.Patients;
 
 /// <summary>
 /// A person who has booked, once for the whole platform. The clinics see them only through their own
-/// <see cref="TenantPatient"/>, so no clinic can find the patients of another.
+/// <see cref="TenantPatient"/>, so no clinic can find the patients of another. It does not say which user added it: a
+/// receptionist works for one doctor.
 /// </summary>
 [PlatformData]
-public class Patient : AuditedEntity<long>
+public class Patient : Entity<long>, IHasCreationTime, IHasModificationTime
 {
     public const int MaxNameLength = 128;
     public const int MaxPhoneLength = 13;
+
+    public DateTime CreationTime { get; set; }
+
+    public DateTime? LastModificationTime { get; set; }
 
     /// <summary>Null for a guest.</summary>
     public long? UserId { get; set; }

@@ -15,6 +15,10 @@ namespace Nabda.Web.Host.Pages.Book
     [UnitOfWork(IsDisabled = true)]
     public class CodeModel : CodePageModel
     {
+        private const int ChecksForOtherRequest = 5;
+
+        private static readonly TimeSpan CheckInterval = TimeSpan.FromMilliseconds(300);
+
         private readonly IGuestBookingAppService _bookings;
 
         public CodeModel(
@@ -42,6 +46,10 @@ namespace Nabda.Web.Host.Pages.Book
 
         public string When => Pending.Time == null ? Day(Pending.Date) : Day(Pending.Date) + L("PublicListSeparator") + Time(Pending.Time.Value);
 
+        /// <summary>Back to the form, for a wrong phone or name.</summary>
+        public string DetailsPath => FormattableString.Invariant(
+            $"/{Language}/book/details/{Pending.Slug}?branch={Pending.BranchId}&service={Pending.ServiceId}&slot={Uri.EscapeDataString(Pending.Slot)}");
+
         public IActionResult OnGet()
         {
             return Load() ? (IActionResult)Page() : Expired();
@@ -55,7 +63,7 @@ namespace Nabda.Web.Host.Pages.Book
             }
 
             // The form was sent twice, and the first request has booked
-            var number = await _bookings.FindConfirmedAsync(Pending.Slug, Pending.PublicId, Pending.Token);
+            var number = await FindConfirmedAsync();
             if (number != null)
             {
                 return Booked(number);
@@ -72,6 +80,12 @@ namespace Nabda.Web.Host.Pages.Book
                 Pending.Proof = await _bookings.VerifyAsync(Pending.Reference, Pending.Phone, Code);
                 if (Pending.Proof == null)
                 {
+                    number = await WaitForOtherRequestAsync();
+                    if (number != null)
+                    {
+                        return Booked(number);
+                    }
+
                     FieldErrors[nameof(Code)] = L("PublicCodeWrong");
                     return Page();
                 }
@@ -151,6 +165,28 @@ namespace Nabda.Web.Host.Pages.Book
             return Page();
         }
 
+        private Task<string> FindConfirmedAsync()
+        {
+            return _bookings.FindConfirmedAsync(Pending.Slug, Pending.PublicId, Pending.Token);
+        }
+
+        /// <summary>After a double click the first request uses the code, and may still be booking.</summary>
+        private async Task<string> WaitForOtherRequestAsync()
+        {
+            for (var i = 0; i < ChecksForOtherRequest; i++)
+            {
+                var number = await FindConfirmedAsync();
+                if (number != null)
+                {
+                    return number;
+                }
+
+                await Task.Delay(CheckInterval);
+            }
+
+            return null;
+        }
+
         private bool Load()
         {
             Pending = Cookies.Read<PendingBooking>(HttpContext, PendingBooking.Cookie);
@@ -176,10 +212,14 @@ namespace Nabda.Web.Host.Pages.Book
             return Redirect($"/{Language}/booking/details");
         }
 
-        /// <summary>There is no page to go back to: the cookie had its address.</summary>
+        /// <summary>There is no page to go back to: the cookie had its address. It is also gone once it is booked.</summary>
         private IActionResult Expired()
         {
-            return Redirect(PublicSiteAddress.TrackingPath(Language));
+            var access = Cookies.Read<AppointmentAccess>(HttpContext, AppointmentAccess.Cookie);
+
+            return Redirect(access?.IsVerified == true
+                ? $"/{Language}/booking/details"
+                : PublicSiteAddress.TrackingPath(Language));
         }
     }
 }

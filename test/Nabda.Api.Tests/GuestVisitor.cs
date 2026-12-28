@@ -58,6 +58,15 @@ public class GuestVisitor
         _cookies["nabda_booking"].ShouldNotContain(_phone);
         (await GetAsync("/ar/book/times/" + slug)).ShouldNotContain(WebUtility.HtmlEncode(links[3]));
 
+        // Back to correct the name: their own time is free for them, but not for someone else
+        var again = await GetAsync(links[3]);
+        again.ShouldContain("value=\"سارة محمد\"");
+        again.ShouldNotContain("checked");
+        var own = new Dictionary<string, string>(_cookies);
+        _cookies.Remove("nabda_booking");
+        (await GetAsync(links[3])).ShouldNotContain("name=\"FullName\"");
+        _cookies["nabda_booking"] = own["nabda_booking"];
+
         // Another time instead: the first is free again, and its form cannot bring it back
         var code = await GetAsync("/ar/book/code");
         (await PostAsync("/ar/book/code?handler=Other", code, new())).StatusCode.ShouldBe(HttpStatusCode.Redirect);
@@ -76,8 +85,15 @@ public class GuestVisitor
         code.ShouldContain("سارة محمد");
         (await ReadAsync(await PostAsync("/ar/book/code", code, new() { ["Code"] = Wrong(CodesSent()[1]) }))).ShouldContain("الرمز غير صحيح");
         (await ReadAsync(await PostAsync("/ar/book/code?handler=Again", code, new()))).ShouldContain("انتظر");
-        var booked = await PostAsync("/ar/book/code", code, new() { ["Code"] = CodesSent()[1] });
-        ShouldLeadTo(booked, "/ar/booking/details");
+        // A double click: both answers lead to the one appointment
+        var right = new Dictionary<string, string> { ["Code"] = CodesSent()[1] };
+        foreach (var booked in await Task.WhenAll(
+                     PostAsync("/ar/book/code", code, right), PostAsync("/ar/book/code", code, right)))
+        {
+            ShouldLeadTo(booked, "/ar/booking/details");
+        }
+
+        ShouldLeadTo(await SendAsync(new HttpRequestMessage(HttpMethod.Get, "/ar/book/code")), "/ar/booking/details");
 
         var appointment = await GetAsync("/ar/booking/details");
         appointment.ShouldContain("في انتظار موافقة العيادة");
@@ -194,6 +210,16 @@ public class GuestVisitor
         }
 
         var response = await _api.Client.SendAsync(request);
+        lock (_cookies)
+        {
+            KeepCookies(response);
+        }
+
+        return response;
+    }
+
+    private void KeepCookies(HttpResponseMessage response)
+    {
         foreach (var cookie in response.Headers.TryGetValues("Set-Cookie", out var values) ? values : Array.Empty<string>())
         {
             var parts = cookie.Split(';')[0].Split('=', 2);
@@ -207,7 +233,5 @@ public class GuestVisitor
             cookie.ShouldContain("samesite=strict", Case.Insensitive);
             _cookies[parts[0]] = parts[1];
         }
-
-        return response;
     }
 }

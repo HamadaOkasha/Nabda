@@ -24,7 +24,7 @@ public class GuestCodes : DomainService
     /// <exception cref="UserFriendlyException">No code is on its way.</exception>
     public async Task<GuestCodeDto> SendAsync(string phone, OtpPurpose purpose, string operation, int tenantId)
     {
-        var result = await _otp.RequestAsync(phone, purpose, operation, tenantId);
+        var result = await RequestAsync(phone, purpose, operation, tenantId);
         if (result.Status == OtpRequestStatus.LimitReached)
         {
             var waiting = await _otp.FindWaitingAsync(phone, purpose, operation);
@@ -40,7 +40,20 @@ public class GuestCodes : DomainService
     /// <exception cref="UserFriendlyException">No other code is on its way. The last one may still work.</exception>
     public async Task<GuestCodeDto> SendAgainAsync(string phone, OtpPurpose purpose, string operation, int tenantId)
     {
-        return ToDto(await _otp.RequestAsync(phone, purpose, operation, tenantId));
+        return ToDto(await RequestAsync(phone, purpose, operation, tenantId));
+    }
+
+    private async Task<OtpRequestResult> RequestAsync(string phone, OtpPurpose purpose, string operation, int tenantId)
+    {
+        try
+        {
+            return await _otp.RequestAsync(phone, purpose, operation, tenantId);
+        }
+        catch (TimeoutException)
+        {
+            // Too many visitors ask for a code at once
+            throw new UserFriendlyException(L("PublicCodeNotSent"));
+        }
     }
 
     /// <summary>The same code, by SMS.</summary>

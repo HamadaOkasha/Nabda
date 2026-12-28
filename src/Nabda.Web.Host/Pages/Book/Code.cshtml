@@ -10,5 +10,6 @@
 <p class="notice">@Model.L("PublicCodeTimeKept")</p>
 <partial name="_CodeForm" model="Model" />
 <form method="post" class="actions">
+    <a class="action" href="@Model.DetailsPath">@Model.L("PublicChangeDetails")</a>
     <button class="button" asp-page-handler="Other">@Model.L("PublicOtherTime")</button>
 </form>

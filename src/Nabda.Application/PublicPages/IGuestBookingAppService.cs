@@ -14,7 +14,9 @@ public interface IGuestBookingAppService : IApplicationService
     Task<PublicTimesDto> GetTimesAsync(string slug, int branchId, int serviceId, DateOnly? from);
 
     /// <returns>Null if the time cannot be booked, or not any more.</returns>
-    Task<PublicOfferDto> FindOfferAsync(string slug, int branchId, int serviceId, string slot);
+    /// <param name="heldId">What the visitor keeps already, with its token: their own time is free for them.</param>
+    Task<PublicOfferDto> FindOfferAsync(
+        string slug, int branchId, int serviceId, string slot, Guid? heldId = null, string heldToken = null);
 
     /// <summary>Keeps the time for a few minutes and sends a code to the phone. Without the code nothing is kept.</summary>
     Task<HeldTimeDto> HoldAsync(HoldTimeDto input);

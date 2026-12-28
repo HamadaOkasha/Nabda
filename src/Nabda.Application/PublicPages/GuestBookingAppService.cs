@@ -65,7 +65,8 @@ public class GuestBookingAppService : NabdaAppServiceBase, IGuestBookingAppServi
         }
     }
 
-    public async Task<PublicOfferDto> FindOfferAsync(string slug, int branchId, int serviceId, string slot)
+    public async Task<PublicOfferDto> FindOfferAsync(
+        string slug, int branchId, int serviceId, string slot, Guid? heldId = null, string heldToken = null)
     {
         var doctor = await FindOpenAsync(slug);
         if (doctor == null)
@@ -75,7 +76,9 @@ public class GuestBookingAppService : NabdaAppServiceBase, IGuestBookingAppServi
 
         using (ActFor(doctor))
         {
-            return await _times.FindAsync(doctor.Id, branchId, serviceId, SlotCode.Parse(slot));
+            var ownHoldId = heldId == null ? null : await _bookings.FindHoldIdAsync(heldId.Value, heldToken);
+
+            return await _times.FindAsync(doctor.Id, branchId, serviceId, SlotCode.Parse(slot), ownHoldId);
         }
     }
 
@@ -114,9 +117,9 @@ public class GuestBookingAppService : NabdaAppServiceBase, IGuestBookingAppServi
             {
                 code = await _codes.SendAsync(phone, OtpPurpose.Booking, Operation(held.PublicId), doctor.TenantId.Value);
             }
-            catch (UserFriendlyException)
+            catch
             {
-                // The limits of the codes are what stops a script from holding every time
+                // Nobody could confirm it, and the limits of the codes are what stop a script from holding every time
                 await _bookings.ReleaseHoldAsync(held.PublicId, held.Token);
                 throw;
             }
@@ -129,6 +132,7 @@ public class GuestBookingAppService : NabdaAppServiceBase, IGuestBookingAppServi
                 FullName = name,
                 Date = held.Date,
                 Time = held.StartTime,
+                ExpiresAt = held.ExpiresAt,
                 Code = code
             };
         }

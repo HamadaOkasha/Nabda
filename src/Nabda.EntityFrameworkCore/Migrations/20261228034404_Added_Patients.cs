@@ -33,15 +33,13 @@ namespace Nabda.Migrations
                 {
                     Id = table.Column<long>(type: "bigint", nullable: false)
                         .Annotation("SqlServer:Identity", "1, 1"),
+                    CreationTime = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    LastModificationTime = table.Column<DateTime>(type: "datetime2", nullable: true),
                     UserId = table.Column<long>(type: "bigint", nullable: true),
                     FullName = table.Column<string>(type: "nvarchar(128)", maxLength: 128, nullable: false),
                     NormalizedName = table.Column<string>(type: "nvarchar(128)", maxLength: 128, nullable: false),
                     Phone = table.Column<string>(type: "varchar(13)", unicode: false, maxLength: 13, nullable: false),
-                    PhoneVerifiedAt = table.Column<DateTime>(type: "datetime2", nullable: true),
-                    CreationTime = table.Column<DateTime>(type: "datetime2", nullable: false),
-                    CreatorUserId = table.Column<long>(type: "bigint", nullable: true),
-                    LastModificationTime = table.Column<DateTime>(type: "datetime2", nullable: true),
-                    LastModifierUserId = table.Column<long>(type: "bigint", nullable: true)
+                    PhoneVerifiedAt = table.Column<DateTime>(type: "datetime2", nullable: true)
                 },
                 constraints: table =>
                 {
@@ -60,13 +58,12 @@ namespace Nabda.Migrations
                 {
                     Id = table.Column<long>(type: "bigint", nullable: false)
                         .Annotation("SqlServer:Identity", "1, 1"),
+                    CreationTime = table.Column<DateTime>(type: "datetime2", nullable: false),
                     PatientId = table.Column<long>(type: "bigint", nullable: false),
                     TextVersion = table.Column<string>(type: "varchar(32)", unicode: false, maxLength: 32, nullable: false),
                     Channel = table.Column<byte>(type: "tinyint", nullable: false),
                     Phone = table.Column<string>(type: "varchar(13)", unicode: false, maxLength: 13, nullable: false),
-                    WithdrawnAt = table.Column<DateTime>(type: "datetime2", nullable: true),
-                    CreationTime = table.Column<DateTime>(type: "datetime2", nullable: false),
-                    CreatorUserId = table.Column<long>(type: "bigint", nullable: true)
+                    WithdrawnAt = table.Column<DateTime>(type: "datetime2", nullable: true)
                 },
                 constraints: table =>
                 {

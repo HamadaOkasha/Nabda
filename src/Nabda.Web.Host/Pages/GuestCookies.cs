@@ -22,6 +22,9 @@ namespace Nabda.Web.Host.Pages
 
         public int ServiceId { get; set; }
 
+        /// <summary>As in the list of times, see <see cref="PublicPages.Guests.SlotCode"/>.</summary>
+        public string Slot { get; set; }
+
         public Guid PublicId { get; set; }
 
         public string Token { get; set; }

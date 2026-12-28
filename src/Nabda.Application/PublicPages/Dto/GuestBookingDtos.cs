@@ -73,6 +73,9 @@ public class HeldTimeDto
 
     public TimeOnly? Time { get; set; }
 
+    /// <summary>Earlier than usual if the same form was sent again.</summary>
+    public DateTime ExpiresAt { get; set; }
+
     public GuestCodeDto Code { get; set; }
 }
 

@@ -1,3 +1,4 @@
+using Abp.Domain.Entities;
 using Abp.Domain.Entities.Auditing;
 using Nabda.Data;
 using System;
@@ -16,12 +17,14 @@ public enum ConsentChannel : byte
 
 /// <summary>
 /// The proof that a patient agreed, one for each booking they agreed in. It names no clinic: the platform must not tell
-/// which doctor a patient sees.
+/// which doctor a patient sees. So it does not say which user added it either.
 /// </summary>
 [PlatformData]
-public class PatientConsent : CreationAuditedEntity<long>
+public class PatientConsent : Entity<long>, IHasCreationTime
 {
     public const int MaxVersionLength = 32;
+
+    public DateTime CreationTime { get; set; }
 
     public long PatientId { get; set; }
 

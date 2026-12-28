@@ -312,6 +312,7 @@
     <text name="PublicWithoutTimeShort" value="تبدأ العيادة {0}" />
     <text name="PublicLaterTimes" value="مواعيد بعد ذلك" />
     <text name="PublicFirstTimes" value="أقرب المواعيد" />
+    <text name="PublicChangeDetails" value="تعديل الاسم أو الرقم" />
     <text name="PublicOtherTime" value="اختر موعدًا آخر" />
     <text name="PublicBackToDoctor" value="العودة إلى صفحة الطبيب" />
     <text name="PublicYourDetails" value="بيانات المريض" />

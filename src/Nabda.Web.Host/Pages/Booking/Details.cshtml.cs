@@ -58,6 +58,8 @@ namespace Nabda.Web.Host.Pages.Booking
                         return L("PublicReceiptWaiting");
                     case AppointmentStatus.Pending when LastPayment?.Status == AppointmentPaymentReview.Rejected:
                         return null;
+                    case AppointmentStatus.Pending when Appointment.PaymentAccounts != null && LastPayment == null:
+                        return Format("PublicDepositAwaited", Price(Appointment.DepositDue));
                     case AppointmentStatus.Pending when Appointment.PaymentAccounts != null:
                         return L("PublicDepositLeft");
                     case AppointmentStatus.Pending: return L("PublicAppointmentPending");

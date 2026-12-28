@@ -1298,7 +1298,7 @@
     <text name="MedicalChangedMeanwhile" value="This was changed on another screen, so nothing was saved. Copy what you wrote, reload the page and add it again." />
     <text name="MedicalVisitNotStarted" value="A visit can be written once the patient is with the doctor." />
     <text name="MedicalVisitEmpty" value="Write something about the visit first." />
-    <text name="FollowUpDateWrong" value="The follow-up date must be after the visit, and within two years." />
+    <text name="FollowUpDateWrong" value="The follow-up date must be after the visit, and no later than {0}." />
     <text name="MedicineNameRequired" value="Enter the name of each medicine." />
     <text name="AttachmentTitleRequired" value="Enter a title for the file." />
     <text name="AttachmentsTooMany" value="A patient can have at most {0} files." />
@@ -1359,5 +1359,35 @@
     <text name="ValidationDay" value="Enter a full date: day, month and year" />
     <text name="ValidationFirstDay" value="Choose {0} or a later day" />
     <text name="ValidationLastDay" value="Choose {0} or an earlier day" />
+    <text name="PlanFollowUps" value="Follow-up visits" />
+    <text name="PlanWithoutFollowUps" value="Your plan does not include follow-ups. Change the plan to use them." />
+    <text name="FollowUpPolicyInvalid" value="Enter from 1 to {0} follow-ups, and a period from 1 to {1} days" />
+    <text name="FollowUpNotAvailable" value="No follow-up can be booked for this visit now" />
+    <text name="FollowUpsUsed" value="All follow-ups of this visit are booked already" />
+    <text name="PublicFollowUpBook" value="Book a follow-up" />
+    <text name="PublicFollowUpGiven" value="This visit includes a follow-up, until {0}." />
+    <text name="PublicFollowUpIntro" value="A follow-up with {0}, until {1}." />
+    <text name="PublicFollowUpBranch" value="Times in {0}" />
+    <text name="PublicFollowUpDeposit" value="To confirm this follow-up you transfer {0} after booking, and send the receipt on the next page." />
+    <text name="PublicFollowUpQuestion" value="Choose a time to book it." />
+    <text name="PublicDepositAwaited" value="Transfer {0} and send the receipt here, so that the clinic can confirm your booking." />
+    <text name="FollowUp" value="Follow-up" />
+    <text name="FollowUps" value="Follow-ups" />
+    <text name="BookFollowUp" value="Book a follow-up" />
+    <text name="FollowUpPolicyHint" value="What a patient may come back for after a visit of this service. A change counts for visits that finish from now on." />
+    <text name="GiveFollowUps" value="A visit includes follow-ups" />
+    <text name="FollowUpMaxCount" value="Follow-ups for each visit" />
+    <text name="FollowUpValidityDays" value="Period in days" />
+    <text name="FollowUpValidityHint" value="Counted from the day the visit is completed. The follow-up date you recommend in the visit record must be within it." />
+    <text name="FollowUpPriceHint" value="For each follow-up. 0 for free." />
+    <text name="FollowUpOnline" value="Patients can book it on the website" />
+    <text name="FollowUpBranches" value="Branches of the follow-ups" />
+    <text name="FollowUpBranchesHint" value="If you choose none, every branch counts." />
+    <text name="FollowUpsLeft" value="Left" />
+    <text name="CountOf" value="{0} of {1}" />
+    <text name="FollowUpValidUntil" value="Until" />
+    <text name="FollowUpRecommendedOn" value="Recommended day" />
+    <text name="PatientIsHere" value="The patient is here now, without a time" />
+    <text name="Session" value="Session" />
   </texts>
 </localizationDictionary>

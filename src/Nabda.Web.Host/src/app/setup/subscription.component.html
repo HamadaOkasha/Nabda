@@ -58,6 +58,10 @@
                             <dt>{{ 'PlanMedicalAttachments' | localize }}</dt>
                             <dd>{{ (s.medicalAttachments ? 'Yes' : 'No') | localize }}</dd>
                         </div>
+                        <div>
+                            <dt>{{ 'PlanFollowUps' | localize }}</dt>
+                            <dd>{{ (s.followUps ? 'Yes' : 'No') | localize }}</dd>
+                        </div>
                     </dl>
                 </div>
                 @if (isDoctor && s.stage !== ClinicStage.Rejected) {

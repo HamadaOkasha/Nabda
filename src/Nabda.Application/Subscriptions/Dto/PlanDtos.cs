@@ -36,6 +36,9 @@ public class SavePlanInput : EntityDto
     /// <summary>Whether they can add files to them.</summary>
     public bool MedicalAttachments { get; set; } = NabdaFeatureProvider.DefaultMedicalAttachments;
 
+    /// <summary>New visits give a right to follow-ups, as the doctor sets for each service.</summary>
+    public bool FollowUps { get; set; } = NabdaFeatureProvider.DefaultFollowUps;
+
     /// <summary>On sale. Clinics that have the plan keep it either way.</summary>
     public bool IsActive { get; set; } = true;
 
@@ -52,7 +55,8 @@ public class PlanDto : SavePlanInput
             await limits.GetAsync(plan.Id, NabdaFeatures.MaxReceptionists),
             await limits.GetAsync(plan.Id, NabdaFeatures.MaxMonthlyMessages),
             await limits.IncludesAsync(plan.Id, NabdaFeatures.MedicalRecords),
-            await limits.IncludesAsync(plan.Id, NabdaFeatures.MedicalAttachments));
+            await limits.IncludesAsync(plan.Id, NabdaFeatures.MedicalAttachments),
+            await limits.IncludesAsync(plan.Id, NabdaFeatures.FollowUps));
     }
 
     internal static PlanDto From(
@@ -61,7 +65,8 @@ public class PlanDto : SavePlanInput
         int maxReceptionists,
         int maxMonthlyMessages,
         bool medicalRecords,
-        bool medicalAttachments)
+        bool medicalAttachments,
+        bool followUps)
     {
         return new PlanDto
         {
@@ -74,6 +79,7 @@ public class PlanDto : SavePlanInput
             MaxMonthlyMessages = maxMonthlyMessages,
             MedicalRecords = medicalRecords,
             MedicalAttachments = medicalAttachments,
+            FollowUps = followUps,
             IsActive = plan.IsActive,
             SortOrder = plan.SortOrder
         };

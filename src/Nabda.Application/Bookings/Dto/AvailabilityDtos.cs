@@ -21,6 +21,12 @@ public class GetAvailabilityDto
     /// <summary>What patients can book, or what the clinic itself can.</summary>
     [EnumDataType(typeof(SlotChannel))]
     public SlotChannel Channel { get; set; }
+
+    /// <summary>For a new follow-up: the visit it belongs to.</summary>
+    public long? OriginalAppointmentId { get; set; }
+
+    /// <summary>The appointment that is moved, whose own time is free for it.</summary>
+    public long? MovedAppointmentId { get; set; }
 }
 
 public class AvailabilityDto

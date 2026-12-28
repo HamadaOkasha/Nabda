@@ -34,6 +34,8 @@ namespace Nabda.Web.Host.Pages.Booking
 
         public PublicTimesDto Times { get; private set; }
 
+        public TimeButtonsView TimeButtons => new TimeButtonsView { Page = this, Times = Times, From = From };
+
         public override string Title => L("PublicMoveAppointment");
 
         public async Task<IActionResult> OnGetAsync()

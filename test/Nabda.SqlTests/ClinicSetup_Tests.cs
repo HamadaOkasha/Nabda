@@ -8,6 +8,7 @@ using Nabda.Branches;
 using Nabda.Data;
 using Nabda.Doctors;
 using Nabda.EntityFrameworkCore;
+using Nabda.FollowUps;
 using Nabda.Geography;
 using Nabda.MultiTenancy;
 using Nabda.Scheduling;
@@ -89,6 +90,8 @@ public class ClinicSetup_Tests : NabdaSqlTestBase
             () => new ServiceBranch { ServiceId = theirs.Service.Id, BranchId = mine.Branch.Id },
             () => new ServiceBranch { ServiceId = mine.Service.Id, BranchId = theirs.Branch.Id },
             () => new ProcedureRequirement { Id = theirBareService },
+            () => new FollowUpPolicy { Id = theirBareService, MaxCount = 1, ValidityDays = 1, DurationMinutes = 5 },
+            () => new FollowUpPolicyBranch { ServiceId = mine.Service.Id, BranchId = theirs.Branch.Id },
             () => NewSession(theirs.Branch.Id),
             () => new ScheduleBreak { ScheduleSessionId = theirs.Session.Id, StartTime = At(10), EndTime = At(11) },
             () => new SessionService { ScheduleSessionId = theirs.Session.Id, ServiceId = mine.Service.Id },
@@ -257,6 +260,8 @@ public class ClinicSetup_Tests : NabdaSqlTestBase
             context.Add(session);
             context.Add(Own(owner, new ServiceBranch { ServiceId = service.Id, BranchId = branch.Id }));
             context.Add(Own(owner, new ProcedureRequirement { Id = service.Id }));
+            context.Add(Own(owner, new FollowUpPolicy { Id = service.Id, MaxCount = 1, ValidityDays = 1, DurationMinutes = 5 }));
+            context.Add(Own(owner, new FollowUpPolicyBranch { ServiceId = service.Id, BranchId = branch.Id }));
             await context.SaveChangesAsync();
 
             context.Add(Own(owner, new ScheduleBreak { ScheduleSessionId = session.Id, StartTime = At(10), EndTime = At(11) }));

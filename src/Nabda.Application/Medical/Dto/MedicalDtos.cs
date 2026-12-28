@@ -156,6 +156,9 @@ public class AppointmentVisitDto
     /// <summary>False before the patient is with the doctor, or if the plan or the clinic's state does not allow it.</summary>
     public bool CanWrite { get; set; }
 
+    /// <summary>The last day that can be advised for a follow-up.</summary>
+    public DateOnly LastFollowUpDate { get; set; }
+
     /// <summary>Empty, with version 0, if nothing has been written yet.</summary>
     public MedicalVisitDto Visit { get; set; }
 }

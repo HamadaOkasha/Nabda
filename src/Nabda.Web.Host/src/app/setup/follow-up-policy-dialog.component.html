@@ -1,0 +1,192 @@
+<form autocomplete="off" (validSubmit)="save()">
+    <abp-modal-header [title]="'FollowUps' | localize" (onCloseClick)="close()"></abp-modal-header>
+    <div class="modal-body" [attr.inert]="saving() ? '' : null">
+        <p>
+            <strong>{{ name }}</strong>
+        </p>
+        <p class="text-muted">{{ 'FollowUpPolicyHint' | localize }}</p>
+        @if (!isInPlan) {
+            <p class="alert alert-warning" role="alert">{{ 'PlanWithoutFollowUps' | localize }}</p>
+        }
+        @if (policy(); as p) {
+            <div class="custom-control custom-checkbox">
+                <input
+                    type="checkbox"
+                    class="custom-control-input"
+                    id="isEnabled"
+                    name="isEnabled"
+                    [disabled]="!isInPlan && !isEnabled()"
+                    [ngModel]="isEnabled()"
+                    (ngModelChange)="isEnabled.set($event)" />
+                <label class="custom-control-label" for="isEnabled">{{ 'GiveFollowUps' | localize }}</label>
+            </div>
+            @if (isEnabled()) {
+                <div class="form-row mt-3">
+                    <div class="form-group required col-md-6">
+                        <label for="maxCount">{{ 'FollowUpMaxCount' | localize }}</label>
+                        <input
+                            type="number"
+                            class="form-control"
+                            id="maxCount"
+                            name="maxCount"
+                            dir="ltr"
+                            wholeNumber
+                            min="1"
+                            max="20"
+                            required
+                            [(ngModel)]="p.maxCount"
+                            #maxCountModel="ngModel"
+                            #maxCountEl />
+                        <abp-validation-summary [control]="maxCountModel" [controlEl]="maxCountEl"></abp-validation-summary>
+                    </div>
+                    <div class="form-group required col-md-6">
+                        <label for="validityDays">{{ 'FollowUpValidityDays' | localize }}</label>
+                        <input
+                            type="number"
+                            class="form-control"
+                            id="validityDays"
+                            name="validityDays"
+                            dir="ltr"
+                            wholeNumber
+                            min="1"
+                            max="365"
+                            required
+                            aria-describedby="validityDays-hint"
+                            [(ngModel)]="p.validityDays"
+                            #validityDaysModel="ngModel"
+                            #validityDaysEl />
+                        <abp-validation-summary [control]="validityDaysModel" [controlEl]="validityDaysEl"></abp-validation-summary>
+                        <small class="form-text text-muted" id="validityDays-hint">{{ 'FollowUpValidityHint' | localize }}</small>
+                    </div>
+                    <div class="form-group required col-md-6">
+                        <label for="price">{{ 'Price' | localize }}</label>
+                        <input
+                            type="number"
+                            class="form-control"
+                            id="price"
+                            name="price"
+                            dir="ltr"
+                            step="any"
+                            money
+                            min="0"
+                            max="1000000"
+                            required
+                            aria-describedby="price-hint"
+                            [(ngModel)]="p.price"
+                            #priceModel="ngModel"
+                            #priceEl />
+                        <abp-validation-summary [control]="priceModel" [controlEl]="priceEl"></abp-validation-summary>
+                        <small class="form-text text-muted" id="price-hint">{{ 'FollowUpPriceHint' | localize }}</small>
+                    </div>
+                    <div class="form-group required col-md-6">
+                        <label for="durationMinutes">{{ 'DurationMinutes' | localize }}</label>
+                        <input
+                            type="number"
+                            class="form-control"
+                            id="durationMinutes"
+                            name="durationMinutes"
+                            dir="ltr"
+                            wholeNumber
+                            min="5"
+                            max="480"
+                            required
+                            [(ngModel)]="p.durationMinutes"
+                            #durationMinutesModel="ngModel"
+                            #durationMinutesEl />
+                        <abp-validation-summary [control]="durationMinutesModel" [controlEl]="durationMinutesEl"></abp-validation-summary>
+                    </div>
+                </div>
+                <div class="custom-control custom-checkbox">
+                    <input
+                        type="checkbox"
+                        class="custom-control-input"
+                        id="onlineBookingEnabled"
+                        name="onlineBookingEnabled"
+                        [(ngModel)]="p.onlineBookingEnabled" />
+                    <label class="custom-control-label" for="onlineBookingEnabled">
+                        {{ 'FollowUpOnline' | localize }}
+                    </label>
+                </div>
+                <div class="custom-control custom-checkbox">
+                    <input
+                        type="checkbox"
+                        class="custom-control-input"
+                        id="needsApproval"
+                        name="needsApproval"
+                        [(ngModel)]="p.needsApproval" />
+                    <label class="custom-control-label" for="needsApproval">
+                        {{ 'BookingsNeedApproval' | localize }}
+                    </label>
+                </div>
+                <div class="form-row mt-3">
+                    <div class="form-group required col-md-6">
+                        <label for="payment">{{ 'HowPatientsPay' | localize }}</label>
+                        <select
+                            class="custom-select"
+                            id="payment"
+                            name="payment"
+                            required
+                            [ngModel]="payment()"
+                            (ngModelChange)="payment.set($event)"
+                            #paymentModel="ngModel"
+                            #paymentEl>
+                            @for (option of policies; track option) {
+                                <option [ngValue]="option">
+                                    {{ 'PaymentPolicy_' + PaymentPolicy[option] | localize }}
+                                </option>
+                            }
+                        </select>
+                        <abp-validation-summary
+                            [control]="paymentModel"
+                            [controlEl]="paymentEl"></abp-validation-summary>
+                    </div>
+                    @if (payment() === PaymentPolicy.Deposit) {
+                        <div class="form-group required col-md-6">
+                            <label for="depositAmount">{{ 'DepositAmount' | localize }}</label>
+                            <input
+                                type="number"
+                                class="form-control"
+                                id="depositAmount"
+                                name="depositAmount"
+                                dir="ltr"
+                                step="any"
+                                money
+                                min="0.01"
+                                [max]="p.price"
+                                required
+                                [(ngModel)]="p.depositAmount"
+                                #depositAmountModel="ngModel"
+                                #depositAmountEl />
+                            <abp-validation-summary [control]="depositAmountModel" [controlEl]="depositAmountEl"></abp-validation-summary>
+                        </div>
+                    }
+                </div>
+                @if (branches.length > 1) {
+                    <fieldset class="form-group">
+                        <legend class="field-title">{{ 'FollowUpBranches' | localize }}</legend>
+                        <p class="text-muted">{{ 'FollowUpBranchesHint' | localize }}</p>
+                        @for (branch of branches; track branch.id) {
+                            <div class="custom-control custom-checkbox">
+                                <input
+                                    type="checkbox"
+                                    class="custom-control-input"
+                                    [id]="'branch-' + branch.id"
+                                    [checked]="branchIds().has(branch.id)"
+                                    (change)="toggleBranch(branch.id)" />
+                                <label class="custom-control-label" [for]="'branch-' + branch.id">
+                                    {{ branch.name }}
+                                </label>
+                            </div>
+                        }
+                    </fieldset>
+                }
+            }
+        } @else {
+            <div class="text-center"><app-pulse-loader></app-pulse-loader></div>
+        }
+    </div>
+    <abp-modal-footer
+        [saving]="saving()"
+        [saveDisabled]="!policy()"
+        (onCancelClick)="close()"></abp-modal-footer>
+</form>

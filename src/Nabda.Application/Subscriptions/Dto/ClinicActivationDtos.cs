@@ -228,4 +228,6 @@ public class SubscriptionDto
     public bool MedicalRecords { get; set; }
 
     public bool MedicalAttachments { get; set; }
+
+    public bool FollowUps { get; set; }
 }

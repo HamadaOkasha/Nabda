@@ -303,6 +303,9 @@
             }
         </div>
         <div>
+            @if (item.type === AppointmentType.FollowUp) {
+                <span class="badge badge-info">{{ 'FollowUp' | localize }}</span>
+            }
             @if (item.isUrgent) {
                 <span class="badge badge-danger">
                     {{ 'Urgent' | localize }}:

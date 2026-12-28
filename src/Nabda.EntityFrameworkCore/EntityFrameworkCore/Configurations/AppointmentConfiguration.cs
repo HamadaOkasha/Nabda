@@ -43,6 +43,10 @@ public class AppointmentConfiguration : IEntityTypeConfiguration<Appointment>
         {
             t.HasCheckConstraint("CK_Appointments_Times", BookingConfigurationExtensions.TimesConstraint);
             t.HasCheckConstraint("CK_Appointments_Price", "[Price] >= 0");
+            t.HasCheckConstraint(
+                "CK_Appointments_Original",
+                $"[Type] = {(int)AppointmentType.Regular} AND [OriginalAppointmentId] IS NULL OR " +
+                $"[Type] = {(int)AppointmentType.FollowUp} AND [OriginalAppointmentId] IS NOT NULL");
         });
     }
 }

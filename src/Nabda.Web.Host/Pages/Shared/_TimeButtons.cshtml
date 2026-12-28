@@ -1,0 +1,32 @@
+@model Nabda.Web.Host.Pages.TimeButtonsView
+@{
+    var site = Model.Page;
+}
+
+@* The free times of an appointment page. Inside a form: each time sends it. *@
+@if (Model.Times.Slots.Count == 0)
+{
+    <p class="notice">@site.L("PublicNoTimes")</p>
+}
+@foreach (var day in System.Linq.Enumerable.GroupBy(Model.Times.Slots, s => s.Date))
+{
+    <section>
+        <h2>@site.Day(day.Key)</h2>
+        <ul class="times">
+            @foreach (var slot in day)
+            {
+                <li><button class="button" name="Slot" value="@slot.Code">@(slot.Time == null ? site.Format("PublicWithoutTime", site.Time(slot.SessionStart)) : site.Time(slot.Time.Value))</button></li>
+            }
+        </ul>
+    </section>
+}
+<p class="actions">
+    @if (Model.Times.NextFrom != null)
+    {
+        <a class="action" href="?@(Model.Query)from=@Model.Times.NextFrom.Value.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture)">@site.L("PublicLaterTimes")</a>
+    }
+    @if (Model.From != null)
+    {
+        <a class="action" href="?@(Model.Query)">@site.L("PublicFirstTimes")</a>
+    }
+</p>

@@ -4,8 +4,10 @@ using Abp.Domain.Services;
 using Abp.UI;
 using Microsoft.EntityFrameworkCore;
 using Nabda.Branches;
+using Nabda.FollowUps;
 using Nabda.Scheduling;
 using Nabda.Services;
+using Nabda.Timing;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -15,6 +17,7 @@ namespace Nabda.Bookings;
 
 /// <param name="WithoutHoldId">The hold that is being confirmed, which does not stand in its own way.</param>
 /// <param name="WithoutAppointmentId">The same, for an appointment that moves.</param>
+/// <param name="OriginalAppointmentId">For a follow-up: the visit it belongs to.</param>
 public record AvailabilityQuery(
     int DoctorId,
     int BranchId,
@@ -24,9 +27,11 @@ public record AvailabilityQuery(
     SlotChannel Channel,
     DateTime Now,
     long? WithoutHoldId = null,
-    long? WithoutAppointmentId = null);
+    long? WithoutAppointmentId = null,
+    long? OriginalAppointmentId = null);
 
 /// <summary>What <see cref="SlotCalculator"/> needs, as it is in the database now.</summary>
+/// <param name="Service">For a follow-up with the price, duration and payment that the first visit gave.</param>
 public record Availability(SlotRequest Request, Service Service);
 
 /// <summary>
@@ -45,6 +50,7 @@ public class AvailabilityManager : DomainService
     private readonly IRepository<DoctorSettings> _settings;
     private readonly IRepository<Appointment, long> _appointments;
     private readonly IRepository<AppointmentHold, long> _holds;
+    private readonly FollowUpManager _followUps;
 
     public AvailabilityManager(
         IRepository<Branch> branches,
@@ -54,7 +60,8 @@ public class AvailabilityManager : DomainService
         IRepository<ScheduleException> exceptions,
         IRepository<DoctorSettings> settings,
         IRepository<Appointment, long> appointments,
-        IRepository<AppointmentHold, long> holds)
+        IRepository<AppointmentHold, long> holds,
+        FollowUpManager followUps)
     {
         _branches = branches;
         _services = services;
@@ -64,6 +71,7 @@ public class AvailabilityManager : DomainService
         _settings = settings;
         _appointments = appointments;
         _holds = holds;
+        _followUps = followUps;
         LocalizationSourceName = NabdaConsts.LocalizationSourceName;
     }
 
@@ -95,6 +103,18 @@ public class AvailabilityManager : DomainService
             .Where(l => l.ServiceId == service.Id)
             .Select(l => l.BranchId)
             .ToListAsync();
+        FollowUpTerms terms = null;
+        if (query.OriginalAppointmentId != null)
+        {
+            terms = await _followUps.FindTermsAsync(query.OriginalAppointmentId.Value);
+            if (terms?.Entitlement.ServiceId != service.Id)
+            {
+                throw new EntityNotFoundException(typeof(Appointment), query.OriginalAppointmentId);
+            }
+
+            terms.ApplyTo(service);
+            branchIds = terms.BranchIds.ToList();
+        }
 
         // A session of the day before can run into the first date
         var (from, to) = (query.From.AddDays(-1), query.To.AddDays(1));
@@ -119,6 +139,14 @@ public class AvailabilityManager : DomainService
         }
 
         var settings = await (await _settings.GetAllAsync()).AsNoTracking().FirstOrDefaultAsync() ?? new DoctorSettings();
+        if (terms != null)
+        {
+            var daysLeft = terms.ValidUntil.DayNumber - EgyptTime.Today(query.Now).DayNumber;
+            // The clinic may move one that is booked to a later day: the doctor can be away until the right ends
+            settings.MaxDaysAhead = query.Channel == SlotChannel.Clinic && query.WithoutAppointmentId != null
+                ? Math.Max(settings.MaxDaysAhead, daysLeft)
+                : daysLeft;
+        }
 
         return new Availability(ToRequest(query, branch, service, branchIds, sessions, exceptions) with
         {

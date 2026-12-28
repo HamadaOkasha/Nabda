@@ -73,6 +73,8 @@ public class QueueItemDto
 
     public AppointmentSource Source { get; set; }
 
+    public AppointmentType Type { get; set; }
+
     public string PatientName { get; set; }
 
     public string ServiceName { get; set; }

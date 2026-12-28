@@ -34,4 +34,14 @@ public interface IGuestAppointmentAppService : IApplicationService
 
     /// <param name="key">Made with the page: the same button pressed twice moves it once.</param>
     Task MoveAsync(string number, string phone, Guid key, string slot);
+
+    /// <param name="branchId">Null for the branch of the visit, or another one if that takes no follow-ups.</param>
+    /// <returns>Null if no follow-up of this visit can be booked here.</returns>
+    Task<GuestFollowUpDto> FindFollowUpAsync(string number, string phone, int? branchId, DateOnly? from);
+
+    /// <param name="number">Of the first visit.</param>
+    /// <param name="key">As in <see cref="MoveAsync"/>.</param>
+    /// <returns>The number of the new appointment.</returns>
+    Task<string> BookFollowUpAsync(
+        string number, string phone, Guid key, int branchId, string slot, string language);
 }

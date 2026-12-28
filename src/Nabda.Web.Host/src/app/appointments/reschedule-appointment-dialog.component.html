@@ -29,6 +29,7 @@
             <app-slot-picker
                 [branchId]="branchId()"
                 [serviceId]="appointment.serviceId"
+                [movedAppointmentId]="appointment.id"
                 [(slot)]="slot"></app-slot-picker>
             @if (slotMissing() && !slot()) {
                 <span class="invalid-feedback d-block" role="alert">{{ 'ChooseTime' | localize }}</span>

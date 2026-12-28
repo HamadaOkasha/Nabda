@@ -11,6 +11,7 @@ using Nabda.Bookings;
 using Nabda.Branches;
 using Nabda.Data;
 using Nabda.Doctors;
+using Nabda.FollowUps;
 using Nabda.Otp;
 using Nabda.Patients;
 using Nabda.Payments;
@@ -19,6 +20,7 @@ using Nabda.PublicPages.Guests;
 using Nabda.Scheduling;
 using Nabda.Services;
 using Nabda.Services.Dto;
+using Nabda.Timing;
 using Nabda.Validation;
 using System;
 using System.Linq;
@@ -43,6 +45,9 @@ public class GuestAppointmentAppService : NabdaAppServiceBase, IGuestAppointment
     private readonly BookingEligibility _eligibility;
     private readonly AppointmentPaymentManager _payments;
     private readonly GuestPayments _guestPayments;
+    private readonly FollowUpManager _followUps;
+    private readonly ServiceDeposit _deposit;
+    private readonly IRepository<DoctorSettings> _settings;
     private readonly IRepository<AppointmentPayment, long> _paid;
     private readonly IRepository<PaymentRefund, long> _refunds;
     private readonly IRepository<Appointment, long> _appointments;
@@ -62,6 +67,9 @@ public class GuestAppointmentAppService : NabdaAppServiceBase, IGuestAppointment
         BookingEligibility eligibility,
         AppointmentPaymentManager payments,
         GuestPayments guestPayments,
+        FollowUpManager followUps,
+        ServiceDeposit deposit,
+        IRepository<DoctorSettings> settings,
         IRepository<AppointmentPayment, long> paid,
         IRepository<PaymentRefund, long> refunds,
         IRepository<Appointment, long> appointments,
@@ -80,6 +88,9 @@ public class GuestAppointmentAppService : NabdaAppServiceBase, IGuestAppointment
         _eligibility = eligibility;
         _payments = payments;
         _guestPayments = guestPayments;
+        _followUps = followUps;
+        _deposit = deposit;
+        _settings = settings;
         _paid = paid;
         _refunds = refunds;
         _appointments = appointments;
@@ -166,7 +177,8 @@ public class GuestAppointmentAppService : NabdaAppServiceBase, IGuestAppointment
             }
 
             var times = await _times.GetAsync(
-                appointment.DoctorId, appointment.BranchId, appointment.ServiceId, from, appointment.Id);
+                appointment.DoctorId, appointment.BranchId, appointment.ServiceId, from, appointment.Id,
+                appointment.OriginalAppointmentId);
             var current = new SlotCode(
                 appointment.ScheduleSessionId, appointment.SessionDate, appointment.StartUtc).ToString();
             times.Slots.RemoveAll(s => s.Code == current);
@@ -184,6 +196,76 @@ public class GuestAppointmentAppService : NabdaAppServiceBase, IGuestAppointment
             await _bookings.RescheduleByPatientAsync(
                 key, found.Id, code.ScheduleSessionId, code.SessionDate, code.StartUtc);
         }
+    }
+
+    public async Task<GuestFollowUpDto> FindFollowUpAsync(string number, string phone, int? branchId, DateOnly? from)
+    {
+        var found = await RequireAsync(number, phone);
+        using (AbpSession.Use(found.TenantId, null))
+        {
+            var (followUp, original) = await _transaction.ReadAsync(async () =>
+            {
+                var appointment = await _appointments.GetAsync(found.Id);
+                return (await FindFollowUpAsync(appointment, branchId), appointment);
+            });
+            if (followUp != null)
+            {
+                followUp.Times = await _times.GetAsync(
+                    original.DoctorId, followUp.BranchId, original.ServiceId, from, originalAppointmentId: original.Id);
+            }
+
+            return followUp;
+        }
+    }
+
+    public async Task<string> BookFollowUpAsync(
+        string number, string phone, Guid key, int branchId, string slot, string language)
+    {
+        var found = await RequireAsync(number, phone);
+        var code = SlotCode.Parse(slot) ?? throw new UserFriendlyException(L("BookingNotAvailable"));
+        using (AbpSession.Use(found.TenantId, null))
+        {
+            var original = await _transaction.ReadAsync(() => _appointments.GetAsync(found.Id));
+
+            return await _bookings.BookFollowUpByPatientAsync(key, new SlotChoice(
+                original.DoctorId, branchId, original.ServiceId, code.ScheduleSessionId, code.SessionDate, code.StartUtc,
+                original.Id), language);
+        }
+    }
+
+    private async Task<GuestFollowUpDto> FindFollowUpAsync(Appointment original, int? branchId)
+    {
+        var status = await _followUps.FindAsync(original.Id);
+        if (status?.CanBook(EgyptTime.Today(Clock.Now)) != true || !status.Terms.OnlineBookingEnabled ||
+            await _eligibility.GetReasonAsync(original.DoctorId, SlotChannel.Online, Clock.Now) != null)
+        {
+            return null;
+        }
+
+        var branches = await _branches.GetAll()
+            .Where(b => status.Terms.BranchIds.Contains(b.Id) && b.IsActive && b.IsPublished).OrderBy(b => b.Id)
+            .Select(b => new GuestBranchDto { Id = b.Id, Name = b.Name, Address = b.Address }).ToListAsync();
+        if (branches.Count == 0)
+        {
+            return null;
+        }
+
+        var wanted = branchId ?? original.BranchId;
+        var terms = new Service();
+        status.Terms.ApplyTo(terms);
+        var settings = await _settings.FirstOrDefaultAsync(s => true) ?? new DoctorSettings();
+        var depositDue = await _deposit.GetAsync(terms);
+
+        return new GuestFollowUpDto
+        {
+            Price = terms.Price,
+            DepositDue = depositDue,
+            KeepDeposit = depositDue > 0 && settings.KeepDepositAfterDeadline,
+            CancellationDeadlineHours = settings.CancellationDeadlineHours,
+            ValidUntil = status.Terms.ValidUntil,
+            Branches = branches,
+            BranchId = (branches.Find(b => b.Id == wanted) ?? branches[0]).Id
+        };
     }
 
     private async Task<(int TenantId, long Id)> RequireAsync(string number, string phone)
@@ -207,6 +289,7 @@ public class GuestAppointmentAppService : NabdaAppServiceBase, IGuestAppointment
         var doctor = await _doctors.GetAsync(appointment.DoctorId);
         var payments = await _paid.GetAll().AsNoTracking()
             .Where(p => p.AppointmentId == id).OrderBy(p => p.Id).ToListAsync();
+        var followUp = appointment.Status == AppointmentStatus.Completed ? await FindFollowUpAsync(appointment, null) : null;
         var paymentIds = payments.Select(p => p.Id).ToList();
         // Also a branch or session that is gone by now
         using (CurrentUnitOfWork.DisableFilter(AbpDataFilters.SoftDelete))
@@ -243,7 +326,8 @@ public class GuestAppointmentAppService : NabdaAppServiceBase, IGuestAppointment
                 SessionStart = session.StartTime,
                 CancellationDeadlineHours = appointment.CancellationDeadlineHours,
                 CanCancel = await IsBeforeDeadlineAsync(appointment),
-                CanMove = await CanMoveAsync(appointment)
+                CanMove = await CanMoveAsync(appointment),
+                FollowUpUntil = followUp?.ValidUntil
             };
         }
     }

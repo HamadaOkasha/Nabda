@@ -25,6 +25,7 @@ export class PlanDialogComponent extends SetupDialog implements OnInit {
         maxMonthlyMessages: 1000,
         medicalRecords: true,
         medicalAttachments: false,
+        followUps: true,
         isActive: true,
         sortOrder: 0,
     };

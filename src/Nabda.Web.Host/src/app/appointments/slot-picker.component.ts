@@ -22,6 +22,10 @@ const DAYS = 14;
 export class SlotPickerComponent {
     readonly branchId = input<number>();
     readonly serviceId = input<number>();
+    /** For a follow-up: the visit it belongs to. */
+    readonly originalAppointmentId = input<number>();
+    /** The appointment that moves, whose own time is free for it. */
+    readonly movedAppointmentId = input<number>();
     readonly slot = model<SlotDto | null>(null);
 
     readonly from = signal(today());
@@ -57,7 +61,15 @@ export class SlotPickerComponent {
 
                     this.loading.set(true);
                     return this.availability
-                        .get(branchId, serviceId, from, addDays(from, DAYS - 1), SlotChannel.Clinic)
+                        .get(
+                            branchId,
+                            serviceId,
+                            from,
+                            addDays(from, DAYS - 1),
+                            SlotChannel.Clinic,
+                            this.originalAppointmentId(),
+                            this.movedAppointmentId()
+                        )
                         .pipe(
                             catchError(() => {
                                 this.loading.set(false);

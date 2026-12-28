@@ -1,0 +1,50 @@
+@page
+@model Nabda.Web.Host.Pages.Booking.FollowUpModel
+@{
+    var followUp = Model.FollowUp;
+}
+
+<h1>@Model.Title</h1>
+<p>@Model.Format("PublicFollowUpIntro", Model.Appointment.DoctorName, Model.Day(followUp.ValidUntil))</p>
+<p><a class="action" href="/@Model.Language/booking/details">@Model.L("PublicBackToBooking")</a></p>
+<partial name="_Problem" model="Model" />
+<dl class="summary">
+    <div><dt>@Model.L("PublicService")</dt><dd>@Model.Appointment.ServiceName</dd></div>
+    <div><dt>@Model.L("PublicPriceLabel")</dt><dd>@Model.Price(followUp.Price)</dd></div>
+    @foreach (var branch in followUp.Branches)
+    {
+        if (branch.Id == followUp.BranchId)
+        {
+            <div><dt>@Model.L("PublicBranch")</dt><dd>@branch.Name<br />@branch.Address</dd></div>
+        }
+    }
+</dl>
+@if (followUp.Branches.Count > 1)
+{
+    <p class="actions">
+        @foreach (var branch in followUp.Branches)
+        {
+            if (branch.Id != followUp.BranchId)
+            {
+                <a class="action" href="?branch=@branch.Id">@Model.Format("PublicFollowUpBranch", branch.Name)</a>
+            }
+        }
+    </p>
+}
+@if (followUp.DepositDue > 0)
+{
+    <p class="notice">@Model.Format("PublicFollowUpDeposit", Model.Price(followUp.DepositDue))</p>
+}
+<p>
+    @Model.Policy(followUp.CancellationDeadlineHours)
+    @if (followUp.DepositDue > 0)
+    {
+        @Model.DepositPolicy(followUp.KeepDeposit)
+    }
+</p>
+<p>@Model.L("PublicFollowUpQuestion")</p>
+<form method="post">
+    <input type="hidden" name="Key" value="@Model.Key" />
+    <input type="hidden" name="Branch" value="@followUp.BranchId" />
+    <partial name="_TimeButtons" model="Model.TimeButtons" />
+</form>

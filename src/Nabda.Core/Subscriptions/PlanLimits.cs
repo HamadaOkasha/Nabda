@@ -27,6 +27,7 @@ public class PlanLimits : ITransientDependency
             {
                 NabdaFeatures.MedicalRecords => NabdaFeatureProvider.DefaultMedicalRecords,
                 NabdaFeatures.MedicalAttachments => NabdaFeatureProvider.DefaultMedicalAttachments,
+                NabdaFeatures.FollowUps => NabdaFeatureProvider.DefaultFollowUps,
                 _ => throw new ArgumentOutOfRangeException(nameof(feature))
             };
     }

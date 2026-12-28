@@ -19,6 +19,7 @@ import {
     AppointmentDtoPagedResultDto,
     AppointmentServiceProxy,
     AppointmentStatus,
+    AppointmentType,
     BranchDto,
     BranchServiceProxy,
 } from '@shared/service-proxies/service-proxies';
@@ -66,6 +67,7 @@ export class AppointmentsComponent extends PrivateSearchListingBase<AppointmentD
     readonly paymentBadges = PAYMENT_BADGES;
     readonly AppointmentPaymentStatus = AppointmentPaymentStatus;
     readonly AppointmentStatus = AppointmentStatus;
+    readonly AppointmentType = AppointmentType;
     readonly canCreate = this.isGranted('Clinic.Appointments.Create');
     protected override readonly filterKeys = ['from', 'to', 'branch', 'status', 'patient'];
 

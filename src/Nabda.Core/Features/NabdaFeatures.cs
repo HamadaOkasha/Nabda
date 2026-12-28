@@ -16,4 +16,7 @@ public static class NabdaFeatures
 
     /// <summary>Whether files can be added to them.</summary>
     public const string MedicalAttachments = "Nabda.MedicalAttachments";
+
+    /// <summary>Whether new visits give a right to follow-ups. What was given before stays.</summary>
+    public const string FollowUps = "Nabda.FollowUps";
 }

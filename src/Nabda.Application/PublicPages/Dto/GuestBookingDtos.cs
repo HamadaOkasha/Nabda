@@ -210,4 +210,37 @@ public class GuestAppointmentDto
     public bool CanCancel { get; set; }
 
     public bool CanMove { get; set; }
+
+    /// <summary>Until when they can book a follow-up of this visit here. Null if they cannot.</summary>
+    public DateOnly? FollowUpUntil { get; set; }
+}
+
+/// <summary>A follow-up that the patient can book, and its times in one branch.</summary>
+public class GuestFollowUpDto
+{
+    public decimal Price { get; set; }
+
+    public decimal DepositDue { get; set; }
+
+    public bool KeepDeposit { get; set; }
+
+    public int CancellationDeadlineHours { get; set; }
+
+    public DateOnly ValidUntil { get; set; }
+
+    public List<GuestBranchDto> Branches { get; set; }
+
+    /// <summary>The one of <see cref="Times"/>.</summary>
+    public int BranchId { get; set; }
+
+    public PublicTimesDto Times { get; set; }
+}
+
+public class GuestBranchDto
+{
+    public int Id { get; set; }
+
+    public string Name { get; set; }
+
+    public string Address { get; set; }
 }

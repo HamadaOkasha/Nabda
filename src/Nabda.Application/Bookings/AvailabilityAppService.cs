@@ -1,4 +1,5 @@
 using Abp.Authorization;
+using Abp.Domain.Repositories;
 using Abp.Timing;
 using Nabda.Authorization;
 using Nabda.Bookings.Dto;
@@ -18,13 +19,18 @@ public class AvailabilityAppService : NabdaAppServiceBase, IAvailabilityAppServi
     private readonly AvailabilityManager _availability;
     private readonly BookingEligibility _eligibility;
     private readonly DoctorAccess _doctorAccess;
+    private readonly IRepository<Appointment, long> _appointments;
 
     public AvailabilityAppService(
-        AvailabilityManager availability, BookingEligibility eligibility, DoctorAccess doctorAccess)
+        AvailabilityManager availability,
+        BookingEligibility eligibility,
+        DoctorAccess doctorAccess,
+        IRepository<Appointment, long> appointments)
     {
         _availability = availability;
         _eligibility = eligibility;
         _doctorAccess = doctorAccess;
+        _appointments = appointments;
     }
 
     public async Task<AvailabilityDto> GetAsync(GetAvailabilityDto input)
@@ -33,8 +39,15 @@ public class AvailabilityAppService : NabdaAppServiceBase, IAvailabilityAppServi
             PermissionNames.Clinic_Schedule, PermissionNames.Clinic_Appointments_Create,
             PermissionNames.Clinic_Appointments_Edit);
         var now = Clock.Now;
+        var originalId = input.OriginalAppointmentId;
+        if (input.MovedAppointmentId != null)
+        {
+            originalId = (await _appointments.GetAsync(input.MovedAppointmentId.Value)).OriginalAppointmentId;
+        }
+
         var slots = await _availability.GetAsync(new AvailabilityQuery(
-            doctorId, input.BranchId, input.ServiceId, input.From.Value, input.To.Value, input.Channel, now));
+            doctorId, input.BranchId, input.ServiceId, input.From.Value, input.To.Value, input.Channel, now,
+            WithoutAppointmentId: input.MovedAppointmentId, OriginalAppointmentId: originalId));
 
         return new AvailabilityDto
         {

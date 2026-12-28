@@ -910,7 +910,6 @@
     <text name="RenewalPayment" value="تجديد" />
     <text name="PlanChangeFrom" value="تغيير من باقة {0}" />
     <text name="MonthsCount" value="عدد الأشهر: {0}" />
-    <text name="ReferenceIs" value="الرقم المرجعي: {0}" />
     <text name="PaidOnDay" value="تاريخ الدفع: {0}" />
     <text name="SentOn" value="أُرسل في {0}" />
     <text name="LessThanPrice" value="أقل من السعر: {0}" />

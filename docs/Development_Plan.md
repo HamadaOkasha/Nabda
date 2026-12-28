@@ -228,7 +228,7 @@ Steps can overlap where their needs allow. Deposits, receipts and refunds (phase
 
 Activation by hand still creates the clinic through the same code that phase 9 will use, with a subscription and an end date. Expiry therefore works as decided in section 1, and trial doctors need no migration later.
 
-**Status:** the code of steps 1 to 10 is written, with the portal screens for doctors, reception and platform staff. Before the first trial doctor: connect the WhatsApp and SMS providers (they are replaced by a fake sender), restore a backup once, and meet the conditions of spec 25.1.
+**Status:** the code of steps 1 to 10 is written, with the portal screens for doctors, reception and platform staff. Search with S-04 and the online payment of plans, with renewals and plan changes, are written too. Before the first trial doctor: connect the WhatsApp and SMS providers (they are replaced by a fake sender), restore a backup once, and meet the conditions of spec 25.1.
 
 **Public site and SEO tasks**
 
@@ -240,8 +240,6 @@ Activation by hand still creates the clinic through the same code that phase 9 w
 | S-04 | Specialty and city pages, such as dentists in Qena city | Built from the specialties and geography tables. A page is indexed only when it has at least 3 doctors (a setting) | S-02 |
 | S-05 | Page speed on phones | On a mid-range phone, the main content shows within 2.5 seconds. CI fails if the doctor page loses its title, description, canonical link or structured data | S-02 |
 | S-06 | Link and QR code in the portal | The doctor can copy the page link and download a QR code for printing | S-02 |
-
-S-04 starts when there are enough doctors.
 
 Use one domain for all doctors, with no subdomain per doctor, so that every page strengthens the same site. Never promise a doctor a position in search results. Help each trial doctor add their Nabda link to their Google Business Profile, which is free.
 
@@ -258,7 +256,7 @@ Use one domain for all doctors, with no subdomain per doctor, so that every page
 - The isolation tests and the 200-request booking test pass, and a backup has been restored once.
 - The conditions in spec 25.1 are met. A trial with real patients uses real data, so these cannot wait for the full launch. Until then, show the system to doctors with invented data only.
 
-**After the trial:** finish Release 1 in the order trial doctors ask for: search and S-04, online plan payment and renewals, deposits and refunds, patient accounts, then the other dashboards. Visit records remain first in Release 2, because doctors are less likely to leave a system that holds their patient history.
+**After the trial:** finish Release 1 in the order trial doctors ask for: deposits and refunds, patient accounts, then the other dashboards. Visit records remain first in Release 2, because doctors are less likely to leave a system that holds their patient history.
 
 ## 10. Before launch
 

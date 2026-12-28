@@ -127,7 +127,7 @@ These come from the plan for phases 5 to 7. The code uses the choice under "For 
 
 ## 13. Plans and payments
 
-These come from the plan for phases 8 and 9. None is needed for the trial.
+These come from the plan for phases 8 and 9.
 
 | Question | For now |
 |---|---|
@@ -138,7 +138,11 @@ These come from the plan for phases 8 and 9. None is needed for the trial.
 | Must different people confirm payments and approve doctors? | No, but both names are recorded |
 | May staff accept less than the price, or give free time for the trial? | Yes, with a written reason that is kept with the payment |
 | What happens to branches above the limit of the chosen plan? | The oldest published ones stay active. The others are paused, not deleted |
-| Can a clinic change its plan when it renews? | Not yet. During the trial a renewal keeps the plan |
+| Can a clinic change its plan when it renews? | Yes. A higher plan starts when the payment is confirmed, and the days already paid for get it as a gift. A lower one can be paid for in the last 7 days or after the end, and starts when the payment is confirmed |
+| What happens to receptionists above the limit of a lower plan? | The oldest accounts stay active. The others are deactivated, not deleted, and the doctor activates them again after moving to a higher plan. Paused branches come back by themselves |
+| How does a doctor pay Nabda? | They transfer the money, then upload the receipt with its reference number. Nothing opens until an employee confirms that the money arrived. **Needed from the owner:** the InstaPay address, wallet or bank account, in Arabic and English. Staff write it on the plans page, and receipts cannot be sent before that |
+| How many receipts can wait? | One for each doctor. Meanwhile no payment can be recorded for them by hand, so that one transfer does not count twice |
+| What if the employee finds another amount or number of months? | They correct it when confirming. What the doctor wrote is kept too |
 | What may a suspended clinic do? | Sign in and read. No changes and no new bookings |
 | Who sets a receptionist's first password? | The doctor. The receptionist can change it after signing in |
 | What happens to a receptionist's phone number when it changes? | The doctor removes the account and creates a new one |

@@ -43,6 +43,9 @@
                                         @if (clinic.accountStatus !== AccountStatus.Active) {
                                             <span class="badge badge-danger">{{ 'Suspended' | localize }}</span>
                                         }
+                                        @if (clinic.hasPaymentRequest) {
+                                            <span class="badge badge-warning">{{ 'ReceiptWaiting' | localize }}</span>
+                                        }
                                         @if (clinic.isHidden) {
                                             <span class="badge badge-secondary">{{ 'PageHidden' | localize }}</span>
                                         }
@@ -66,8 +69,17 @@
                                     }
                                 </div>
                                 <div class="page-actions">
+                                    @if (canPay && clinic.hasPaymentRequest) {
+                                        <a class="btn btn-primary" routerLink="/app/platform/payments">
+                                            {{ 'ReviewReceipt' | localize }}
+                                        </a>
+                                    }
                                     @if (clinic.accountStatus === AccountStatus.Active) {
-                                        @if (canPay && clinic.stage === ClinicStage.WaitingForPayment) {
+                                        @if (
+                                            canPay &&
+                                            !clinic.hasPaymentRequest &&
+                                            clinic.stage === ClinicStage.WaitingForPayment
+                                        ) {
                                             <button type="button" class="btn btn-primary" (click)="pay(clinic)">
                                                 {{ 'OpenClinic' | localize }}
                                             </button>
@@ -80,6 +92,7 @@
                                     }
                                     @if (
                                         canPay &&
+                                        !clinic.hasPaymentRequest &&
                                         (clinic.stage === ClinicStage.Active || clinic.stage === ClinicStage.Expired)
                                     ) {
                                         <button type="button" class="btn btn-default" (click)="pay(clinic)">

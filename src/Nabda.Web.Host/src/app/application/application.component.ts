@@ -27,6 +27,7 @@ import {
     UpdateDoctorProfileInput,
 } from '@shared/service-proxies/service-proxies';
 import { StoredFiles } from '@shared/stored-files';
+import { PaySubscriptionComponent } from '../payments/pay-subscription.component';
 import { SetupDialogs } from '../setup/setup-dialogs.service';
 import { DOCUMENT_BADGES } from './document-badges';
 import { DocumentDialogComponent } from './document-dialog.component';
@@ -53,7 +54,15 @@ const TYPES = [
     animations: [appModuleAnimation()],
     changeDetection: ChangeDetectionStrategy.OnPush,
     standalone: true,
-    imports: [...FORM_IMPORTS, DayPipe, InstantPipe, LocalizePipe, PageStateComponent, StoredPhotoComponent],
+    imports: [
+        ...FORM_IMPORTS,
+        DayPipe,
+        InstantPipe,
+        LocalizePipe,
+        PageStateComponent,
+        PaySubscriptionComponent,
+        StoredPhotoComponent,
+    ],
 })
 export class ApplicationComponent extends LoadedPage<Data> {
     readonly ApplicationStatus = ApplicationStatus;
@@ -87,6 +96,10 @@ export class ApplicationComponent extends LoadedPage<Data> {
 
     canAskToPublish(application: DoctorApplicationDto): boolean {
         return [ApplicationStatus.Draft, ApplicationStatus.LicenseRejected].includes(application.status);
+    }
+
+    canPay(application: DoctorApplicationDto): boolean {
+        return [ApplicationStatus.Published, ApplicationStatus.PaymentUnderReview].includes(application.status);
     }
 
     nameOf(specialtyId: number): string {

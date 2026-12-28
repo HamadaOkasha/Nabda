@@ -1,0 +1,105 @@
+<div [@routerTransition]>
+    <section class="content-header">
+        <div class="container-fluid page-title">
+            <h1>{{ 'PaymentRequests' | localize }}</h1>
+            <select
+                #statusBox
+                class="custom-select status-box"
+                [attr.aria-label]="'Status' | localize"
+                (change)="setStatus(+statusBox.value)">
+                @for (option of statuses; track option) {
+                    <option [value]="option" [selected]="status() === option">
+                        {{ 'PaymentRequestStatus_' + PaymentRequestStatus[option] | localize }}
+                    </option>
+                }
+            </select>
+        </div>
+    </section>
+    <section class="content px-2 pb-3">
+        <div class="container-fluid setup-form">
+            <app-page-state [loaded]="!!data()" [failed]="failed()" (retry)="reload()"></app-page-state>
+            @if (data()) {
+                <div class="card table-wrapper">
+                    <ul class="setup-list" [attr.inert]="busy() ? '' : null">
+                        @for (request of data().items; track request.id) {
+                            @let plan = isArabic ? request.planNameAr : request.planNameEn;
+                            @let currentPlan = isArabic ? request.currentPlanNameAr : request.currentPlanNameEn;
+                            <li class="row-line">
+                                <div>
+                                    <strong>{{ request.doctorName }}</strong>
+                                    @if (request.status === PaymentRequestStatus.Pending) {
+                                        <span class="badge badge-info">
+                                            {{ (request.isFirst ? 'FirstPayment' : 'RenewalPayment') | localize }}
+                                        </span>
+                                    }
+                                    <p>
+                                        {{ 'PriceInPounds' | localize: request.amount }} -
+                                        {{
+                                            'PlatformPaymentMethod_' + PlatformPaymentMethod[request.method] | localize
+                                        }}
+                                        @if (
+                                            request.status === PaymentRequestStatus.Pending &&
+                                            request.amount < request.expectedAmount
+                                        ) {
+                                            <br />
+                                            <span class="text-danger">
+                                                {{
+                                                    'LessThanPrice'
+                                                        | localize: ('PriceInPounds' | localize: request.expectedAmount)
+                                                }}
+                                            </span>
+                                        }
+                                        <br />
+                                        {{ plan }} - {{ 'MonthsCount' | localize: request.months }}
+                                        @if (
+                                            request.status === PaymentRequestStatus.Pending &&
+                                            currentPlan &&
+                                            currentPlan !== plan
+                                        ) {
+                                            <br />
+                                            {{ 'PlanChangeFrom' | localize: currentPlan }}
+                                        }
+                                        <br />
+                                        {{ 'TransferReference' | localize }}:
+                                        <bdi>{{ request.referenceNumber }}</bdi>
+                                        <br />
+                                        {{ 'PaidOnDay' | localize: (request.paidOn | day) }}
+                                    </p>
+                                    <p class="text-muted">{{ 'SentOn' | localize: (request.sentAt | instant) }}</p>
+                                    @if (request.rejectReason) {
+                                        <p class="text-danger">{{ request.rejectReason }}</p>
+                                    }
+                                </div>
+                                <div class="page-actions">
+                                    <button type="button" class="btn btn-default" (click)="openReceipt(request)">
+                                        {{ 'OpenReceipt' | localize }}
+                                    </button>
+                                    @if (request.status === PaymentRequestStatus.Pending) {
+                                        <button type="button" class="btn btn-primary" (click)="confirm(request)">
+                                            {{ 'ConfirmPayment' | localize }}
+                                        </button>
+                                        <button
+                                            type="button"
+                                            class="btn btn-default text-danger"
+                                            (click)="reject(request)">
+                                            {{ 'RejectPayment' | localize }}
+                                        </button>
+                                    }
+                                </div>
+                            </li>
+                        } @empty {
+                            <li>{{ 'NoPaymentRequests' | localize }}</li>
+                        }
+                    </ul>
+                    @if (data().totalCount > rows) {
+                        <p-paginator
+                            [rows]="rows"
+                            [first]="first()"
+                            [totalRecords]="data().totalCount"
+                            (onPageChange)="changePage($event.first)"></p-paginator>
+                    }
+                </div>
+            }
+        </div>
+    </section>
+</div>

@@ -43,6 +43,10 @@
                     </div>
                 </section>
 
+                @if (canPay(application)) {
+                    <app-pay-subscription (sent)="reload()"></app-pay-subscription>
+                }
+
                 @if (profile()) {
                     @let details = profile();
                     <section class="card" id="details" [attr.inert]="busy() || isReviewed ? '' : null">

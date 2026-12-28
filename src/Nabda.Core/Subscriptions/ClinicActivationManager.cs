@@ -239,7 +239,7 @@ public class ClinicActivationManager : DomainService
     }
 
     /// <summary>
-    /// Whether the time can be extended with this plan. A higher one starts at once, as a gift for the days left. A
+    /// Whether the time can be extended with this plan. A higher one starts at once, also for the days already paid for. A
     /// lower one would take those days away, so it waits until the last ones.
     /// </summary>
     internal async Task CheckRenewalAsync(Subscription subscription, SubscriptionPlan plan)

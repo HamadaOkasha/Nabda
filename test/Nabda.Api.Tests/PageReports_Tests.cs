@@ -79,24 +79,26 @@ public class PageReports_Tests : PublishedDoctorTestBase
         }
     }
 
-    [Fact]
-    public async Task Reports_Have_A_Low_Limit_Per_Address()
+    [Theory]
+    [InlineData("/report/x", ApiFixture.PageReportLimit, "203.0.113.77")]
+    [InlineData("/account/login", ApiFixture.PatientAccountLimit, "203.0.113.78")]
+    public async Task Forms_Have_A_Low_Limit_Per_Address(string path, int limit, string ip)
     {
-        async Task<int> SendAsync(string method, string path) => (await Api.Server.SendAsync(context =>
+        async Task<int> SendAsync(string method, string address) => (await Api.Server.SendAsync(context =>
         {
             context.Request.Method = method;
             context.Request.Scheme = "https";
             context.Request.Host = new HostString("localhost");
-            context.Request.Path = path;
-            context.Connection.RemoteIpAddress = IPAddress.Parse("203.0.113.77");
+            context.Request.Path = address;
+            context.Connection.RemoteIpAddress = IPAddress.Parse(ip);
         })).Response.StatusCode;
 
-        for (var i = 0; i < ApiFixture.PageReportLimit; i++)
+        for (var i = 0; i < limit; i++)
         {
-            (await SendAsync("POST", "/en/report/x")).ShouldBe(400); // Not from the form
+            (await SendAsync("POST", "/en" + path)).ShouldBe(400); // Not from the form
         }
 
-        (await SendAsync("POST", "/AR/Report/x")).ShouldBe(429);
+        (await SendAsync("POST", "/AR" + path.ToUpperInvariant())).ShouldBe(429);
         (await SendAsync("GET", "/en")).ShouldBe(200);
     }
 

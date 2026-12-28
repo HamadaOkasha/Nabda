@@ -14,37 +14,13 @@
 {
     <p>@Model.L("PublicNoUpcoming")</p>
 }
-<div class="cards">
-    @foreach (var booking in Model.Upcoming.Items)
-    {
-        <partial name="_AccountBooking" model="booking" view-data="@(new ViewDataDictionary(ViewData) { ["Site"] = Model })" />
-    }
-</div>
+<partial name="_AccountBookings" model="Model.Upcoming" view-data="@(new ViewDataDictionary(ViewData) { ["Site"] = Model })" />
 <h2>@Model.L("PublicPrevious")</h2>
 @if (Model.Previous.Items.Count == 0)
 {
     <p>@Model.L("PublicNoPrevious")</p>
 }
-<div class="cards">
-    @foreach (var booking in Model.Previous.Items)
-    {
-        <partial name="_AccountBooking" model="booking" view-data="@(new ViewDataDictionary(ViewData) { ["Site"] = Model })" />
-    }
-</div>
-@if (Model.Previous.PageCount > 1)
-{
-    <nav class="actions pager" aria-label="@Model.L("PublicPages")">
-        @if (Model.CurrentPage > 1)
-        {
-            <a class="action" rel="prev" href="@Model.PathOfPage(Model.CurrentPage - 1)">@Model.L("PublicPreviousPage")</a>
-        }
-        <span>@Model.Format("PublicPageOf", Model.CurrentPage, Model.Previous.PageCount)</span>
-        @if (Model.CurrentPage < Model.Previous.PageCount)
-        {
-            <a class="action" rel="next" href="@Model.PathOfPage(Model.CurrentPage + 1)">@Model.L("PublicNextPage")</a>
-        }
-    </nav>
-}
+<partial name="_AccountBookings" model="Model.Previous" view-data="@(new ViewDataDictionary(ViewData) { ["Site"] = Model })" />
 <h2>@Model.L("PublicAccountAdd")</h2>
 <p>@Model.L("PublicAccountAddHint")</p>
 <form method="post" class="form">

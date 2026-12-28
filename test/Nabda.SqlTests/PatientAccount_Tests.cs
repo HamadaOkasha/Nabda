@@ -1,5 +1,6 @@
 using Abp.UI;
 using Microsoft.EntityFrameworkCore;
+using Nabda.Authorization.Login;
 using Nabda.Authorization.Users;
 using Nabda.Bookings;
 using Nabda.Otp;
@@ -135,6 +136,51 @@ public class PatientAccount_Tests : OpenClinicSqlTestBase
 
         await Accounts.RegisterAsync(proof, Mona, Password);
         await Should.ThrowAsync<UserFriendlyException>(() => Accounts.RegisterAsync(proof, Mona, Password));
+    }
+
+    [Fact]
+    public async Task Only_Patients_Should_Be_Signed_In_And_Other_Accounts_Of_The_Phone_Stay_As_They_Are()
+    {
+        var phone = NewPhone();
+        var doctor = await InUnitOfWorkAsync(() => Resolve<PhoneAccounts>().CreateAsync(
+            UserType.Applicant, "doctor-" + Guid.NewGuid().ToString("N"), phone, "Ali", "Doctor-123"));
+        var patient = await RegisterAsync(phone);
+        (await Resolve<PasswordResetManager>().SetPasswordAsync(
+            await ProofAsync(phone, OtpPurpose.PatientPasswordReset), LoginClient.Patient, "Patient-456")).ShouldBeTrue();
+
+        var after = await ReadAsync(doctor.Id);
+        (after.Password, after.SecurityStamp).ShouldBe((doctor.Password, doctor.SecurityStamp));
+        (await FindSignedInAsync(after)).ShouldBeNull();
+        (await FindSignedInAsync(patient)).ShouldBeNull(); // The password has changed
+        patient = await ReadAsync(patient.Id);
+        (await FindSignedInAsync(patient)).Id.ShouldBe(patient.Id);
+
+        await InUnitOfWorkAsync(async () =>
+            (await (await ContextAsync()).Users.IgnoreQueryFilters().SingleAsync(u => u.Id == patient.Id)).IsActive = false);
+        (await FindSignedInAsync(patient)).ShouldBeNull();
+    }
+
+    [Theory]
+    [InlineData("Mona")]
+    [InlineData("Mohamed Mohamed")]
+    [InlineData("Mona Ali Hassan")]
+    public void A_Name_Should_Be_Shown_As_It_Was_Given(string name)
+    {
+        var user = new User();
+        PhoneAccounts.SetName(user, name);
+
+        PhoneAccounts.GetName(user).ShouldBe(name);
+    }
+
+    private Task<User> FindSignedInAsync(User user)
+    {
+        return Accounts.FindSignedInAsync(user.Id, SecretToken.Hash(user.SecurityStamp));
+    }
+
+    private Task<User> ReadAsync(long id)
+    {
+        return InUnitOfWorkAsync(async () =>
+            await (await ContextAsync()).Users.IgnoreQueryFilters().AsNoTracking().SingleAsync(u => u.Id == id));
     }
 
     private async Task<User> RegisterAsync(string phone)

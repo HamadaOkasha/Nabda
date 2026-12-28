@@ -1,3 +1,4 @@
+using Abp.Auditing;
 using Nabda.Patients;
 using System;
 using System.Collections.Generic;
@@ -23,6 +24,7 @@ public class RegisterPatientDto
 
     public string FullName { get; set; }
 
+    [DisableAuditing]
     public string Password { get; set; }
 
     /// <summary>The version of the <see cref="ConsentText"/> that they agreed to.</summary>
@@ -32,6 +34,9 @@ public class RegisterPatientDto
 public class AccountBookingsDto
 {
     public const int PageSize = 10;
+
+    /// <summary>From 1.</summary>
+    public int Page { get; set; }
 
     public int TotalCount { get; set; }
 

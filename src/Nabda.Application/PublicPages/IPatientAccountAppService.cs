@@ -28,7 +28,7 @@ public interface IPatientAccountAppService : IApplicationService
     /// <returns>False if the proof is too old or was used.</returns>
     Task<bool> SetPasswordAsync(string proof, string password);
 
-    /// <summary>For a caller that has checked the password or the code of this phone.</summary>
+    /// <summary>For a caller that has checked the code of this phone.</summary>
     /// <returns>Null if there is no active account.</returns>
     Task<PatientAccountDto> FindByPhoneAsync(string phone);
 

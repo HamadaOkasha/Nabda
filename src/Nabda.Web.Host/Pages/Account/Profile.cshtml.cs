@@ -64,10 +64,11 @@ namespace Nabda.Web.Host.Pages.Account
             return Redirect(HomePath + "/profile?saved=true");
         }
 
-        /// <summary>Also of a booking that was open: the next person at this device must not see it.</summary>
+        /// <summary>Also of an open booking and a proven code: the next person at this device must not get them.</summary>
         public IActionResult OnPostLogout()
         {
             Cookies.Delete(HttpContext, AccountSession.Cookie);
+            Cookies.Delete(HttpContext, AccountCode.Cookie);
             Cookies.Delete(HttpContext, AppointmentAccess.Cookie);
             Cookies.Delete(HttpContext, PendingBooking.Cookie);
 

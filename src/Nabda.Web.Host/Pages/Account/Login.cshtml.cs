@@ -51,8 +51,9 @@ namespace Nabda.Web.Host.Pages.Account
             }
 
             var device = new LoginDevice(Cookies.Read<AccountDevice>(HttpContext, AccountDevice.Cookie)?.Token);
-            var isRight = await _attempts.VerifyPatientAsync(Phone, Password, device) != null;
-            var account = isRight ? await Accounts.FindByPhoneAsync(Phone) : null;
+            var user = (await _attempts.VerifyPatientAsync(Phone, Password, device))?.User;
+            // With the stamp of the password that was checked: null if it was changed since
+            var account = user == null ? null : await Accounts.FindSignedInAsync(user.Id, SecretToken.Hash(user.SecurityStamp));
             if (account == null)
             {
                 Error = L("LoginFailedOrLocked");

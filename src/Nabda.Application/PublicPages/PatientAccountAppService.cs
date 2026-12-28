@@ -2,6 +2,7 @@ using Abp.Application.Services;
 using Abp.Auditing;
 using Abp.Authorization;
 using Abp.Domain.Uow;
+using Abp.UI;
 using Nabda.Authorization.Login;
 using Nabda.Authorization.Users;
 using Nabda.Otp;
@@ -48,9 +49,15 @@ public class PatientAccountAppService : NabdaAppServiceBase, IPatientAccountAppS
 
     public async Task<GuestCodeDto> SendCodeAsync(string phone, bool again = false)
     {
+        // A waiting code is found by the normalized number
+        if (!PhoneNumbers.TryNormalize(phone, out var normalized))
+        {
+            throw new UserFriendlyException(L("InvalidPhoneNumber"));
+        }
+
         return again
-            ? await _codes.SendAgainAsync(phone, Purpose, Operation, null)
-            : await _codes.SendAsync(phone, Purpose, Operation, null);
+            ? await _codes.SendAgainAsync(normalized, Purpose, Operation, null)
+            : await _codes.SendAsync(normalized, Purpose, Operation, null);
     }
 
     public async Task<GuestCodeDto> SendBySmsAsync(Guid reference, string phone)
@@ -103,7 +110,7 @@ public class PatientAccountAppService : NabdaAppServiceBase, IPatientAccountAppS
         var (total, items) = await _bookings.GetAsync(
             account.UserId, isUpcoming, (page - 1) * AccountBookingsDto.PageSize, AccountBookingsDto.PageSize);
 
-        return new AccountBookingsDto { TotalCount = total, Items = items };
+        return new AccountBookingsDto { Page = page, TotalCount = total, Items = items };
     }
 
     public Task<bool> LinkAsync(PatientAccountDto account, string number)
@@ -122,8 +129,7 @@ public class PatientAccountAppService : NabdaAppServiceBase, IPatientAccountAppS
         {
             UserId = user.Id,
             StampHash = SecretToken.Hash(user.SecurityStamp),
-            // ABP keeps two names, which are the same for someone who gave only one
-            FullName = user.Name == user.Surname ? user.Name : user.FullName,
+            FullName = PhoneAccounts.GetName(user),
             Phone = user.PhoneNumber
         };
     }

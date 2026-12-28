@@ -52,12 +52,21 @@ public class PhoneAccounts : DomainService
         return user;
     }
 
-    /// <summary>ABP needs two names. For someone who gave one, both are the same.</summary>
+    // ABP needs two names. This stands for the second one of someone who gave one, as for receptionists.
+    private const string NoSurname = "-";
+
+
     public static void SetName(User user, string fullName)
     {
         var names = fullName.Split(' ', 2, System.StringSplitOptions.RemoveEmptyEntries | System.StringSplitOptions.TrimEntries);
         user.Name = Limit(names[0], AbpUserBase.MaxNameLength);
-        user.Surname = Limit(names[names.Length - 1], AbpUserBase.MaxSurnameLength);
+        user.Surname = names.Length == 1 ? NoSurname : Limit(names[1], AbpUserBase.MaxSurnameLength);
+    }
+
+    /// <summary>The name as they gave it.</summary>
+    public static string GetName(User user)
+    {
+        return user.Surname == NoSurname ? user.Name : user.FullName;
     }
 
     private static string Limit(string value, int length)

@@ -15,7 +15,8 @@ namespace Nabda.Web.Host.Pages.Account
     [UnitOfWork(IsDisabled = true)]
     public class IndexModel : AccountPageModel
     {
-        private const string PageKey = "p";
+        private const string UpcomingKey = "u";
+        private const string PreviousKey = "p";
         private const int MaxPage = 1000;
 
         public IndexModel(
@@ -35,9 +36,6 @@ namespace Nabda.Web.Host.Pages.Account
         public AccountBookingsDto Upcoming { get; private set; }
 
         public AccountBookingsDto Previous { get; private set; }
-
-        /// <summary>Of the earlier bookings, from 1.</summary>
-        public int CurrentPage { get; private set; } = 1;
 
         public async Task<IActionResult> OnGetAsync()
         {
@@ -86,9 +84,13 @@ namespace Nabda.Web.Host.Pages.Account
             return Redirect(HomePath);
         }
 
-        public string PathOfPage(int number)
+        /// <summary>Turns one of the two lists, and leaves the other where it is.</summary>
+        public string PathOfPage(AccountBookingsDto list, int number)
         {
-            return HomePath + (number == 1 ? "" : FormattableString.Invariant($"?{PageKey}={number}"));
+            var upcoming = list == Upcoming ? number : Upcoming.Page;
+            var previous = list == Previous ? number : Previous.Page;
+
+            return HomePath + FormattableString.Invariant($"?{UpcomingKey}={upcoming}&{PreviousKey}={previous}");
         }
 
         /// <returns>Null if there is nothing to say.</returns>
@@ -121,16 +123,16 @@ namespace Nabda.Web.Host.Pages.Account
 
         private async Task<IActionResult> ShowAsync()
         {
-            if (int.TryParse(Request.Query[PageKey], NumberStyles.None, CultureInfo.InvariantCulture, out var number) &&
-                number > 1 && number <= MaxPage)
-            {
-                CurrentPage = number;
-            }
-
-            Upcoming = await Accounts.GetBookingsAsync(Account, true, 1);
-            Previous = await Accounts.GetBookingsAsync(Account, false, CurrentPage);
+            Upcoming = await Accounts.GetBookingsAsync(Account, true, ReadPage(UpcomingKey));
+            Previous = await Accounts.GetBookingsAsync(Account, false, ReadPage(PreviousKey));
 
             return Page();
+        }
+
+        private int ReadPage(string key)
+        {
+            return int.TryParse(Request.Query[key], NumberStyles.None, CultureInfo.InvariantCulture, out var number)
+                   && number >= 1 && number <= MaxPage ? number : 1;
         }
     }
 }

@@ -192,8 +192,12 @@ public class GuestVisitor
         _cookies["nabda_account"] = mine;
         profile = await GetAsync("/en/account/profile");
 
+        // They proved the phone for a new password, and signed out instead
+        await LetTimePassAsync();
+        await ProvePhoneAsync();
         ShouldLeadTo(await PostAsync("/en/account/profile?handler=Logout", profile, new()), "/en");
         await ShouldBeSignedOutAsync();
+        ShouldLeadTo(await SendAsync(new HttpRequestMessage(HttpMethod.Get, "/en/account/password")), "/en/account/start");
         ShouldLeadTo(await SendAsync(new HttpRequestMessage(HttpMethod.Get, "/en/booking/details")), "/en/booking");
         login = await GetAsync("/en/account/login");
         (await ReadAsync(await PostAsync("/en/account/login", login, new() { ["Phone"] = _phone, ["Password"] = "Patient-123" })))
@@ -209,6 +213,7 @@ public class GuestVisitor
         var start = await GetAsync("/en/account/start");
         (await ReadAsync(await PostAsync("/en/account/start", start, new() { ["Phone"] = "12" }))).ShouldContain("class=\"problem\"");
         ShouldLeadTo(await PostAsync("/en/account/start", start, new() { ["Phone"] = _phone }), "/en/account/code");
+        ShouldLeadTo(await PostAsync("/en/account/start", start, new() { ["Phone"] = _phone }), "/en/account/code"); // Twice
         CodesSent().Count.ShouldBe(sent + 1);
         var code = await GetAsync("/en/account/code");
         (await ReadAsync(await PostAsync("/en/account/code", code, new() { ["Code"] = Wrong(CodesSent().Last()) })))
@@ -322,7 +327,7 @@ public class GuestVisitor
         await using var connection = new SqlConnection(_api.ConnectionString);
         await connection.OpenAsync();
         await using var command = new SqlCommand(
-            "UPDATE OtpCodes SET CreationTime = DATEADD(minute, -2, CreationTime) WHERE Phone = @phone", connection);
+            "UPDATE OtpCodes SET CreationTime = DATEADD(day, -2, CreationTime) WHERE Phone = @phone", connection);
         command.Parameters.AddWithValue("@phone", "+2" + _phone);
         (await command.ExecuteNonQueryAsync()).ShouldBeGreaterThan(0);
     }

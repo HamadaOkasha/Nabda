@@ -1492,5 +1492,6 @@
     <text name="SyncBookingFirst" value="Decide about the booking first." />
     <text name="SyncChooseNotes" value="Choose which notes should count." />
     <text name="SyncNotYours" value="You are not allowed to decide about this." />
+    <text name="SyncCannotApply" value="This cannot be applied as it is. Enter it where it belongs, then close it with a reason." />
   </texts>
 </localizationDictionary>

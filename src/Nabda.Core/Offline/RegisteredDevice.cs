@@ -70,6 +70,9 @@ public class RegisteredDevice : AuditedEntity<long>, IClinicData
     /// <summary>What was still to be sent when it was last in contact.</summary>
     public int PendingCount { get; set; }
 
+    /// <summary>As much of <see cref="PendingCount"/> as the doctor does not want to wait for.</summary>
+    public int IgnoredCount { get; set; }
+
     /// <summary>When it last downloaded the data to work with. Null once it has given that up.</summary>
     public DateTime? PackageIssuedAt { get; set; }
 

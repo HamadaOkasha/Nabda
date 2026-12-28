@@ -157,7 +157,7 @@ public class AvailabilityManager : DomainService
         var maxDaysAhead = settings.MaxDaysAhead;
         if (terms != null)
         {
-            var daysLeft = terms.ValidUntil.DayNumber - EgyptTime.Today(query.Now).DayNumber;
+            var daysLeft = terms.ValidUntil.DayNumber - EgyptTime.Today(query.At ?? query.Now).DayNumber;
             // The clinic may move one that is booked to a later day: the doctor can be away until the right ends
             settings.MaxDaysAhead = query.Channel == SlotChannel.Clinic && query.WithoutAppointmentId != null
                 ? Math.Max(settings.MaxDaysAhead, daysLeft)

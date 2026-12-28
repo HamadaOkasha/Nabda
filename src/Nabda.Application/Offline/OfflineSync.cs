@@ -10,6 +10,7 @@ using Nabda.Authorization;
 using Nabda.Bookings;
 using Nabda.Doctors;
 using Nabda.Offline.Dto;
+using Nabda.Timing;
 using System;
 using System.Linq;
 using System.Security.Cryptography;
@@ -102,6 +103,10 @@ public class OfflineSync : DomainService, ITransientDependency
             {
                 (saved.AppointmentId, saved.Reason) = (id, how);
                 await AddAsync(row, SyncResult.Applied, how, id);
+                if (operation.Type == OfflineOperationType.Book)
+                {
+                    await LinkToBookingAsync(operation.Id, id);
+                }
             });
 
             return saved;
@@ -145,6 +150,7 @@ public class OfflineSync : DomainService, ITransientDependency
                 }
             }
 
+            appointmentId = await FindAdmittedAsync(appointmentId, row.At) ?? appointmentId;
             var appointment = appointmentId == null
                 ? null
                 : await (await _appointments.GetAllAsync()).AsNoTracking().FirstOrDefaultAsync(a => a.Id == appointmentId);
@@ -183,7 +189,7 @@ public class OfflineSync : DomainService, ITransientDependency
                 return Refused(SyncReason.PermissionMissing, appointmentId);
             }
 
-            if (operation.Type == OfflineOperationType.SaveVisit && await HasOpenNotesAsync(appointmentId.Value))
+            if (operation.Type == OfflineOperationType.SaveVisit && await CountsOnRefusedNotesAsync(row, appointmentId.Value))
             {
                 // Its version number counts on notes that are not there
                 return (SyncReason.DependsOnConflict, SyncResult.Conflict, appointmentId, null);
@@ -200,7 +206,7 @@ public class OfflineSync : DomainService, ITransientDependency
     }
 
     /// <summary>The appointment that an offline booking became, if it did.</summary>
-    private async Task<long?> FindBookedAsync(Guid bookingOperationId)
+    public async Task<long?> FindBookedAsync(Guid bookingOperationId)
     {
         return await (
                 from operation in await _results.GetAllAsync()
@@ -211,10 +217,57 @@ public class OfflineSync : DomainService, ITransientDependency
             .FirstOrDefaultAsync();
     }
 
-    private async Task<bool> HasOpenNotesAsync(long appointmentId)
+    /// <summary>What was done for an offline booking and came before it, from another user of the device.</summary>
+    public async Task LinkToBookingAsync(Guid bookingOperationId, long appointmentId)
     {
-        return await _conflicts.CountAsync(c =>
-            c.AppointmentId == appointmentId && c.IsMedical && c.Status == SyncConflictStatus.Open) > 0;
+        var waiting = await (await _conflicts.GetAllAsync())
+            .Where(c => c.BookingOperationId == bookingOperationId && c.Status == SyncConflictStatus.Open).ToListAsync();
+        waiting.ForEach(c => c.AppointmentId = appointmentId);
+    }
+
+    /// <summary>
+    /// The new appointment of a patient who came for one that was cancelled or moved, if they were admitted already. Only
+    /// for what was done on that day: the old one may have been moved to a day that is still to come.
+    /// </summary>
+    private async Task<long?> FindAdmittedAsync(long? appointmentId, DateTime at)
+    {
+        if (appointmentId == null)
+        {
+            return null;
+        }
+
+        var today = EgyptTime.Today(at);
+        var yesterday = today.AddDays(-1); // A session can go on after midnight
+
+        return await (
+                from operation in await _results.GetAllAsync()
+                where operation.AppointmentId == appointmentId
+                join conflict in await _conflicts.GetAllAsync() on operation.Id equals conflict.SyncOperationId
+                where conflict.AppointmentId != null && conflict.AppointmentId != appointmentId
+                join admitted in await _appointments.GetAllAsync() on conflict.AppointmentId equals admitted.Id
+                where admitted.SessionDate == today || admitted.SessionDate == yesterday
+                orderby admitted.Id descending
+                select (long?)admitted.Id)
+            .FirstOrDefaultAsync();
+    }
+
+    /// <summary>
+    /// The doctor wrote them on top of notes that are not on the server: nobody has decided about those yet, or they were
+    /// dismissed after these had been written.
+    /// </summary>
+    private async Task<bool> CountsOnRefusedNotesAsync(Row row, long appointmentId)
+    {
+        var (deviceId, at) = (row.Device.Id, row.At);
+
+        return await (
+                from conflict in await _conflicts.GetAllAsync()
+                where conflict.AppointmentId == appointmentId && conflict.IsMedical
+                join operation in await _results.GetAllAsync() on conflict.SyncOperationId equals operation.Id
+                where conflict.Status == SyncConflictStatus.Open ||
+                      conflict.Status == SyncConflictStatus.Dismissed && operation.DeviceId == deviceId &&
+                      operation.ExecutedAt <= at && conflict.ResolvedAt > at
+                select conflict.Id)
+            .AnyAsync();
     }
 
     /// <summary>An operation about an appointment that is not this clinic's keeps no link to it.</summary>
@@ -223,7 +276,7 @@ public class OfflineSync : DomainService, ITransientDependency
         return _transaction.ReadAsync(async () =>
         {
             var id = operation.BookingOperationId == null
-                ? operation.AppointmentId
+                ? await FindAdmittedAsync(operation.AppointmentId, GetTime(operation.ExecutedAt)) ?? operation.AppointmentId
                 : await FindBookedAsync(operation.BookingOperationId.Value);
 
             return id != null && await _appointments.CountAsync(a => a.Id == id) > 0 ? id : null;

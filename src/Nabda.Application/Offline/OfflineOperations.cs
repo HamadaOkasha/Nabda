@@ -146,8 +146,23 @@ public class OfflineOperations : DomainService, ITransientDependency
                     replay, () => _queue.CheckInAsync(user.DoctorId, id, operation.QueueNumber));
                 break;
             case OfflineOperationType.CashPayment:
-                await _transaction.ReplayAsync(replay, () => DoAsync(() => _payments.RecordAsync(
-                    operation.Id, id, new PaidMoney(ClinicPaymentMethod.Cash, operation.Amount.Value, null))));
+                var isSaved = false;
+                await _transaction.ReplayAsync(
+                    replay with
+                    {
+                        SaveResult = async _ =>
+                        {
+                            await save(id, SyncReason.None);
+                            isSaved = true;
+                        }
+                    },
+                    () => DoAsync(() => _payments.RecordAsync(
+                        operation.Id, id, new PaidMoney(ClinicPaymentMethod.Cash, operation.Amount.Value, null))));
+                if (!isSaved)
+                {
+                    await InTransactionAsync(() => save(id, SyncReason.None)); // Recorded before, under the same key
+                }
+
                 break;
             case OfflineOperationType.SaveVisit:
                 await InTransactionAsync(async () =>

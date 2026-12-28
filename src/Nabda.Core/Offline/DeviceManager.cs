@@ -134,12 +134,19 @@ public class DeviceManager : DomainService
     }
 
     /// <summary>
-    /// The device works with its data no longer, or was only turned off: nobody waits for it. What it still sends is
-    /// taken all the same.
+    /// The device was only turned off, or has work of someone who does not come back: nobody waits for it. What it still
+    /// sends is taken all the same.
     /// </summary>
-    public static void Release(RegisteredDevice device)
+    public static void StopWaiting(RegisteredDevice device)
     {
-        (device.PackageIssuedAt, device.PendingCount) = (null, 0);
+        (device.PackageIssuedAt, device.IgnoredCount) = (null, device.PendingCount);
+    }
+
+    /// <summary>The device is in contact, and says how much it still has to send.</summary>
+    public static void SetContact(RegisteredDevice device, int pendingCount)
+    {
+        (device.LastContactAt, device.PendingCount) = (Clock.Now, pendingCount);
+        device.IgnoredCount = Math.Min(device.IgnoredCount, pendingCount);
     }
 
     /// <summary>The device of the current clinic that this request comes from, whatever its status.</summary>
@@ -204,7 +211,7 @@ public class DeviceManager : DomainService
             .Where(d => d.Status == DeviceStatus.Approved && (d.BranchId == branchId || d.BranchId == null));
 
         return await devices.Where(RegisteredDevice.MayBeOffline(now))
-            .Union(devices.Where(d => d.PendingCount > 0))
+            .Union(devices.Where(d => d.PendingCount > d.IgnoredCount))
             .OrderBy(d => d.Name).Select(d => d.Name).ToListAsync();
     }
 
@@ -223,7 +230,7 @@ public class DeviceManager : DomainService
     {
         var device = (await _devices.GetAllAsync()).Where(d => d.Id == id);
 
-        return await device.AnyAsync(d => d.PendingCount > 0) ||
+        return await device.AnyAsync(d => d.PendingCount > d.IgnoredCount) ||
                await device.Where(RegisteredDevice.MayBeOffline(now)).AnyAsync();
     }
 

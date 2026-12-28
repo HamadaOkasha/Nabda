@@ -69,9 +69,11 @@ public class MedicalVisitManager : DomainService
 
     /// <summary>Adds a version. The earlier ones stay.</summary>
     /// <param name="seenVersion">Which one the doctor had on the screen, or 0.</param>
+    /// <param name="isForHistory">Another text replaces it at once, so it is kept as it was written, with its mistakes.</param>
     /// <returns>The visit, with the number of the version that counts now.</returns>
     [UnitOfWork(isTransactional: true)]
-    public virtual async Task<MedicalVisit> SaveAsync(long appointmentId, int seenVersion, MedicalVisitText text)
+    public virtual async Task<MedicalVisit> SaveAsync(
+        long appointmentId, int seenVersion, MedicalVisitText text, bool isForHistory = false)
     {
         var appointment = await _appointments.GetAsync(appointmentId);
         await _lock.TakeAsync(appointment.TenantPatientId);
@@ -88,7 +90,7 @@ public class MedicalVisitManager : DomainService
             Diagnosis = MedicalLock.Clean(text.Diagnosis),
             Notes = MedicalLock.Clean(text.Notes),
             Treatment = MedicalLock.Clean(text.Treatment),
-            MedicinesJson = WriteMedicines(text.Medicines),
+            MedicinesJson = WriteMedicines(text.Medicines, !isForHistory),
             Recommendations = MedicalLock.Clean(text.Recommendations),
             RecommendedFollowUpDate = text.RecommendedFollowUpDate
         };
@@ -98,7 +100,7 @@ public class MedicalVisitManager : DomainService
             throw new UserFriendlyException(L("MedicalVisitEmpty"));
         }
 
-        if (version.RecommendedFollowUpDate != null)
+        if (version.RecommendedFollowUpDate != null && !isForHistory)
         {
             var last = await GetLastFollowUpDateAsync(appointment, visit?.RecommendedFollowUpDate);
             if (version.RecommendedFollowUpDate <= appointment.LocalDate || version.RecommendedFollowUpDate > last)
@@ -116,7 +118,12 @@ public class MedicalVisitManager : DomainService
             await _visits.InsertAndGetIdAsync(visit);
         }
 
+        var advised = visit.RecommendedFollowUpDate;
         await AddAsync(visit, version);
+        if (isForHistory)
+        {
+            visit.RecommendedFollowUpDate = advised; // One that was not checked must not count
+        }
 
         return visit;
     }
@@ -201,13 +208,13 @@ public class MedicalVisitManager : DomainService
         await _versions.InsertAsync(version);
     }
 
-    private string WriteMedicines(IReadOnlyList<Medicine> medicines)
+    private string WriteMedicines(IReadOnlyList<Medicine> medicines, bool needsNames)
     {
         var clean = (medicines ?? Array.Empty<Medicine>())
             .Select(m => new Medicine(MedicalLock.Clean(m.Name), MedicalLock.Clean(m.Instructions)))
             .Where(m => m.Name != null || m.Instructions != null)
             .ToList();
-        if (clean.Any(m => m.Name == null))
+        if (needsNames && clean.Any(m => m.Name == null))
         {
             throw new UserFriendlyException(L("MedicineNameRequired"));
         }

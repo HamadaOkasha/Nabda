@@ -37,6 +37,7 @@ namespace Nabda.Migrations
                     WipedAt = table.Column<DateTime>(type: "datetime2", nullable: true),
                     LastContactAt = table.Column<DateTime>(type: "datetime2", nullable: true),
                     PendingCount = table.Column<int>(type: "int", nullable: false),
+                    IgnoredCount = table.Column<int>(type: "int", nullable: false),
                     PackageIssuedAt = table.Column<DateTime>(type: "datetime2", nullable: true),
                     RowVersion = table.Column<byte[]>(type: "rowversion", rowVersion: true, nullable: true),
                     CreationTime = table.Column<DateTime>(type: "datetime2", nullable: false),

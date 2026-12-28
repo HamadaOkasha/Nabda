@@ -2,7 +2,6 @@ using Abp.Dependency;
 using Abp.Domain.Entities;
 using Abp.Domain.Repositories;
 using Abp.Localization;
-using Abp.UI;
 using Nabda.Bookings;
 using Nabda.Locking;
 using Nabda.Patients;
@@ -40,7 +39,8 @@ public class MedicalLock : ITransientDependency
         }
         catch (TimeoutException)
         {
-            throw new UserFriendlyException(_localization.GetString(NabdaConsts.LocalizationSourceName, "PleaseTryAgain"));
+            throw new BookingRefusedException(
+                BookingRefusal.TryAgain, _localization.GetString(NabdaConsts.LocalizationSourceName, "PleaseTryAgain"));
         }
     }
 

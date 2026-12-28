@@ -387,6 +387,153 @@ public class Offline_Tests : OpenClinicSqlTestBase, IDisposable
     }
 
     [Fact]
+    public async Task Work_That_Arrives_After_The_Patient_Was_Admitted_Should_Go_To_The_New_Appointment()
+    {
+        var (clinic, doctor, reception) = await CreateOfflineClinicAsync();
+        var id = await BookAsync(clinic, 10);
+        SetTime(9, 50);
+        reception.Do(OfflineOperationType.CheckIn, id);
+        doctor.Do(OfflineOperationType.Start, id);
+        doctor.Do(OfflineOperationType.SaveVisit, id, o => o.Visit = new OfflineVisitDto { Diagnosis = "Flu" });
+        doctor.Do(OfflineOperationType.Finish, id);
+        using (ActFor(clinic))
+        {
+            await Bookings.CancelByClinicAsync(id, true, "By phone");
+        }
+
+        await PushAsync(reception);
+        using (Use(reception))
+        {
+            var arrival = (await Conflicts.GetAllAsync(new GetSyncConflictsDto())).Items.Single();
+            await Conflicts.AdmitAsync(new EntityDto<long>(arrival.Id));
+        }
+
+        (await PushAsync(doctor)).ShouldAllBe(r => r.Result == SyncResult.Applied && r.AppointmentId != id);
+        (await InClinicAsync(clinic, c => c.Appointments.OrderBy(a => a.Id).Select(a => a.Status).ToListAsync()))
+            .ShouldBe(new[] { AppointmentStatus.CancelledByPatient, AppointmentStatus.Completed });
+        (await CountAsync<QueueEntry>(clinic)).ShouldBe(1);
+    }
+
+    [Fact]
+    public async Task Work_On_A_Booking_That_Arrives_Before_It_Should_Not_Be_Lost()
+    {
+        var (clinic, _, reception) = await CreateOfflineClinicAsync();
+        SetTime(10, 0);
+        var booking = reception.Do(OfflineOperationType.Book, null, o => o.Booking = Booking(clinic, null, isWalkIn: true));
+        var first = reception.Pending.ToList();
+        reception.Pending.Clear();
+        reception.Do(OfflineOperationType.CheckIn, null, o => o.BookingOperationId = booking);
+        reception.Do(OfflineOperationType.CashPayment, null, o => (o.BookingOperationId, o.Amount) = (booking, 60));
+
+        // The colleague who took over sends first
+        var user = reception.UserId;
+        reception.UserId = await CreateStaffAsync(clinic, ReceptionRights);
+        (await PushAsync(reception)).ShouldAllBe(r => r.Reason == SyncReason.DependsOnConflict);
+        (reception.UserId, var other) = (user, reception.UserId);
+        reception.Pending.Clear();
+        reception.Pending.AddRange(first);
+        (await PushAsync(reception)).Single().Result.ShouldBe(SyncResult.Applied);
+
+        reception.UserId = other;
+        using var session = Use(reception);
+        foreach (var conflict in (await Conflicts.GetAllAsync(new GetSyncConflictsDto())).Items)
+        {
+            await Conflicts.ApplyAsync(new ApplySyncConflictDto { Id = conflict.Id });
+        }
+
+        (await CountAsync<QueueEntry>(clinic)).ShouldBe(1);
+        (await CountAsync<AppointmentPayment>(clinic)).ShouldBe(1);
+    }
+
+    [Fact]
+    public async Task A_Booking_Device_Should_Get_Its_Places_Again_After_An_Outage()
+    {
+        var (_, _, reception) = await CreateOfflineClinicAsync();
+        SetTime(9, 0);
+        var before = (await PackageAsync(reception)).Places.Count;
+        SetTime(9, 20);
+
+        (await PackageAsync(reception)).Places.Count.ShouldBe(before);
+    }
+
+    [Fact]
+    public async Task Notes_With_A_Mistake_Should_Be_Corrected_And_Kept_As_They_Were()
+    {
+        var (clinic, doctor, _) = await CreateOfflineClinicAsync();
+        var id = await BookAsync(clinic, 10);
+        SetTime(10, 0);
+        doctor.Do(OfflineOperationType.Start, id);
+        doctor.Do(OfflineOperationType.SaveVisit, id, o => o.Visit = new OfflineVisitDto
+        {
+            Diagnosis = "Flu", RecommendedFollowUpDate = Monday.AddYears(9)
+        });
+        (await PushAsync(doctor))[1].Result.ShouldBe(SyncResult.Conflict);
+
+        using var user = Use(doctor);
+        var conflict = (await Conflicts.GetAllAsync(new GetSyncConflictsDto())).Items.Single().Id;
+        await Should.ThrowAsync<UserFriendlyException>(() => Conflicts.ApplyAsync(new ApplySyncConflictDto { Id = conflict }));
+        ApplySyncConflictDto Merged(DateOnly date) => new()
+        {
+            Id = conflict, VisitChoice = VisitChoice.Merged,
+            Visit = new OfflineVisitDto { Diagnosis = "Flu", RecommendedFollowUpDate = date }
+        };
+        await Should.ThrowAsync<UserFriendlyException>(() => Conflicts.ApplyAsync(Merged(Monday.AddYears(8))));
+        await Conflicts.ApplyAsync(Merged(Monday.AddDays(7)));
+
+        (await InClinicAsync(clinic, c => c.MedicalVisitVersions.OrderBy(v => v.VersionNumber)
+            .Select(v => v.RecommendedFollowUpDate.Value).ToListAsync())).ShouldBe(new[] { Monday.AddYears(9), Monday.AddDays(7) });
+        (await InClinicAsync(clinic, c => c.MedicalVisits.SingleAsync())).RecommendedFollowUpDate.ShouldBe(Monday.AddDays(7));
+    }
+
+    [Fact]
+    public async Task Notes_Should_Not_Count_On_Others_That_Were_Dismissed_Meanwhile()
+    {
+        var (clinic, doctor, _) = await CreateOfflineClinicAsync();
+        var id = await BookAsync(clinic, 10);
+        SetTime(10, 0);
+        doctor.Do(OfflineOperationType.Start, id);
+        await PushAsync(doctor);
+        doctor.Pending.Clear();
+        doctor.Do(OfflineOperationType.SaveVisit, id, o => o.Visit = new OfflineVisitDto { Diagnosis = "Offline" });
+        var first = doctor.Pending.ToList();
+        doctor.Do(OfflineOperationType.SaveVisit, id, o => o.Visit = new OfflineVisitDto { Diagnosis = "Second", VersionNumber = 1 });
+        var second = doctor.Pending.Skip(1).ToList();
+        SetTime(10, 30);
+        using (Use(doctor))
+        {
+            await Resolve<IMedicalVisitAppService>().SaveAsync(new SaveMedicalVisitInput { AppointmentId = id, Diagnosis = "Online" });
+        }
+
+        await SendAsync(first);
+        using (Use(doctor))
+        {
+            var conflict = (await Conflicts.GetAllAsync(new GetSyncConflictsDto())).Items.Single().Id;
+            await Conflicts.DismissAsync(new DismissSyncConflictDto { Id = conflict, Note = "Old" });
+        }
+
+        (await SendAsync(second)).Reason.ShouldBe(SyncReason.DependsOnConflict);
+        SetTime(10, 45);
+        doctor.Pending.Clear();
+        doctor.Do(OfflineOperationType.SaveVisit, id, o => o.Visit = new OfflineVisitDto { Diagnosis = "Seen both", VersionNumber = 1 });
+        using (Use(doctor))
+        {
+            var conflict = (await Conflicts.GetAllAsync(new GetSyncConflictsDto())).Items.Single().Id;
+            await Conflicts.DismissAsync(new DismissSyncConflictDto { Id = conflict, Note = "Old" });
+        }
+
+        SetTime(10, 50);
+        doctor.Do(OfflineOperationType.SaveVisit, id, o => o.Visit = new OfflineVisitDto { Diagnosis = "New", VersionNumber = 1 });
+        (await SendAsync(doctor.Pending.Skip(1).ToList())).Result.ShouldBe(SyncResult.Applied);
+
+        async Task<OperationResultDto> SendAsync(List<string> operations)
+        {
+            doctor.Pending.Clear();
+            doctor.Pending.AddRange(operations);
+            return (await PushAsync(doctor)).Single();
+        }
+    }
+
+    [Fact]
     public async Task Closing_A_Session_Should_Wait_For_The_Devices()
     {
         var (clinic, doctor, reception) = await CreateOfflineClinicAsync();
@@ -419,6 +566,19 @@ public class Offline_Tests : OpenClinicSqlTestBase, IDisposable
         using (ActFor(clinic))
         {
             (await CloseAsync()).Missed.ShouldBe(1);
+        }
+
+        // The next contact does not make the clinic wait again, unless there is more to send than the doctor knew of
+        await ContactAsync(reception, 1);
+        using (ActFor(clinic))
+        {
+            await CloseAsync();
+        }
+
+        await ContactAsync(reception, 2);
+        using (ActFor(clinic))
+        {
+            await Should.ThrowAsync<UserFriendlyException>(CloseAsync);
         }
 
         (await PushAsync(reception)).Single().Result.ShouldBe(SyncResult.Applied);

@@ -84,7 +84,7 @@ public class OfflineDeviceAppService : NabdaAppServiceBase, IOfflineDeviceAppSer
     public async Task<DeviceStateDto> ContactAsync(DeviceContactDto input)
     {
         var device = await _manager.GetAsync(input.ToProof(), AbpSession.GetUserId());
-        (device.LastContactAt, device.PendingCount) = (Clock.Now, input.PendingCount);
+        DeviceManager.SetContact(device, input.PendingCount);
 
         return ToState(device);
     }
@@ -113,7 +113,7 @@ public class OfflineDeviceAppService : NabdaAppServiceBase, IOfflineDeviceAppSer
     /// <summary>The device is done for today and has deleted what it downloaded.</summary>
     public async Task ReleaseAsync(DeviceProofDto input)
     {
-        DeviceManager.Release(await _manager.GetAsync(input.ToProof(), AbpSession.GetUserId()));
+        (await _manager.GetAsync(input.ToProof(), AbpSession.GetUserId())).PackageIssuedAt = null;
     }
 
     [AbpAuthorize(PermissionNames.Clinic_Devices)]
@@ -156,7 +156,7 @@ public class OfflineDeviceAppService : NabdaAppServiceBase, IOfflineDeviceAppSer
     public async Task StopWaitingAsync(EntityDto<long> input)
     {
         await _doctorAccess.CheckAsync(PermissionNames.Clinic_Devices);
-        DeviceManager.Release(await _devices.GetAsync(input.Id));
+        DeviceManager.StopWaiting(await _devices.GetAsync(input.Id));
     }
 
     /// <summary>Also possible in a suspended clinic: a device can be lost at any time.</summary>

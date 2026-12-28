@@ -35,6 +35,7 @@ namespace Nabda.Offline;
 public class SyncConflictAppService : NabdaAppServiceBase, ISyncConflictAppService
 {
     private readonly OfflineOperations _operations;
+    private readonly OfflineSync _sync;
     private readonly BookingTransaction _transaction;
     private readonly BookingManager _bookings;
     private readonly MedicalVisitManager _visitManager;
@@ -52,6 +53,7 @@ public class SyncConflictAppService : NabdaAppServiceBase, ISyncConflictAppServi
 
     public SyncConflictAppService(
         OfflineOperations operations,
+        OfflineSync sync,
         BookingTransaction transaction,
         BookingManager bookings,
         MedicalVisitManager visitManager,
@@ -68,6 +70,7 @@ public class SyncConflictAppService : NabdaAppServiceBase, ISyncConflictAppServi
         IRepository<Branch> branches)
     {
         _operations = operations;
+        _sync = sync;
         _transaction = transaction;
         _bookings = bookings;
         _visitManager = visitManager;
@@ -116,7 +119,9 @@ public class SyncConflictAppService : NabdaAppServiceBase, ISyncConflictAppServi
 
         var operation = OfflineOperations.Read(row.Conflict.PayloadJson);
         dto.CanAdmit = CanAdmit(row, operation) && may.Has(PermissionNames.Clinic_Appointments_Create);
-        dto.Amount = operation.Amount;
+        dto.Amount = may.Has(PermissionNames.Clinic_Payments_View) || may.Has(PermissionNames.Clinic_Payments_Verify)
+            ? operation.Amount
+            : null;
         dto.UrgentReason = operation.UrgentReason;
         dto.Booking = operation.Booking;
         if (dto.Booking != null && !may.Has(PermissionNames.Clinic_Patients_View))
@@ -147,6 +152,11 @@ public class SyncConflictAppService : NabdaAppServiceBase, ISyncConflictAppServi
     public async Task<ConflictsAppliedDto> ApplyAsync(ApplySyncConflictDto input)
     {
         var (row, operation, user) = await _transaction.ReadAsync(() => GetOpenAsync(input.Id));
+        if (!OfflineOperations.IsValid(operation))
+        {
+            throw new UserFriendlyException(L("SyncCannotApply"));
+        }
+
         if (operation.Type == OfflineOperationType.SaveVisit)
         {
             await ApplyVisitAsync(row, operation, input);
@@ -256,7 +266,7 @@ public class SyncConflictAppService : NabdaAppServiceBase, ISyncConflictAppServi
     /// <returns>The appointment it was about, or that it made.</returns>
     private async Task<long> RunAsync(Row row, OfflineOperationDto operation, OfflineUser user)
     {
-        var appointmentId = row.Conflict.AppointmentId;
+        var appointmentId = await FindAppointmentAsync(row);
         if (appointmentId == null && operation.Type != OfflineOperationType.Book)
         {
             throw new UserFriendlyException(L("SyncBookingFirst"));
@@ -272,10 +282,7 @@ public class SyncConflictAppService : NabdaAppServiceBase, ISyncConflictAppServi
             conflict.PayloadJson = null;
             if (operation.Type == OfflineOperationType.Book)
             {
-                var bookingId = operation.Id;
-                (await _conflicts.GetAll()
-                        .Where(c => c.BookingOperationId == bookingId && c.Status == SyncConflictStatus.Open).ToListAsync())
-                    .ForEach(c => c.AppointmentId = id);
+                await _sync.LinkToBookingAsync(operation.Id, id);
             }
         });
 
@@ -288,7 +295,7 @@ public class SyncConflictAppService : NabdaAppServiceBase, ISyncConflictAppServi
     /// </summary>
     private async Task ApplyVisitAsync(Row row, OfflineOperationDto operation, ApplySyncConflictDto input)
     {
-        var appointmentId = row.Conflict.AppointmentId ?? throw new UserFriendlyException(L("SyncBookingFirst"));
+        var appointmentId = await FindAppointmentAsync(row) ?? throw new UserFriendlyException(L("SyncBookingFirst"));
         if (input.VisitChoice == VisitChoice.Merged && input.Visit == null)
         {
             throw new UserFriendlyException(L("MedicalVisitEmpty"));
@@ -308,7 +315,8 @@ public class SyncConflictAppService : NabdaAppServiceBase, ISyncConflictAppServi
             }
 
             var visit = await _visitManager.SaveAsync(
-                appointmentId, server?.Visit.VersionNumber ?? 0, OfflineOperations.ToText(operation.Visit));
+                appointmentId, server?.Visit.VersionNumber ?? 0, OfflineOperations.ToText(operation.Visit),
+                isForHistory: input.VisitChoice == VisitChoice.Merged || input.VisitChoice == VisitChoice.Server && server != null);
             await CurrentUnitOfWork.SaveChangesAsync();
             if (input.VisitChoice == VisitChoice.Merged)
             {
@@ -322,8 +330,18 @@ public class SyncConflictAppService : NabdaAppServiceBase, ISyncConflictAppServi
             await _recorder.RecordAsync(nameof(MedicalVisit), visit.Id, SensitiveAccessLog.Update);
             var conflict = await _conflicts.GetAsync(row.Conflict.Id);
             Close(conflict, SyncConflictStatus.Applied);
+            conflict.AppointmentId = appointmentId;
             conflict.PayloadJson = null;
         });
+    }
+
+    /// <summary>The booking it belongs to may have arrived at the same moment, when neither knew of the other.</summary>
+    private async Task<long?> FindAppointmentAsync(Row row)
+    {
+        var bookingId = row.Conflict.BookingOperationId;
+
+        return row.Conflict.AppointmentId ??
+               (bookingId == null ? null : await _transaction.ReadAsync(() => _sync.FindBookedAsync(bookingId.Value)));
     }
 
     private Task<MedicalVisitRow> FindVisitAsync(long appointmentId)
@@ -387,7 +405,8 @@ public class SyncConflictAppService : NabdaAppServiceBase, ISyncConflictAppServi
         foreach (var permission in new[]
                  {
                      PermissionNames.Clinic_Queue, PermissionNames.Clinic_Appointments_Create,
-                     PermissionNames.Clinic_Payments_Verify, PermissionNames.Clinic_Patients_View,
+                     PermissionNames.Clinic_Payments_Verify, PermissionNames.Clinic_Payments_View,
+                     PermissionNames.Clinic_Patients_View,
                      PermissionNames.Clinic_Medical_Edit
                  })
         {

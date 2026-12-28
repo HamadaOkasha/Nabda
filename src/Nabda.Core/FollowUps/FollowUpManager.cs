@@ -282,7 +282,7 @@ public class FollowUpManager : DomainService
     {
         await _appLock.AcquireAsync(AppLockNames.FollowUp(originalAppointmentId), BookingTransaction.LockTimeout);
         var status = await FindAsync(originalAppointmentId);
-        if (status == null || EgyptTime.Today(context.Now) > status.Terms.ValidUntil ||
+        if (status == null || EgyptTime.Today(context.At) > status.Terms.ValidUntil ||
             channel == SlotChannel.Online && !status.Terms.OnlineBookingEnabled)
         {
             throw new BookingRefusedException(BookingRefusal.NotAvailable, L("FollowUpNotAvailable"));

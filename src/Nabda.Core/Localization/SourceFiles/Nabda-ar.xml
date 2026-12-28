@@ -1492,5 +1492,6 @@
     <text name="SyncBookingFirst" value="اتخذ قرارًا في الحجز أولًا." />
     <text name="SyncChooseNotes" value="اختر الملاحظات المعتمدة." />
     <text name="SyncNotYours" value="غير مسموح لك باتخاذ قرار في هذه العملية." />
+    <text name="SyncCannotApply" value="لا يمكن تنفيذ هذا كما هو. سجّله في مكانه الصحيح، ثم أغلقه مع ذكر السبب." />
   </texts>
 </localizationDictionary>

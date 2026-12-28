@@ -38,6 +38,8 @@ public class OfflineSyncAppService : NabdaAppServiceBase, IOfflineSyncAppService
     {
         var device = await _devices.GetApprovedAsync(input.ToProof(), AbpSession.GetUserId());
         (device.PackageIssuedAt, device.LastContactAt) = (Clock.Now, Clock.Now);
+        // Or its own silence until now would make it look as if it were giving away its places
+        await CurrentUnitOfWork.SaveChangesAsync();
 
         return await _packages.CreateAsync(device);
     }

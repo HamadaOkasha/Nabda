@@ -3763,6 +3763,9 @@ namespace Nabda.Migrations
                     b.Property<long?>("CreatorUserId")
                         .HasColumnType("bigint");
 
+                    b.Property<int>("IgnoredCount")
+                        .HasColumnType("int");
+
                     b.Property<DateTime?>("LastContactAt")
                         .HasColumnType("datetime2");
 

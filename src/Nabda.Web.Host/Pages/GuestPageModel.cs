@@ -2,6 +2,7 @@ using Abp.Localization;
 using Abp.Timing;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;
+using Nabda.Bookings;
 using Nabda.PublicPages;
 using Nabda.PublicPages.Dto;
 using Nabda.Validation;
@@ -125,6 +126,22 @@ namespace Nabda.Web.Host.Pages
         public string TimeOr(TimeOnly? time, TimeOnly sessionStart)
         {
             return time == null ? Format("PublicWithoutTimeShort", Time(sessionStart)) : Time(time.Value);
+        }
+
+        public string StatusText(AppointmentStatus status)
+        {
+            // Written out, so that the test of the texts sees each key
+            switch (status)
+            {
+                case AppointmentStatus.Pending: return L("PublicStatus_Pending");
+                case AppointmentStatus.Confirmed: return L("PublicStatus_Confirmed");
+                case AppointmentStatus.ReschedulingPending: return L("PublicStatus_ReschedulingPending");
+                case AppointmentStatus.Completed: return L("PublicStatus_Completed");
+                case AppointmentStatus.CancelledByDoctor: return L("PublicStatus_CancelledByDoctor");
+                case AppointmentStatus.CancelledByPatient: return L("PublicStatus_CancelledByPatient");
+                case AppointmentStatus.NoShow: return L("PublicStatus_NoShow");
+                default: throw new InvalidOperationException($"No text for {status}.");
+            }
         }
 
         /// <summary>What happens to a deposit when the appointment is cancelled.</summary>

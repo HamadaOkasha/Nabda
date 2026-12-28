@@ -64,6 +64,9 @@ public class PublicSiteAddress
     /// <summary>Where patients find their appointment again. It asks for the number, which is in no address.</summary>
     public static string TrackingPath(string language) => $"/{language}/booking";
 
+    /// <summary>Where patients with an account see their bookings.</summary>
+    public static string AccountPath(string language) => $"/{language}/account";
+
     /// <summary>A new photo has a new ID, so the address never shows an old one.</summary>
     public static string PhotoPath(System.Guid photoId) => $"/public/photos/{photoId}";
 }

@@ -1,0 +1,6 @@
+@page
+@model Nabda.Web.Host.Pages.Account.CodeModel
+
+<h1>@Model.Title</h1>
+<partial name="_CodeForm" model="Model" />
+<p><a class="action" href="@PublicSiteAddress.AccountPath(Model.Language)/start">@Model.L("PublicChangePhone")</a></p>

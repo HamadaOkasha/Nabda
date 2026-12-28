@@ -68,6 +68,8 @@ public class SourceCode_Tests
         ("Nabda.Core/PublicPages/PublicDoctorFinder.cs", "DisableFilter", "Finds the doctors with a published branch in every clinic; of a branch it returns only the place"),
         ("Nabda.Core/PublicPages/PublicDoctorFinder.cs", "SetTenantId", "Asks whether the doctor of a public page can be booked, as their clinic"),
         ("Nabda.Core/Bookings/PhoneBookings.cs", "DisableFilter", "The limits of a phone number are for all clinics together; returns only counts, and the clinic of an appointment whose number and phone the patient knows"),
+        ("Nabda.Core/Patients/PatientAccountBookings.cs", "DisableFilter", "A patient sees their own appointments in every clinic; every query starts from the patients of their account"),
+        ("Nabda.Core/Patients/PatientAccountManager.cs", "DisableFilter", "A deleted account keeps its phone; only the soft delete filter is off"),
         ("Nabda.Core/Bookings/AppointmentReminders.cs", "DisableFilter", "Finds the appointments of tomorrow in every clinic, for the worker only"),
         ("Nabda.Core/Bookings/AppointmentReminders.cs", "AbpSession.Use", "Reminds as the clinic of each appointment"),
         ("Nabda.Application/PublicPages/GuestBookingAppService.cs", "AbpSession.Use", "A visitor books as the clinic of the doctor whose page was found"),

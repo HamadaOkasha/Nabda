@@ -42,6 +42,10 @@ h1 {
 }
 
 /* Touch targets */
+.account-link {
+    margin-inline-start: auto;
+}
+
 .home-link,
 .language-link,
 .action,
@@ -54,7 +58,7 @@ h1 {
 }
 
 .language-link {
-    padding-inline: 0.75rem;
+    padding-inline: 0.25rem;
 }
 
 /* Form controls: text of at least 16px, or phones zoom in on focus */
@@ -80,7 +84,7 @@ main {
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 1rem;
+    gap: 0.5rem 0.25rem;
     padding-block: 0.75rem;
     border-block-end: 1px solid var(--line);
 }

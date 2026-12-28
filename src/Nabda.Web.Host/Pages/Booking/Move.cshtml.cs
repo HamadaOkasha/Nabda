@@ -17,8 +17,9 @@ namespace Nabda.Web.Host.Pages.Booking
             ILocalizationManager localizationManager,
             PublicSiteAddress address,
             GuestCookies cookies,
-            IGuestAppointmentAppService appointments)
-            : base(localizationManager, address, cookies, appointments)
+            IGuestAppointmentAppService appointments,
+            IPatientAccountAppService accounts)
+            : base(localizationManager, address, cookies, appointments, accounts)
         {
         }
 

@@ -1026,5 +1026,47 @@
     <text name="PatientMessage_DepositIncomplete" value="نبضة: وصل إلى العيادة جزء فقط من المبلغ المطلوب للموعد رقم {0} مع {1} يوم {2} {3}. لمعرفة الباقي وإرسال إيصاله: {4}" />
     <text name="PublicDepositLeft" value="وصل إلى العيادة جزء من المبلغ المطلوب. حوّل الباقي وأرسل إيصاله من هنا لإتمام الحجز." />
     <text name="PublicNoAccounts" value="لا تعرض العيادة حسابًا للتحويل الآن. إذا كنت قد حوّلت المبلغ، فأرسل الإيصال من هنا. وإذا لم تحوّل بعد، فاتصل بالعيادة أولًا." />
+    <text name="PublicMyAccount" value="حسابي" />
+    <text name="PublicAccountDescription" value="شاهد حجوزاتك في مكان واحد." />
+    <text name="PublicAccountLogin" value="تسجيل الدخول" />
+    <text name="PublicAccountOptional" value="الحساب اختياري، ويعرض لك كل حجوزاتك في مكان واحد." />
+    <text name="PublicAccountNew" value="حساب جديد" />
+    <text name="PublicAccountNewPassword" value="كلمة مرور جديدة" />
+    <text name="PublicAccountStart" value="حساب جديد أو نسيت كلمة المرور" />
+    <text name="PublicAccountStartHint" value="نرسل رمزًا إلى رقم موبايلك، ثم تختار كلمة المرور." />
+    <text name="PublicAccountCreate" value="إنشاء الحساب" />
+    <text name="PublicAccountInvite" value="شاهد كل حجوزاتك في مكان واحد بحساب مجاني" />
+    <text name="PublicAccountHello" value="أهلًا {0}" />
+    <text name="PublicAccountStopped" value="هذا الحساب متوقف" />
+    <text name="PublicAccountStoppedText" value="يمكنك الحجز دون حساب. لإعادة فتح هذا الحساب تواصل معنا." />
+    <text name="PublicStaySignedIn" value="أبقني مسجلًا للدخول. على جهازك الخاص فقط." />
+    <text name="PublicChangePhone" value="رقم آخر" />
+    <text name="PublicYourName" value="اسمك بالكامل" />
+    <text name="PublicYourNameHint" value="كما تكتبه عند الحجز. ستظهر في حسابك الحجوزات السابقة بهذا الاسم وهذا الرقم." />
+    <text name="PublicSave" value="حفظ" />
+    <text name="PublicSaved" value="تم الحفظ." />
+    <text name="PublicProfile" value="بياناتي" />
+    <text name="PublicProfilePhoneHint" value="لاستخدام رقم آخر، أنشئ به حسابًا جديدًا." />
+    <text name="PublicChangePassword" value="تغيير كلمة المرور" />
+    <text name="PublicChangePasswordHint" value="نرسل أولًا رمزًا إلى رقمك. تغيير كلمة المرور يسجل الخروج من كل أجهزتك." />
+    <text name="PublicSignOut" value="تسجيل الخروج" />
+    <text name="PublicUpcoming" value="الحجوزات القادمة" />
+    <text name="PublicPrevious" value="الحجوزات السابقة" />
+    <text name="PublicNoUpcoming" value="ليس لديك حجوزات قادمة." />
+    <text name="PublicNoPrevious" value="ليس لديك حجوزات سابقة." />
+    <text name="PublicDetails" value="التفاصيل" />
+    <text name="PublicOpenBooking" value="تفاصيل الحجز مع {0} يوم {1}" />
+    <text name="PublicAccountAdd" value="هل هناك حجز غير ظاهر؟" />
+    <text name="PublicAccountAddHint" value="أضفه برقم الحجز إذا كان الحجز برقم موبايلك. ستظهر بعد ذلك كل حجوزات المريض نفسه." />
+    <text name="PublicAccountAddButton" value="أضف الحجز" />
+    <text name="PublicAccountBookingNotFound" value="لا يوجد حجز بهذا الرقم لرقم موبايلك." />
+    <text name="PublicPayment_PendingVerification" value="تراجع العيادة تحويلك" />
+    <text name="PublicPayment_PartiallyPaid" value="مدفوع جزئيًا" />
+    <text name="PublicPayment_Paid" value="مدفوع" />
+    <text name="PublicPayment_PartiallyRefunded" value="تم رد جزء من المبلغ" />
+    <text name="PublicPayment_Refunded" value="تم رد المبلغ" />
+    <text name="PatientProofNotAccepted" value="انتهت صلاحية هذا الطلب. اطلب رمزًا جديدًا." />
+    <text name="PatientAlreadyRegistered" value="هذا الرقم له حساب بالفعل. سجّل الدخول أو اطلب كلمة مرور جديدة." />
+    <text name="PublicAccountPhoneHint" value="سنرسل إليه رمزًا، مثال: 01012345678" />
   </texts>
 </localizationDictionary>

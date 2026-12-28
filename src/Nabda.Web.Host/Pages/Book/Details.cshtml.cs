@@ -19,6 +19,7 @@ namespace Nabda.Web.Host.Pages.Book
     {
         private readonly IPublicDoctorAppService _doctors;
         private readonly IGuestBookingAppService _bookings;
+        private readonly IPatientAccountAppService _accounts;
         private PendingBooking _pending;
 
         public DetailsModel(
@@ -26,11 +27,13 @@ namespace Nabda.Web.Host.Pages.Book
             PublicSiteAddress address,
             GuestCookies cookies,
             IPublicDoctorAppService doctors,
-            IGuestBookingAppService bookings)
+            IGuestBookingAppService bookings,
+            IPatientAccountAppService accounts)
             : base(localizationManager, address, cookies)
         {
             _doctors = doctors;
             _bookings = bookings;
+            _accounts = accounts;
         }
 
         [BindProperty(SupportsGet = true)]
@@ -89,6 +92,10 @@ namespace Nabda.Web.Host.Pages.Book
             if (IsHeld)
             {
                 (FullName, Phone) = (_pending.FullName, LocalPhone(_pending.Phone));
+            }
+            else
+            {
+                await FillFromAccountAsync();
             }
 
             Error = Offer == null ? L("BookingNotAvailable") : null;
@@ -173,6 +180,17 @@ namespace Nabda.Web.Host.Pages.Book
             }, held.ExpiresAt - Clock.Now);
 
             return Redirect($"/{Language}/book/code");
+        }
+
+        /// <summary>They can still book for someone else.</summary>
+        private async Task FillFromAccountAsync()
+        {
+            var session = Cookies.Read<AccountSession>(HttpContext, AccountSession.Cookie);
+            var account = session == null ? null : await _accounts.FindSignedInAsync(session.UserId, session.StampHash);
+            if (account != null)
+            {
+                (FullName, Phone) = (account.FullName, LocalPhone(account.Phone));
+            }
         }
 
         /// <summary>Whether the visitor keeps this time already and has come back to change something.</summary>

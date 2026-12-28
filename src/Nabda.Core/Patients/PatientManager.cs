@@ -61,6 +61,16 @@ public class PatientManager : DomainService
     public async Task<long> RegisterAsync(
         BookingContext context, string phone, PatientDetails details, ConsentChannel channel)
     {
+        var patient = await AgreeAsync(context.Now, phone, details, channel);
+
+        return await GetTenantPatientIdAsync(
+            context.TenantId, patient.Id, CleanName(details.FullName), patient.NormalizedName);
+    }
+
+    /// <summary>The person with this phone and name, with a new record of their consent. Call it in a transaction.</summary>
+    /// <param name="phone">Normalized.</param>
+    internal async Task<Patient> AgreeAsync(DateTime now, string phone, PatientDetails details, ConsentChannel channel)
+    {
         if (string.IsNullOrEmpty(details.ConsentVersion))
         {
             throw new UserFriendlyException(L("PatientConsentRequired"));
@@ -82,7 +92,7 @@ public class PatientManager : DomainService
 
         if (channel == ConsentChannel.Code)
         {
-            patient.PhoneVerifiedAt = context.Now;
+            patient.PhoneVerifiedAt = now;
         }
 
         await _consents.InsertAsync(new PatientConsent
@@ -93,7 +103,7 @@ public class PatientManager : DomainService
             Phone = phone
         });
 
-        return await GetTenantPatientIdAsync(context.TenantId, patient.Id, name, normalizedName);
+        return patient;
     }
 
     private async Task<long> GetTenantPatientIdAsync(

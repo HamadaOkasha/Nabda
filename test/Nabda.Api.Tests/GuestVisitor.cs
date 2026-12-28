@@ -137,6 +137,90 @@ public class GuestVisitor
         appointment = await GetAsync("/en/booking/details");
         appointment.ShouldContain("Cancelled by the patient");
         appointment.ShouldNotContain("Yes, cancel it");
+
+        await HaveAccountAsync(number);
+    }
+
+    /// <summary>Makes an account, sees the booking there, forgets the password and signs out.</summary>
+    private async Task HaveAccountAsync(string number)
+    {
+        _cookies.Clear();
+        await LetTimePassAsync();
+        await ShouldBeSignedOutAsync();
+        var login = await GetAsync("/en/account/login");
+        (await ReadAsync(await PostAsync("/en/account/login", login, new() { ["Phone"] = _phone, ["Password"] = "Wrong-123" })))
+            .ShouldContain("class=\"problem\"");
+
+        var password = await ProvePhoneAsync();
+        password.ShouldContain("Create the account");
+        Regex.Matches(await ReadAsync(await PostAsync("/en/account/password", password, new())), "aria-invalid=\"true\"").Count.ShouldBe(3);
+        var form = new Dictionary<string, string>
+        {
+            ["FullName"] = "سارة محمد", ["Password"] = "123", ["Consent"] = Value(password, "Consent")
+        };
+        (await ReadAsync(await PostAsync("/en/account/password", password, form))).ShouldContain("class=\"problem\"");
+        form["Password"] = "Patient-123";
+        ShouldLeadTo(await PostAsync("/en/account/password", password, form), "/en/account");
+        ShouldLeadTo(await PostAsync("/en/account/password", password, form), "/en/account"); // Sent twice
+
+        // What was booked as a guest, with the same name
+        var account = await GetAsync("/en/account");
+        account.ShouldContain("Hello, سارة محمد");
+        account.ShouldContain("Cancelled by the patient");
+        account.ShouldNotContain("[P"); // A missing text
+        Value(account, "Number").ShouldBe(number);
+        (await ReadAsync(await PostAsync("/en/account?handler=Add", account, new() { ["Number"] = "ABCD2345" })))
+            .ShouldContain("There is no booking");
+        ShouldLeadTo(await PostAsync("/en/account?handler=Open", account, new() { ["Number"] = "ABCD2345" }), "/en/account");
+        ShouldLeadTo(await PostAsync("/en/account?handler=Open", account, new() { ["Number"] = number }), "/en/booking/details");
+        (await GetAsync("/en/booking/details")).ShouldNotContain("free account");
+
+        var profile = await GetAsync("/en/account/profile");
+        ShouldLeadTo(
+            await PostAsync("/en/account/profile", profile, new() { ["FullName"] = "Sara <b>Ali" }), "/en/account/profile?saved=true");
+        (await GetAsync("/en/account")).ShouldContain("Hello, Sara &lt;b&gt;Ali");
+
+        // A new password signs out every other browser
+        var other = _cookies["nabda_account"];
+        await LetTimePassAsync();
+        password = await ProvePhoneAsync();
+        password.ShouldNotContain("name=\"FullName\"");
+        ShouldLeadTo(await PostAsync("/en/account/password", password, new() { ["Password"] = "Patient-456" }), "/en/account");
+        var mine = _cookies["nabda_account"];
+        _cookies["nabda_account"] = other;
+        await ShouldBeSignedOutAsync();
+        _cookies["nabda_account"] = mine;
+        profile = await GetAsync("/en/account/profile");
+
+        ShouldLeadTo(await PostAsync("/en/account/profile?handler=Logout", profile, new()), "/en");
+        await ShouldBeSignedOutAsync();
+        ShouldLeadTo(await SendAsync(new HttpRequestMessage(HttpMethod.Get, "/en/booking/details")), "/en/booking");
+        login = await GetAsync("/en/account/login");
+        (await ReadAsync(await PostAsync("/en/account/login", login, new() { ["Phone"] = _phone, ["Password"] = "Patient-123" })))
+            .ShouldContain("class=\"problem\"");
+        ShouldLeadTo(
+            await PostAsync("/en/account/login", login, new() { ["Phone"] = _phone, ["Password"] = "Patient-456" }), "/en/account");
+    }
+
+    /// <returns>The page that asks for the password.</returns>
+    private async Task<string> ProvePhoneAsync()
+    {
+        var sent = CodesSent().Count;
+        var start = await GetAsync("/en/account/start");
+        (await ReadAsync(await PostAsync("/en/account/start", start, new() { ["Phone"] = "12" }))).ShouldContain("class=\"problem\"");
+        ShouldLeadTo(await PostAsync("/en/account/start", start, new() { ["Phone"] = _phone }), "/en/account/code");
+        CodesSent().Count.ShouldBe(sent + 1);
+        var code = await GetAsync("/en/account/code");
+        (await ReadAsync(await PostAsync("/en/account/code", code, new() { ["Code"] = Wrong(CodesSent().Last()) })))
+            .ShouldContain("The code is wrong");
+        ShouldLeadTo(await PostAsync("/en/account/code", code, new() { ["Code"] = CodesSent().Last() }), "/en/account/password");
+
+        return await GetAsync("/en/account/password");
+    }
+
+    private async Task ShouldBeSignedOutAsync()
+    {
+        ShouldLeadTo(await SendAsync(new HttpRequestMessage(HttpMethod.Get, "/en/account")), "/en/account/login");
     }
 
     /// <summary>Books a time that needs a deposit of 50 pounds, as far as the receipt.</summary>

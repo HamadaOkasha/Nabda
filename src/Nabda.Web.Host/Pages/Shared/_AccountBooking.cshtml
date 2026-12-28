@@ -1,0 +1,19 @@
+@model Nabda.Patients.AccountBooking
+@{
+    var site = (Nabda.Web.Host.Pages.Account.IndexModel)ViewData["Site"];
+    var payment = site.PaymentText(Model);
+}
+<section class="card">
+    <h3>@Model.DoctorName</h3>
+    <p>@site.Day(Model.Date) - @site.TimeOr(Model.Time, Model.SessionStart)</p>
+    <p>@Model.ServiceName - @Model.PatientName</p>
+    <p><strong>@site.StatusText(Model.Status)</strong></p>
+    @if (payment != null)
+    {
+        <p>@payment</p>
+    }
+    <form method="post" class="actions">
+        <button class="button" name="Number" value="@Model.Number" asp-page-handler="Open"
+                aria-label="@site.Format("PublicOpenBooking", Model.DoctorName, site.Day(Model.Date))">@site.L("PublicDetails")</button>
+    </form>
+</section>

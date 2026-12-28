@@ -202,6 +202,7 @@ public sealed class ApiFixture : IAsyncLifetime
             ["FileStorage__RootPath"] = _files,
             ["RateLimiting__PageReports__PermitLimit"] = PageReportLimit.ToString(),
             ["RateLimiting__PasswordReset__PermitLimit"] = "100000",
+            ["RateLimiting__PatientAccounts__PermitLimit"] = "100000",
             ["RateLimiting__DoctorRegistration__PermitLimit"] = "100000",
             ["Notifications__Sms__Provider"] = "Scripted",
             ["Notifications__Email__Provider"] = "Disabled",

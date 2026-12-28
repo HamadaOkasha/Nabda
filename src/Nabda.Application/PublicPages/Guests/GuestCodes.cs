@@ -21,8 +21,9 @@ public class GuestCodes : DomainService
     /// <param name="operation">
     /// What the code is for. If a form was sent twice, its second request gets the code of the first.
     /// </param>
+    /// <param name="tenantId">The clinic that the message is for, or null for the platform.</param>
     /// <exception cref="UserFriendlyException">No code is on its way.</exception>
-    public async Task<GuestCodeDto> SendAsync(string phone, OtpPurpose purpose, string operation, int tenantId)
+    public async Task<GuestCodeDto> SendAsync(string phone, OtpPurpose purpose, string operation, int? tenantId)
     {
         var result = await RequestAsync(phone, purpose, operation, tenantId);
         if (result.Status == OtpRequestStatus.LimitReached)
@@ -38,12 +39,12 @@ public class GuestCodes : DomainService
     }
 
     /// <exception cref="UserFriendlyException">No other code is on its way. The last one may still work.</exception>
-    public async Task<GuestCodeDto> SendAgainAsync(string phone, OtpPurpose purpose, string operation, int tenantId)
+    public async Task<GuestCodeDto> SendAgainAsync(string phone, OtpPurpose purpose, string operation, int? tenantId)
     {
         return ToDto(await RequestAsync(phone, purpose, operation, tenantId));
     }
 
-    private async Task<OtpRequestResult> RequestAsync(string phone, OtpPurpose purpose, string operation, int tenantId)
+    private async Task<OtpRequestResult> RequestAsync(string phone, OtpPurpose purpose, string operation, int? tenantId)
     {
         try
         {

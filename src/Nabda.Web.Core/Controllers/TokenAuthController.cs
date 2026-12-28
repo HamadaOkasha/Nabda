@@ -40,19 +40,22 @@ namespace Nabda.Controllers
         private readonly RefreshTokenManager _refreshTokenManager;
         private readonly PortalSessionIssuer _sessions;
         private readonly LoginOptions _loginOptions;
+        private readonly LoginAttempts _attempts;
 
         public TokenAuthController(
             PasswordLoginManager passwordLoginManager,
             LoginTicketManager ticketManager,
             RefreshTokenManager refreshTokenManager,
             PortalSessionIssuer sessions,
-            LoginOptions loginOptions)
+            LoginOptions loginOptions,
+            LoginAttempts attempts)
         {
             _passwordLoginManager = passwordLoginManager;
             _ticketManager = ticketManager;
             _refreshTokenManager = refreshTokenManager;
             _sessions = sessions;
             _loginOptions = loginOptions;
+            _attempts = attempts;
         }
 
         // Each step below commits on its own. One transaction around the action would undo the failure
@@ -64,7 +67,7 @@ namespace Nabda.Controllers
         {
             var started = Stopwatch.StartNew();
             var device = ReadDevice(LoginClient.Portal);
-            var accounts = await VerifyAsync(
+            var accounts = await _attempts.VerifyAsync(
                 () => _passwordLoginManager.VerifyPortalAsync(model.Login, model.Password, device));
             if (accounts.Count == 0)
             {
@@ -108,18 +111,16 @@ namespace Nabda.Controllers
         [UnitOfWork(IsDisabled = true)]
         public async Task<LoginResultModel> PatientLogin([FromBody] PatientLoginModel model)
         {
-            var started = Stopwatch.StartNew();
             var device = ReadDevice(LoginClient.Patient);
-            var accounts = await VerifyAsync(
-                () => _passwordLoginManager.VerifyPatientAsync(model.Phone, model.Password, device));
-            if (accounts.Count != 1)
+            var account = await _attempts.VerifyPatientAsync(model.Phone, model.Password, device);
+            if (account == null)
             {
-                throw await LoginFailedAsync(started);
+                throw new UserFriendlyException(L("LoginFailedOrLocked"));
             }
 
             RememberDevice(LoginClient.Patient, device);
 
-            return await _sessions.StartAsync(accounts[0].User, LoginClient.Patient, model.RememberMe, model.DeviceName);
+            return await _sessions.StartAsync(account.User, LoginClient.Patient, model.RememberMe, model.DeviceName);
         }
 
         /// <summary>
@@ -226,40 +227,15 @@ namespace Nabda.Controllers
             return client == LoginClient.Patient || string.Equals(value, "portal", StringComparison.OrdinalIgnoreCase);
         }
 
-        /// <summary>
-        /// When something else changes an account during the check, it starts again, and after a few times
-        /// counts as failed like any other.
-        /// </summary>
-        private static async Task<List<LoginAccount>> VerifyAsync(Func<Task<List<LoginAccount>>> verify)
-        {
-            for (var attempt = 1; attempt <= 3; attempt++)
-            {
-                try
-                {
-                    return await verify();
-                }
-                catch (AbpDbConcurrencyException)
-                {
-                    // Rolled back
-                }
-            }
-
-            return new List<LoginAccount>();
-        }
-
         private bool IsFromAllowedOrigin(LoginClient client)
         {
             return _loginOptions.Allows(client, Request.Headers["Origin"].ToString());
         }
 
-        /// <summary>
-        /// The one answer to every failed login, sent on a fixed boundary so that its timing says nothing either:
-        /// not even how many accounts a phone number has.
-        /// </summary>
+        /// <summary>The one answer to every failed login.</summary>
         private async Task<UserFriendlyException> LoginFailedAsync(Stopwatch started)
         {
-            var step = (long)_loginOptions.FailureDelay.TotalMilliseconds;
-            await Task.Delay((int)(step - started.ElapsedMilliseconds % step));
+            await _attempts.DelayFailureAsync(started);
 
             return new UserFriendlyException(L("LoginFailedOrLocked"));
         }

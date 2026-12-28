@@ -35,6 +35,7 @@ public class PasswordResetManager : DomainService
     private readonly RefreshTokenManager _refreshTokenManager;
     private readonly IAppLock _appLock;
     private readonly IOutbox _outbox;
+    private readonly PhoneAccounts _phoneAccounts;
 
     public PasswordResetManager(
         IRepository<User, long> userRepository,
@@ -42,7 +43,8 @@ public class PasswordResetManager : DomainService
         OtpManager otpManager,
         RefreshTokenManager refreshTokenManager,
         IAppLock appLock,
-        IOutbox outbox)
+        IOutbox outbox,
+        PhoneAccounts phoneAccounts)
     {
         _userRepository = userRepository;
         _userManager = userManager;
@@ -50,6 +52,7 @@ public class PasswordResetManager : DomainService
         _refreshTokenManager = refreshTokenManager;
         _appLock = appLock;
         _outbox = outbox;
+        _phoneAccounts = phoneAccounts;
 
         LocalizationSourceName = NabdaConsts.LocalizationSourceName;
     }
@@ -69,7 +72,7 @@ public class PasswordResetManager : DomainService
     [UnitOfWork(isTransactional: true)]
     public virtual async Task<bool> SetPasswordAsync(string proof, LoginClient client, string password)
     {
-        await CheckPasswordRulesAsync(password);
+        await _phoneAccounts.CheckPasswordAsync(password);
 
         var phone = await _otpManager.ConsumeAsync(proof, GetPurpose(client));
         if (phone == null)
@@ -115,16 +118,6 @@ public class PasswordResetManager : DomainService
         }
 
         return true;
-    }
-
-    private async Task CheckPasswordRulesAsync(string password)
-    {
-        await _userManager.InitializeOptionsAsync(null);
-
-        foreach (var validator in _userManager.PasswordValidators)
-        {
-            (await validator.ValidateAsync(_userManager, new User(), password)).CheckErrors(LocalizationManager);
-        }
     }
 
     /// <summary>The active accounts, under the locks that keep logins from counting failures meanwhile.</summary>

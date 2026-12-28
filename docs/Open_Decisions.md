@@ -228,6 +228,20 @@ For deployment: set `DataProtection__KeysPath` to a folder that survives a resta
 | Who can record a refund? | The doctor only. While a receipt waits, nothing else can be recorded for that appointment. Receptionists with the permission can accept, reject and record payments |
 | Does Nabda take part in the transfer? | No. Patients pay the doctor directly |
 
+## 20. Patient accounts
+
+| Question | For now |
+|---|---|
+| Must a patient have an account? | No. It is free, and only shows the patient's bookings in one place and fills in the name and number of the next booking |
+| How does a patient sign in? | Mobile number and password. A code to the number is needed for a new account and for a forgotten or new password. Until the code is right, the pages say nothing about whether the number has an account |
+| Does a signed-in patient still need a code to book? | Yes. A code for every booking is the rule against fake bookings. **To decide:** whether to skip it for signed-in patients, which also saves messages |
+| Which bookings appear? | Those with the same number and the same name. Families share numbers, so other names are not shown. A booking under another name of the same number is added with its booking number |
+| How long does a login last? | 2 hours, or 30 days when the patient chooses to stay signed in. A new password signs out every device |
+| What if the patient changes their number? | They make a new account with it. The clinic's records are not changed |
+| What if a phone company gives the number to someone else? | The new owner can take over the account with a code, as with any service based on a number. **To decide:** whether an account unused for a year should be closed |
+| Is a robot check needed? | Not now. Codes have the limits of section 9, and the pages allow 30 requests per 5 minutes from one address |
+| Can a patient delete the account? | Not by themselves. They contact Nabda. Medical records stay with the clinic, see section 6 |
+
 ## Decided
 
 | Date | Decision |

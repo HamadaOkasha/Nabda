@@ -1,0 +1,158 @@
+using Abp.UI;
+using Microsoft.EntityFrameworkCore;
+using Nabda.Authorization.Users;
+using Nabda.Bookings;
+using Nabda.Otp;
+using Nabda.Patients;
+using Shouldly;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
+using Xunit;
+
+namespace Nabda.SqlTests;
+
+/// <summary>The optional accounts of patients, and which bookings they show.</summary>
+public class PatientAccount_Tests : OpenClinicSqlTestBase
+{
+    private const string Password = "Patient-123";
+
+    public PatientAccount_Tests(SqlTestFixture fixture)
+        : base(fixture)
+    {
+    }
+
+    private PatientAccountManager Accounts => Resolve<PatientAccountManager>();
+
+    [Fact]
+    public async Task An_Account_Should_Show_The_Bookings_Of_Its_Person_In_Every_Clinic()
+    {
+        var clinics = new[] { await CreateOpenClinicAsync(), await CreateOpenClinicAsync() };
+        var phone = NewPhone();
+        string first, brother;
+        using (ActFor(clinics[0]))
+        {
+            first = await BookAsync(clinics[0], 11, phone, "Mona  ALI");
+            brother = await BookAsync(clinics[0], 12, phone, "Omar Ali");
+            await BookAsync(clinics[0], 13, NewPhone(), "Mona Ali");
+        }
+
+        var user = await RegisterAsync(phone);
+
+        (await NumbersAsync(user, true)).ShouldBe(new[] { first });
+        // Booked later, also by the reception of another clinic
+        string second;
+        using (ActFor(clinics[1]))
+        {
+            second = await BookAsync(clinics[1], 10, phone, "Mona Ali");
+        }
+
+        (await NumbersAsync(user, true)).ShouldBe(new[] { second, first });
+
+        // Someone else with the same phone only by the number of their booking
+        (await Accounts.OwnsAsync(user.Id, phone, brother)).ShouldBeFalse();
+        (await Accounts.LinkAsync(user.Id, phone, brother.ToLowerInvariant())).ShouldBeTrue();
+        (await Accounts.LinkAsync(user.Id, phone, brother)).ShouldBeTrue();
+        (await Accounts.OwnsAsync(user.Id, phone, brother)).ShouldBeTrue();
+        (await NumbersAsync(user, true)).ShouldBe(new[] { second, first, brother });
+
+        using (ActFor(clinics[0]))
+        {
+            var id = await InClinicAsync(clinics[0], c => c.Appointments.Where(a => a.Number == first).Select(a => a.Id).SingleAsync());
+            await Bookings.CancelByClinicAsync(id, false, "test");
+        }
+
+        (await NumbersAsync(user, true)).ShouldBe(new[] { second, brother });
+        (await NumbersAsync(user, false)).ShouldBe(new[] { first });
+        (await Resolve<PatientAccountBookings>().GetAsync(user.Id, true, 1, 1)).Items.Single().Number.ShouldBe(brother);
+    }
+
+    [Fact]
+    public async Task Another_Phone_Should_Never_Reach_A_Booking()
+    {
+        var clinic = await CreateOpenClinicAsync();
+        var phone = NewPhone();
+        string number;
+        using (ActFor(clinic))
+        {
+            number = await BookAsync(clinic, 10, phone, "Mona Ali");
+        }
+
+        var strangerPhone = NewPhone();
+        var stranger = await RegisterAsync(strangerPhone);
+
+        (await Accounts.LinkAsync(stranger.Id, strangerPhone, number)).ShouldBeFalse();
+        (await Accounts.OwnsAsync(stranger.Id, strangerPhone, number)).ShouldBeFalse();
+        (await NumbersAsync(stranger, true)).ShouldBeEmpty();
+        // Nor by taking the name
+        await Accounts.RenameAsync(stranger.Id, "Omar Ali");
+        (await NumbersAsync(stranger, true)).ShouldBeEmpty();
+    }
+
+    [Fact]
+    public async Task A_Phone_Should_Have_One_Account_Also_When_It_Registers_Twice_At_Once()
+    {
+        var phone = NewPhone();
+        var results = await Task.WhenAll(Enumerable.Range(0, 3).Select(_ => Task.Run(async () =>
+        {
+            try
+            {
+                return await RegisterAsync(phone);
+            }
+            catch (UserFriendlyException)
+            {
+                return null;
+            }
+        })));
+
+        var user = results.Single(r => r != null);
+        (user.UserType, user.TenantId, user.PhoneNumber).ShouldBe((UserType.Patient, (int?)null, phone));
+        (await Accounts.GetStateAsync(phone)).ShouldBe(PatientAccountState.Active);
+        await Should.ThrowAsync<UserFriendlyException>(() => RegisterAsync(phone));
+
+        // Stopped by the platform: a code does not open it again
+        await InUnitOfWorkAsync(async () =>
+            (await (await ContextAsync()).Users.IgnoreQueryFilters().SingleAsync(u => u.Id == user.Id)).IsActive = false);
+        (await Accounts.GetStateAsync(phone)).ShouldBe(PatientAccountState.Stopped);
+        (await Accounts.FindActiveAsync(phone)).ShouldBeNull();
+        await Should.ThrowAsync<UserFriendlyException>(() => RegisterAsync(phone));
+    }
+
+    [Theory]
+    [InlineData("Mona Ali", "short", "test-1")]
+    [InlineData("12", Password, "test-1")]
+    [InlineData("Mona Ali", Password, null)]
+    public async Task A_Refusal_Should_Leave_The_Code_Usable(string name, string password, string consent)
+    {
+        await CreateClinicAsync(); // Brings the languages, which the messages of refusals need
+        var phone = NewPhone();
+        var proof = await ProofAsync(phone, OtpPurpose.PatientPasswordReset);
+
+        await Should.ThrowAsync<UserFriendlyException>(
+            () => Accounts.RegisterAsync(proof, new PatientDetails(name, consent), password));
+        (await Accounts.GetStateAsync(phone)).ShouldBe(PatientAccountState.None);
+
+        await Accounts.RegisterAsync(proof, Mona, Password);
+        await Should.ThrowAsync<UserFriendlyException>(() => Accounts.RegisterAsync(proof, Mona, Password));
+    }
+
+    private async Task<User> RegisterAsync(string phone)
+    {
+        return await Accounts.RegisterAsync(await ProofAsync(phone, OtpPurpose.PatientPasswordReset), Mona, Password);
+    }
+
+    private Task<string> BookAsync(Clinic clinic, int hour, string phone, string name)
+    {
+        return Bookings.BookByClinicAsync(
+            Guid.NewGuid(), Choice(clinic, hour), false, phone, Mona with { FullName = name }, ConsentChannel.Paper);
+    }
+
+    private async Task<List<string>> NumbersAsync(User user, bool isUpcoming)
+    {
+        var (total, items) = await Resolve<PatientAccountBookings>().GetAsync(user.Id, isUpcoming, 0, 10);
+        total.ShouldBe(items.Count);
+
+        return items.Select(i => i.Number).ToList();
+    }
+}

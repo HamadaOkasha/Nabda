@@ -191,9 +191,11 @@ public class GuestAppointmentAppService : NabdaAppServiceBase, IGuestAppointment
 
     private async Task<(int TenantId, long Id)?> LookUpAsync(string number, string phone)
     {
-        return PhoneNumbers.TryNormalize(phone, out var normalized)
+        var found = PhoneNumbers.TryNormalize(phone, out var normalized)
             ? await _phoneBookings.FindAsync(number, normalized)
             : null;
+
+        return found == null ? null : (found.Value.TenantId, found.Value.Id);
     }
 
     private async Task<GuestAppointmentDto> ReadAsync(long id)

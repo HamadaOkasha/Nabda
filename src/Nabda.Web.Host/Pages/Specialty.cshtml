@@ -1,0 +1,36 @@
+@page "{specialty}/{place?}"
+@model Nabda.Web.Host.Pages.SpecialtyModel
+@{
+    var places = Model.OtherPlaces.ToList();
+}
+
+<h1>@Model.Heading</h1>
+
+@if (Model.Result.TotalCount == 0)
+{
+    <p class="notice">@Model.L("PublicNoDoctors")</p>
+}
+else
+{
+    <partial name="_DoctorList" model="Model" />
+}
+
+@if (places.Count > 0)
+{
+    <nav aria-labelledby="places">
+        <h2 id="places">@Model.L(Model.List.Place == null ? "PublicPlaces" : "PublicOtherPlaces")</h2>
+        <ul class="links">
+            @foreach (var place in places)
+            {
+                <li><a class="action" href="@Model.PathOfPlace(place)">@place.Name (@place.DoctorCount)</a></li>
+            }
+        </ul>
+    </nav>
+}
+<p class="actions">
+    @if (Model.List.Place != null)
+    {
+        <a class="action" href="@Model.PathOfPlace(null)">@Model.Format("PublicListTitle", Model.List.Specialty.Name)</a>
+    }
+    <a class="action" href="@PublicSiteAddress.SearchPath(Model.Language)">@Model.L("PublicSearchTitle")</a>
+</p>

@@ -3362,6 +3362,43 @@ namespace Nabda.Migrations
                     b.ToTable("DoctorSlugs");
                 });
 
+            modelBuilder.Entity("Nabda.PublicPages.PageReport", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<DateTime?>("ClosedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<long?>("ClosedByUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime>("CreationTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<long?>("CreatorUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("Details")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<int>("DoctorId")
+                        .HasColumnType("int");
+
+                    b.Property<byte>("Reason")
+                        .HasColumnType("tinyint");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DoctorId", "ClosedAt");
+
+                    b.ToTable("PageReports");
+                });
+
             modelBuilder.Entity("Nabda.Queue.QueueEntry", b =>
                 {
                     b.Property<long>("Id")
@@ -4901,6 +4938,15 @@ namespace Nabda.Migrations
                 });
 
             modelBuilder.Entity("Nabda.PublicPages.DoctorSlug", b =>
+                {
+                    b.HasOne("Nabda.Doctors.Doctor", null)
+                        .WithMany()
+                        .HasForeignKey("DoctorId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Nabda.PublicPages.PageReport", b =>
                 {
                     b.HasOne("Nabda.Doctors.Doctor", null)
                         .WithMany()

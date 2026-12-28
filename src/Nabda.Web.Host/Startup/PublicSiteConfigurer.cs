@@ -7,6 +7,7 @@ using Microsoft.AspNetCore.Mvc.ApplicationModels;
 using Microsoft.AspNetCore.Mvc.Controllers;
 using Microsoft.AspNetCore.Mvc.Infrastructure;
 using Microsoft.AspNetCore.RateLimiting;
+using System.Threading.RateLimiting;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
@@ -130,12 +131,17 @@ namespace Nabda.Web.Host.Startup
             return context.RequestServices.GetRequiredService<PublicSiteAddress>();
         }
 
-        /// <summary>The home page and the page of every doctor who has one, in each language, as they are now.</summary>
+        /// <summary>Every page that search engines may show, in each language. Doctors are listed as they are now.</summary>
         private static async Task WriteSitemapAsync(HttpContext context)
         {
             var root = GetSite(context).Root;
             var slugs = await context.RequestServices.GetRequiredService<IPublicDoctorAppService>().GetSlugsAsync();
+            var lists = await context.RequestServices.GetRequiredService<IPublicDirectoryAppService>().GetListPagesAsync();
             var pages = new Func<string, string>[] { language => "/" + language }
+                // Without a doctor the search page is not for search engines
+                .Concat(slugs.Take(1).Select(_ => (Func<string, string>)PublicSiteAddress.SearchPath))
+                .Concat(lists.Select(l => (Func<string, string>)(language =>
+                    PublicSiteAddress.ListPath(language, l.SpecialtySlug, l.PlaceSlug))))
                 .Concat(slugs.Select(slug => (Func<string, string>)(language => PublicSiteAddress.DoctorPath(language, slug))));
 
             XNamespace sitemap = "http://www.sitemaps.org/schemas/sitemap/0.9";
@@ -284,12 +290,20 @@ namespace Nabda.Web.Host.Startup
             {
                 RejectionStatusCode = StatusCodes.Status429TooManyRequests,
                 OnRejected = RateLimitingConfigurer.OnRejected,
-                GlobalLimiter = RateLimitingConfigurer.CreateIpLimiter(
-                    configuration, "Pages",
-                    // The second pass, which renders an error page, must not be rejected again
-                    context => context.Features.Get<IStatusCodeReExecuteFeature>() == null
-                               && context.Features.Get<IExceptionHandlerFeature>() == null)
+                GlobalLimiter = PartitionedRateLimiter.CreateChained(
+                    RateLimitingConfigurer.CreateIpLimiter(
+                        configuration, "PageReports",
+                        context => IsFirstPass(context) && HttpMethods.IsPost(context.Request.Method)
+                                   && SiteLanguages.All.Any(l => context.Request.Path.StartsWithSegments($"/{l}/report"))),
+                    RateLimitingConfigurer.CreateIpLimiter(configuration, "Pages", IsFirstPass))
             };
+        }
+
+        /// <summary>The second pass, which renders an error page, must not be rejected again.</summary>
+        private static bool IsFirstPass(HttpContext context)
+        {
+            return context.Features.Get<IStatusCodeReExecuteFeature>() == null
+                   && context.Features.Get<IExceptionHandlerFeature>() == null;
         }
     }
 }

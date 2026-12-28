@@ -140,6 +140,25 @@ public class GuestVisitor
     }
 
     /// <summary>As if the last code had been sent a while ago.</summary>
+    /// <summary>Reports a page, after two forms that are not complete.</summary>
+    public async Task ReportAsync(string slug, string details)
+    {
+        var path = "/en/report/" + slug;
+        var page = await GetAsync(path);
+        page.ShouldContain("noindex");
+        page.ShouldNotContain("[P"); // A missing text
+
+        (await ReadAsync(await PostAsync(path, page, new() { ["Reason"] = "" }))).ShouldContain("This field is required");
+        var rejected = await ReadAsync(await PostAsync(path, page, new() { ["Reason"] = "4", ["Details"] = " " }));
+        rejected.ShouldContain("id=\"DetailsError\">This field is required");
+        rejected = await ReadAsync(await PostAsync(path, page, new() { ["Reason"] = "1", ["Details"] = new string('x', 501) }));
+        rejected.ShouldContain("500 characters");
+        (await ReadAsync(await PostAsync(path, page, new() { ["Reason"] = "9" }))).ShouldContain("This field is required");
+
+        ShouldLeadTo(await PostAsync(path, page, new() { ["Reason"] = "2", ["Details"] = details }), path + "?sent=true");
+        (await GetAsync(path + "?sent=true")).ShouldContain("We have received your report");
+    }
+
     private async Task LetTimePassAsync()
     {
         await using var connection = new SqlConnection(_api.ConnectionString);

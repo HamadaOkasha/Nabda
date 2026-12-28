@@ -834,5 +834,53 @@
     <text name="ShowPage" value="إظهار الصفحة" />
     <text name="HidePageOf" value="إخفاء صفحة {0}" />
     <text name="HidePageHint" value="لن يجد الزوار الصفحة ويتوقف الحجز عبر الإنترنت. تستمر العيادة في الحجز بنفسها. يرى السبب موظفو المنصة فقط." />
+    <text name="PublicSearchTitle" value="ابحث عن طبيب" />
+    <text name="PublicSearchDescription" value="ابحث عن طبيب بالاسم أو التخصص أو المكان، واطّلع على العناوين ومواعيد العمل والأسعار." />
+    <text name="PublicSearchText" value="الاسم أو التخصص أو المكان" />
+    <text name="PublicSearchHint" value="مثال: أسنان قنا. ويمكنك كتابة اسم قرية أو منطقة." />
+    <text name="PublicSearch" value="بحث" />
+    <text name="PublicSpecialty" value="التخصص" />
+    <text name="PublicSpecialties" value="التخصصات" />
+    <text name="PublicAllSpecialties" value="كل التخصصات" />
+    <text name="PublicPlace" value="المكان" />
+    <text name="PublicPlaces" value="الأماكن" />
+    <text name="PublicOtherPlaces" value="أماكن أخرى" />
+    <text name="PublicAllPlaces" value="كل الأماكن" />
+    <text name="PublicGovernorate" value="محافظة {0}" />
+    <text name="PublicWholeGovernorate" value="كل محافظة {0}" />
+    <text name="PublicFoundCount" value="عدد الأطباء: {0}" />
+    <text name="PublicNoneFound" value="لا يوجد طبيب يطابق بحثك. جرّب كلمات أقل أو تخصصًا آخر أو مكانًا آخر." />
+    <text name="PublicNoDoctors" value="لا يوجد أطباء هنا حتى الآن." />
+    <text name="PublicAllDoctors" value="عرض كل الأطباء" />
+    <text name="PublicCanBook" value="الحجز الإلكتروني متاح." />
+    <text name="PublicCannotBookUnderReview" value="الحجز الإلكتروني غير متاح بعد." />
+    <text name="PublicCannotBook" value="الحجز الإلكتروني غير متاح." />
+    <text name="PublicPages" value="الصفحات" />
+    <text name="PublicPreviousPage" value="السابق" />
+    <text name="PublicNextPage" value="التالي" />
+    <text name="PublicPageOf" value="صفحة {0} من {1}" />
+    <text name="PublicTitleOfPage" value="{0}، صفحة {1}" />
+    <text name="PublicListTitle" value="أطباء {0}" />
+    <text name="PublicListTitleWithPlace" value="أطباء {0} في {1}" />
+    <text name="PublicReportLink" value="الإبلاغ عن هذه الصفحة" />
+    <text name="PublicReportTitle" value="الإبلاغ عن صفحة {0}" />
+    <text name="PublicReportHint" value="يقرأ فريق نبضة كل بلاغ، ولا يعرف الطبيب من أرسله." />
+    <text name="PublicReportReason" value="ما المشكلة؟" />
+    <text name="PublicReportChoose" value="اختر السبب" />
+    <text name="PublicReportDetails" value="تفاصيل أكثر" />
+    <text name="PublicReportDetailsHint" value="مطلوبة إذا اخترت سببًا آخر. من فضلك لا تكتب معلومات طبية." />
+    <text name="PublicReportSend" value="إرسال البلاغ" />
+    <text name="PublicReportSent" value="شكرًا لك. وصلنا بلاغك." />
+    <text name="PublicTooLong" value="اكتب {0} حرف بحد أقصى." />
+    <text name="PageReportReason_WrongDetails" value="البيانات خاطئة أو قديمة" />
+    <text name="PageReportReason_NotTheDoctor" value="الطبيب أو الترخيص أو اللقب غير صحيح" />
+    <text name="PageReportReason_Offensive" value="محتوى غير لائق" />
+    <text name="PageReportReason_Other" value="سبب آخر" />
+    <text name="ReportNotComplete" value="البلاغ غير مكتمل." />
+    <text name="PageReports" value="بلاغات الصفحات" />
+    <text name="NoPageReports" value="لا توجد بلاغات للمراجعة." />
+    <text name="OpenPage" value="فتح الصفحة" />
+    <text name="CloseReports" value="تم، إغلاق البلاغات" />
+    <text name="CloseReportsQuestion" value="إغلاق البلاغات عن {0}؟" />
   </texts>
 </localizationDictionary>

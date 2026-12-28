@@ -834,5 +834,53 @@
     <text name="ShowPage" value="Show the page" />
     <text name="HidePageOf" value="Hide the page of {0}" />
     <text name="HidePageHint" value="Visitors no longer find the page, and online booking stops. The clinic goes on booking by itself. Only platform staff see the reason." />
+    <text name="PublicSearchTitle" value="Find a doctor" />
+    <text name="PublicSearchDescription" value="Search for a doctor by name, specialty or place, and see addresses, working hours and prices." />
+    <text name="PublicSearchText" value="Name, specialty or place" />
+    <text name="PublicSearchHint" value="For example: dentistry Qena. You can also write a village or an area." />
+    <text name="PublicSearch" value="Search" />
+    <text name="PublicSpecialty" value="Specialty" />
+    <text name="PublicSpecialties" value="Specialties" />
+    <text name="PublicAllSpecialties" value="All specialties" />
+    <text name="PublicPlace" value="Place" />
+    <text name="PublicPlaces" value="Places" />
+    <text name="PublicOtherPlaces" value="Other places" />
+    <text name="PublicAllPlaces" value="All places" />
+    <text name="PublicGovernorate" value="{0} governorate" />
+    <text name="PublicWholeGovernorate" value="All of {0} governorate" />
+    <text name="PublicFoundCount" value="Doctors found: {0}" />
+    <text name="PublicNoneFound" value="No doctor matches your search. Try fewer words, another specialty or another place." />
+    <text name="PublicNoDoctors" value="There are no doctors here yet." />
+    <text name="PublicAllDoctors" value="Show all doctors" />
+    <text name="PublicCanBook" value="Online booking is available." />
+    <text name="PublicCannotBookUnderReview" value="Online booking is not available yet." />
+    <text name="PublicCannotBook" value="Online booking is not available." />
+    <text name="PublicPages" value="Pages" />
+    <text name="PublicPreviousPage" value="Previous" />
+    <text name="PublicNextPage" value="Next" />
+    <text name="PublicPageOf" value="Page {0} of {1}" />
+    <text name="PublicTitleOfPage" value="{0}, page {1}" />
+    <text name="PublicListTitle" value="{0} doctors" />
+    <text name="PublicListTitleWithPlace" value="{0} doctors in {1}" />
+    <text name="PublicReportLink" value="Report this page" />
+    <text name="PublicReportTitle" value="Report the page of {0}" />
+    <text name="PublicReportHint" value="The Nabda team reads every report. The doctor is not told who sent it." />
+    <text name="PublicReportReason" value="What is wrong?" />
+    <text name="PublicReportChoose" value="Choose a reason" />
+    <text name="PublicReportDetails" value="More details" />
+    <text name="PublicReportDetailsHint" value="Required if you choose another reason. Please do not write medical information." />
+    <text name="PublicReportSend" value="Send the report" />
+    <text name="PublicReportSent" value="Thank you. We have received your report." />
+    <text name="PublicTooLong" value="Write {0} characters at most." />
+    <text name="PageReportReason_WrongDetails" value="The details are wrong or old" />
+    <text name="PageReportReason_NotTheDoctor" value="Not the real doctor, licence or title" />
+    <text name="PageReportReason_Offensive" value="Offensive content" />
+    <text name="PageReportReason_Other" value="Another reason" />
+    <text name="ReportNotComplete" value="The report is not complete." />
+    <text name="PageReports" value="Page reports" />
+    <text name="NoPageReports" value="There are no reports to look at." />
+    <text name="OpenPage" value="Open the page" />
+    <text name="CloseReports" value="Done, close the reports" />
+    <text name="CloseReportsQuestion" value="Close the reports about {0}?" />
   </texts>
 </localizationDictionary>

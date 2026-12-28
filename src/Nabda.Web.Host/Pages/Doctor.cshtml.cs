@@ -1,15 +1,11 @@
 using Abp.Localization;
 using Microsoft.AspNetCore.Mvc;
-using Nabda.Doctors;
 using Nabda.PublicPages;
 using Nabda.PublicPages.Dto;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
-using System.Text.Encodings.Web;
-using System.Text.Json;
-using System.Text.Unicode;
 using System.Threading.Tasks;
 
 namespace Nabda.Web.Host.Pages
@@ -19,12 +15,6 @@ namespace Nabda.Web.Host.Pages
     {
         /// <summary>Search results cut a longer description.</summary>
         private const int MaxDescriptionLength = 160;
-
-        // Arabic stays readable. The characters that could end a script element are still escaped.
-        private static readonly JsonSerializerOptions JsonOptions = new JsonSerializerOptions
-        {
-            Encoder = JavaScriptEncoder.Create(UnicodeRanges.All)
-        };
 
         private readonly IPublicDoctorAppService _doctors;
 
@@ -62,19 +52,7 @@ namespace Nabda.Web.Host.Pages
 
         public string PhotoPath => Doctor.PhotoId == null ? null : PublicSiteAddress.PhotoPath(Doctor.PhotoId.Value);
 
-        /// <summary>With the title that the platform has approved.</summary>
-        public string Specialty
-        {
-            get
-            {
-                switch (Doctor.Title)
-                {
-                    case DoctorTitle.Specialist: return Format("PublicTitleSpecialist", Doctor.Specialty);
-                    case DoctorTitle.Consultant: return Format("PublicTitleConsultant", Doctor.Specialty);
-                    default: return Doctor.Specialty;
-                }
-            }
-        }
+        public string Specialty => SpecialtyWithTitle(Doctor.Title, Doctor.Specialty);
 
         public string BookingMessage
         {
@@ -118,7 +96,7 @@ namespace Nabda.Web.Host.Pages
                     data["image"] = Address(PhotoPath);
                 }
 
-                return JsonSerializer.Serialize(data, JsonOptions);
+                return ToJson(data);
             }
         }
 

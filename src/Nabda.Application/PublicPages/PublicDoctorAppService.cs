@@ -17,7 +17,6 @@ using Nabda.Specialties;
 using Nabda.Timing;
 using System;
 using System.Collections.Generic;
-using System.Globalization;
 using System.Linq;
 using System.Threading.Tasks;
 
@@ -29,10 +28,11 @@ namespace Nabda.PublicPages;
 [DisableAuditing]
 public class PublicDoctorAppService : NabdaAppServiceBase, IPublicDoctorAppService
 {
-    /// <summary>A sitemap may list 50,000 addresses, and each doctor has two.</summary>
-    private const int MaxSlugs = 24_000;
+    /// <summary>A sitemap may list 50,000 addresses, and each doctor has two. The rest is for the lists.</summary>
+    private const int MaxSlugs = 20_000;
 
     private readonly PublicDoctorFinder _finder;
+    private readonly PageReportManager _reports;
     private readonly StoredFileManager _files;
     private readonly IRepository<Specialty> _specialties;
     private readonly IRepository<GeoUnit> _geoUnits;
@@ -43,6 +43,7 @@ public class PublicDoctorAppService : NabdaAppServiceBase, IPublicDoctorAppServi
 
     public PublicDoctorAppService(
         PublicDoctorFinder finder,
+        PageReportManager reports,
         StoredFileManager files,
         IRepository<Specialty> specialties,
         IRepository<GeoUnit> geoUnits,
@@ -52,6 +53,7 @@ public class PublicDoctorAppService : NabdaAppServiceBase, IPublicDoctorAppServi
         IRepository<ScheduleSession> sessions)
     {
         _finder = finder;
+        _reports = reports;
         _files = files;
         _specialties = specialties;
         _geoUnits = geoUnits;
@@ -89,7 +91,7 @@ public class PublicDoctorAppService : NabdaAppServiceBase, IPublicDoctorAppServi
         {
             Slug = doctor.Slug,
             Name = doctor.FullName,
-            Specialty = Pick(specialty.NameAr, specialty.NameEn),
+            Specialty = PublicNames.Pick(specialty.NameAr, specialty.NameEn),
             Title = isApproved ? doctor.ApprovedTitle : null,
             IsApproved = isApproved,
             YearsOfExperience = doctor.YearsOfExperience,
@@ -120,6 +122,8 @@ public class PublicDoctorAppService : NabdaAppServiceBase, IPublicDoctorAppServi
         return await _finder.IsPublicPhotoAsync(id) ? await _files.OpenPublicPhotoAsync(id) : null;
     }
 
+    public Task<bool> ReportAsync(string slug, PageReportReason reason, string details) => _reports.AddAsync(slug, reason, details);
+
     public Task<List<string>> GetSlugsAsync() => _finder.GetSlugsAsync(MaxSlugs);
 
     private async Task<List<PublicBranchDto>> ToDtosAsync(List<Branch> branches, int doctorId, DateOnly today)
@@ -141,7 +145,7 @@ public class PublicDoctorAppService : NabdaAppServiceBase, IPublicDoctorAppServi
             Id = b.Id,
             Name = b.Name,
             Address = b.Address,
-            Places = GetPlaces(geoUnits[b.GeoUnitId]),
+            Places = PublicNames.Places(geoUnits[b.GeoUnitId]),
             Phone = b.Phone,
             Latitude = b.Latitude,
             Longitude = b.Longitude,
@@ -173,30 +177,12 @@ public class PublicDoctorAppService : NabdaAppServiceBase, IPublicDoctorAppServi
                 Id = s.Service.Id,
                 BranchIds = s.Branches.Select(b => b.Id).ToList(),
                 CanBook = s.Service.BookingEnabled,
-                Name = Pick(s.Service.NameAr, s.Service.NameEn),
+                Name = PublicNames.Pick(s.Service.NameAr, s.Service.NameEn),
                 Description = s.Service.Description,
                 Price = s.Service.Price,
                 DurationMinutes = s.Service.DurationMinutes,
                 OnlyInBranches = s.Branches.Count == branches.Count ? null : s.Branches.Select(b => b.Name).ToList()
             })
             .ToList();
-    }
-
-    private static List<string> GetPlaces(GeoUnit unit)
-    {
-        var places = new List<string>();
-        for (; unit != null && unit.Level != GeoLevel.Country; unit = unit.Parent)
-        {
-            places.Add(Pick(unit.NameAr, unit.NameEn));
-        }
-
-        return places;
-    }
-
-    private static string Pick(string arabic, string english)
-    {
-        return CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ar" || string.IsNullOrWhiteSpace(english)
-            ? arabic
-            : english;
     }
 }

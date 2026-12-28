@@ -2,6 +2,7 @@ using Abp.Domain.Repositories;
 using Nabda.Authorization.Login;
 using Nabda.Bookings;
 using Nabda.Data;
+using Nabda.PublicPages;
 using Shouldly;
 using System;
 using System.Linq;
@@ -23,6 +24,7 @@ public class OldRecordsCleaner_Tests : DoctorSqlTestBase
         var now = DateTime.UtcNow;
         var scope = Guid.NewGuid().ToString("N");
         var family = Guid.NewGuid();
+        var doctorId = (await DoctorAsync(await CreateDoctorAsync())).Id;
         await InUnitOfWorkAsync(async () =>
         {
             foreach (var expiresAt in new[] { now.AddMinutes(-1), now.AddHours(1) })
@@ -45,6 +47,12 @@ public class OldRecordsCleaner_Tests : DoctorSqlTestBase
                     SecurityStampHash = scope, FamilyExpiresAt = endedAt, ExpiresAt = endedAt
                 });
             }
+
+            foreach (var closedAt in new DateTime?[] { now - OldRecordsCleaner.ReportsKept.Add(TimeSpan.FromHours(1)), now, null })
+            {
+                await Resolve<IRepository<PageReport, long>>().InsertAsync(
+                    new PageReport { DoctorId = doctorId, Reason = PageReportReason.Offensive, ClosedAt = closedAt });
+            }
         });
 
         await Resolve<OldRecordsCleaner>().RunAsync();
@@ -56,6 +64,7 @@ public class OldRecordsCleaner_Tests : DoctorSqlTestBase
             (await Resolve<IRepository<LoginTicket, long>>().GetAllListAsync(t => t.AllowedAccounts == scope))
                 .Single().ExpiresAt.ShouldBeGreaterThan(now);
             (await Resolve<IRepository<RefreshToken, long>>().GetAllListAsync(t => t.FamilyId == family)).Count.ShouldBe(1);
+            (await Resolve<IRepository<PageReport, long>>().GetAllListAsync(r => r.DoctorId == doctorId)).Count.ShouldBe(2);
         });
     }
 }

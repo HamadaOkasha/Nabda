@@ -3501,6 +3501,131 @@ export class GeoUnitServiceProxy {
 }
 
 @Injectable()
+export class PageReportServiceProxy {
+    private http: HttpClient;
+    private baseUrl: string;
+    protected jsonParseReviver: ((key: string, value: any) => any) | undefined = undefined;
+
+    constructor(@Inject(HttpClient) http: HttpClient, @Optional() @Inject(API_BASE_URL) baseUrl?: string) {
+        this.http = http;
+        this.baseUrl = baseUrl ?? "";
+    }
+
+    /**
+     * @param maxResultCount (optional) 
+     * @param skipCount (optional) 
+     * @return OK
+     */
+    getAll(maxResultCount: number | undefined, skipCount: number | undefined): Observable<ReportedDoctorDtoPagedResultDto> {
+        let url_ = this.baseUrl + "/api/services/app/PageReport/GetAll?";
+        if (maxResultCount === null)
+            throw new Error("The parameter 'maxResultCount' cannot be null.");
+        else if (maxResultCount !== undefined)
+            url_ += "MaxResultCount=" + encodeURIComponent("" + maxResultCount) + "&";
+        if (skipCount === null)
+            throw new Error("The parameter 'skipCount' cannot be null.");
+        else if (skipCount !== undefined)
+            url_ += "SkipCount=" + encodeURIComponent("" + skipCount) + "&";
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_ : any = {
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Accept": "text/plain"
+            })
+        };
+
+        return this.http.request("get", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processGetAll(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processGetAll(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<ReportedDoctorDtoPagedResultDto>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<ReportedDoctorDtoPagedResultDto>;
+        }));
+    }
+
+    protected processGetAll(response: HttpResponseBase): Observable<ReportedDoctorDtoPagedResultDto> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result200 = ReportedDoctorDtoPagedResultDto.fromJS(resultData200);
+            return _observableOf(result200);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    /**
+     * @param body (optional) 
+     * @return OK
+     */
+    close(body: ClosePageReportsInput | undefined): Observable<void> {
+        let url_ = this.baseUrl + "/api/services/app/PageReport/Close";
+        url_ = url_.replace(/[?&]$/, "");
+
+        const content_ = JSON.stringify(body);
+
+        let options_ : any = {
+            body: content_,
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Content-Type": "application/json",
+            })
+        };
+
+        return this.http.request("post", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processClose(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processClose(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<void>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<void>;
+        }));
+    }
+
+    protected processClose(response: HttpResponseBase): Observable<void> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return _observableOf(null as any);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+}
+
+@Injectable()
 export class PasswordResetServiceProxy {
     private http: HttpClient;
     private baseUrl: string;
@@ -9932,6 +10057,53 @@ export enum ClinicStage {
     Expired = 4,
 }
 
+export class ClosePageReportsInput implements IClosePageReportsInput {
+    doctorId: number;
+    lastReportId: number;
+
+    constructor(data?: IClosePageReportsInput) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.doctorId = _data["doctorId"];
+            this.lastReportId = _data["lastReportId"];
+        }
+    }
+
+    static fromJS(data: any): ClosePageReportsInput {
+        data = typeof data === 'object' ? data : {};
+        let result = new ClosePageReportsInput();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["doctorId"] = this.doctorId;
+        data["lastReportId"] = this.lastReportId;
+        return data;
+    }
+
+    clone(): ClosePageReportsInput {
+        const json = this.toJSON();
+        let result = new ClosePageReportsInput();
+        result.init(json);
+        return result;
+    }
+}
+
+export interface IClosePageReportsInput {
+    doctorId: number;
+    lastReportId: number;
+}
+
 export class CloseSessionResultDto implements ICloseSessionResultDto {
     missed: number;
     left: number;
@@ -12069,6 +12241,64 @@ export interface IOpenConsultationDto {
     queueNumber: number;
 }
 
+export class PageReportDto implements IPageReportDto {
+    reason: PageReportReason;
+    details: string | undefined;
+    creationTime: moment.Moment;
+
+    constructor(data?: IPageReportDto) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.reason = _data["reason"];
+            this.details = _data["details"];
+            this.creationTime = _data["creationTime"] ? moment(_data["creationTime"].toString()) : <any>undefined;
+        }
+    }
+
+    static fromJS(data: any): PageReportDto {
+        data = typeof data === 'object' ? data : {};
+        let result = new PageReportDto();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["reason"] = this.reason;
+        data["details"] = this.details;
+        data["creationTime"] = this.creationTime ? this.creationTime.toISOString() : <any>undefined;
+        return data;
+    }
+
+    clone(): PageReportDto {
+        const json = this.toJSON();
+        let result = new PageReportDto();
+        result.init(json);
+        return result;
+    }
+}
+
+export interface IPageReportDto {
+    reason: PageReportReason;
+    details: string | undefined;
+    creationTime: moment.Moment;
+}
+
+export enum PageReportReason {
+    WrongDetails = 1,
+    NotTheDoctor = 2,
+    Offensive = 3,
+    Other = 4,
+}
+
 export class PatientConsentDto implements IPatientConsentDto {
     version: string | undefined;
     text: string | undefined;
@@ -13631,6 +13861,132 @@ export interface IRenewSubscriptionInput {
     subscriptionId: number;
     rowVersion: string;
     payment: PaymentInput;
+}
+
+export class ReportedDoctorDto implements IReportedDoctorDto {
+    doctorId: number;
+    doctorName: string | undefined;
+    pageAddress: string | undefined;
+    isHidden: boolean;
+    lastReportId: number;
+    reports: PageReportDto[] | undefined;
+
+    constructor(data?: IReportedDoctorDto) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.doctorId = _data["doctorId"];
+            this.doctorName = _data["doctorName"];
+            this.pageAddress = _data["pageAddress"];
+            this.isHidden = _data["isHidden"];
+            this.lastReportId = _data["lastReportId"];
+            if (Array.isArray(_data["reports"])) {
+                this.reports = [] as any;
+                for (let item of _data["reports"])
+                    this.reports.push(PageReportDto.fromJS(item));
+            }
+        }
+    }
+
+    static fromJS(data: any): ReportedDoctorDto {
+        data = typeof data === 'object' ? data : {};
+        let result = new ReportedDoctorDto();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["doctorId"] = this.doctorId;
+        data["doctorName"] = this.doctorName;
+        data["pageAddress"] = this.pageAddress;
+        data["isHidden"] = this.isHidden;
+        data["lastReportId"] = this.lastReportId;
+        if (Array.isArray(this.reports)) {
+            data["reports"] = [];
+            for (let item of this.reports)
+                data["reports"].push(item.toJSON());
+        }
+        return data;
+    }
+
+    clone(): ReportedDoctorDto {
+        const json = this.toJSON();
+        let result = new ReportedDoctorDto();
+        result.init(json);
+        return result;
+    }
+}
+
+export interface IReportedDoctorDto {
+    doctorId: number;
+    doctorName: string | undefined;
+    pageAddress: string | undefined;
+    isHidden: boolean;
+    lastReportId: number;
+    reports: PageReportDto[] | undefined;
+}
+
+export class ReportedDoctorDtoPagedResultDto implements IReportedDoctorDtoPagedResultDto {
+    items: ReportedDoctorDto[] | undefined;
+    totalCount: number;
+
+    constructor(data?: IReportedDoctorDtoPagedResultDto) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            if (Array.isArray(_data["items"])) {
+                this.items = [] as any;
+                for (let item of _data["items"])
+                    this.items.push(ReportedDoctorDto.fromJS(item));
+            }
+            this.totalCount = _data["totalCount"];
+        }
+    }
+
+    static fromJS(data: any): ReportedDoctorDtoPagedResultDto {
+        data = typeof data === 'object' ? data : {};
+        let result = new ReportedDoctorDtoPagedResultDto();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        if (Array.isArray(this.items)) {
+            data["items"] = [];
+            for (let item of this.items)
+                data["items"].push(item.toJSON());
+        }
+        data["totalCount"] = this.totalCount;
+        return data;
+    }
+
+    clone(): ReportedDoctorDtoPagedResultDto {
+        const json = this.toJSON();
+        let result = new ReportedDoctorDtoPagedResultDto();
+        result.init(json);
+        return result;
+    }
+}
+
+export interface IReportedDoctorDtoPagedResultDto {
+    items: ReportedDoctorDto[] | undefined;
+    totalCount: number;
 }
 
 export class RequestProfileChangeInput implements IRequestProfileChangeInput {

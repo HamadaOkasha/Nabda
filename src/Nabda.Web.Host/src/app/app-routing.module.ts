@@ -130,6 +130,12 @@ import { CLINICS_PERMISSIONS } from './layout/app-menu';
                         canActivate: [AppRouteGuard],
                     },
                     {
+                        path: 'platform/reports',
+                        loadComponent: () => import('./platform/reports.component').then((m) => m.ReportsComponent),
+                        data: { permission: 'Platform.Doctors.Hide' },
+                        canActivate: [AppRouteGuard],
+                    },
+                    {
                         path: 'platform/plans',
                         loadComponent: () => import('./platform/plans.component').then((m) => m.PlansComponent),
                         data: { permission: 'Platform.Plans' },

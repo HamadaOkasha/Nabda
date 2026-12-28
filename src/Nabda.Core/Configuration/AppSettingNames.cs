@@ -37,4 +37,7 @@ public static class AppSettingNames
     public const string BookingNoShowsBeforeApproval = "App.Booking.NoShowsBeforeApproval";
     public const string BookingNoShowDays = "App.Booking.NoShowDays";
     public const string BookingReminderHours = "App.Booking.ReminderHours";
+
+    // A list of fewer doctors is left out of search engines, which treat such pages as thin
+    public const string PublicMinDoctorsToIndex = "App.PublicPages.MinDoctorsToIndex";
 }

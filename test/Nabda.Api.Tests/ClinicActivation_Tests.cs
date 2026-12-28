@@ -298,7 +298,7 @@ public class ClinicActivation_Tests : ApiTestBase
         await visitor.PayDepositAsync(slug, "ref 1");
         var payment = await WaitingPaymentAsync();
         payment.GetProperty("amount").GetDecimal().ShouldBe(50);
-        Text(payment, "referenceNumber").ShouldBe("REF 1");
+        Text(payment, "referenceNumber").ShouldBe("REF1");
         Text(payment, "patientName").ShouldBe("Huda Ali");
 
         // The receipt is for this clinic only

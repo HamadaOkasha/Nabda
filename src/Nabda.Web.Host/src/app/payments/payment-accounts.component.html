@@ -1,4 +1,4 @@
-<div class="card setup-form">
+<div class="card">
     <div class="card-header page-title">
         <h2 class="card-title">{{ 'PaymentAccounts' | localize }}</h2>
         <button type="button" class="btn btn-default" (click)="edit()">
@@ -33,7 +33,7 @@
                     </div>
                 </li>
             } @empty {
-                <li>{{ 'NoPaymentAccounts' | localize }}</li>
+                <li class="empty-state">{{ 'NoPaymentAccounts' | localize }}</li>
             }
         </ul>
     }

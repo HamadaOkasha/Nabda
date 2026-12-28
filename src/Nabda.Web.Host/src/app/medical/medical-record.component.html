@@ -1,0 +1,41 @@
+<section class="card">
+    <div class="card-header page-title">
+        <h2>{{ 'MedicalSummary' | localize }}</h2>
+        @if (data(); as record) {
+            <div class="page-actions">
+                @if (record.versionNumber) {
+                    <button type="button" class="btn btn-default" (click)="showVersions()">
+                        {{ 'MedicalVersions' | localize }}
+                    </button>
+                }
+                @if (canWrite) {
+                    <button type="button" class="btn btn-primary" (click)="edit()">{{ 'Edit' | localize }}</button>
+                }
+            </div>
+        }
+    </div>
+    <div class="card-body">
+        <app-page-state [loaded]="!!data()" [failed]="failed()" (retry)="reload()"></app-page-state>
+        @if (mayWrite && !canWrite) {
+            <p class="alert alert-info">{{ 'PlanWithoutMedicalRecords' | localize }}</p>
+        }
+        @if (data(); as record) {
+            @if (record.allergies) {
+                <div class="alert alert-danger">
+                    <strong>{{ 'Allergies' | localize }}</strong>
+                    <div class="typed-text">{{ record.allergies }}</div>
+                </div>
+            } @else {
+                <p class="text-muted">{{ 'NoAllergiesWritten' | localize }}</p>
+            }
+            @if (hasRest()) {
+                <app-medical-texts [of]="rest()"></app-medical-texts>
+            }
+            @if (record.changedAt) {
+                <small class="text-muted">{{ 'LastChangedAt' | localize: (record.changedAt | instant) }}</small>
+            } @else {
+                <p class="text-muted mb-0">{{ 'MedicalSummaryEmpty' | localize }}</p>
+            }
+        }
+    </div>
+</section>

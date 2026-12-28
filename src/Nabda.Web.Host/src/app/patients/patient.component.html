@@ -1,0 +1,91 @@
+<div [@routerTransition]>
+    <section class="content-header">
+        <div class="container-fluid page-title">
+            <h1>{{ data()?.fullName || ('Patient' | localize) }}</h1>
+            <div class="page-actions">
+                @if (canViewAppointments) {
+                    <a class="btn btn-default" routerLink="/app/appointments" [queryParams]="{ patient: id }">
+                        {{ 'Appointments' | localize }}
+                    </a>
+                }
+                <a class="btn btn-default" routerLink="/app/patients">{{ 'Patients' | localize }}</a>
+            </div>
+        </div>
+    </section>
+    <section class="content px-2 pb-3">
+        <div class="container-fluid">
+            <app-page-state [loaded]="!!data()" [failed]="failed()" (retry)="reload()"></app-page-state>
+            @if (data(); as patient) {
+                <section class="card">
+                    <div class="card-header page-title">
+                        <h2>{{ 'PatientDetails' | localize }}</h2>
+                        @if (canEdit) {
+                            <div class="page-actions">
+                                <button type="button" class="btn btn-default" (click)="edit()">
+                                    {{ 'Edit' | localize }}
+                                </button>
+                            </div>
+                        }
+                    </div>
+                    <div class="card-body">
+                        <dl class="facts facts-grid">
+                            <div>
+                                <dt>{{ 'PatientNumber' | localize }}</dt>
+                                <dd>{{ patient.patientNumber }}</dd>
+                            </div>
+                            <div>
+                                <dt>{{ 'PhoneNumber' | localize }}</dt>
+                                <dd>
+                                    <a [href]="'tel:' + patient.phoneNumber">
+                                        <bdi dir="ltr">{{ patient.phoneNumber }}</bdi>
+                                    </a>
+                                </dd>
+                            </div>
+                            @if (patient.otherPhone) {
+                                <div>
+                                    <dt>{{ 'OtherPhone' | localize }}</dt>
+                                    <dd>
+                                        <a [href]="'tel:' + patient.otherPhone">
+                                            <bdi dir="ltr">{{ patient.otherPhone }}</bdi>
+                                        </a>
+                                    </dd>
+                                </div>
+                            }
+                            @if (patient.dateOfBirth) {
+                                <div>
+                                    <dt>{{ 'DateOfBirth' | localize }}</dt>
+                                    <dd>
+                                        {{ patient.dateOfBirth | day }} ({{ 'AgeInYears' | localize: patient.age }})
+                                    </dd>
+                                </div>
+                            }
+                            @if (patient.gender) {
+                                <div>
+                                    <dt>{{ 'Gender' | localize }}</dt>
+                                    <dd>{{ 'Gender_' + Gender[patient.gender] | localize }}</dd>
+                                </div>
+                            }
+                            @if (patient.address) {
+                                <div>
+                                    <dt>{{ 'PatientAddress' | localize }}</dt>
+                                    <dd>{{ patient.address }}</dd>
+                                </div>
+                            }
+                            @if (patient.adminNotes) {
+                                <div class="is-wide">
+                                    <dt>{{ 'AdminNotes' | localize }}</dt>
+                                    <dd>{{ patient.adminNotes }}</dd>
+                                </div>
+                            }
+                        </dl>
+                    </div>
+                </section>
+                @if (canReadMedical) {
+                    <app-medical-record [patientId]="id"></app-medical-record>
+                    <app-medical-visits [patientId]="id" (attached)="files.reload()"></app-medical-visits>
+                    <app-medical-attachments [patientId]="id" #files></app-medical-attachments>
+                }
+            }
+        </div>
+    </section>
+</div>

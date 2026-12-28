@@ -14,6 +14,9 @@ public static class AppLockNames
     /// <summary>The patients who are in a clinic now. After the locks of a booking.</summary>
     public static string Queue(int tenantId) => $"Queue:{tenantId}";
 
+    /// <summary>What a doctor writes about one patient. Taken alone.</summary>
+    public static string Medical(long tenantPatientId) => $"Medical:{tenantPatientId}";
+
     /// <summary>Shared to start using a geographic unit, exclusive to delete it.</summary>
     public static string GeoUnit(int geoUnitId) => $"GeoUnit:{geoUnitId}";
 }

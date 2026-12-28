@@ -4,7 +4,15 @@
         <dl class="facts">
             <div>
                 <dt>{{ 'Patient' | localize }}</dt>
-                <dd>{{ a.patientName }}</dd>
+                <dd>
+                    @if (canOpenPatient) {
+                        <a [routerLink]="['/app/patients', a.patientId]" (click)="bsModalRef.hide()">
+                            {{ a.patientName }}
+                        </a>
+                    } @else {
+                        {{ a.patientName }}
+                    }
+                </dd>
             </div>
             @if (a.patientPhone) {
                 <div>
@@ -96,8 +104,13 @@
         <div class="text-center"><app-pulse-loader></app-pulse-loader></div>
     }
 </div>
-@if (appointment() && (isOpen() || canPay())) {
+@if (appointment() && (isOpen() || canPay() || canOpenVisit())) {
     <div class="modal-footer appointment-actions">
+        @if (canOpenVisit()) {
+            <button type="button" class="btn btn-default" [disabled]="saving()" (click)="goTo('visit')">
+                {{ 'MedicalVisit' | localize }}
+            </button>
+        }
         @if (canPay()) {
             <button type="button" class="btn btn-default" [disabled]="saving()" (click)="goTo('pay')">
                 {{ 'RecordPayment' | localize }}

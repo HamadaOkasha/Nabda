@@ -14,8 +14,10 @@ public static class StaffPermissions
         PermissionNames.Clinic_Appointments_Confirm,
         PermissionNames.Clinic_Appointments_Cancel,
         PermissionNames.Clinic_Patients_View,
+        PermissionNames.Clinic_Patients_Edit,
         PermissionNames.Clinic_Payments_View,
         PermissionNames.Clinic_Payments_Verify,
-        PermissionNames.Clinic_Queue
+        PermissionNames.Clinic_Queue,
+        PermissionNames.Clinic_Medical_View
     };
 }

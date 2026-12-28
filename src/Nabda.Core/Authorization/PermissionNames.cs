@@ -37,6 +37,9 @@ public static class PermissionNames
     public const string Clinic_Appointments_Confirm = "Clinic.Appointments.Confirm";
     public const string Clinic_Appointments_Cancel = "Clinic.Appointments.Cancel";
     public const string Clinic_Patients_View = "Clinic.Patients.View";
+    public const string Clinic_Patients_Edit = "Clinic.Patients.Edit";
+    public const string Clinic_Medical_View = "Clinic.Medical.View";
+    public const string Clinic_Medical_Edit = "Clinic.Medical.Edit";
     public const string Clinic_Payments_View = "Clinic.Payments.View";
     public const string Clinic_Payments_Verify = "Clinic.Payments.Verify";
     public const string Clinic_Queue = "Clinic.Queue";

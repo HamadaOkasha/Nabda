@@ -10,4 +10,10 @@ public static class NabdaFeatures
 
     /// <summary>How many messages a month a plan includes. After them, only reminders stop.</summary>
     public const string MaxMonthlyMessages = "Nabda.MaxMonthlyMessages";
+
+    /// <summary>Whether the doctor can write medical records. What was written can always be read.</summary>
+    public const string MedicalRecords = "Nabda.MedicalRecords";
+
+    /// <summary>Whether files can be added to them.</summary>
+    public const string MedicalAttachments = "Nabda.MedicalAttachments";
 }

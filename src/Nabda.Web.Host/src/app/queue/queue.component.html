@@ -113,6 +113,15 @@
                                                     {{ 'PatientLeft' | localize }}
                                                 </button>
                                             } @else {
+                                                @if (canWriteVisits) {
+                                                    <button
+                                                        type="button"
+                                                        class="btn btn-default"
+                                                        [disabled]="busy()"
+                                                        (click)="writeVisit(item)">
+                                                        {{ 'WriteVisit' | localize }}
+                                                    </button>
+                                                }
                                                 <button
                                                     type="button"
                                                     class="btn btn-primary"
@@ -237,6 +246,17 @@
                                             <ng-container
                                                 [ngTemplateOutlet]="patient"
                                                 [ngTemplateOutletContext]="{ $implicit: item }"></ng-container>
+                                            @if (canWriteVisits && item.status === QueueStatus.Completed) {
+                                                <div class="queue-actions">
+                                                    <button
+                                                        type="button"
+                                                        class="btn btn-default"
+                                                        [disabled]="busy()"
+                                                        (click)="writeVisit(item)">
+                                                        {{ 'WriteVisit' | localize }}
+                                                    </button>
+                                                </div>
+                                            }
                                         </li>
                                     }
                                 </ul>

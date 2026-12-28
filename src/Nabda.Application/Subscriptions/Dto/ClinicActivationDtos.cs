@@ -224,4 +224,8 @@ public class SubscriptionDto
     public int MaxReceptionists { get; set; }
 
     public int MaxMonthlyMessages { get; set; }
+
+    public bool MedicalRecords { get; set; }
+
+    public bool MedicalAttachments { get; set; }
 }

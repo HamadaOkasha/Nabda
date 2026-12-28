@@ -11,7 +11,7 @@ import {
 } from '@shared/service-proxies/service-proxies';
 import { SetupDialog } from './setup-dialog';
 
-/** What most receptionists need. Money is left for the doctor to give. */
+/** What most receptionists need. Money and medical records are left for the doctor to give. */
 const USUAL = ['Clinic.Appointments.', 'Clinic.Patients.', 'Clinic.Queue'];
 
 @Component({

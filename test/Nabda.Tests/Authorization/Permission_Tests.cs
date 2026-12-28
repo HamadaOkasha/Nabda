@@ -34,14 +34,14 @@ public class Permission_Tests : NabdaTestBase
     private static readonly string[] DoctorOnly =
     {
         "Clinic.Settings", "Clinic.Branches", "Clinic.Services", "Clinic.Schedule", "Clinic.Staff",
-        "Clinic.Subscription", "Clinic.Reports", "Clinic.Payments.Refund"
+        "Clinic.Subscription", "Clinic.Reports", "Clinic.Payments.Refund", "Clinic.Medical.Edit"
     };
 
     private static readonly string[] Receptionist =
     {
         "Clinic.Appointments.View", "Clinic.Appointments.Create", "Clinic.Appointments.Edit",
         "Clinic.Appointments.Confirm", "Clinic.Appointments.Cancel", "Clinic.Patients.View",
-        "Clinic.Payments.View", "Clinic.Payments.Verify", "Clinic.Queue"
+        "Clinic.Payments.View", "Clinic.Payments.Verify", "Clinic.Queue", "Clinic.Patients.Edit", "Clinic.Medical.View"
     };
 
     private static readonly string[] TemplateScreens =

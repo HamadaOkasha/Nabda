@@ -4425,6 +4425,691 @@ export class GeoUnitServiceProxy {
 }
 
 @Injectable()
+export class MedicalAttachmentServiceProxy {
+    private http: HttpClient;
+    private baseUrl: string;
+    protected jsonParseReviver: ((key: string, value: any) => any) | undefined = undefined;
+
+    constructor(@Inject(HttpClient) http: HttpClient, @Optional() @Inject(API_BASE_URL) baseUrl?: string) {
+        this.http = http;
+        this.baseUrl = baseUrl ?? "";
+    }
+
+    /**
+     * @param id (optional) 
+     * @return OK
+     */
+    getAll(id: number | undefined): Observable<MedicalAttachmentDtoListResultDto> {
+        let url_ = this.baseUrl + "/api/services/app/MedicalAttachment/GetAll?";
+        if (id === null)
+            throw new Error("The parameter 'id' cannot be null.");
+        else if (id !== undefined)
+            url_ += "Id=" + encodeURIComponent("" + id) + "&";
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_ : any = {
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Accept": "text/plain"
+            })
+        };
+
+        return this.http.request("get", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processGetAll(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processGetAll(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<MedicalAttachmentDtoListResultDto>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<MedicalAttachmentDtoListResultDto>;
+        }));
+    }
+
+    protected processGetAll(response: HttpResponseBase): Observable<MedicalAttachmentDtoListResultDto> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result200 = MedicalAttachmentDtoListResultDto.fromJS(resultData200);
+            return _observableOf(result200);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    /**
+     * @param body (optional) 
+     * @return OK
+     */
+    discard(body: DiscardMedicalAttachmentInput | undefined): Observable<void> {
+        let url_ = this.baseUrl + "/api/services/app/MedicalAttachment/Discard";
+        url_ = url_.replace(/[?&]$/, "");
+
+        const content_ = JSON.stringify(body);
+
+        let options_ : any = {
+            body: content_,
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Content-Type": "application/json",
+            })
+        };
+
+        return this.http.request("post", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processDiscard(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processDiscard(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<void>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<void>;
+        }));
+    }
+
+    protected processDiscard(response: HttpResponseBase): Observable<void> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return _observableOf(null as any);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+}
+
+@Injectable()
+export class MedicalRecordServiceProxy {
+    private http: HttpClient;
+    private baseUrl: string;
+    protected jsonParseReviver: ((key: string, value: any) => any) | undefined = undefined;
+
+    constructor(@Inject(HttpClient) http: HttpClient, @Optional() @Inject(API_BASE_URL) baseUrl?: string) {
+        this.http = http;
+        this.baseUrl = baseUrl ?? "";
+    }
+
+    /**
+     * @param id (optional) 
+     * @return OK
+     */
+    get(id: number | undefined): Observable<MedicalRecordDto> {
+        let url_ = this.baseUrl + "/api/services/app/MedicalRecord/Get?";
+        if (id === null)
+            throw new Error("The parameter 'id' cannot be null.");
+        else if (id !== undefined)
+            url_ += "Id=" + encodeURIComponent("" + id) + "&";
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_ : any = {
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Accept": "text/plain"
+            })
+        };
+
+        return this.http.request("get", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processGet(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processGet(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<MedicalRecordDto>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<MedicalRecordDto>;
+        }));
+    }
+
+    protected processGet(response: HttpResponseBase): Observable<MedicalRecordDto> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result200 = MedicalRecordDto.fromJS(resultData200);
+            return _observableOf(result200);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    /**
+     * @param body (optional) 
+     * @return OK
+     */
+    save(body: SaveMedicalRecordInput | undefined): Observable<SavedVersionDto> {
+        let url_ = this.baseUrl + "/api/services/app/MedicalRecord/Save";
+        url_ = url_.replace(/[?&]$/, "");
+
+        const content_ = JSON.stringify(body);
+
+        let options_ : any = {
+            body: content_,
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Content-Type": "application/json",
+                "Accept": "text/plain"
+            })
+        };
+
+        return this.http.request("post", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processSave(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processSave(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<SavedVersionDto>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<SavedVersionDto>;
+        }));
+    }
+
+    protected processSave(response: HttpResponseBase): Observable<SavedVersionDto> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result200 = SavedVersionDto.fromJS(resultData200);
+            return _observableOf(result200);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    /**
+     * @param id (optional) 
+     * @return OK
+     */
+    getVersions(id: number | undefined): Observable<MedicalRecordVersionDtoListResultDto> {
+        let url_ = this.baseUrl + "/api/services/app/MedicalRecord/GetVersions?";
+        if (id === null)
+            throw new Error("The parameter 'id' cannot be null.");
+        else if (id !== undefined)
+            url_ += "Id=" + encodeURIComponent("" + id) + "&";
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_ : any = {
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Accept": "text/plain"
+            })
+        };
+
+        return this.http.request("get", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processGetVersions(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processGetVersions(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<MedicalRecordVersionDtoListResultDto>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<MedicalRecordVersionDtoListResultDto>;
+        }));
+    }
+
+    protected processGetVersions(response: HttpResponseBase): Observable<MedicalRecordVersionDtoListResultDto> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result200 = MedicalRecordVersionDtoListResultDto.fromJS(resultData200);
+            return _observableOf(result200);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+}
+
+@Injectable()
+export class MedicalUploadServiceProxy {
+    private http: HttpClient;
+    private baseUrl: string;
+    protected jsonParseReviver: ((key: string, value: any) => any) | undefined = undefined;
+
+    constructor(@Inject(HttpClient) http: HttpClient, @Optional() @Inject(API_BASE_URL) baseUrl?: string) {
+        this.http = http;
+        this.baseUrl = baseUrl ?? "";
+    }
+
+    /**
+     * @param patientId (optional) 
+     * @param visitId (optional) 
+     * @param title (optional) 
+     * @param file (optional) 
+     * @return OK
+     */
+    attachment(patientId: number | undefined, visitId: number | undefined, title: string | undefined, file: FileParameter | undefined): Observable<number> {
+        let url_ = this.baseUrl + "/api/MedicalUpload/Attachment";
+        url_ = url_.replace(/[?&]$/, "");
+
+        const content_ = new FormData();
+        if (patientId === null || patientId === undefined)
+            throw new Error("The parameter 'patientId' cannot be null.");
+        else
+            content_.append("PatientId", patientId.toString());
+        if (visitId === null || visitId === undefined)
+            throw new Error("The parameter 'visitId' cannot be null.");
+        else
+            content_.append("VisitId", visitId.toString());
+        if (title === null || title === undefined)
+            throw new Error("The parameter 'title' cannot be null.");
+        else
+            content_.append("Title", title.toString());
+        if (file === null || file === undefined)
+            throw new Error("The parameter 'file' cannot be null.");
+        else
+            content_.append("File", file.data, file.fileName ? file.fileName : "File");
+
+        let options_ : any = {
+            body: content_,
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Accept": "text/plain"
+            })
+        };
+
+        return this.http.request("post", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processAttachment(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processAttachment(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<number>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<number>;
+        }));
+    }
+
+    protected processAttachment(response: HttpResponseBase): Observable<number> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+                result200 = resultData200 !== undefined ? resultData200 : <any>null;
+    
+            return _observableOf(result200);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+}
+
+@Injectable()
+export class MedicalVisitServiceProxy {
+    private http: HttpClient;
+    private baseUrl: string;
+    protected jsonParseReviver: ((key: string, value: any) => any) | undefined = undefined;
+
+    constructor(@Inject(HttpClient) http: HttpClient, @Optional() @Inject(API_BASE_URL) baseUrl?: string) {
+        this.http = http;
+        this.baseUrl = baseUrl ?? "";
+    }
+
+    /**
+     * @param patientId (optional) 
+     * @param maxResultCount (optional) 
+     * @param skipCount (optional) 
+     * @return OK
+     */
+    getAll(patientId: number | undefined, maxResultCount: number | undefined, skipCount: number | undefined): Observable<MedicalVisitDtoPagedResultDto> {
+        let url_ = this.baseUrl + "/api/services/app/MedicalVisit/GetAll?";
+        if (patientId === null)
+            throw new Error("The parameter 'patientId' cannot be null.");
+        else if (patientId !== undefined)
+            url_ += "PatientId=" + encodeURIComponent("" + patientId) + "&";
+        if (maxResultCount === null)
+            throw new Error("The parameter 'maxResultCount' cannot be null.");
+        else if (maxResultCount !== undefined)
+            url_ += "MaxResultCount=" + encodeURIComponent("" + maxResultCount) + "&";
+        if (skipCount === null)
+            throw new Error("The parameter 'skipCount' cannot be null.");
+        else if (skipCount !== undefined)
+            url_ += "SkipCount=" + encodeURIComponent("" + skipCount) + "&";
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_ : any = {
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Accept": "text/plain"
+            })
+        };
+
+        return this.http.request("get", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processGetAll(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processGetAll(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<MedicalVisitDtoPagedResultDto>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<MedicalVisitDtoPagedResultDto>;
+        }));
+    }
+
+    protected processGetAll(response: HttpResponseBase): Observable<MedicalVisitDtoPagedResultDto> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result200 = MedicalVisitDtoPagedResultDto.fromJS(resultData200);
+            return _observableOf(result200);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    /**
+     * @param id (optional) 
+     * @return OK
+     */
+    getForAppointment(id: number | undefined): Observable<AppointmentVisitDto> {
+        let url_ = this.baseUrl + "/api/services/app/MedicalVisit/GetForAppointment?";
+        if (id === null)
+            throw new Error("The parameter 'id' cannot be null.");
+        else if (id !== undefined)
+            url_ += "Id=" + encodeURIComponent("" + id) + "&";
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_ : any = {
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Accept": "text/plain"
+            })
+        };
+
+        return this.http.request("get", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processGetForAppointment(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processGetForAppointment(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<AppointmentVisitDto>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<AppointmentVisitDto>;
+        }));
+    }
+
+    protected processGetForAppointment(response: HttpResponseBase): Observable<AppointmentVisitDto> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result200 = AppointmentVisitDto.fromJS(resultData200);
+            return _observableOf(result200);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    /**
+     * @param body (optional) 
+     * @return OK
+     */
+    save(body: SaveMedicalVisitInput | undefined): Observable<SavedVersionDto> {
+        let url_ = this.baseUrl + "/api/services/app/MedicalVisit/Save";
+        url_ = url_.replace(/[?&]$/, "");
+
+        const content_ = JSON.stringify(body);
+
+        let options_ : any = {
+            body: content_,
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Content-Type": "application/json",
+                "Accept": "text/plain"
+            })
+        };
+
+        return this.http.request("post", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processSave(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processSave(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<SavedVersionDto>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<SavedVersionDto>;
+        }));
+    }
+
+    protected processSave(response: HttpResponseBase): Observable<SavedVersionDto> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result200 = SavedVersionDto.fromJS(resultData200);
+            return _observableOf(result200);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    /**
+     * @param body (optional) 
+     * @return OK
+     */
+    void(body: VoidMedicalVisitInput | undefined): Observable<void> {
+        let url_ = this.baseUrl + "/api/services/app/MedicalVisit/Void";
+        url_ = url_.replace(/[?&]$/, "");
+
+        const content_ = JSON.stringify(body);
+
+        let options_ : any = {
+            body: content_,
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Content-Type": "application/json",
+            })
+        };
+
+        return this.http.request("post", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processVoid(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processVoid(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<void>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<void>;
+        }));
+    }
+
+    protected processVoid(response: HttpResponseBase): Observable<void> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return _observableOf(null as any);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    /**
+     * @param id (optional) 
+     * @return OK
+     */
+    getVersions(id: number | undefined): Observable<MedicalVisitVersionDtoListResultDto> {
+        let url_ = this.baseUrl + "/api/services/app/MedicalVisit/GetVersions?";
+        if (id === null)
+            throw new Error("The parameter 'id' cannot be null.");
+        else if (id !== undefined)
+            url_ += "Id=" + encodeURIComponent("" + id) + "&";
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_ : any = {
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Accept": "text/plain"
+            })
+        };
+
+        return this.http.request("get", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processGetVersions(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processGetVersions(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<MedicalVisitVersionDtoListResultDto>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<MedicalVisitVersionDtoListResultDto>;
+        }));
+    }
+
+    protected processGetVersions(response: HttpResponseBase): Observable<MedicalVisitVersionDtoListResultDto> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result200 = MedicalVisitVersionDtoListResultDto.fromJS(resultData200);
+            return _observableOf(result200);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+}
+
+@Injectable()
 export class MessageTextServiceProxy {
     private http: HttpClient;
     private baseUrl: string;
@@ -5012,6 +5697,114 @@ export class PatientServiceProxy {
             let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
             result200 = PatientDtoPagedResultDto.fromJS(resultData200);
             return _observableOf(result200);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    /**
+     * @param id (optional) 
+     * @return OK
+     */
+    get(id: number | undefined): Observable<PatientDetailsDto> {
+        let url_ = this.baseUrl + "/api/services/app/Patient/Get?";
+        if (id === null)
+            throw new Error("The parameter 'id' cannot be null.");
+        else if (id !== undefined)
+            url_ += "Id=" + encodeURIComponent("" + id) + "&";
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_ : any = {
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Accept": "text/plain"
+            })
+        };
+
+        return this.http.request("get", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processGet(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processGet(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<PatientDetailsDto>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<PatientDetailsDto>;
+        }));
+    }
+
+    protected processGet(response: HttpResponseBase): Observable<PatientDetailsDto> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result200 = PatientDetailsDto.fromJS(resultData200);
+            return _observableOf(result200);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    /**
+     * @param body (optional) 
+     * @return OK
+     */
+    update(body: UpdatePatientDto | undefined): Observable<void> {
+        let url_ = this.baseUrl + "/api/services/app/Patient/Update";
+        url_ = url_.replace(/[?&]$/, "");
+
+        const content_ = JSON.stringify(body);
+
+        let options_ : any = {
+            body: content_,
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Content-Type": "application/json",
+            })
+        };
+
+        return this.http.request("put", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processUpdate(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processUpdate(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<void>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<void>;
+        }));
+    }
+
+    protected processUpdate(response: HttpResponseBase): Observable<void> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return _observableOf(null as any);
             }));
         } else if (status !== 200 && status !== 204) {
             return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
@@ -11631,6 +12424,77 @@ export enum AppointmentStatus {
     NoShow = 6,
 }
 
+export class AppointmentVisitDto implements IAppointmentVisitDto {
+    patientId: number;
+    patientName: string | undefined;
+    patientAge: number | undefined;
+    allergies: string | undefined;
+    chronicDiseases: string | undefined;
+    currentMedications: string | undefined;
+    canWrite: boolean;
+    visit: MedicalVisitDto;
+
+    constructor(data?: IAppointmentVisitDto) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.patientId = _data["patientId"];
+            this.patientName = _data["patientName"];
+            this.patientAge = _data["patientAge"];
+            this.allergies = _data["allergies"];
+            this.chronicDiseases = _data["chronicDiseases"];
+            this.currentMedications = _data["currentMedications"];
+            this.canWrite = _data["canWrite"];
+            this.visit = _data["visit"] ? MedicalVisitDto.fromJS(_data["visit"]) : <any>undefined;
+        }
+    }
+
+    static fromJS(data: any): AppointmentVisitDto {
+        data = typeof data === 'object' ? data : {};
+        let result = new AppointmentVisitDto();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["patientId"] = this.patientId;
+        data["patientName"] = this.patientName;
+        data["patientAge"] = this.patientAge;
+        data["allergies"] = this.allergies;
+        data["chronicDiseases"] = this.chronicDiseases;
+        data["currentMedications"] = this.currentMedications;
+        data["canWrite"] = this.canWrite;
+        data["visit"] = this.visit ? this.visit.toJSON() : <any>undefined;
+        return data;
+    }
+
+    clone(): AppointmentVisitDto {
+        const json = this.toJSON();
+        let result = new AppointmentVisitDto();
+        result.init(json);
+        return result;
+    }
+}
+
+export interface IAppointmentVisitDto {
+    patientId: number;
+    patientName: string | undefined;
+    patientAge: number | undefined;
+    allergies: string | undefined;
+    chronicDiseases: string | undefined;
+    currentMedications: string | undefined;
+    canWrite: boolean;
+    visit: MedicalVisitDto;
+}
+
 export class ApproveDoctorInput implements IApproveDoctorInput {
     applicationId: number;
     rowVersion: string;
@@ -14144,6 +15008,53 @@ export enum DayOfWeek {
     Saturday = 6,
 }
 
+export class DiscardMedicalAttachmentInput implements IDiscardMedicalAttachmentInput {
+    id: number;
+    reason: string;
+
+    constructor(data?: IDiscardMedicalAttachmentInput) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.id = _data["id"];
+            this.reason = _data["reason"];
+        }
+    }
+
+    static fromJS(data: any): DiscardMedicalAttachmentInput {
+        data = typeof data === 'object' ? data : {};
+        let result = new DiscardMedicalAttachmentInput();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["id"] = this.id;
+        data["reason"] = this.reason;
+        return data;
+    }
+
+    clone(): DiscardMedicalAttachmentInput {
+        const json = this.toJSON();
+        let result = new DiscardMedicalAttachmentInput();
+        result.init(json);
+        return result;
+    }
+}
+
+export interface IDiscardMedicalAttachmentInput {
+    id: number;
+    reason: string;
+}
+
 export class DoctorApplicationDto implements IDoctorApplicationDto {
     fullName: string | undefined;
     specialtyId: number;
@@ -15290,6 +16201,660 @@ export interface IMarkUrgentDto {
     reason: string;
 }
 
+export class MedicalAttachmentDto implements IMedicalAttachmentDto {
+    id: number;
+    fileId: string;
+    title: string | undefined;
+    creationTime: moment.Moment;
+    visitDate: string | undefined;
+
+    constructor(data?: IMedicalAttachmentDto) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.id = _data["id"];
+            this.fileId = _data["fileId"];
+            this.title = _data["title"];
+            this.creationTime = _data["creationTime"] ? moment(_data["creationTime"].toString()) : <any>undefined;
+            this.visitDate = _data["visitDate"];
+        }
+    }
+
+    static fromJS(data: any): MedicalAttachmentDto {
+        data = typeof data === 'object' ? data : {};
+        let result = new MedicalAttachmentDto();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["id"] = this.id;
+        data["fileId"] = this.fileId;
+        data["title"] = this.title;
+        data["creationTime"] = this.creationTime ? this.creationTime.toISOString() : <any>undefined;
+        data["visitDate"] = this.visitDate;
+        return data;
+    }
+
+    clone(): MedicalAttachmentDto {
+        const json = this.toJSON();
+        let result = new MedicalAttachmentDto();
+        result.init(json);
+        return result;
+    }
+}
+
+export interface IMedicalAttachmentDto {
+    id: number;
+    fileId: string;
+    title: string | undefined;
+    creationTime: moment.Moment;
+    visitDate: string | undefined;
+}
+
+export class MedicalAttachmentDtoListResultDto implements IMedicalAttachmentDtoListResultDto {
+    items: MedicalAttachmentDto[] | undefined;
+
+    constructor(data?: IMedicalAttachmentDtoListResultDto) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            if (Array.isArray(_data["items"])) {
+                this.items = [] as any;
+                for (let item of _data["items"])
+                    this.items.push(MedicalAttachmentDto.fromJS(item));
+            }
+        }
+    }
+
+    static fromJS(data: any): MedicalAttachmentDtoListResultDto {
+        data = typeof data === 'object' ? data : {};
+        let result = new MedicalAttachmentDtoListResultDto();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        if (Array.isArray(this.items)) {
+            data["items"] = [];
+            for (let item of this.items)
+                data["items"].push(item.toJSON());
+        }
+        return data;
+    }
+
+    clone(): MedicalAttachmentDtoListResultDto {
+        const json = this.toJSON();
+        let result = new MedicalAttachmentDtoListResultDto();
+        result.init(json);
+        return result;
+    }
+}
+
+export interface IMedicalAttachmentDtoListResultDto {
+    items: MedicalAttachmentDto[] | undefined;
+}
+
+export class MedicalRecordDto implements IMedicalRecordDto {
+    history: string | undefined;
+    chronicDiseases: string | undefined;
+    allergies: string | undefined;
+    currentMedications: string | undefined;
+    notes: string | undefined;
+    versionNumber: number;
+    changedAt: moment.Moment | undefined;
+
+    constructor(data?: IMedicalRecordDto) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.history = _data["history"];
+            this.chronicDiseases = _data["chronicDiseases"];
+            this.allergies = _data["allergies"];
+            this.currentMedications = _data["currentMedications"];
+            this.notes = _data["notes"];
+            this.versionNumber = _data["versionNumber"];
+            this.changedAt = _data["changedAt"] ? moment(_data["changedAt"].toString()) : <any>undefined;
+        }
+    }
+
+    static fromJS(data: any): MedicalRecordDto {
+        data = typeof data === 'object' ? data : {};
+        let result = new MedicalRecordDto();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["history"] = this.history;
+        data["chronicDiseases"] = this.chronicDiseases;
+        data["allergies"] = this.allergies;
+        data["currentMedications"] = this.currentMedications;
+        data["notes"] = this.notes;
+        data["versionNumber"] = this.versionNumber;
+        data["changedAt"] = this.changedAt ? this.changedAt.toISOString() : <any>undefined;
+        return data;
+    }
+
+    clone(): MedicalRecordDto {
+        const json = this.toJSON();
+        let result = new MedicalRecordDto();
+        result.init(json);
+        return result;
+    }
+}
+
+export interface IMedicalRecordDto {
+    history: string | undefined;
+    chronicDiseases: string | undefined;
+    allergies: string | undefined;
+    currentMedications: string | undefined;
+    notes: string | undefined;
+    versionNumber: number;
+    changedAt: moment.Moment | undefined;
+}
+
+export class MedicalRecordVersionDto implements IMedicalRecordVersionDto {
+    history: string | undefined;
+    chronicDiseases: string | undefined;
+    allergies: string | undefined;
+    currentMedications: string | undefined;
+    notes: string | undefined;
+    versionNumber: number;
+    time: moment.Moment;
+    userName: string | undefined;
+
+    constructor(data?: IMedicalRecordVersionDto) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.history = _data["history"];
+            this.chronicDiseases = _data["chronicDiseases"];
+            this.allergies = _data["allergies"];
+            this.currentMedications = _data["currentMedications"];
+            this.notes = _data["notes"];
+            this.versionNumber = _data["versionNumber"];
+            this.time = _data["time"] ? moment(_data["time"].toString()) : <any>undefined;
+            this.userName = _data["userName"];
+        }
+    }
+
+    static fromJS(data: any): MedicalRecordVersionDto {
+        data = typeof data === 'object' ? data : {};
+        let result = new MedicalRecordVersionDto();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["history"] = this.history;
+        data["chronicDiseases"] = this.chronicDiseases;
+        data["allergies"] = this.allergies;
+        data["currentMedications"] = this.currentMedications;
+        data["notes"] = this.notes;
+        data["versionNumber"] = this.versionNumber;
+        data["time"] = this.time ? this.time.toISOString() : <any>undefined;
+        data["userName"] = this.userName;
+        return data;
+    }
+
+    clone(): MedicalRecordVersionDto {
+        const json = this.toJSON();
+        let result = new MedicalRecordVersionDto();
+        result.init(json);
+        return result;
+    }
+}
+
+export interface IMedicalRecordVersionDto {
+    history: string | undefined;
+    chronicDiseases: string | undefined;
+    allergies: string | undefined;
+    currentMedications: string | undefined;
+    notes: string | undefined;
+    versionNumber: number;
+    time: moment.Moment;
+    userName: string | undefined;
+}
+
+export class MedicalRecordVersionDtoListResultDto implements IMedicalRecordVersionDtoListResultDto {
+    items: MedicalRecordVersionDto[] | undefined;
+
+    constructor(data?: IMedicalRecordVersionDtoListResultDto) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            if (Array.isArray(_data["items"])) {
+                this.items = [] as any;
+                for (let item of _data["items"])
+                    this.items.push(MedicalRecordVersionDto.fromJS(item));
+            }
+        }
+    }
+
+    static fromJS(data: any): MedicalRecordVersionDtoListResultDto {
+        data = typeof data === 'object' ? data : {};
+        let result = new MedicalRecordVersionDtoListResultDto();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        if (Array.isArray(this.items)) {
+            data["items"] = [];
+            for (let item of this.items)
+                data["items"].push(item.toJSON());
+        }
+        return data;
+    }
+
+    clone(): MedicalRecordVersionDtoListResultDto {
+        const json = this.toJSON();
+        let result = new MedicalRecordVersionDtoListResultDto();
+        result.init(json);
+        return result;
+    }
+}
+
+export interface IMedicalRecordVersionDtoListResultDto {
+    items: MedicalRecordVersionDto[] | undefined;
+}
+
+export class MedicalVisitDto implements IMedicalVisitDto {
+    complaint: string | undefined;
+    diagnosis: string | undefined;
+    notes: string | undefined;
+    treatment: string | undefined;
+    medicines: MedicineDto[] | undefined;
+    recommendations: string | undefined;
+    recommendedFollowUpDate: string | undefined;
+    id: number;
+    appointmentId: number;
+    date: string;
+    branchName: string | undefined;
+    serviceName: string | undefined;
+    versionNumber: number;
+    isVoided: boolean;
+    voidReason: string | undefined;
+
+    constructor(data?: IMedicalVisitDto) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.complaint = _data["complaint"];
+            this.diagnosis = _data["diagnosis"];
+            this.notes = _data["notes"];
+            this.treatment = _data["treatment"];
+            if (Array.isArray(_data["medicines"])) {
+                this.medicines = [] as any;
+                for (let item of _data["medicines"])
+                    this.medicines.push(MedicineDto.fromJS(item));
+            }
+            this.recommendations = _data["recommendations"];
+            this.recommendedFollowUpDate = _data["recommendedFollowUpDate"];
+            this.id = _data["id"];
+            this.appointmentId = _data["appointmentId"];
+            this.date = _data["date"];
+            this.branchName = _data["branchName"];
+            this.serviceName = _data["serviceName"];
+            this.versionNumber = _data["versionNumber"];
+            this.isVoided = _data["isVoided"];
+            this.voidReason = _data["voidReason"];
+        }
+    }
+
+    static fromJS(data: any): MedicalVisitDto {
+        data = typeof data === 'object' ? data : {};
+        let result = new MedicalVisitDto();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["complaint"] = this.complaint;
+        data["diagnosis"] = this.diagnosis;
+        data["notes"] = this.notes;
+        data["treatment"] = this.treatment;
+        if (Array.isArray(this.medicines)) {
+            data["medicines"] = [];
+            for (let item of this.medicines)
+                data["medicines"].push(item.toJSON());
+        }
+        data["recommendations"] = this.recommendations;
+        data["recommendedFollowUpDate"] = this.recommendedFollowUpDate;
+        data["id"] = this.id;
+        data["appointmentId"] = this.appointmentId;
+        data["date"] = this.date;
+        data["branchName"] = this.branchName;
+        data["serviceName"] = this.serviceName;
+        data["versionNumber"] = this.versionNumber;
+        data["isVoided"] = this.isVoided;
+        data["voidReason"] = this.voidReason;
+        return data;
+    }
+
+    clone(): MedicalVisitDto {
+        const json = this.toJSON();
+        let result = new MedicalVisitDto();
+        result.init(json);
+        return result;
+    }
+}
+
+export interface IMedicalVisitDto {
+    complaint: string | undefined;
+    diagnosis: string | undefined;
+    notes: string | undefined;
+    treatment: string | undefined;
+    medicines: MedicineDto[] | undefined;
+    recommendations: string | undefined;
+    recommendedFollowUpDate: string | undefined;
+    id: number;
+    appointmentId: number;
+    date: string;
+    branchName: string | undefined;
+    serviceName: string | undefined;
+    versionNumber: number;
+    isVoided: boolean;
+    voidReason: string | undefined;
+}
+
+export class MedicalVisitDtoPagedResultDto implements IMedicalVisitDtoPagedResultDto {
+    items: MedicalVisitDto[] | undefined;
+    totalCount: number;
+
+    constructor(data?: IMedicalVisitDtoPagedResultDto) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            if (Array.isArray(_data["items"])) {
+                this.items = [] as any;
+                for (let item of _data["items"])
+                    this.items.push(MedicalVisitDto.fromJS(item));
+            }
+            this.totalCount = _data["totalCount"];
+        }
+    }
+
+    static fromJS(data: any): MedicalVisitDtoPagedResultDto {
+        data = typeof data === 'object' ? data : {};
+        let result = new MedicalVisitDtoPagedResultDto();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        if (Array.isArray(this.items)) {
+            data["items"] = [];
+            for (let item of this.items)
+                data["items"].push(item.toJSON());
+        }
+        data["totalCount"] = this.totalCount;
+        return data;
+    }
+
+    clone(): MedicalVisitDtoPagedResultDto {
+        const json = this.toJSON();
+        let result = new MedicalVisitDtoPagedResultDto();
+        result.init(json);
+        return result;
+    }
+}
+
+export interface IMedicalVisitDtoPagedResultDto {
+    items: MedicalVisitDto[] | undefined;
+    totalCount: number;
+}
+
+export class MedicalVisitVersionDto implements IMedicalVisitVersionDto {
+    complaint: string | undefined;
+    diagnosis: string | undefined;
+    notes: string | undefined;
+    treatment: string | undefined;
+    medicines: MedicineDto[] | undefined;
+    recommendations: string | undefined;
+    recommendedFollowUpDate: string | undefined;
+    versionNumber: number;
+    time: moment.Moment;
+    userName: string | undefined;
+    isVoided: boolean;
+    voidReason: string | undefined;
+
+    constructor(data?: IMedicalVisitVersionDto) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.complaint = _data["complaint"];
+            this.diagnosis = _data["diagnosis"];
+            this.notes = _data["notes"];
+            this.treatment = _data["treatment"];
+            if (Array.isArray(_data["medicines"])) {
+                this.medicines = [] as any;
+                for (let item of _data["medicines"])
+                    this.medicines.push(MedicineDto.fromJS(item));
+            }
+            this.recommendations = _data["recommendations"];
+            this.recommendedFollowUpDate = _data["recommendedFollowUpDate"];
+            this.versionNumber = _data["versionNumber"];
+            this.time = _data["time"] ? moment(_data["time"].toString()) : <any>undefined;
+            this.userName = _data["userName"];
+            this.isVoided = _data["isVoided"];
+            this.voidReason = _data["voidReason"];
+        }
+    }
+
+    static fromJS(data: any): MedicalVisitVersionDto {
+        data = typeof data === 'object' ? data : {};
+        let result = new MedicalVisitVersionDto();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["complaint"] = this.complaint;
+        data["diagnosis"] = this.diagnosis;
+        data["notes"] = this.notes;
+        data["treatment"] = this.treatment;
+        if (Array.isArray(this.medicines)) {
+            data["medicines"] = [];
+            for (let item of this.medicines)
+                data["medicines"].push(item.toJSON());
+        }
+        data["recommendations"] = this.recommendations;
+        data["recommendedFollowUpDate"] = this.recommendedFollowUpDate;
+        data["versionNumber"] = this.versionNumber;
+        data["time"] = this.time ? this.time.toISOString() : <any>undefined;
+        data["userName"] = this.userName;
+        data["isVoided"] = this.isVoided;
+        data["voidReason"] = this.voidReason;
+        return data;
+    }
+
+    clone(): MedicalVisitVersionDto {
+        const json = this.toJSON();
+        let result = new MedicalVisitVersionDto();
+        result.init(json);
+        return result;
+    }
+}
+
+export interface IMedicalVisitVersionDto {
+    complaint: string | undefined;
+    diagnosis: string | undefined;
+    notes: string | undefined;
+    treatment: string | undefined;
+    medicines: MedicineDto[] | undefined;
+    recommendations: string | undefined;
+    recommendedFollowUpDate: string | undefined;
+    versionNumber: number;
+    time: moment.Moment;
+    userName: string | undefined;
+    isVoided: boolean;
+    voidReason: string | undefined;
+}
+
+export class MedicalVisitVersionDtoListResultDto implements IMedicalVisitVersionDtoListResultDto {
+    items: MedicalVisitVersionDto[] | undefined;
+
+    constructor(data?: IMedicalVisitVersionDtoListResultDto) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            if (Array.isArray(_data["items"])) {
+                this.items = [] as any;
+                for (let item of _data["items"])
+                    this.items.push(MedicalVisitVersionDto.fromJS(item));
+            }
+        }
+    }
+
+    static fromJS(data: any): MedicalVisitVersionDtoListResultDto {
+        data = typeof data === 'object' ? data : {};
+        let result = new MedicalVisitVersionDtoListResultDto();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        if (Array.isArray(this.items)) {
+            data["items"] = [];
+            for (let item of this.items)
+                data["items"].push(item.toJSON());
+        }
+        return data;
+    }
+
+    clone(): MedicalVisitVersionDtoListResultDto {
+        const json = this.toJSON();
+        let result = new MedicalVisitVersionDtoListResultDto();
+        result.init(json);
+        return result;
+    }
+}
+
+export interface IMedicalVisitVersionDtoListResultDto {
+    items: MedicalVisitVersionDto[] | undefined;
+}
+
+export class MedicineDto implements IMedicineDto {
+    name: string;
+    instructions: string | undefined;
+
+    constructor(data?: IMedicineDto) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.name = _data["name"];
+            this.instructions = _data["instructions"];
+        }
+    }
+
+    static fromJS(data: any): MedicineDto {
+        data = typeof data === 'object' ? data : {};
+        let result = new MedicineDto();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["name"] = this.name;
+        data["instructions"] = this.instructions;
+        return data;
+    }
+
+    clone(): MedicineDto {
+        const json = this.toJSON();
+        let result = new MedicineDto();
+        result.init(json);
+        return result;
+    }
+}
+
+export interface IMedicineDto {
+    name: string;
+    instructions: string | undefined;
+}
+
 export class MessageTextDto implements IMessageTextDto {
     name: string | undefined;
     language: string | undefined;
@@ -15732,6 +17297,89 @@ export class PatientConsentDto implements IPatientConsentDto {
 export interface IPatientConsentDto {
     version: string | undefined;
     text: string | undefined;
+}
+
+export class PatientDetailsDto implements IPatientDetailsDto {
+    id: number;
+    fullName: string;
+    dateOfBirth: string | undefined;
+    gender: Gender | undefined;
+    address: string | undefined;
+    otherPhone: string | undefined;
+    adminNotes: string | undefined;
+    rowVersion: string;
+    patientNumber: number;
+    phoneNumber: string | undefined;
+    age: number | undefined;
+
+    constructor(data?: IPatientDetailsDto) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.id = _data["id"];
+            this.fullName = _data["fullName"];
+            this.dateOfBirth = _data["dateOfBirth"];
+            this.gender = _data["gender"];
+            this.address = _data["address"];
+            this.otherPhone = _data["otherPhone"];
+            this.adminNotes = _data["adminNotes"];
+            this.rowVersion = _data["rowVersion"];
+            this.patientNumber = _data["patientNumber"];
+            this.phoneNumber = _data["phoneNumber"];
+            this.age = _data["age"];
+        }
+    }
+
+    static fromJS(data: any): PatientDetailsDto {
+        data = typeof data === 'object' ? data : {};
+        let result = new PatientDetailsDto();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["id"] = this.id;
+        data["fullName"] = this.fullName;
+        data["dateOfBirth"] = this.dateOfBirth;
+        data["gender"] = this.gender;
+        data["address"] = this.address;
+        data["otherPhone"] = this.otherPhone;
+        data["adminNotes"] = this.adminNotes;
+        data["rowVersion"] = this.rowVersion;
+        data["patientNumber"] = this.patientNumber;
+        data["phoneNumber"] = this.phoneNumber;
+        data["age"] = this.age;
+        return data;
+    }
+
+    clone(): PatientDetailsDto {
+        const json = this.toJSON();
+        let result = new PatientDetailsDto();
+        result.init(json);
+        return result;
+    }
+}
+
+export interface IPatientDetailsDto {
+    id: number;
+    fullName: string;
+    dateOfBirth: string | undefined;
+    gender: Gender | undefined;
+    address: string | undefined;
+    otherPhone: string | undefined;
+    adminNotes: string | undefined;
+    rowVersion: string;
+    patientNumber: number;
+    phoneNumber: string | undefined;
+    age: number | undefined;
 }
 
 export class PatientDto implements IPatientDto {
@@ -16921,6 +18569,8 @@ export class PlanDto implements IPlanDto {
     maxBranches: number;
     maxReceptionists: number;
     maxMonthlyMessages: number;
+    medicalRecords: boolean;
+    medicalAttachments: boolean;
     isActive: boolean;
     sortOrder: number;
 
@@ -16942,6 +18592,8 @@ export class PlanDto implements IPlanDto {
             this.maxBranches = _data["maxBranches"];
             this.maxReceptionists = _data["maxReceptionists"];
             this.maxMonthlyMessages = _data["maxMonthlyMessages"];
+            this.medicalRecords = _data["medicalRecords"];
+            this.medicalAttachments = _data["medicalAttachments"];
             this.isActive = _data["isActive"];
             this.sortOrder = _data["sortOrder"];
         }
@@ -16963,6 +18615,8 @@ export class PlanDto implements IPlanDto {
         data["maxBranches"] = this.maxBranches;
         data["maxReceptionists"] = this.maxReceptionists;
         data["maxMonthlyMessages"] = this.maxMonthlyMessages;
+        data["medicalRecords"] = this.medicalRecords;
+        data["medicalAttachments"] = this.medicalAttachments;
         data["isActive"] = this.isActive;
         data["sortOrder"] = this.sortOrder;
         return data;
@@ -16984,6 +18638,8 @@ export interface IPlanDto {
     maxBranches: number;
     maxReceptionists: number;
     maxMonthlyMessages: number;
+    medicalRecords: boolean;
+    medicalAttachments: boolean;
     isActive: boolean;
     sortOrder: number;
 }
@@ -20147,6 +21803,156 @@ export interface ISaveDataBreachInput {
     isClosed: boolean;
 }
 
+export class SaveMedicalRecordInput implements ISaveMedicalRecordInput {
+    history: string | undefined;
+    chronicDiseases: string | undefined;
+    allergies: string | undefined;
+    currentMedications: string | undefined;
+    notes: string | undefined;
+    patientId: number;
+    versionNumber: number;
+
+    constructor(data?: ISaveMedicalRecordInput) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.history = _data["history"];
+            this.chronicDiseases = _data["chronicDiseases"];
+            this.allergies = _data["allergies"];
+            this.currentMedications = _data["currentMedications"];
+            this.notes = _data["notes"];
+            this.patientId = _data["patientId"];
+            this.versionNumber = _data["versionNumber"];
+        }
+    }
+
+    static fromJS(data: any): SaveMedicalRecordInput {
+        data = typeof data === 'object' ? data : {};
+        let result = new SaveMedicalRecordInput();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["history"] = this.history;
+        data["chronicDiseases"] = this.chronicDiseases;
+        data["allergies"] = this.allergies;
+        data["currentMedications"] = this.currentMedications;
+        data["notes"] = this.notes;
+        data["patientId"] = this.patientId;
+        data["versionNumber"] = this.versionNumber;
+        return data;
+    }
+
+    clone(): SaveMedicalRecordInput {
+        const json = this.toJSON();
+        let result = new SaveMedicalRecordInput();
+        result.init(json);
+        return result;
+    }
+}
+
+export interface ISaveMedicalRecordInput {
+    history: string | undefined;
+    chronicDiseases: string | undefined;
+    allergies: string | undefined;
+    currentMedications: string | undefined;
+    notes: string | undefined;
+    patientId: number;
+    versionNumber: number;
+}
+
+export class SaveMedicalVisitInput implements ISaveMedicalVisitInput {
+    complaint: string | undefined;
+    diagnosis: string | undefined;
+    notes: string | undefined;
+    treatment: string | undefined;
+    medicines: MedicineDto[] | undefined;
+    recommendations: string | undefined;
+    recommendedFollowUpDate: string | undefined;
+    appointmentId: number;
+    versionNumber: number;
+
+    constructor(data?: ISaveMedicalVisitInput) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.complaint = _data["complaint"];
+            this.diagnosis = _data["diagnosis"];
+            this.notes = _data["notes"];
+            this.treatment = _data["treatment"];
+            if (Array.isArray(_data["medicines"])) {
+                this.medicines = [] as any;
+                for (let item of _data["medicines"])
+                    this.medicines.push(MedicineDto.fromJS(item));
+            }
+            this.recommendations = _data["recommendations"];
+            this.recommendedFollowUpDate = _data["recommendedFollowUpDate"];
+            this.appointmentId = _data["appointmentId"];
+            this.versionNumber = _data["versionNumber"];
+        }
+    }
+
+    static fromJS(data: any): SaveMedicalVisitInput {
+        data = typeof data === 'object' ? data : {};
+        let result = new SaveMedicalVisitInput();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["complaint"] = this.complaint;
+        data["diagnosis"] = this.diagnosis;
+        data["notes"] = this.notes;
+        data["treatment"] = this.treatment;
+        if (Array.isArray(this.medicines)) {
+            data["medicines"] = [];
+            for (let item of this.medicines)
+                data["medicines"].push(item.toJSON());
+        }
+        data["recommendations"] = this.recommendations;
+        data["recommendedFollowUpDate"] = this.recommendedFollowUpDate;
+        data["appointmentId"] = this.appointmentId;
+        data["versionNumber"] = this.versionNumber;
+        return data;
+    }
+
+    clone(): SaveMedicalVisitInput {
+        const json = this.toJSON();
+        let result = new SaveMedicalVisitInput();
+        result.init(json);
+        return result;
+    }
+}
+
+export interface ISaveMedicalVisitInput {
+    complaint: string | undefined;
+    diagnosis: string | undefined;
+    notes: string | undefined;
+    treatment: string | undefined;
+    medicines: MedicineDto[] | undefined;
+    recommendations: string | undefined;
+    recommendedFollowUpDate: string | undefined;
+    appointmentId: number;
+    versionNumber: number;
+}
+
 export class SavePlanInput implements ISavePlanInput {
     id: number;
     nameAr: string;
@@ -20155,6 +21961,8 @@ export class SavePlanInput implements ISavePlanInput {
     maxBranches: number;
     maxReceptionists: number;
     maxMonthlyMessages: number;
+    medicalRecords: boolean;
+    medicalAttachments: boolean;
     isActive: boolean;
     sortOrder: number;
 
@@ -20176,6 +21984,8 @@ export class SavePlanInput implements ISavePlanInput {
             this.maxBranches = _data["maxBranches"];
             this.maxReceptionists = _data["maxReceptionists"];
             this.maxMonthlyMessages = _data["maxMonthlyMessages"];
+            this.medicalRecords = _data["medicalRecords"];
+            this.medicalAttachments = _data["medicalAttachments"];
             this.isActive = _data["isActive"];
             this.sortOrder = _data["sortOrder"];
         }
@@ -20197,6 +22007,8 @@ export class SavePlanInput implements ISavePlanInput {
         data["maxBranches"] = this.maxBranches;
         data["maxReceptionists"] = this.maxReceptionists;
         data["maxMonthlyMessages"] = this.maxMonthlyMessages;
+        data["medicalRecords"] = this.medicalRecords;
+        data["medicalAttachments"] = this.medicalAttachments;
         data["isActive"] = this.isActive;
         data["sortOrder"] = this.sortOrder;
         return data;
@@ -20218,8 +22030,57 @@ export interface ISavePlanInput {
     maxBranches: number;
     maxReceptionists: number;
     maxMonthlyMessages: number;
+    medicalRecords: boolean;
+    medicalAttachments: boolean;
     isActive: boolean;
     sortOrder: number;
+}
+
+export class SavedVersionDto implements ISavedVersionDto {
+    id: number;
+    versionNumber: number;
+
+    constructor(data?: ISavedVersionDto) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.id = _data["id"];
+            this.versionNumber = _data["versionNumber"];
+        }
+    }
+
+    static fromJS(data: any): SavedVersionDto {
+        data = typeof data === 'object' ? data : {};
+        let result = new SavedVersionDto();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["id"] = this.id;
+        data["versionNumber"] = this.versionNumber;
+        return data;
+    }
+
+    clone(): SavedVersionDto {
+        const json = this.toJSON();
+        let result = new SavedVersionDto();
+        result.init(json);
+        return result;
+    }
+}
+
+export interface ISavedVersionDto {
+    id: number;
+    versionNumber: number;
 }
 
 export class ScheduleExceptionDto implements IScheduleExceptionDto {
@@ -21702,6 +23563,8 @@ export class SubscriptionDto implements ISubscriptionDto {
     maxBranches: number;
     maxReceptionists: number;
     maxMonthlyMessages: number;
+    medicalRecords: boolean;
+    medicalAttachments: boolean;
 
     constructor(data?: ISubscriptionDto) {
         if (data) {
@@ -21723,6 +23586,8 @@ export class SubscriptionDto implements ISubscriptionDto {
             this.maxBranches = _data["maxBranches"];
             this.maxReceptionists = _data["maxReceptionists"];
             this.maxMonthlyMessages = _data["maxMonthlyMessages"];
+            this.medicalRecords = _data["medicalRecords"];
+            this.medicalAttachments = _data["medicalAttachments"];
         }
     }
 
@@ -21744,6 +23609,8 @@ export class SubscriptionDto implements ISubscriptionDto {
         data["maxBranches"] = this.maxBranches;
         data["maxReceptionists"] = this.maxReceptionists;
         data["maxMonthlyMessages"] = this.maxMonthlyMessages;
+        data["medicalRecords"] = this.medicalRecords;
+        data["medicalAttachments"] = this.medicalAttachments;
         return data;
     }
 
@@ -21765,6 +23632,8 @@ export interface ISubscriptionDto {
     maxBranches: number;
     maxReceptionists: number;
     maxMonthlyMessages: number;
+    medicalRecords: boolean;
+    medicalAttachments: boolean;
 }
 
 export class SuspendDoctorInput implements ISuspendDoctorInput {
@@ -22335,6 +24204,77 @@ export interface IUpdateMessageTextInput {
     name: string;
     language: string;
     text: string;
+}
+
+export class UpdatePatientDto implements IUpdatePatientDto {
+    id: number;
+    fullName: string;
+    dateOfBirth: string | undefined;
+    gender: Gender | undefined;
+    address: string | undefined;
+    otherPhone: string | undefined;
+    adminNotes: string | undefined;
+    rowVersion: string;
+
+    constructor(data?: IUpdatePatientDto) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.id = _data["id"];
+            this.fullName = _data["fullName"];
+            this.dateOfBirth = _data["dateOfBirth"];
+            this.gender = _data["gender"];
+            this.address = _data["address"];
+            this.otherPhone = _data["otherPhone"];
+            this.adminNotes = _data["adminNotes"];
+            this.rowVersion = _data["rowVersion"];
+        }
+    }
+
+    static fromJS(data: any): UpdatePatientDto {
+        data = typeof data === 'object' ? data : {};
+        let result = new UpdatePatientDto();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["id"] = this.id;
+        data["fullName"] = this.fullName;
+        data["dateOfBirth"] = this.dateOfBirth;
+        data["gender"] = this.gender;
+        data["address"] = this.address;
+        data["otherPhone"] = this.otherPhone;
+        data["adminNotes"] = this.adminNotes;
+        data["rowVersion"] = this.rowVersion;
+        return data;
+    }
+
+    clone(): UpdatePatientDto {
+        const json = this.toJSON();
+        let result = new UpdatePatientDto();
+        result.init(json);
+        return result;
+    }
+}
+
+export interface IUpdatePatientDto {
+    id: number;
+    fullName: string;
+    dateOfBirth: string | undefined;
+    gender: Gender | undefined;
+    address: string | undefined;
+    otherPhone: string | undefined;
+    adminNotes: string | undefined;
+    rowVersion: string;
 }
 
 export class UpdatePlatformSettingsInput implements IUpdatePlatformSettingsInput {
@@ -23081,6 +25021,57 @@ export interface IVerifyResetCodeModel {
     reference: string;
     phone: string;
     code: string;
+}
+
+export class VoidMedicalVisitInput implements IVoidMedicalVisitInput {
+    id: number;
+    versionNumber: number;
+    reason: string;
+
+    constructor(data?: IVoidMedicalVisitInput) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.id = _data["id"];
+            this.versionNumber = _data["versionNumber"];
+            this.reason = _data["reason"];
+        }
+    }
+
+    static fromJS(data: any): VoidMedicalVisitInput {
+        data = typeof data === 'object' ? data : {};
+        let result = new VoidMedicalVisitInput();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["id"] = this.id;
+        data["versionNumber"] = this.versionNumber;
+        data["reason"] = this.reason;
+        return data;
+    }
+
+    clone(): VoidMedicalVisitInput {
+        const json = this.toJSON();
+        let result = new VoidMedicalVisitInput();
+        result.init(json);
+        return result;
+    }
+}
+
+export interface IVoidMedicalVisitInput {
+    id: number;
+    versionNumber: number;
+    reason: string;
 }
 
 export interface FileParameter {

@@ -31,6 +31,10 @@ export class AbpValidationSummaryComponent extends AppComponentBase implements O
     readonly errorText = signal('');
 
     defaultValidationErrors: Partial<AbpValidationError>[] = [
+        // Before required: a half-typed day has no value
+        { name: 'day', localizationKey: 'ValidationDay' },
+        { name: 'firstDay', localizationKey: 'ValidationFirstDay', propertyKey: 'day' },
+        { name: 'lastDay', localizationKey: 'ValidationLastDay', propertyKey: 'day' },
         { name: 'required', localizationKey: 'ThisFieldIsRequired' },
         {
             name: 'minlength',

@@ -5,6 +5,7 @@ using Nabda.Authorization.Roles;
 using Nabda.Authorization.Users;
 using Nabda.Doctors;
 using Nabda.Files;
+using Nabda.Medical;
 using Nabda.MultiTenancy;
 using Nabda.Outbox;
 using Nabda.Geography;
@@ -86,6 +87,11 @@ public partial class NabdaDbContext : AbpZeroDbContext<Tenant, Role, User, Nabda
     public DbSet<AppointmentStatusHistory> AppointmentStatusHistory { get; set; }
     public DbSet<QueueEntry> QueueEntries { get; set; }
     public DbSet<QueueStatusHistory> QueueStatusHistories { get; set; }
+    public DbSet<MedicalRecord> MedicalRecords { get; set; }
+    public DbSet<MedicalRecordVersion> MedicalRecordVersions { get; set; }
+    public DbSet<MedicalVisit> MedicalVisits { get; set; }
+    public DbSet<MedicalVisitVersion> MedicalVisitVersions { get; set; }
+    public DbSet<MedicalAttachment> MedicalAttachments { get; set; }
     public DbSet<IdempotencyRecord> IdempotencyRecords { get; set; }
 
     public DbSet<SubscriptionPlan> SubscriptionPlans { get; set; }

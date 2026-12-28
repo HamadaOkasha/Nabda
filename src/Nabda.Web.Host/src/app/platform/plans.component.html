@@ -42,6 +42,14 @@
                             <p>{{ 'MaxBranches' | localize }}: {{ plan.maxBranches }}</p>
                             <p>{{ 'MaxReceptionists' | localize }}: {{ plan.maxReceptionists }}</p>
                             <p>{{ 'MaxMonthlyMessages' | localize }}: {{ plan.maxMonthlyMessages }}</p>
+                            <p>
+                                {{ 'PlanMedicalRecords' | localize }}:
+                                {{ (plan.medicalRecords ? 'Yes' : 'No') | localize }}
+                            </p>
+                            <p>
+                                {{ 'PlanMedicalAttachments' | localize }}:
+                                {{ (plan.medicalAttachments ? 'Yes' : 'No') | localize }}
+                            </p>
                             @if (!plan.isActive) {
                                 <p class="badges">
                                     <span class="badge badge-warning">{{ 'NotOnSale' | localize }}</span>

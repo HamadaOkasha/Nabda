@@ -1,0 +1,61 @@
+<section class="card table-wrapper">
+    <div class="card-header page-title">
+        <h2>{{ 'MedicalVisits' | localize }}</h2>
+    </div>
+    <app-page-state [loaded]="!!data()" [failed]="failed()" (retry)="reload()"></app-page-state>
+    @if (data()) {
+        <ul class="setup-list">
+            @for (visit of data().items; track visit.id) {
+                <li>
+                    <div class="row-line">
+                        <div>
+                            <strong>{{ visit.date | day }}</strong>
+                            @if (visit.isVoided) {
+                                <span class="badge badge-warning">{{ 'VisitVoided' | localize }}</span>
+                            }
+                            <div class="text-muted">
+                                <bdi>{{ visit.serviceName }}</bdi>
+                                -
+                                <bdi>{{ visit.branchName || ('DeletedBranch' | localize) }}</bdi>
+                            </div>
+                        </div>
+                        <div class="page-actions">
+                            @if (canWrite) {
+                                <button type="button" class="btn btn-default" (click)="edit(visit)">
+                                    {{ 'Edit' | localize }}
+                                </button>
+                            }
+                            @if (canAttach && !visit.isVoided) {
+                                <button type="button" class="btn btn-default" (click)="attach(visit)">
+                                    {{ 'AddMedicalFile' | localize }}
+                                </button>
+                            }
+                            <button type="button" class="btn btn-default" (click)="showVersions(visit)">
+                                {{ 'MedicalVersions' | localize }}
+                            </button>
+                            @if (canVoid && !visit.isVoided) {
+                                <button type="button" class="btn btn-row btn-row-danger" (click)="remove(visit)">
+                                    {{ 'VoidVisit' | localize }}
+                                </button>
+                            }
+                        </div>
+                    </div>
+                    @if (visit.isVoided) {
+                        <p class="mb-0 typed-text">{{ 'VisitWasVoided' | localize: visit.voidReason }}</p>
+                    } @else {
+                        <app-medical-texts [of]="visit"></app-medical-texts>
+                    }
+                </li>
+            } @empty {
+                <li class="empty-state">{{ 'NoMedicalVisits' | localize }}</li>
+            }
+        </ul>
+        @if (data().totalCount > rows) {
+            <p-paginator
+                [rows]="rows"
+                [first]="first()"
+                [totalRecords]="data().totalCount"
+                (onPageChange)="changePage($event.first)"></p-paginator>
+        }
+    }
+</section>

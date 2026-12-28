@@ -64,23 +64,27 @@ public class PatientManager : DomainService
     public async Task<long> RegisterAsync(
         BookingContext context, string phone, PatientDetails details, ConsentChannel channel)
     {
+        await LockAsync(phone, details);
+        var name = CleanName(details.FullName);
+        var normalizedName = ArabicText.Normalize(name);
+        var known = await FindCorrectedAsync(phone, normalizedName);
+        if (known != null)
+        {
+            await AddConsentAsync(await _patients.GetAsync(known.PatientId), context.Now, phone, details, channel);
+
+            return known.Id;
+        }
+
         var patient = await AgreeAsync(context.Now, phone, details, channel);
 
-        return await GetTenantPatientIdAsync(
-            context.TenantId, patient.Id, CleanName(details.FullName), patient.NormalizedName);
+        return await GetTenantPatientIdAsync(context.TenantId, patient.Id, name, normalizedName);
     }
 
     /// <summary>The person with this phone and name, with a new record of their consent. Call it in a transaction.</summary>
     /// <param name="phone">Normalized.</param>
     internal async Task<Patient> AgreeAsync(DateTime now, string phone, PatientDetails details, ConsentChannel channel)
     {
-        if (string.IsNullOrEmpty(details.ConsentVersion))
-        {
-            throw new UserFriendlyException(L("PatientConsentRequired"));
-        }
-
-        // Two bookings of a new patient, also in two clinics, must not add them twice
-        await _appLock.AcquireAsync(AppLockNames.PatientPhone(phone), BookingTransaction.LockTimeout);
+        await LockAsync(phone, details);
         var name = CleanName(details.FullName);
         var normalizedName = ArabicText.Normalize(name);
         var patient = await (await _patients.GetAllAsync())
@@ -93,6 +97,39 @@ public class PatientManager : DomainService
             await _patients.InsertAndGetIdAsync(patient);
         }
 
+        await AddConsentAsync(patient, now, phone, details, channel);
+
+        return patient;
+    }
+
+    private async Task LockAsync(string phone, PatientDetails details)
+    {
+        if (string.IsNullOrEmpty(details.ConsentVersion))
+        {
+            throw new UserFriendlyException(L("PatientConsentRequired"));
+        }
+
+        // Two bookings of a new patient, also in two clinics, must not add them twice
+        await _appLock.AcquireAsync(AppLockNames.PatientPhone(phone), BookingTransaction.LockTimeout);
+    }
+
+    /// <summary>
+    /// The clinic's patient with this phone and name as the clinic wrote it. It may have corrected the name, which the
+    /// shared <see cref="Patient"/> does not know: without this a second, empty medical record would start.
+    /// </summary>
+    private async Task<TenantPatient> FindCorrectedAsync(string phone, string normalizedName)
+    {
+        return await (
+            from mine in await _tenantPatients.GetAllAsync()
+            join shared in await _patients.GetAllAsync() on mine.PatientId equals shared.Id
+            where mine.NormalizedName == normalizedName && shared.Phone == phone
+            orderby shared.NormalizedName == normalizedName descending, mine.Id
+            select mine).FirstOrDefaultAsync();
+    }
+
+    private async Task AddConsentAsync(
+        Patient patient, DateTime now, string phone, PatientDetails details, ConsentChannel channel)
+    {
         if (channel == ConsentChannel.Code)
         {
             patient.PhoneVerifiedAt = now;
@@ -105,8 +142,6 @@ public class PatientManager : DomainService
             Channel = channel,
             Phone = phone
         });
-
-        return patient;
     }
 
     private async Task<long> GetTenantPatientIdAsync(

@@ -16,7 +16,7 @@
                             <bdi dir="ltr">{{ account.accountNumber }}</bdi>
                         </strong>
                         @if (!account.isActive) {
-                            <span class="badge badge-secondary">{{ 'Hidden' | localize }}</span>
+                            <span class="badge mx-1 badge-secondary">{{ 'Hidden' | localize }}</span>
                         }
                         <p>
                             {{ 'PlatformPaymentMethod_' + ClinicPaymentMethod[account.method] | localize }} -

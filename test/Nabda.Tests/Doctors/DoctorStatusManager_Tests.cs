@@ -32,6 +32,9 @@ public class DoctorStatusManager_Tests : NabdaTestBase
             (ApplicationStatus.LicenseReview, ApplicationStatus.Published),
             (ApplicationStatus.LicenseReview, ApplicationStatus.LicenseRejected),
             (ApplicationStatus.LicenseRejected, ApplicationStatus.LicenseReview),
+            (ApplicationStatus.Published, ApplicationStatus.PaymentUnderReview),
+            (ApplicationStatus.PaymentUnderReview, ApplicationStatus.Published),
+            (ApplicationStatus.PaymentUnderReview, ApplicationStatus.Provisioning),
             (ApplicationStatus.Published, ApplicationStatus.Provisioning),
             (ApplicationStatus.Provisioning, ApplicationStatus.Completed)
         };

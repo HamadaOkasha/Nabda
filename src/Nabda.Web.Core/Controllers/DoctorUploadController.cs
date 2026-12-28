@@ -8,6 +8,7 @@ using Microsoft.AspNetCore.Mvc;
 using Nabda.Doctors;
 using Nabda.Doctors.Dto;
 using Nabda.Models;
+using Nabda.Subscriptions;
 using System;
 using System.Threading.Tasks;
 
@@ -23,10 +24,13 @@ namespace Nabda.Controllers
         private const int MaxRequestBytes = 6 * 1024 * 1024;
 
         private readonly DoctorDocumentManager _documentManager;
+        private readonly PaymentRequestManager _paymentRequestManager;
 
-        public DoctorUploadController(DoctorDocumentManager documentManager)
+        public DoctorUploadController(
+            DoctorDocumentManager documentManager, PaymentRequestManager paymentRequestManager)
         {
             _documentManager = documentManager;
+            _paymentRequestManager = paymentRequestManager;
         }
 
         [HttpPost]
@@ -40,6 +44,23 @@ namespace Nabda.Controllers
                     AbpSession.GetUserId(), model.Type, content, model.Number, model.ExpiryDate);
 
                 return DoctorDocumentDto.From(document);
+            }
+        }
+
+        /// <summary>A transfer for a plan, with its receipt. An employee confirms it before anything opens.</summary>
+        [HttpPost]
+        [UnitOfWork(IsDisabled = true)]
+        [RequestSizeLimit(MaxRequestBytes)]
+        public async Task PaymentReceipt([FromForm] UploadPaymentReceiptModel model)
+        {
+            using (var content = Open(model.File))
+            {
+                await _paymentRequestManager.SendAsync(
+                    AbpSession.GetUserId(),
+                    model.PlanId,
+                    new PaymentDetails(
+                        model.Months, model.Method, model.ReferenceNumber, model.Amount, model.PaidOn.Value, null),
+                    content);
             }
         }
 

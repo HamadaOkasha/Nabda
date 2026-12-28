@@ -21,16 +21,12 @@ using Xunit;
 
 namespace Nabda.SqlTests;
 
-public class ClinicActivation_Tests : DoctorSqlTestBase
+public class ClinicActivation_Tests : PaidClinicSqlTestBase
 {
-    private const decimal Price = 299.50m;
-
     public ClinicActivation_Tests(SqlTestFixture fixture)
         : base(fixture)
     {
     }
-
-    private ClinicActivationManager Activation => Resolve<ClinicActivationManager>();
 
     [Fact]
     public async Task Activating_Should_Move_The_Doctor_With_Everything_To_A_New_Clinic()
@@ -367,107 +363,5 @@ public class ClinicActivation_Tests : DoctorSqlTestBase
             (await Resolve<IRepository<PlatformPayment, long>>().SingleAsync(p => p.DoctorId == doctorId)).Amount = 1));
         await Should.ThrowAsync<InvalidOperationException>(() => InUnitOfWorkAsync(() =>
             Resolve<IRepository<PlatformPayment, long>>().DeleteAsync(p => p.DoctorId == doctorId)));
-    }
-
-    private static PaymentDetails Cash() => new(1, PlatformPaymentMethod.Cash, null, Price, Today, null);
-
-    private async Task ActivateAsync(long userId, int planId, PaymentDetails payment = null)
-    {
-        var application = await ApplicationAsync(userId);
-        await AsReviewerAsync(() => Activation.ActivateAsync(
-            application.Id, application.RowVersion, planId, payment ?? Cash()));
-    }
-
-    private async Task ApproveAsync(long userId)
-    {
-        var application = await ApplicationAsync(userId);
-        await AsReviewerAsync(() => Activation.ApproveAsync(application.Id, application.RowVersion, null));
-    }
-
-    private Task RenewAsync(Subscription seen)
-    {
-        return AsReviewerAsync(() => Activation.RenewAsync(seen.Id, seen.RowVersion, Cash()));
-    }
-
-    private Task<int> PlanAsync(int maxBranches = 5, bool isActive = true)
-    {
-        var name = Guid.NewGuid().ToString("N");
-
-        return InUnitOfWorkAsync(async () =>
-        {
-            var id = await Resolve<IRepository<SubscriptionPlan>>().InsertAndGetIdAsync(new SubscriptionPlan
-            {
-                Name = name, DisplayName = name, NameAr = name, MonthlyPrice = Price, IsActive = isActive
-            });
-            await Resolve<EditionManager>().SetFeatureValueAsync(id, NabdaFeatures.MaxBranches, maxBranches.ToString());
-            return id;
-        });
-    }
-
-    private async Task<List<int>> AddBranchesAsync(long userId, params bool[] published)
-    {
-        var doctorId = (await DoctorAsync(userId)).Id;
-        TestCurrentDoctor.Id.Value = doctorId;
-        var name = Guid.NewGuid().ToString("N");
-        var geoUnitId = await InUnitOfWorkAsync(() => Resolve<IRepository<GeoUnit>>().InsertAndGetIdAsync(
-            new GeoUnit { Level = GeoLevel.Markaz, NameAr = name, NameEn = name, NormalizedName = name }));
-        var result = new List<int>();
-        foreach (var isPublished in published)
-        {
-            result.Add(await InUnitOfWorkAsync(() => Resolve<IRepository<Branch>>().InsertAndGetIdAsync(new Branch
-            {
-                OwnerDoctorId = doctorId, Name = "b", Address = "a", GeoUnitId = geoUnitId, IsPublished = isPublished
-            })));
-        }
-
-        return result;
-    }
-
-    private async Task DeleteBranchAsync(long userId, int branchId)
-    {
-        TestCurrentDoctor.Id.Value = (await DoctorAsync(userId)).Id;
-        await InUnitOfWorkAsync(() => Resolve<IRepository<Branch>>().DeleteAsync(branchId));
-    }
-
-    private Task InClinicAsync(int tenantId, Func<Task> work)
-    {
-        return InUnitOfWorkAsync(async () =>
-        {
-            using (Resolve<IUnitOfWorkManager>().Current.SetTenantId(tenantId))
-            {
-                await work();
-            }
-        });
-    }
-
-    private Task<User> UserAsync(long userId)
-    {
-        return InUnitOfWorkAsync(async () =>
-            await (await ContextAsync()).Users.IgnoreQueryFilters().AsNoTracking().SingleAsync(u => u.Id == userId));
-    }
-
-    private Task<bool> AllowsBookingAsync(int tenantId)
-    {
-        return InUnitOfWorkAsync(() => Resolve<SubscriptionStatus>().AllowsBookingAsync(tenantId));
-    }
-
-    private Task<Subscription> SubscriptionAsync(int tenantId)
-    {
-        return InUnitOfWorkAsync(async () =>
-            await (await ContextAsync()).Subscriptions.AsNoTracking().SingleAsync(s => s.TenantId == tenantId));
-    }
-
-    private Task SetPeriodEndAsync(int subscriptionId, DateOnly date)
-    {
-        return InUnitOfWorkAsync(async () =>
-            (await Resolve<IRepository<Subscription>>().GetAsync(subscriptionId)).PeriodEnd = date);
-    }
-
-    private async Task<List<(DateOnly, DateOnly)>> PeriodsAsync(int subscriptionId)
-    {
-        var periods = await InUnitOfWorkAsync(async () => await (await ContextAsync()).SubscriptionPeriods.AsNoTracking()
-            .Where(p => p.SubscriptionId == subscriptionId).OrderBy(p => p.Id).ToListAsync());
-
-        return periods.ConvertAll(p => (p.StartDate, p.EndDate));
     }
 }

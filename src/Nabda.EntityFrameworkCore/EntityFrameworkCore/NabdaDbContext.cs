@@ -87,6 +87,8 @@ public partial class NabdaDbContext : AbpZeroDbContext<Tenant, Role, User, Nabda
     public DbSet<SubscriptionReminder> SubscriptionReminders { get; set; }
 
     public DbSet<PageReport> PageReports { get; set; }
+
+    public DbSet<PaymentRequest> PaymentRequests { get; set; }
     public DbSet<PlatformPayment> PlatformPayments { get; set; }
 
     public NabdaDbContext(DbContextOptions<NabdaDbContext> options)

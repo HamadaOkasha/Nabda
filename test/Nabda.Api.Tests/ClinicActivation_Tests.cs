@@ -116,14 +116,14 @@ public class ClinicActivation_Tests : ApiTestBase
 
         // Payment
         var name = Guid.NewGuid().ToString("N");
-        var plan = await CallAsync(staff, "Plan/Create", new { nameAr = name, nameEn = name, monthlyPrice = 300, maxBranches = 2, maxReceptionists = 1, maxMonthlyMessages = 500 });
+        var plan = await CallAsync(staff, "Plan/Create", new { nameAr = name, nameEn = name, monthlyPrice = 300.5m, maxBranches = 2, maxReceptionists = 1, maxMonthlyMessages = 500 });
         plan.GetProperty("maxBranches").GetInt32().ShouldBe(2);
         var planId = Id(plan);
         var clinic = await ClinicAsync(staff, applicationId, stage: 1);
         var activate = new
         {
             applicationId, rowVersion = Text(clinic, "applicationRowVersion"), planId,
-            payment = new { months = 1, method = 1, amount = 300, paidOn = DateTime.UtcNow.AddDays(-1).ToString("yyyy-MM-dd") }
+            payment = new { months = 1, method = 1, amount = 300.5m, paidOn = DateTime.UtcNow.AddDays(-1).ToString("yyyy-MM-dd") }
         };
         foreach (var other in new[] { token, await StaffWithoutPermissionAsync() })
         {
@@ -133,7 +133,7 @@ public class ClinicActivation_Tests : ApiTestBase
             (await SendAsync(HttpMethod.Get, Services + "Plan/GetAll", other)).StatusCode.ShouldBe(HttpStatusCode.Forbidden);
         }
 
-        await CallAsync(staff, "ClinicActivation/Activate", activate);
+        await PayWithReceiptAsync(userId, token, staff, planId);
 
         // The old session no longer reaches the setup. The same phone and password open the clinic.
         (await SendAsync(HttpMethod.Get, Services + "Branch/GetAll", token)).IsSuccessStatusCode.ShouldBeFalse();
@@ -185,6 +185,7 @@ public class ClinicActivation_Tests : ApiTestBase
         await GetAsync(reception, availability);
         (await SendAsync(HttpMethod.Get, Services + "Staff/GetAll", reception)).StatusCode.ShouldBe(HttpStatusCode.Forbidden);
         (await SendAsync(HttpMethod.Get, Services + "Subscription/Get", reception)).StatusCode.ShouldBe(HttpStatusCode.Forbidden);
+        (await SendAsync(HttpMethod.Get, Services + "DoctorPayment/Get", reception)).StatusCode.ShouldBe(HttpStatusCode.NotFound);
         await ReceiveWalkInAsync(clinicToken, reception, branchId, serviceId);
         var cookie = Cookie(await PortalLoginAsync(receptionPhone));
         (await SendAsync(HttpMethod.Post, Services + "Staff/SetPassword", clinicToken,
@@ -214,6 +215,76 @@ public class ClinicActivation_Tests : ApiTestBase
         var tenantId = (await UserInClinicAsync(userId)).TenantId;
         (await SendAsync(HttpMethod.Delete, Services + "Tenant/Delete?id=" + tenantId, staff)).IsSuccessStatusCode.ShouldBeFalse();
         (await GetAsync(clinicToken, "Subscription/Get")).GetProperty("stage").GetInt32().ShouldBe(3);
+    }
+
+    /// <summary>The doctor sends a receipt twice, because the first one is rejected.</summary>
+    private async Task PayWithReceiptAsync(long userId, string doctor, string staff, int planId)
+    {
+        (await SendAsync(HttpMethod.Put, Services + "Plan/UpdatePaymentInstructions", staff,
+            JsonContent.Create(new { textAr = "حوّل إلى nabda@instapay", textEn = "Pay nabda@instapay" }))).StatusCode.ShouldBe(HttpStatusCode.OK);
+        var options = await GetAsync(doctor, "DoctorPayment/Get");
+        options.GetProperty("canSend").GetBoolean().ShouldBeTrue();
+        Text(options.GetProperty("instructions"), "textEn").ShouldBe("Pay nabda@instapay");
+        options.GetProperty("plans").EnumerateArray().Select(Id).ShouldContain(planId);
+        options.GetProperty("lastRequest").ValueKind.ShouldBe(JsonValueKind.Null);
+
+        for (var isConfirmed = false; ; isConfirmed = true)
+        {
+            (await SendReceiptAsync(doctor, planId, "IP " + userId)).StatusCode.ShouldBe(HttpStatusCode.OK);
+            (await SendReceiptAsync(doctor, planId, "OTHER" + userId)).IsSuccessStatusCode.ShouldBeFalse();
+            options = await GetAsync(doctor, "DoctorPayment/Get");
+            options.GetProperty("canSend").GetBoolean().ShouldBeFalse();
+            var file = "/api/files/" + Text(options.GetProperty("lastRequest"), "receiptFileId");
+
+            var others = new[] { (await CreateDoctorAsync()).Token, await StaffWithoutPermissionAsync() };
+            foreach (var other in others)
+            {
+                (await SendAsync(HttpMethod.Get, file, other)).IsSuccessStatusCode.ShouldBeFalse();
+            }
+
+            foreach (var other in others.Append(doctor))
+            {
+                (await SendAsync(HttpMethod.Get, Services + "PaymentRequest/GetAll", other)).StatusCode.ShouldBe(HttpStatusCode.Forbidden);
+            }
+
+            foreach (var allowed in new[] { doctor, staff })
+            {
+                (await (await SendAsync(HttpMethod.Get, file, allowed)).Content.ReadAsByteArrayAsync()).ShouldBe(Png);
+            }
+
+            var request = (await GetAsync(staff, "PaymentRequest/GetAll?maxResultCount=100")).GetProperty("items").EnumerateArray()
+                .Single(r => file.EndsWith(Text(r, "receiptFileId")));
+            request.GetProperty("isFirst").GetBoolean().ShouldBeTrue();
+            request.GetProperty("amount").GetDecimal().ShouldBe(300.5m);
+            request.GetProperty("expectedAmount").GetDecimal().ShouldBe(300.5m);
+            var id = request.GetProperty("id").GetInt64();
+            var rowVersion = Text(request, "rowVersion");
+            if (isConfirmed)
+            {
+                await CallAsync(staff, "PaymentRequest/Confirm", new
+                {
+                    id, rowVersion,
+                    payment = new { months = 1, method = 2, amount = 300.5m, referenceNumber = Text(request, "referenceNumber"), paidOn = Text(request, "paidOn") }
+                });
+                return;
+            }
+
+            await CallAsync(staff, "PaymentRequest/Reject", new { id, rowVersion, reason = "لم يصل المبلغ" });
+            options = await GetAsync(doctor, "DoctorPayment/Get");
+            options.GetProperty("canSend").GetBoolean().ShouldBeTrue();
+            Text(options.GetProperty("lastRequest"), "rejectReason").ShouldBe("لم يصل المبلغ");
+        }
+    }
+
+    private Task<HttpResponseMessage> SendReceiptAsync(string token, int planId, string reference)
+    {
+        return SendAsync(HttpMethod.Post, "/api/DoctorUpload/PaymentReceipt", token, new MultipartFormDataContent
+        {
+            { new StringContent(planId.ToString()), "planId" }, { new StringContent("1"), "months" }, { new StringContent("2"), "method" },
+            { new StringContent(reference), "referenceNumber" }, { new StringContent("300.5"), "amount" },
+            { new StringContent(EgyptTime.Today(DateTime.UtcNow).ToString("yyyy-MM-dd")), "paidOn" },
+            { new ByteArrayContent(Png), "file", "receipt.png" }
+        });
     }
 
     /// <summary>A patient without an appointment, from the door to the end of the visit.</summary>

@@ -72,6 +72,9 @@ public class ClinicDto
     public string PlanNameEn { get; set; }
 
     public DateOnly? PeriodEnd { get; set; }
+
+    /// <summary>The doctor sent a receipt. It is reviewed first: no payment can be recorded by hand meanwhile.</summary>
+    public bool HasPaymentRequest { get; set; }
 }
 
 public class PaymentInput
@@ -133,6 +136,9 @@ public class RenewSubscriptionInput
 
     [Required]
     public byte[] RowVersion { get; set; }
+
+    /// <summary>Null to keep the plan.</summary>
+    public int? PlanId { get; set; }
 
     [Required]
     public PaymentInput Payment { get; set; }

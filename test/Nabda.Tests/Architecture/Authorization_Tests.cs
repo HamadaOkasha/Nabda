@@ -35,6 +35,7 @@ public class Authorization_Tests
         ("ProfileAppService", "Changes the caller's own language and password"),
         ("FilesController", "The file's category policy decides who may read it"),
         ("DoctorApplicationAppService", "Each caller reaches only the application of their own account; others get 404"),
+        ("DoctorPaymentAppService", "Each caller reads only the payments of their own account; others get 404"),
         ("DoctorUploadController", "Each caller uploads only to the application of their own account; others get 404"),
         ("BranchAppService", "DoctorAccess checks the permission, because a doctor who has not paid yet has none"),
         ("DoctorPageAppService", "DoctorAccess checks the permission, because a doctor who has not paid yet has none"),

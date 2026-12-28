@@ -210,6 +210,15 @@ public class StaffManager : DomainService
         user.IsActive = false;
     }
 
+    /// <summary>For a clinic that moves to a lower plan. The oldest accounts stay, and nothing is deleted.</summary>
+    public async Task ApplyLimitAsync(int max)
+    {
+        foreach (var user in (await GetAllAsync()).Where(u => u.IsActive).Skip(max))
+        {
+            await DeactivateAsync(await GetForChangeAsync(user.Id));
+        }
+    }
+
     public async Task DeleteAsync(User user)
     {
         await DeactivateAsync(user);

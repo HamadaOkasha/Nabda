@@ -27,26 +27,32 @@ public class ClinicActivationAppService : NabdaAppServiceBase, IClinicActivation
     private readonly IRepository<DoctorApplication> _applications;
     private readonly IRepository<Subscription> _subscriptions;
     private readonly IRepository<SubscriptionPlan> _plans;
+    private readonly IRepository<PaymentRequest, long> _requests;
 
     public ClinicActivationAppService(
         ClinicActivationManager activationManager,
         IRepository<Doctor> doctors,
         IRepository<DoctorApplication> applications,
         IRepository<Subscription> subscriptions,
-        IRepository<SubscriptionPlan> plans)
+        IRepository<SubscriptionPlan> plans,
+        IRepository<PaymentRequest, long> requests)
     {
         _activationManager = activationManager;
         _doctors = doctors;
         _applications = applications;
         _subscriptions = subscriptions;
         _plans = plans;
+        _requests = requests;
     }
 
     public async Task<PagedResultDto<ClinicDto>> GetAllAsync(GetClinicsInput input)
     {
         var today = EgyptTime.Today(Clock.Now);
         var keyword = ArabicText.Normalize(input.Keyword);
-        var published = new[] { ApplicationStatus.Published, ApplicationStatus.Completed };
+        var published = new[]
+        {
+            ApplicationStatus.Published, ApplicationStatus.PaymentUnderReview, ApplicationStatus.Completed
+        };
 
         var query =
             from application in _applications.GetAll()
@@ -69,6 +75,11 @@ public class ClinicActivationAppService : NabdaAppServiceBase, IClinicActivation
         var totalCount = await query.CountAsync();
         // Those that end first are on top, after those that wait
         var rows = await query.OrderBy(r => r.subscription.PeriodEnd).ThenBy(r => r.doctor.Id).PageBy(input).ToListAsync();
+        var doctorIds = rows.Select(r => r.doctor.Id).ToList();
+        var withRequest = await _requests.GetAll()
+            .Where(r => r.Status == PaymentRequestStatus.Pending && doctorIds.Contains(r.DoctorId))
+            .Select(r => r.DoctorId)
+            .ToListAsync();
 
         return new PagedResultDto<ClinicDto>(totalCount, rows.Select(r => new ClinicDto
         {
@@ -88,7 +99,8 @@ public class ClinicActivationAppService : NabdaAppServiceBase, IClinicActivation
             PlanId = r.plan?.Id,
             PlanNameAr = r.plan?.NameAr,
             PlanNameEn = r.plan?.Name,
-            PeriodEnd = r.subscription?.PeriodEnd
+            PeriodEnd = r.subscription?.PeriodEnd,
+            HasPaymentRequest = withRequest.Contains(r.doctor.Id)
         }).ToList());
     }
 
@@ -112,7 +124,8 @@ public class ClinicActivationAppService : NabdaAppServiceBase, IClinicActivation
     [UnitOfWork(IsDisabled = true)]
     public virtual Task RenewAsync(RenewSubscriptionInput input)
     {
-        return _activationManager.RenewAsync(input.SubscriptionId, input.RowVersion, input.Payment.ToDetails());
+        return _activationManager.RenewAsync(
+            input.SubscriptionId, input.RowVersion, input.PlanId, input.Payment.ToDetails());
     }
 
     [AbpAuthorize(PermissionNames.Platform_Tenants)]

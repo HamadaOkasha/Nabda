@@ -20,6 +20,9 @@ public class DoctorStatusManager : DomainService
         (ApplicationStatus.LicenseReview, ApplicationStatus.Published),
         (ApplicationStatus.LicenseReview, ApplicationStatus.LicenseRejected),
         (ApplicationStatus.LicenseRejected, ApplicationStatus.LicenseReview),
+        (ApplicationStatus.Published, ApplicationStatus.PaymentUnderReview),
+        (ApplicationStatus.PaymentUnderReview, ApplicationStatus.Published),
+        (ApplicationStatus.PaymentUnderReview, ApplicationStatus.Provisioning),
         (ApplicationStatus.Published, ApplicationStatus.Provisioning),
         (ApplicationStatus.Provisioning, ApplicationStatus.Completed)
     };
@@ -174,7 +177,7 @@ public class DoctorStatusManager : DomainService
         doctor.HiddenAt = isHidden ? Clock.Now : null;
     }
 
-    private string CheckReason(string reason, bool required)
+    internal string CheckReason(string reason, bool required)
     {
         reason = string.IsNullOrWhiteSpace(reason) ? null : reason.Trim();
         if (required && reason == null)

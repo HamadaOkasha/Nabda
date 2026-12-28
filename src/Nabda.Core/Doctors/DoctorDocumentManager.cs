@@ -83,7 +83,7 @@ public class DoctorDocumentManager : DomainService
 
         return _applicationManager.ChangeAsync(userId, async (doctor, application) =>
         {
-            var file = await SaveAsync(content, FileCategory.DoctorDocument, doctor, userId);
+            var file = await SaveFileAsync(content, FileCategory.DoctorDocument, doctor, userId);
 
             var waiting = await _documents.FirstOrDefaultAsync(d =>
                 d.DoctorId == doctor.Id && d.Type == type && d.Status == DocumentStatus.Pending);
@@ -112,7 +112,7 @@ public class DoctorDocumentManager : DomainService
     {
         return _applicationManager.ChangeAsync(userId, async (doctor, application) =>
         {
-            var file = await SaveAsync(content, FileCategory.ProfileImage, doctor, userId);
+            var file = await SaveFileAsync(content, FileCategory.ProfileImage, doctor, userId);
             doctor.ProfileImageId = file.Id;
 
             return file.Id;
@@ -128,7 +128,8 @@ public class DoctorDocumentManager : DomainService
         });
     }
 
-    private async Task<StoredFile> SaveAsync(Stream content, FileCategory category, Doctor doctor, long userId)
+    /// <summary>For a file of any category. The caller has the lock of the application.</summary>
+    internal async Task<StoredFile> SaveFileAsync(Stream content, FileCategory category, Doctor doctor, long userId)
     {
         var since = Clock.Now.AddDays(-UploadLimitDays);
         if (await _files.GetAll().CountAsync(f => f.OwnerDoctorId == doctor.Id && f.CreationTime >= since) >= MaxFilesPerDoctor)

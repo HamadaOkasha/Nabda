@@ -46,6 +46,7 @@ namespace Nabda.Web.Host.Startup
             {
                 options.Filters.Add(new AbpAutoValidateAntiforgeryTokenAttribute());
                 options.ModelMetadataDetailsProviders.Add(new LocalizedValidationMetadataProvider());
+                InvariantFormValueProviderFactory.Use(options.ValueProviderFactories);
             });
 
             IdentityRegistrar.Register(services);

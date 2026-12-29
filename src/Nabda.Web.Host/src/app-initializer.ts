@@ -256,15 +256,17 @@ export class AppInitializer {
     }
 
     private getApplicationConfig(appRootUrl: string, fail: (error: unknown) => void, callback: () => void) {
-        this._httpClient.get<any>(`${appRootUrl}assets/${environment.appConfig}`).subscribe({
-            error: fail,
-            next: (response) => {
-                AppConsts.appBaseUrl = response.appBaseUrl;
-                AppConsts.publicSiteUrl = response.publicSiteUrl ?? '';
-                AppConsts.remoteServiceBaseUrl = response.remoteServiceBaseUrl;
+        const use = (addresses: any) => {
+            AppConsts.appBaseUrl = addresses.appBaseUrl;
+            AppConsts.publicSiteUrl = addresses.publicSiteUrl ?? '';
+            AppConsts.remoteServiceBaseUrl = addresses.remoteServiceBaseUrl;
 
-                callback();
-            },
+            callback();
+        };
+        this._httpClient.get<any>(`${appRootUrl}assets/${environment.appConfig}`).subscribe({
+            error: (error) =>
+                loadSnapshot().then((snapshot) => (snapshot?.addresses ? use(snapshot.addresses) : fail(error))),
+            next: use,
         });
     }
 }

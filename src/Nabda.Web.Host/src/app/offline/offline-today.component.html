@@ -17,7 +17,7 @@
                 <button
                     type="button"
                     class="btn btn-primary"
-                    [disabled]="!view.waiting.length || view.now.length > 0"
+                    [disabled]="!view.next || view.now.length > 0"
                     (click)="callNext(view)">
                     <i class="fas fa-bullhorn" aria-hidden="true"></i>
                     {{ 'CallNext' | localize }}

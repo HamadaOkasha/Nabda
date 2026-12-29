@@ -67,7 +67,7 @@ const bootstrap = () => {
             },
             provideAnimations(),
             // Keeps the application itself, so that it opens without internet. No answers of the API: see ngsw-config.json
-            provideServiceWorker('ngsw-worker.js', { enabled: environment.production }),
+            provideServiceWorker('offline-worker.js', { enabled: environment.production }),
             provideHttpClient(withInterceptorsFromDi()),
             providePrimeNG({
                 theme: {

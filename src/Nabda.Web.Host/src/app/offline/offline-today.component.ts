@@ -30,6 +30,8 @@ interface SessionView {
     /** Called, or with the doctor. */
     now: OfflineItem[];
     waiting: OfflineItem[];
+    /** Whoever is called next. After two others that is somebody who did not answer before. */
+    next?: OfflineItem;
     skipped: OfflineItem[];
     expected: OfflineItem[];
     done: OfflineItem[];
@@ -81,7 +83,7 @@ export class OfflineTodayComponent extends AppComponentBase {
     }
 
     callNext(view: SessionView): void {
-        this.do(view.waiting[0], OfflineOperationType.Call);
+        this.do(view.next, OfflineOperationType.Call);
     }
 
     start(item: OfflineItem): void {
@@ -201,6 +203,7 @@ export class OfflineTodayComponent extends AppComponentBase {
             session,
             now: items.filter((i) => i.status === QueueStatus.Called || i.status === QueueStatus.InConsultation),
             waiting: queue.filter((i) => i.status === QueueStatus.Waiting),
+            next: queue[0],
             skipped: queue.filter((i) => i.status === QueueStatus.Skipped),
             expected: items
                 .filter((i) => isMissing(i) && i.appointmentStatus <= AppointmentStatus.Confirmed)

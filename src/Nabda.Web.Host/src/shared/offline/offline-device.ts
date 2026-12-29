@@ -129,6 +129,11 @@ export class OfflineDevice {
         }
     }
 
+    /** Whether somebody works with the offline data in any tab. */
+    async isInUse(): Promise<boolean> {
+        return navigator.locks.request(OPEN_LOCK, { ifAvailable: true }, async (lock) => !lock);
+    }
+
     /** @returns False if another tab may still send work. It wipes afterwards. */
     async wipe(): Promise<boolean> {
         return navigator.locks.request(OPEN_LOCK, { ifAvailable: true }, async (lock) => {
@@ -181,6 +186,8 @@ export class OfflineDevice {
      */
     async release(userId: number, isForToday: boolean): Promise<void> {
         await this.alone(async () => {
+            // First: without internet the data are needed, and the server still counts on this browser
+            await this.api.post('OfflineDevice/Release', await this.prove(userId));
             await transact(['packages', 'medical'], (tx) => {
                 tx.objectStore('packages').clear();
                 tx.objectStore('medical').clear();
@@ -188,7 +195,6 @@ export class OfflineDevice {
             if (isForToday) {
                 await updateDevice({ releasedOn: today() });
             }
-            await this.api.post('OfflineDevice/Release', await this.prove(userId));
         });
         await this.load();
         this.tell('changed');

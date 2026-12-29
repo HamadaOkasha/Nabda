@@ -6,6 +6,7 @@ import { FORM_IMPORTS } from '@shared/forms/form-imports';
 import { formatInstant, today } from '@shared/helpers/dates';
 import { LoadedPage } from '@shared/loaded-page';
 import { OfflineApiError } from '@shared/offline/offline-api';
+import { keepSnapshot } from '@shared/offline/offline-boot';
 import { getRow } from '@shared/offline/offline-db';
 import { OfflineDevice } from '@shared/offline/offline-device';
 import { OfflineKeeper } from '@shared/offline/offline-keeper';
@@ -78,6 +79,7 @@ export class DevicesComponent extends LoadedPage<DeviceDtoListResultDto | null> 
     register(): void {
         void this.act(async () => {
             await this.device.register(this.name.trim());
+            await keepSnapshot();
             this.reload();
         });
     }

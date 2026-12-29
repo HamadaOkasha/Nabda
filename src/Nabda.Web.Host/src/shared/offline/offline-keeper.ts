@@ -9,6 +9,7 @@ const EVERY = 60_000;
 const SECOND_TRY = 10_000;
 const DOWNLOAD_AFTER = 5 * 60_000;
 const AFTER_CHANGE = 3_000;
+const WAIT_FOR_ANSWER = 12 * 3600_000;
 /** Failures in a row before the connection counts as lost. */
 const FAILURES = 2;
 
@@ -83,8 +84,15 @@ export class OfflineKeeper {
     /** Before signing out: nobody has to wait for this browser if everything was sent. Never holds up the user for long. */
     async leave(): Promise<void> {
         const work = async () => {
-            const isEmpty = (await getRows('operations')).every((o) => o.state === 'done' || o.state === 'refused');
-            if (this.device.isApproved() && isEmpty) {
+            if (
+                !this.userId ||
+                !this.device.isApproved() ||
+                this.device.isOfAnother() ||
+                (await this.device.isInUse())
+            ) {
+                return;
+            }
+            if (!(await getRows('operations')).some((o) => isUnsent(o.state))) {
                 await this.device.release(this.userId, false);
             }
         };
@@ -124,6 +132,10 @@ export class OfflineKeeper {
             return;
         }
         const saved = await getRow('packages', this.userId);
+        const isUnclear = (await getRows('operations')).some((o) => o.userId === this.userId && o.state === 'sent');
+        if (saved && isUnclear && this.device.now() - saved.issuedAt < WAIT_FOR_ANSWER) {
+            return; // The new data may have that work in them already, and it would be shown twice
+        }
         if (!saved || this.device.now() - saved.issuedAt >= age) {
             // The next contact tries again
             await this.device.download(this.userId).catch(() => {});

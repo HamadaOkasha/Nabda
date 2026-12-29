@@ -161,6 +161,9 @@ export class OfflineWork {
             this.isOnline.set(true);
             if (!signedIn) {
                 this.problem.set('signIn');
+                // It may have been revoked, and then nobody has to sign in first for that
+                await this.device.check().catch(() => {});
+                await this.session.reload();
                 return;
             }
             await this.device.contact(signedIn);
@@ -200,7 +203,8 @@ export class OfflineWork {
     private async send(userId: number): Promise<boolean> {
         await this.session.reload();
         let didSend = this.session.operations().some((o) => o.record.state === 'done');
-        while (this.unsent().length) {
+        // Somebody else may have unlocked meanwhile, and their work must not go under this name
+        while (this.unsent().length && this.session.user()?.userId === userId) {
             const batch = this.nextBatch();
             this.isSending.set(true);
             try {
@@ -233,10 +237,11 @@ export class OfflineWork {
     private async sendBatch(userId: number, batch: OpenOperation[]): Promise<boolean> {
         // From now on the server may have them, so they must not change any more
         const present: OpenOperation[] = [];
+        const own = batch.filter((operation) => operation.record.userId === userId);
         await navigator.locks.request(WRITE_LOCK, () =>
             transact(['operations'], (tx) => {
                 const store = tx.objectStore('operations');
-                for (const operation of batch) {
+                for (const operation of own) {
                     const request = store.get(operation.record.id);
                     request.onsuccess = () => {
                         // Another tab may have sent it, or replaced it with a newer text
@@ -304,7 +309,9 @@ export class OfflineWork {
     private async save(patientName: string, operation: NewOperation, replacedId?: string): Promise<string> {
         const id = crypto.randomUUID();
         const [user, key] = [this.session.user(), this.session.dataKey];
-        if (!user || !this.session.canWork()) {
+        // A note that was begun in time is kept in any case. The server decides whether it came too late
+        const isNote = operation.type === OfflineOperationType.SaveVisit;
+        if (!user || !key || !(isNote || this.session.canWork())) {
             throw new Error('The offline data are locked.');
         }
         await navigator.locks.request(WRITE_LOCK, async () => {

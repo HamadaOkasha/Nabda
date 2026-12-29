@@ -122,8 +122,11 @@ function change(view: OfflineView, item: OfflineItem, operation: OfflineOperatio
                 item.status = QueueStatus.Waiting;
                 item.checkInTime = at;
                 item.skipCount = 0;
+                item.queueNumber = `F${operation.queueNumber}`;
+            } else if (!item.queueNumber?.startsWith('F')) {
+                // Otherwise the first one stays: it is what the patient was told
+                item.queueNumber = `F${operation.queueNumber}`;
             }
-            item.queueNumber = `F${operation.queueNumber}`;
             break;
         case OfflineOperationType.Call:
             move(item, QueueStatus.Called, at);
@@ -170,6 +173,8 @@ function move(item: OfflineItem, to: QueueStatus, at: string): void {
     item.status = to;
     if (to === QueueStatus.Called) {
         item.calledTime = at;
+    } else if (to === QueueStatus.InConsultation) {
+        item.calledTime ??= at;
     } else if (to === QueueStatus.Waiting) {
         item.calledTime = null;
     }

@@ -1,13 +1,77 @@
 /* Phones first. Logical properties only, so that one sheet serves both directions. Nothing depends on hover. */
+/* The look of the portal: keep the colours in step with src/shared/design.less */
+@font-face {
+    font-family: "IBM Plex Sans Arabic";
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url("fonts/plex-arabic-400.woff2?v=1") format("woff2");
+    unicode-range: U+0, U+D, U+20, U+A0, U+600-604, U+606-61B, U+61E-6A1, U+6A3-6FF, U+750-77F, U+8A0, U+8A2-8AC, U+8B3, U+8E4-8FE, U+2010, U+FB51, U+FB53-FB55, U+FB57-FB59, U+FB5B-FB5D, U+FB5F-FB61, U+FB63-FB65, U+FB67-FB69, U+FB6B-FB6D, U+FB6F-FB71, U+FB73-FB75, U+FB77-FB79, U+FB7B-FB7D, U+FB7F-FB81, U+FB83, U+FB85, U+FB87, U+FB89, U+FB8B, U+FB8D, U+FB8F-FB91, U+FB93-FB95, U+FB97-FB99, U+FB9B-FB9D, U+FB9F, U+FBA1, U+FBA5, U+FBA7-FBA9, U+FBAB-FBAD, U+FBAF, U+FBB1-FBC1, U+FBD4-FBD6, U+FBD8, U+FBDA, U+FBDC, U+FBDF, U+FBE1, U+FBE3, U+FBE5-FBE9, U+FBFD-FBFF, U+FC03-FC04, U+FC09-FC0A, U+FC0F-FC10, U+FC13-FC14, U+FC31-FC32, U+FC35-FC36, U+FC3D-FC3E, U+FC42-FC44, U+FC4F-FC50, U+FC59-FC5D, U+FC64-FC65, U+FC67-FC6B, U+FC6D-FC71, U+FC73-FC77, U+FC79-FC7B, U+FC83-FC84, U+FC8A-FC8B, U+FC8D-FC92, U+FC94-FC96, U+FCCC, U+FCD9, U+FCF2-FCF4, U+FCFB-FCFE, U+FD05-FD08, U+FD0D-FD10, U+FD17-FD1A, U+FD21-FD24, U+FD29-FD2C, U+FD3C-FD3F, U+FDF1-FDF2, U+FDF4, U+FDFA-FDFD, U+FE70-FE74, U+FE76-FEFC;
+}
+
+@font-face {
+    font-family: "IBM Plex Sans Arabic";
+    font-style: normal;
+    font-weight: 500;
+    font-display: swap;
+    src: url("fonts/plex-arabic-500.woff2?v=1") format("woff2");
+    unicode-range: U+0, U+D, U+20, U+A0, U+600-604, U+606-61B, U+61E-6A1, U+6A3-6FF, U+750-77F, U+8A0, U+8A2-8AC, U+8B3, U+8E4-8FE, U+2010, U+FB51, U+FB53-FB55, U+FB57-FB59, U+FB5B-FB5D, U+FB5F-FB61, U+FB63-FB65, U+FB67-FB69, U+FB6B-FB6D, U+FB6F-FB71, U+FB73-FB75, U+FB77-FB79, U+FB7B-FB7D, U+FB7F-FB81, U+FB83, U+FB85, U+FB87, U+FB89, U+FB8B, U+FB8D, U+FB8F-FB91, U+FB93-FB95, U+FB97-FB99, U+FB9B-FB9D, U+FB9F, U+FBA1, U+FBA5, U+FBA7-FBA9, U+FBAB-FBAD, U+FBAF, U+FBB1-FBC1, U+FBD4-FBD6, U+FBD8, U+FBDA, U+FBDC, U+FBDF, U+FBE1, U+FBE3, U+FBE5-FBE9, U+FBFD-FBFF, U+FC03-FC04, U+FC09-FC0A, U+FC0F-FC10, U+FC13-FC14, U+FC31-FC32, U+FC35-FC36, U+FC3D-FC3E, U+FC42-FC44, U+FC4F-FC50, U+FC59-FC5D, U+FC64-FC65, U+FC67-FC6B, U+FC6D-FC71, U+FC73-FC77, U+FC79-FC7B, U+FC83-FC84, U+FC8A-FC8B, U+FC8D-FC92, U+FC94-FC96, U+FCCC, U+FCD9, U+FCF2-FCF4, U+FCFB-FCFE, U+FD05-FD08, U+FD0D-FD10, U+FD17-FD1A, U+FD21-FD24, U+FD29-FD2C, U+FD3C-FD3F, U+FDF1-FDF2, U+FDF4, U+FDFA-FDFD, U+FE70-FE74, U+FE76-FEFC;
+}
+
+@font-face {
+    font-family: "IBM Plex Sans Arabic";
+    font-style: normal;
+    font-weight: 600;
+    font-display: swap;
+    src: url("fonts/plex-arabic-600.woff2?v=1") format("woff2");
+    unicode-range: U+0, U+D, U+20, U+A0, U+600-604, U+606-61B, U+61E-6A1, U+6A3-6FF, U+750-77F, U+8A0, U+8A2-8AC, U+8B3, U+8E4-8FE, U+2010, U+FB51, U+FB53-FB55, U+FB57-FB59, U+FB5B-FB5D, U+FB5F-FB61, U+FB63-FB65, U+FB67-FB69, U+FB6B-FB6D, U+FB6F-FB71, U+FB73-FB75, U+FB77-FB79, U+FB7B-FB7D, U+FB7F-FB81, U+FB83, U+FB85, U+FB87, U+FB89, U+FB8B, U+FB8D, U+FB8F-FB91, U+FB93-FB95, U+FB97-FB99, U+FB9B-FB9D, U+FB9F, U+FBA1, U+FBA5, U+FBA7-FBA9, U+FBAB-FBAD, U+FBAF, U+FBB1-FBC1, U+FBD4-FBD6, U+FBD8, U+FBDA, U+FBDC, U+FBDF, U+FBE1, U+FBE3, U+FBE5-FBE9, U+FBFD-FBFF, U+FC03-FC04, U+FC09-FC0A, U+FC0F-FC10, U+FC13-FC14, U+FC31-FC32, U+FC35-FC36, U+FC3D-FC3E, U+FC42-FC44, U+FC4F-FC50, U+FC59-FC5D, U+FC64-FC65, U+FC67-FC6B, U+FC6D-FC71, U+FC73-FC77, U+FC79-FC7B, U+FC83-FC84, U+FC8A-FC8B, U+FC8D-FC92, U+FC94-FC96, U+FCCC, U+FCD9, U+FCF2-FCF4, U+FCFB-FCFE, U+FD05-FD08, U+FD0D-FD10, U+FD17-FD1A, U+FD21-FD24, U+FD29-FD2C, U+FD3C-FD3F, U+FDF1-FDF2, U+FDF4, U+FDFA-FDFD, U+FE70-FE74, U+FE76-FEFC;
+}
+
+@font-face {
+    font-family: "IBM Plex Sans Arabic";
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url("fonts/plex-latin-400.woff2?v=1") format("woff2");
+    unicode-range: U+0, U+D, U+20-7E, U+A0-FF, U+131, U+152-153, U+2BB-2BC, U+2C6, U+2DA, U+2DC, U+300-301, U+303-304, U+308, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2039-203A, U+2044, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215;
+}
+
+@font-face {
+    font-family: "IBM Plex Sans Arabic";
+    font-style: normal;
+    font-weight: 500;
+    font-display: swap;
+    src: url("fonts/plex-latin-500.woff2?v=1") format("woff2");
+    unicode-range: U+0, U+D, U+20-7E, U+A0-FF, U+131, U+152-153, U+2BB-2BC, U+2C6, U+2DA, U+2DC, U+300-301, U+303-304, U+308, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2039-203A, U+2044, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215;
+}
+
+@font-face {
+    font-family: "IBM Plex Sans Arabic";
+    font-style: normal;
+    font-weight: 600;
+    font-display: swap;
+    src: url("fonts/plex-latin-600.woff2?v=1") format("woff2");
+    unicode-range: U+0, U+D, U+20-7E, U+A0-FF, U+131, U+152-153, U+2BB-2BC, U+2C6, U+2DA, U+2DC, U+300-301, U+303-304, U+308, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2039-203A, U+2044, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215;
+}
+
 :root {
     --brand: #19655b;
-    --text: #1c2b29;
-    --background: #fff;
-    --line: #dde7e5;
+    --text: #12302f;
+    --muted: #566a66;
+    --canvas: #f0f6f5;
+    --surface: #fff;
+    --line: #dde6e4;
+    /* Darker than the portal's, so that the edge of a field is seen */
     --control: #6b7f7c;
     --problem: #a3261b;
-    --deep: #0e3f39;
+    --deep: #0c3c46;
+    --mint: #32e0a1;
     --tint: #eef5f3;
+    --panel: linear-gradient(170deg, #0c3c46 0%, #175554 50%, #1b6c5e 100%);
+    --action: linear-gradient(100deg, #104e4b 0%, #148060 100%);
+    --action-hover: linear-gradient(100deg, #0c3c46 0%, #106a50 100%);
+    --radius: 0.5rem;
+    --radius-large: 0.75rem;
 }
 
 *,
@@ -22,8 +86,8 @@ body {
     min-block-size: 100vh;
     margin: 0;
     color: var(--text);
-    background: var(--background);
-    font-family: system-ui, "Segoe UI", Tahoma, Arial, sans-serif;
+    background: var(--canvas);
+    font-family: "IBM Plex Sans Arabic", "Segoe UI", Tahoma, Arial, sans-serif;
     font-size: 1.0625rem;
     line-height: 1.6;
     overflow-wrap: break-word;
@@ -37,10 +101,22 @@ a {
     color: var(--brand);
 }
 
+h1,
+h2,
+h3,
+h4,
+strong {
+    font-weight: 600;
+}
+
 h1 {
-    color: var(--brand);
     font-size: clamp(1.75rem, 6vw, 2.75rem);
     line-height: 1.25;
+}
+
+:where(a, button, input, select, textarea, summary):focus-visible {
+    outline: 0.1875rem solid var(--brand);
+    outline-offset: 0.125rem;
 }
 
 /* Touch targets */
@@ -81,6 +157,13 @@ main {
     padding-inline: 1rem;
 }
 
+.site-header,
+.site-footer {
+    max-inline-size: none;
+    padding-inline: max(1rem, (100% - 66rem) / 2);
+    background: var(--surface);
+}
+
 .site-header {
     display: flex;
     flex-wrap: wrap;
@@ -98,6 +181,21 @@ main {
 
 .site-footer {
     border-block-start: 1px solid var(--line);
+    color: var(--muted);
+    font-size: 0.9375rem;
+}
+
+.site-header .language-link {
+    padding-inline: 0.5rem;
+    font-weight: 500;
+    text-decoration: none;
+}
+
+.site-header .language-link[hreflang] {
+    padding-inline: 1rem;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--canvas);
 }
 
 .skip-link {
@@ -105,7 +203,7 @@ main {
     inset-block-start: -10rem;
     inset-inline-start: 1rem;
     padding-inline: 0.75rem;
-    background: var(--background);
+    background: var(--surface);
 }
 
 .skip-link:focus {
@@ -131,9 +229,9 @@ h4 {
 .doctor-head {
     margin-block-end: 1rem;
     padding: 1.5rem;
-    border-radius: 1.25rem;
+    border-radius: var(--radius-large);
     color: #fff;
-    background: var(--deep);
+    background: var(--panel);
 }
 
 .doctor-head h1 {
@@ -202,7 +300,8 @@ h4 {
     padding: 0.75rem 1rem;
     border: 1px solid var(--line);
     border-inline-start: 0.25rem solid var(--brand);
-    border-radius: 0.5rem;
+    border-radius: var(--radius-large);
+    background: var(--surface);
 }
 
 /* As many columns as fit, and one on phones */
@@ -215,7 +314,8 @@ h4 {
 .card {
     padding: 1rem;
     border: 1px solid var(--line);
-    border-radius: 0.75rem;
+    border-radius: var(--radius-large);
+    background: var(--surface);
 }
 
 .card p:first-of-type {
@@ -251,13 +351,20 @@ h4 {
 .actions .action {
     padding-inline: 1rem;
     border: 1px solid var(--brand);
-    border-radius: 0.5rem;
+    border-radius: var(--radius);
+    background: var(--surface);
+    font-weight: 500;
     text-decoration: none;
 }
 
 .actions .primary {
-    color: var(--background);
-    background: var(--brand);
+    border-color: transparent;
+    color: #fff;
+    background: var(--action) border-box;
+}
+
+.actions .primary:hover {
+    background-image: var(--action-hover);
 }
 
 .services {
@@ -349,9 +456,9 @@ h4 {
 /* Home page */
 .hero {
     padding: 5rem 1.25rem 1.5rem;
-    border-radius: 1.25rem;
+    border-radius: var(--radius-large);
     color: #fff;
-    background: var(--deep) url("img/pulse.svg") center 1rem / 28rem auto no-repeat;
+    background: url("img/pulse.svg") center 1rem / 28rem auto no-repeat, var(--panel);
 }
 
 .hero h1 {
@@ -370,9 +477,9 @@ h4 {
 
 .hero-search {
     padding: 1.25rem;
-    border-radius: 1rem;
+    border-radius: var(--radius-large);
     color: var(--text);
-    background: var(--background);
+    background: var(--surface);
 }
 
 .hero-search .form {
@@ -392,7 +499,8 @@ h4 {
 .promises li::before {
     content: "✓";
     margin-inline-end: 0.5rem;
-    font-weight: 700;
+    color: var(--mint);
+    font-weight: 600;
 }
 
 .band {
@@ -432,10 +540,10 @@ h4 {
     min-block-size: 5.5rem;
     justify-content: center;
     padding: 1rem;
-    border: 1px solid transparent;
-    border-radius: 0.875rem;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-large);
     color: var(--text);
-    background: var(--tint);
+    background: var(--surface);
     text-decoration: none;
 }
 
@@ -476,13 +584,27 @@ h4 {
 .for-doctors {
     margin-block-start: 3rem;
     padding: 1.5rem 1.25rem;
-    border-radius: 1.25rem;
+    border-radius: var(--radius-large);
     color: #fff;
-    background: var(--brand);
+    background: var(--panel);
 }
 
 .for-doctors h2 {
     margin-block-start: 0;
+}
+
+/* Lists with dividers sit on a card, as in the portal: on the tinted page the lines would be lost */
+.services,
+.summary {
+    padding-inline: 1rem;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-large);
+    background: var(--surface);
+}
+
+.services li:last-child,
+.summary > div:last-child {
+    border-block-end: 0;
 }
 
 /* Booking */
@@ -493,21 +615,33 @@ h4 {
     min-block-size: 2.75rem;
     padding: 0.375rem 1rem;
     border: 1px solid var(--brand);
-    border-radius: 0.5rem;
+    border-radius: var(--radius);
     color: var(--brand);
-    background: var(--background);
+    background: var(--surface);
+    font-weight: 500;
     text-decoration: none;
     cursor: pointer;
 }
 
 .button.primary {
-    color: var(--background);
-    background: var(--brand);
+    border-color: transparent;
+    color: #fff;
+    background: var(--action) border-box;
+}
+
+.button.primary:hover {
+    background-image: var(--action-hover);
+}
+
+/* White buttons on the dark panels keep their dark words */
+.doctor-head .actions .primary:hover,
+.for-doctors .button.primary:hover {
+    background: var(--tint);
 }
 
 .button.danger {
     border-color: var(--problem);
-    color: var(--background);
+    color: #fff;
     background: var(--problem);
 }
 
@@ -528,7 +662,7 @@ form.actions {
 }
 
 .field label {
-    font-weight: 600;
+    font-weight: 500;
 }
 
 .field input:not([type="checkbox"]),
@@ -537,9 +671,9 @@ form.actions {
     inline-size: 100%;
     padding-inline: 0.75rem;
     border: 1px solid var(--control);
-    border-radius: 0.5rem;
+    border-radius: var(--radius);
     color: inherit;
-    background: var(--background);
+    background: var(--surface);
 }
 
 .field [aria-invalid="true"] {
@@ -577,8 +711,9 @@ form.actions {
     padding: 0.75rem 1rem;
     border: 1px solid var(--problem);
     border-inline-start-width: 0.25rem;
-    border-radius: 0.5rem;
+    border-radius: var(--radius-large);
     color: var(--problem);
+    background: var(--surface);
 }
 
 .fold summary {
@@ -613,7 +748,7 @@ form.actions {
 }
 
 .summary.long dt {
-    font-weight: 700;
+    font-weight: 600;
 }
 
 .summary.long dd {
@@ -649,6 +784,97 @@ form.actions {
     text-align: center;
 }
 
+/* Signing in to a patient's account, laid out as the portal's sign-in */
+.auth {
+    display: grid;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-large);
+    background: var(--surface);
+}
+
+.auth-brand {
+    display: none;
+}
+
+.auth-main {
+    inline-size: 100%;
+    max-inline-size: 27rem;
+    margin-inline: auto;
+    padding: 1.5rem 1rem;
+}
+
+.auth-main h1 {
+    margin-block: 0 1rem;
+    font-size: 1.75rem;
+}
+
+.auth-main h2 {
+    padding-block-start: 1.25rem;
+    border-block-start: 1px solid var(--line);
+}
+
+.auth-main .actions .action {
+    flex: 1;
+}
+
+@media (min-width: 62rem) {
+    .auth {
+        grid-template-columns: 5fr 6fr;
+        min-block-size: 36rem;
+    }
+
+    .auth-brand {
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        background: var(--panel);
+    }
+
+    .auth-brand img {
+        margin: 2.5rem;
+    }
+
+    .auth-brand svg {
+        display: block;
+        inline-size: 100%;
+        margin-block-end: 6rem;
+        fill: none;
+        stroke: var(--mint);
+        stroke-width: 5;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+    }
+
+    /* Runs the way the page is read */
+    [dir="rtl"] .auth-brand svg {
+        transform: scaleX(-1);
+    }
+
+    .auth-main {
+        align-self: center;
+        padding-block: 2.5rem;
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .auth-brand path {
+        animation: pulse-draw 1.6s ease-out;
+    }
+}
+
+@keyframes pulse-draw {
+    from {
+        stroke-dasharray: 1 1;
+        stroke-dashoffset: 1;
+    }
+
+    to {
+        stroke-dasharray: 1 1;
+        stroke-dashoffset: 0;
+    }
+}
+
 @media (min-width: 48rem) {
     .search {
         grid-template-columns: 2fr 1fr 1fr auto;
@@ -668,12 +894,12 @@ form.actions {
     /* The line stays beside the heading, never behind words */
     .hero {
         padding: 3.5rem 3rem 2rem;
-        background-position: right 0 top 4rem;
-        background-size: 45% auto;
+        background-position: right 0 top 4rem, 0 0;
+        background-size: 45% auto, auto;
     }
 
     [dir="rtl"] .hero {
-        background-position: left 0 top 4rem;
+        background-position: left 0 top 4rem, 0 0;
     }
 
     .for-doctors {

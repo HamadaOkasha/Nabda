@@ -33,7 +33,7 @@ namespace Nabda.Web.Host.Startup
     {
         // Nothing is allowed that the site does not use. There is no script source, so no script runs.
         private const string ContentSecurityPolicy =
-            "default-src 'none'; style-src 'self'; img-src 'self'; " +
+            "default-src 'none'; style-src 'self'; img-src 'self'; font-src 'self'; " +
             "base-uri 'none'; form-action 'self'; frame-ancestors 'none'";
 
         /// <summary>The pages that check a password or a code, or send one, before anyone is signed in.</summary>

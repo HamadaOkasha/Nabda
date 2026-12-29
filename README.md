@@ -137,7 +137,7 @@ The pages patients and search engines see are ASP.NET Core Razor Pages in `src/N
 
 **Patient accounts** (`Pages/Account`) use an encrypted cookie of their own, `nabda_account`, that only these pages read. It is checked against the user on every request, so a new password or a stopped account ends it at once. It opens nothing in the API.
 
-**Design.** Phones first, with logical CSS properties in `wwwroot/public/site.css`. Touch targets are at least 44px high, form text at least 16px, and nothing depends on hover. The `Content-Security-Policy` allows no script at all, so there are no scripts, inline styles or external fonts.
+**Design.** Phones first, with logical CSS properties in `wwwroot/public/site.css`. Touch targets are at least 44px high, form text at least 16px, and nothing depends on hover. The look follows the portal's (`src/shared/design.less`). The font, IBM Plex Sans Arabic, is served from `wwwroot/public/fonts`. The `Content-Security-Policy` allows no script at all and fonts from the site only, so there are no scripts, inline styles or external fonts.
 
 **Indexing.** Only the `Production` environment may be indexed. In every other one, public responses have `X-Robots-Tag: noindex` and `robots.txt` disallows everything. `ASPNETCORE_ENVIRONMENT` is `Production` when it is not set, so set it on every test server.
 

@@ -18,6 +18,12 @@ public class ClinicDayDto
     /// <summary>Today, without those that were cancelled.</summary>
     public int Today { get; set; }
 
+    /// <summary>The clinic expects them, or they are there already.</summary>
+    public int ConfirmedToday { get; set; }
+
+    /// <summary>In the waiting room now, called or not.</summary>
+    public int WaitingNow { get; set; }
+
     public int CompletedToday { get; set; }
 
     public int MissedToday { get; set; }
@@ -40,6 +46,9 @@ public class ClinicFiguresDto
     public decimal ValueToday { get; set; }
 
     public decimal ValueThisMonth { get; set; }
+
+    /// <summary>Follow-ups that took place in this month.</summary>
+    public int FollowUpsThisMonth { get; set; }
 
     public int Patients { get; set; }
 

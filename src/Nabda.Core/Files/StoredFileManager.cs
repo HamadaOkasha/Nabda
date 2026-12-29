@@ -102,28 +102,20 @@ public class StoredFileManager : DomainService
             return null;
         }
 
-        var content = _fileStore.OpenRead(file.StoragePath);
-        try
+        var content = await ReadAsync(file);
+        await _accessLogRepository.InsertAsync(new SensitiveAccessLog
         {
-            await _accessLogRepository.InsertAsync(new SensitiveAccessLog
-            {
-                UserId = userId,
-                TenantId = tenantId,
-                EntityType = nameof(StoredFile),
-                EntityId = file.Id.ToString(),
-                Action = SensitiveAccessLog.Download
-            });
-            await unitOfWork.CompleteAsync();
-        }
-        catch
-        {
-            await content.DisposeAsync();
-            throw;
-        }
+            UserId = userId,
+            TenantId = tenantId,
+            EntityType = nameof(StoredFile),
+            EntityId = file.Id.ToString(),
+            Action = SensitiveAccessLog.Download
+        });
+        await unitOfWork.CompleteAsync();
 
         return new StoredFileDownload
         {
-            Content = content,
+            Content = new MemoryStream(content, writable: false),
             ContentType = file.ContentType,
             FileName = $"file-{file.Id:N}.{FileType.FromContentType(file.ContentType).Extension}"
         };
@@ -139,18 +131,25 @@ public class StoredFileManager : DomainService
     {
         var file = await _fileRepository.SingleAsync(f => f.Id == id && f.Category == FileCategory.ProfileImage);
 
-        using var saved = new MemoryStream();
-        await using (var content = _fileStore.OpenRead(file.StoragePath))
-        {
-            await content.CopyToAsync(saved);
-        }
-
         // Again, because a photo can have been stored before photos were cleaned
-        var clean = ImageCleaner.Clean(saved.ToArray());
+        var clean = ImageCleaner.Clean(await ReadAsync(file));
 
         return clean == null
             ? null
             : new StoredFileDownload { Content = new MemoryStream(clean), ContentType = file.ContentType };
+    }
+
+    /// <summary>
+    /// In memory: files are small, and nothing is sent before all of it is known to be what was saved. The cipher cannot
+    /// tell that alone, because it lets through files from before they were closed.
+    /// </summary>
+    private async Task<byte[]> ReadAsync(StoredFile file)
+    {
+        var content = await _fileStore.ReadAsync(file.StoragePath);
+
+        return Convert.ToHexString(SHA256.HashData(content)) == file.Sha256
+            ? content
+            : throw new CryptographicException($"File {file.Id} is not the one that was saved.");
     }
 
     private async Task<bool> CanReadAsync(StoredFile file, long userId, int? tenantId)

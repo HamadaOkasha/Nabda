@@ -8,10 +8,12 @@ namespace Nabda.Files;
 public class LocalDiskFileStore : IFileStore, ITransientDependency
 {
     private readonly FileStorageOptions _options;
+    private readonly FileCipher _cipher;
 
-    public LocalDiskFileStore(FileStorageOptions options)
+    public LocalDiskFileStore(FileStorageOptions options, FileCipher cipher)
     {
         _options = options;
+        _cipher = cipher;
     }
 
     public string GetPath(Guid id)
@@ -26,12 +28,14 @@ public class LocalDiskFileStore : IFileStore, ITransientDependency
         Directory.CreateDirectory(Path.GetDirectoryName(fullPath));
 
         await using var file = new FileStream(fullPath, FileMode.CreateNew, FileAccess.Write);
-        await file.WriteAsync(content);
+        await file.WriteAsync(_cipher.Close(storagePath, content));
     }
 
-    public Stream OpenRead(string storagePath)
+    public async Task<byte[]> ReadAsync(string storagePath)
     {
-        return new FileStream(GetFullPath(storagePath), FileMode.Open, FileAccess.Read, FileShare.Read, 4096, useAsync: true);
+        var file = await File.ReadAllBytesAsync(GetFullPath(storagePath));
+
+        return _cipher.Open(storagePath, file);
     }
 
     public void Delete(string storagePath)

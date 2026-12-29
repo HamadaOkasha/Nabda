@@ -250,6 +250,7 @@ public class GuestVisitor
     {
         _cookies.Clear();
         await LetTimePassAsync();
+        await LetMessagesGoAsync();
         await ShouldBeSignedOutAsync();
         var login = await GetAsync("/en/account/login");
         (await ReadAsync(await PostAsync("/en/account/login", login, new() { ["Phone"] = _phone, ["Password"] = "Wrong-123" })))
@@ -480,6 +481,21 @@ public class GuestVisitor
             "UPDATE OtpCodes SET CreationTime = DATEADD(day, -2, CreationTime) WHERE Phone = @phone", connection);
         command.Parameters.AddWithValue("@phone", "+2" + _phone);
         (await command.ExecuteNonQueryAsync()).ShouldBeGreaterThan(0);
+    }
+
+    /// <summary>What was booked before the account is not in its notices, unless the outbox comes to it later.</summary>
+    private async Task LetMessagesGoAsync()
+    {
+        await using var connection = new SqlConnection(_api.ConnectionString);
+        await connection.OpenAsync();
+        await using var command = new SqlCommand(
+            "SELECT COUNT(*) FROM OutboxMessages WHERE ProcessedAt IS NULL AND FailedAt IS NULL AND NextAttemptAt <= @now", connection);
+        command.Parameters.AddWithValue("@now", DateTime.UtcNow);
+        for (var i = 0; (int)await command.ExecuteScalarAsync() > 0; i++)
+        {
+            i.ShouldBeLessThan(120, "The outbox stands still.");
+            await Task.Delay(500);
+        }
     }
 
     private List<string> CodesSent()

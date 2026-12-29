@@ -8,6 +8,7 @@ using Shouldly;
 using System;
 using System.IO;
 using System.Linq;
+using System.Security.Cryptography;
 using System.Threading.Tasks;
 using Xunit;
 
@@ -75,6 +76,17 @@ public class StoredFileDownload_Tests : FileStorage_TestBase
     }
 
     [Fact]
+    public async Task An_Exchanged_File_Should_Not_Be_Sent()
+    {
+        var file = await SaveWithoutPolicyAsync(Pdf);
+        AddPolicy(WithoutPolicy, allow: true);
+        await File.WriteAllBytesAsync(Path.Combine(Root, file.StoragePath), Jpeg);
+
+        await Should.ThrowAsync<CryptographicException>(() => Manager.OpenForDownloadAsync(file.Id, UserId, null));
+        (await LogCountAsync()).ShouldBe(0);
+    }
+
+    [Fact]
     public async Task Another_Tenants_File_Should_Be_Refused_Even_If_The_Policy_Allows()
     {
         var file = await SaveWithoutPolicyAsync(Pdf, tenantId: 2);
@@ -109,8 +121,6 @@ public class StoredFileDownload_Tests : FileStorage_TestBase
         await Should.ThrowAsync<Exception>(() => Manager.OpenForDownloadAsync(file.Id, UserId, null));
 
         (await LogCountAsync()).ShouldBe(0);
-        // The opened file was closed again
-        File.Delete(Path.Combine(Root, file.StoragePath));
     }
 
     [Theory]
@@ -158,7 +168,7 @@ public class StoredFileDownload_Tests : FileStorage_TestBase
     [InlineData("ab/../../outside")]
     [InlineData("C:/Windows/win.ini")]
     [InlineData("/etc/passwd")]
-    public void The_Store_Should_Not_Leave_Its_Folder(string path)
+    public async Task The_Store_Should_Not_Leave_Its_Folder(string path)
     {
         if (path.StartsWith("C:") && !OperatingSystem.IsWindows())
         {
@@ -168,14 +178,15 @@ public class StoredFileDownload_Tests : FileStorage_TestBase
 
         var store = Resolve<IFileStore>();
 
-        Should.Throw<ArgumentException>(() => store.OpenRead(path));
+        await Should.ThrowAsync<ArgumentException>(() => store.ReadAsync(path));
         Should.Throw<ArgumentException>(() => store.Delete(path));
     }
 
     [Fact]
     public void The_Store_Should_Work_In_A_Drive_Root()
     {
-        var store = new LocalDiskFileStore(new FileStorageOptions(Path.GetPathRoot(Root)));
+        var store = new LocalDiskFileStore(
+            new FileStorageOptions(Path.GetPathRoot(Root)), Resolve<FileCipher>());
 
         // No such file: only the path check runs
         Should.NotThrow(() => store.Delete(store.GetPath(Guid.NewGuid())));

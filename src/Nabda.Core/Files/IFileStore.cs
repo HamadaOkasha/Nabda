@@ -11,7 +11,7 @@ public interface IFileStore
 
     Task SaveAsync(string storagePath, byte[] content);
 
-    Stream OpenRead(string storagePath);
+    Task<byte[]> ReadAsync(string storagePath);
 
     /// <summary>Does nothing when there is no such file.</summary>
     void Delete(string storagePath);

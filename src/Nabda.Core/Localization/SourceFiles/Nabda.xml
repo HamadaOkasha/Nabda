@@ -1640,5 +1640,8 @@
     <text name="UnsentOnThisDevice" value="Work you did without internet is still only on this device: {0}" />
     <text name="EnterPinToSend" value="Enter your PIN to send it" />
     <text name="DeviceClosesPlaces" value="The clinic&#x27;s places in its branch are closed to other staff until it is back." />
+    <text name="FigureWaitingNow" value="In the waiting room now" />
+    <text name="ReportFollowUps" value="Follow-ups" />
+    <text name="ReportCompletedFollowUps" value="Follow-ups that took place" />
   </texts>
 </localizationDictionary>

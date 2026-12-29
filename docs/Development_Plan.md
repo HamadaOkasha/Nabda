@@ -274,6 +274,8 @@ Phase 20 runs before Release 1 goes live.
 | Security review of the source | No way found to reach another clinic's data by changing IDs. Seven findings fixed, two accepted: section 23 of [Open_Decisions.md](Open_Decisions.md). On a running API, 824 calls with the IDs of another clinic returned none of its data and changed nothing. No outside tester has tried yet |
 | Load test, 500 clinics and 1.2 million appointments, 1,000 people | Reads 48 ms and bookings 78 ms for 95% of requests, after a fix. See [test/load](../test/load/README.md) |
 | Backup and restore of that database | Restored in seconds. Same number of rows in all 83 tables, and no errors from `DBCC CHECKDB` |
+| Private files (spec 25.1) | Uploaded files are encrypted on the disk. Files from before stay readable |
+| Deployment, monitoring, backup and recovery | [Operations.md](Operations.md), with scripts for a backup and for a trial restore in `ops/`. Both were run on a test database with its files |
 | Accepted risks | Still open. ABP 10.5.2 is the newest version, needs AutoMapper 14, and does not start with EF Core 10. EF Core 9 is on its newest patch, 9.0.23. No mapping refers to itself, which the AutoMapper advisories need |
 
 **Left for the production server:** the same load test, a restore on another server together with the file folder, the security headers of the proxy, and the item below.

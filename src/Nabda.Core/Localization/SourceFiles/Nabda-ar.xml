@@ -1473,5 +1473,172 @@
     <text name="MessageName_PatientMessage_Refunded" value="تم رد المبلغ" />
     <text name="MessageName_PatientMessage_FollowUpReminder" value="ما زال حجز المتابعة ممكنًا" />
     <text name="NewNotification" value="لديك إشعار جديد" />
+    <text name="Clinic.Devices" value="أجهزة العمل بدون إنترنت" />
+    <text name="DeviceKeyInvalid" value="لم يتمكن المتصفح من إنشاء مفتاح. حدّثه ثم حاول مرة أخرى." />
+    <text name="DeviceTooMany" value="الحد الأقصى {0} جهازًا للعيادة. ألغِ جهازًا لم يعد مستخدمًا." />
+    <text name="DeviceCodesUsed" value="استُخدمت كل أرقام الأجهزة لهذه العيادة. تواصل مع الدعم." />
+    <text name="DeviceIsRevoked" value="تم إلغاء هذا الجهاز. سجّله من جديد لاستخدامه." />
+    <text name="DeviceBookingNeedsBranch" value="اختر الفرع الذي يحجز هذا الجهاز أماكنه." />
+    <text name="DeviceBookingInUse" value="قد يكون الجهاز &quot;{0}&quot; يحجز الآن بدون إنترنت أو لديه عمليات لم تُرسل. حاول بعد عودة اتصاله." />
+    <text name="DeviceNotKnown" value="هذا الجهاز غير مسجل في هذه العيادة." />
+    <text name="DeviceNotApproved" value="لم يعتمد الطبيب هذا الجهاز." />
+    <text name="DevicePasswordWrong" value="كلمة المرور غير صحيحة." />
+    <text name="ClinicPlacesHeldOffline" value="الجهاز &quot;{0}&quot; بدون إنترنت وقد يحجز الأماكن المخصصة للعيادة. اختر وقتًا آخر أو حاول بعد عودة اتصاله." />
+    <text name="QueueDevicesOffline" value="قد يكون على هذه الأجهزة عمل لم يصل بعد: {0}. أغلق الجلسة بعد عودة اتصالها. إذا كان الجهاز مغلقًا فقط، يستطيع الطبيب إيقاف انتظاره من صفحة الأجهزة." />
+    <text name="SyncNotCheckedIn" value="لم يُسجل حضور المريض." />
+    <text name="SyncAppointmentMoved" value="لم يعد الموعد في هذه الجلسة." />
+    <text name="SyncConflictClosed" value="تم اتخاذ قرار في هذه العملية من قبل." />
+    <text name="SyncCannotAdmit" value="لا يمكن إدخال هذا المريض من هنا." />
+    <text name="SyncBookingFirst" value="اتخذ قرارًا في الحجز أولًا." />
+    <text name="SyncChooseNotes" value="اختر الملاحظات المعتمدة." />
+    <text name="SyncNotYours" value="غير مسموح لك باتخاذ قرار في هذه العملية." />
+    <text name="SyncCannotApply" value="لا يمكن تنفيذ هذا كما هو. سجّله في مكانه الصحيح، ثم أغلقه مع ذكر السبب." />
+    <text name="ConnectionLost" value="لا يوجد اتصال بنبضة." />
+    <text name="OpenOfflineMode" value="العمل بدون إنترنت" />
+    <text name="OfflineMode" value="العمل بدون إنترنت" />
+    <text name="WorkOffline" value="أجهزة العمل بدون إنترنت" />
+    <text name="WorkOfflineHint" value="الجهاز الذي وافق عليه الطبيب يحتفظ بقائمة اليوم والأيام القادمة مشفرة. عند انقطاع الإنترنت أكمل العمل عليه، ويُرسل ما سجلته عند عودة الإنترنت." />
+    <text name="ThisDevice" value="هذا الجهاز" />
+    <text name="OfflineNotSupported" value="هذا المتصفح لا يستطيع حفظ البيانات بأمان بدون إنترنت. استخدم إصدارًا حديثًا من كروم أو إيدج، وليس نافذة خاصة." />
+    <text name="DeviceOfAnotherClinic" value="هذا المتصفح مسجل لعيادة أخرى. استخدم متصفحًا آخر لهذه العيادة، أو اطلب من العيادة الأخرى إلغاء الجهاز أولًا." />
+    <text name="RegisterDeviceHint" value="سجّل فقط جهازًا يخص العيادة، ثم يوافق عليه الطبيب." />
+    <text name="DeviceName" value="اسم الجهاز" />
+    <text name="DeviceNameExample" value="كمبيوتر الاستقبال" />
+    <text name="RegisterDevice" value="تسجيل هذا الجهاز" />
+    <text name="DeviceApproveBelow" value="الجهاز في انتظار موافقتك. وافق عليه من القائمة بالأسفل." />
+    <text name="DeviceWaitsForDoctor" value="الجهاز في انتظار موافقة الطبيب." />
+    <text name="CheckAgain" value="تحقق مرة أخرى" />
+    <text name="DeviceReleasedToday" value="أنهيت العمل على هذا الجهاز اليوم، ولم تعد بياناته تُحدَّث." />
+    <text name="DeviceReady" value="جاهز للعمل بدون إنترنت. البيانات بتاريخ {0}." />
+    <text name="OfflineNothingDownloaded" value="لم تُحمَّل بيانات على هذا الجهاز بعد. يتم ذلك تلقائيًا أثناء فتح نبضة مع وجود إنترنت." />
+    <text name="DownloadAgain" value="متابعة العمل على هذا الجهاز" />
+    <text name="FinishForToday" value="إنهاء العمل اليوم" />
+    <text name="ChangePin" value="تغيير الرقم السري" />
+    <text name="ClinicDevices" value="أجهزة العيادة" />
+    <text name="RegisteredByAt" value="سجّله {0}، {1}" />
+    <text name="DeviceBooks" value="يحجز بدون إنترنت" />
+    <text name="LastContactAt" value="آخر اتصال: {0}" />
+    <text name="DeviceMayBeOffline" value="قد يكون يعمل بدون إنترنت الآن." />
+    <text name="DeviceWipedAt" value="حُذفت بياناته في {0}" />
+    <text name="DeviceNotWiped" value="تُحذف بياناته عند أول اتصال له بالإنترنت." />
+    <text name="DevicePending" value="أعمال لم تُرسل بعد: {0}" />
+    <text name="StopWaiting" value="عدم انتظاره" />
+    <text name="StopWaitingQuestion" value="هل تريد فتح مواعيد الفرع دون انتظار &quot;{0}&quot;؟ قد تحتاج الحجوزات التي سجلها في هذه الأثناء إلى قرار." />
+    <text name="RevokeDevice" value="إلغاء الجهاز" />
+    <text name="RevokeDeviceQuestion" value="هل تريد إلغاء &quot;{0}&quot;؟ ستُحذف بياناته عند أول اتصال له بالإنترنت." />
+    <text name="RevokeDeviceWithWorkQuestion" value="ما زال على &quot;{0}&quot; أعمال لم تُرسل: {1}. ما لا يمكن إرساله سيضيع. هل تريد إلغاء الجهاز رغم ذلك؟" />
+    <text name="NoDevices" value="لا يوجد جهاز مسجل بعد." />
+    <text name="DeviceStatus_Pending" value="في انتظار الموافقة" />
+    <text name="DeviceStatus_Approved" value="موافق عليه" />
+    <text name="DeviceStatus_Revoked" value="ملغي" />
+    <text name="ApproveDeviceHint" value="من يعمل على هذا الجهاز يستطيع رؤية أسماء المرضى وأرقام هواتفهم عليه بدون إنترنت." />
+    <text name="DeviceCanBook" value="يمكن لهذا الجهاز الحجز بدون إنترنت" />
+    <text name="DeviceCanBookHint" value="جهاز واحد فقط لكل فرع. أثناء انقطاع الإنترنت عنه تُحجز له مواعيد العيادة، ويستمر الموقع في حجز مواعيده." />
+    <text name="PinHint" value="اختر رقمًا سريًا من 6 أرقام. يفتح عملك على هذا الجهاز عند انقطاع الإنترنت. لا تشاركه مع أحد." />
+    <text name="YourPassword" value="كلمة مرورك في نبضة" />
+    <text name="NewPin" value="الرقم السري الجديد" />
+    <text name="RepeatPin" value="إعادة الرقم السري" />
+    <text name="SavePin" value="حفظ الرقم السري" />
+    <text name="PinPattern" value="أدخل 6 أرقام." />
+    <text name="PinTooEasy" value="هذا الرقم السري سهل التخمين. اختر رقمًا آخر." />
+    <text name="Pin" value="الرقم السري" />
+    <text name="PinWrong" value="الرقم السري غير صحيح. المحاولات المتبقية: {0}" />
+    <text name="PinLost" value="أُدخل الرقم السري خطأ عدة مرات، أو يجب تعيينه من جديد. عملك ما زال محفوظًا هنا." />
+    <text name="PinForgotten" value="نسيت الرقم السري؟" />
+    <text name="PinNeedsInternet" value="لا يمكن تعيين رقم سري جديد إلا مع وجود إنترنت." />
+    <text name="SignInAsUser" value="سجّل الدخول إلى نبضة باسم {0} ليُرسل عملك." />
+    <text name="OfflineWorkCannotBeOpened" value="تعذر فتح العمل المحفوظ على هذا الجهاز." />
+    <text name="SavedOnThisDevice" value="تم الحفظ على هذا الجهاز" />
+    <text name="OfflineSaveFailed" value="تعذر الحفظ على هذا الجهاز. سجّله على ورق ثم حاول مرة أخرى." />
+    <text name="CashPayment" value="دفع نقدي" />
+    <text name="RemainingAmount" value="المتبقي: {0} جنيه" />
+    <text name="PaidInFull" value="مدفوع بالكامل" />
+    <text name="OfflineRecordHint" value="ما تم تحميله على هذا الجهاز فقط. قد لا تظهر الزيارات الأقدم." />
+    <text name="NoVisitsOnDevice" value="لا توجد زيارات على هذا الجهاز" />
+    <text name="OfflinePlacesHint" value="بدون إنترنت يمكنك حجز المواعيد المخصصة للعيادة فقط." />
+    <text name="NoOfflinePlaces" value="لا يوجد موعد متبقٍ يمكن لهذا الجهاز حجزه بدون إنترنت." />
+    <text name="NoAppointmentsThisDay" value="لا توجد مواعيد في هذا اليوم" />
+    <text name="NoSessionsAhead" value="لا توجد فترات عمل في الأيام القادمة" />
+    <text name="OfflineUnsendable" value="لم يُرسل" />
+    <text name="OfflineUnsendableHint" value="لم تتمكن نبضة من قراءتها. أدخلها من جديد في مكانها ثم احذفها من هنا." />
+    <text name="OfflineUnsentHint" value="هذا محفوظ على هذا الجهاز ويُرسل عند عودة الإنترنت." />
+    <text name="OfflineAllSent" value="تم إرسال كل شيء." />
+    <text name="Sending" value="جارٍ الإرسال..." />
+    <text name="SendNow" value="إرسال الآن" />
+    <text name="OfflineOperationType_CheckIn" value="تسجيل حضور" />
+    <text name="OfflineOperationType_Call" value="نداء للكشف" />
+    <text name="OfflineOperationType_Skip" value="لم يرد" />
+    <text name="OfflineOperationType_Leave" value="المريض غادر" />
+    <text name="OfflineOperationType_ReturnToWaiting" value="إعادة للانتظار" />
+    <text name="OfflineOperationType_SetUrgent" value="حالة عاجلة" />
+    <text name="OfflineOperationType_Start" value="بدء الكشف" />
+    <text name="OfflineOperationType_Finish" value="إنهاء الكشف" />
+    <text name="OfflineOperationType_Book" value="حجز" />
+    <text name="OfflineOperationType_CashPayment" value="دفع نقدي" />
+    <text name="OfflineOperationType_SaveVisit" value="ملاحظات الكشف" />
+    <text name="OfflineOperationType_RecordViewed" value="فتح الملف الطبي" />
+    <text name="DiscardOfflineQuestion" value="هل تريد حذف هذا من الجهاز؟ لم يُحفظ في نبضة." />
+    <text name="NextDays" value="الأيام القادمة" />
+    <text name="UnsentWork" value="لم يُرسل بعد" />
+    <text name="OfflineClockWrong" value="ساعة هذا الجهاز غير صحيحة. اضبطها أو اتصل بالإنترنت للمتابعة." />
+    <text name="OfflineExpired" value="بيانات هذا الجهاز أقدم من 24 ساعة. اتصل بالإنترنت للمتابعة." />
+    <text name="LeaveOfflineQuestion" value="أعمال لم تُرسل بعد: {0}. ستبقى على هذا الجهاز وتُرسل لاحقًا. هل تريد العودة إلى نبضة؟" />
+    <text name="Connected" value="متصل" />
+    <text name="NoInternet" value="لا يوجد إنترنت" />
+    <text name="LockNow" value="قفل" />
+    <text name="BackToNabda" value="العودة إلى نبضة" />
+    <text name="OfflineNotSetUp" value="هذا الجهاز غير مُعد للعمل بدون إنترنت." />
+    <text name="SetUpThisDevice" value="إعداد هذا الجهاز" />
+    <text name="WhoAreYou" value="من أنت؟" />
+    <text name="UnsentCount" value="لم يُرسل: {0}" />
+    <text name="OfflineRefused" value="لا تقبل نبضة العمل من هذا الجهاز الآن. عملك محفوظ هنا. أخبر الطبيب." />
+    <text name="OfflineNeedsDecision" value="لم يُنفَّذ ويحتاج إلى قرار: {0}" />
+    <text name="Decide" value="اتخاذ قرار" />
+    <text name="OfflineDataFrom" value="البيانات بتاريخ {0}" />
+    <text name="SyncConflicts" value="تحتاج إلى قرار" />
+    <text name="SyncConflict" value="عمل بدون إنترنت يحتاج إلى قرار" />
+    <text name="SyncConflictsHint" value="سُجل هذا أثناء انقطاع الإنترنت، لكن شيئًا تغيّر في تلك الأثناء. لم يضع شيء: قرر هنا ما يُعتمد." />
+    <text name="SyncOpen" value="تحتاج إلى قرار" />
+    <text name="SyncClosed" value="تم البت فيها" />
+    <text name="NoSyncConflicts" value="لا يوجد شيء هنا" />
+    <text name="SyncConflictStatus_Open" value="يحتاج إلى قرار" />
+    <text name="SyncConflictStatus_Applied" value="تم تنفيذه" />
+    <text name="SyncConflictStatus_Dismissed" value="تم استبعاده" />
+    <text name="SyncReason_None" value="تعذر تنفيذه." />
+    <text name="SyncReason_Superseded" value="غيّر شخص آخر هذا في تلك الأثناء." />
+    <text name="SyncReason_Refused" value="لم تسمح به قواعد نبضة." />
+    <text name="SyncReason_DependsOnConflict" value="ينتظر قرارًا بشأن عمل سابق له." />
+    <text name="SyncReason_DeviceRevoked" value="كان الجهاز ملغيًا." />
+    <text name="SyncReason_DeviceNotAllowed" value="لم يكن مسموحًا للجهاز بهذا." />
+    <text name="SyncReason_PermissionMissing" value="لم تعد لدى المستخدم الصلاحية." />
+    <text name="SyncReason_TooOld" value="أُرسل متأخرًا فلم يُنفَّذ تلقائيًا." />
+    <text name="SyncReason_Invalid" value="ما أُرسل غير مكتمل أو غير صالح." />
+    <text name="SyncReason_NotFound" value="ما يخصه لم يعد موجودًا." />
+    <text name="SyncReason_Failed" value="حدث خطأ أثناء تنفيذه." />
+    <text name="DoneOffline" value="{0}، على &quot;&#x2068;{1}&#x2069;&quot;، {2}" />
+    <text name="AppointmentNow" value="الموعد الآن" />
+    <text name="BookedOfflineFor" value="محجوز في" />
+    <text name="DecisionBy" value="السبب الذي كتبه {0}" />
+    <text name="NotesOffline" value="كُتب بدون إنترنت" />
+    <text name="NotesOnServer" value="المحفوظ في نبضة" />
+    <text name="ChooseAnotherTime" value="اختر وقتًا آخر، أو حاول مرة أخرى كما كان" />
+    <text name="ChooseNotesHint" value="اختر ما يُعتمد. يبقى النص الآخر في سجل تعديلات الكشف." />
+    <text name="BookAtChosenTime" value="الحجز في الوقت المختار" />
+    <text name="AdmitPatient" value="إضافة إلى الدور كزيارة جديدة" />
+    <text name="AdmitPatientHint" value="المريض موجود، لكن الموعد أُلغي أو نُقل. ينشئ هذا موعدًا جديدًا للمريض نفسه." />
+    <text name="KeepOfflineNotes" value="اعتماد نص الجهاز" />
+    <text name="KeepServerNotes" value="اعتماد المحفوظ في نبضة" />
+    <text name="MergeNotes" value="دمج الاثنين" />
+    <text name="CorrectNotes" value="تصحيح ثم حفظ" />
+    <text name="ApplyNow" value="تنفيذ الآن" />
+    <text name="DismissConflict" value="عدم التنفيذ" />
+    <text name="DismissNote" value="لماذا لا يُنفَّذ؟" />
+    <text name="SyncApplied" value="تم تنفيذ: {0}" />
+    <text name="SyncRestWaits" value="الباقي ما زال يحتاج إلى قرار" />
+    <text name="SyncDismissed" value="تم إغلاقه دون تنفيذ." />
+    <text name="OfflineShort" value="بدون إنترنت" />
+    <text name="UnsentOnThisDevice" value="عمل سجلته بدون إنترنت ما زال على هذا الجهاز فقط: {0}" />
+    <text name="EnterPinToSend" value="أدخل رقمك السري لإرساله" />
+    <text name="DeviceClosesPlaces" value="مواعيد العيادة في فرعه مغلقة أمام باقي الموظفين حتى يعود." />
   </texts>
 </localizationDictionary>

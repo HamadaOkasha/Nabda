@@ -153,6 +153,10 @@ public class EveryEntityIsolation_Tests : IsolationTestBase
             {
                 property.SetValue(row, "1");
             }
+            else if (property.PropertyType == typeof(byte[]) && property.Name != "RowVersion")
+            {
+                property.SetValue(row, new byte[] { 1 });
+            }
             else if (property.PropertyType == typeof(int) && property.Name.EndsWith("Id") && property.Name != "Id")
             {
                 property.SetValue(row, 1);

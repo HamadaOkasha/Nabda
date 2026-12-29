@@ -143,12 +143,9 @@ public class PatientConsentDto
     public string Text { get; set; }
 }
 
-public class CreateAppointmentDto
+/// <summary>What the clinic says to book for a patient.</summary>
+public class AppointmentRequestDto
 {
-    /// <summary>A new one for each booking. A request that is sent again with its key books once.</summary>
-    [Required]
-    public Guid? Key { get; set; }
-
     public int BranchId { get; set; }
 
     public int ServiceId { get; set; }
@@ -198,6 +195,13 @@ public class CreateAppointmentDto
     [StringLength(2)]
     [RegularExpression("^(ar|en)$")]
     public string Language { get; set; } = "ar";
+}
+
+public class CreateAppointmentDto : AppointmentRequestDto
+{
+    /// <summary>A new one for each booking. A request that is sent again with its key books once.</summary>
+    [Required]
+    public Guid? Key { get; set; }
 }
 
 public class CancelAppointmentDto : EntityDto<long>

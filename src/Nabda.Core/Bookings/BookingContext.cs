@@ -20,6 +20,15 @@ public class BookingContext
     /// <summary>Read once, after the locks. Use it instead of the clock.</summary>
     public DateTime Now { get; }
 
+    /// <summary>
+    /// When the work is done, or was, for a <see cref="Replay"/>. What the clinic did counts from this time; what others
+    /// do meanwhile, such as holds, from <see cref="Now"/>.
+    /// </summary>
+    public DateTime At => Replay?.At ?? Now;
+
+    /// <summary>Null for work of this moment.</summary>
+    internal Replay Replay { get; }
+
     /// <summary>Null when every date is.</summary>
     public IReadOnlyList<DateOnly> LockedDates { get; }
 
@@ -28,13 +37,15 @@ public class BookingContext
         int doctorId,
         DateTime now,
         IReadOnlyList<DateOnly> lockedDates,
-        Func<BookingRefusal, BookingRefusedException> refuse)
+        Func<BookingRefusal, BookingRefusedException> refuse,
+        Replay replay = null)
     {
         TenantId = tenantId;
         DoctorId = doctorId;
         Now = now;
         LockedDates = lockedDates;
         _refuse = refuse;
+        Replay = replay;
     }
 
     /// <summary>

@@ -20,6 +20,8 @@
             "assets": [
               "src/assets",
               "src/favicon.ico",
+              "src/manifest.json",
+              "src/offline-worker.js",
               {
                 "glob": "adminlte.min.css",
                 "input": "node_modules/admin-lte-css-only/css",
@@ -67,6 +69,7 @@
           },
           "configurations": {
             "production": {
+              "serviceWorker": "ngsw-config.json",
               "budgets": [
                 {
                   "type": "anyComponentStyle",

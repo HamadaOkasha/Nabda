@@ -4,6 +4,8 @@ import { SignalRAspNetCoreHelper } from '@shared/helpers/SignalRAspNetCoreHelper
 import { AuthSessionService } from '@shared/auth/auth-session.service';
 import { LayoutStoreService } from '@shared/layout/layout-store.service';
 import { NoticesService } from '@shared/notices.service';
+import { OfflineKeeper } from '@shared/offline/offline-keeper';
+import { LocalizePipe } from '@shared/pipes/localize.pipe';
 import { HeaderComponent } from './layout/header.component';
 import { SidebarComponent } from './layout/sidebar.component';
 import { RouterOutlet } from '@angular/router';
@@ -12,7 +14,7 @@ import { FooterComponent } from './layout/footer.component';
 @Component({
     templateUrl: './app.component.html',
     standalone: true,
-    imports: [HeaderComponent, SidebarComponent, RouterOutlet, FooterComponent],
+    imports: [HeaderComponent, SidebarComponent, RouterOutlet, FooterComponent, LocalizePipe],
 })
 export class AppComponent extends AppComponentBase implements OnInit, OnDestroy {
     sidebarExpanded: boolean;
@@ -23,7 +25,8 @@ export class AppComponent extends AppComponentBase implements OnInit, OnDestroy 
         private renderer: Renderer2,
         private _layoutStore: LayoutStoreService,
         private _session: AuthSessionService,
-        private _notices: NoticesService
+        private _notices: NoticesService,
+        readonly offline: OfflineKeeper
     ) {
         super(injector);
     }
@@ -34,6 +37,9 @@ export class AppComponent extends AppComponentBase implements OnInit, OnDestroy 
         this.renderer.addClass(document.body, 'layout-fixed');
 
         SignalRAspNetCoreHelper.initSignalR(this._session);
+        if (this.appSession.tenantId) {
+            void this.offline.start(this.appSession.userId);
+        }
 
         this.onNotice = () => this.showNotice();
         abp.event.on('abp.notifications.received', this.onNotice);

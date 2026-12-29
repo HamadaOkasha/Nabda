@@ -106,6 +106,19 @@ public class PasswordLoginManager : DomainService
             (u.NormalizedUserName == name || u.NormalizedEmailAddress == email), device);
     }
 
+    /// <summary>
+    /// Whether this is the password of a user who is signed in already. A wrong one counts like a failed login, so call it
+    /// outside a unit of work that may fail.
+    /// </summary>
+    [UnitOfWork]
+    public virtual async Task<bool> CheckPasswordAsync(long userId, string password)
+    {
+        var account = await VerifyAsync(
+            userId.ToString(CultureInfo.InvariantCulture), password, u => u.Id == userId, null);
+
+        return account.Count == 1;
+    }
+
     [UnitOfWork]
     public virtual Task<List<LoginAccount>> VerifyPatientAsync(
         string phoneNumber, string password, LoginDevice device = null)

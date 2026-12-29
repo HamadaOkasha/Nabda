@@ -37,7 +37,7 @@ public class OpenConsultationDto : EntityDto<long>
 
     public int ScheduleSessionId { get; set; }
 
-    public int QueueNumber { get; set; }
+    public string QueueNumber { get; set; }
 }
 
 public class QueueSessionDto
@@ -84,7 +84,8 @@ public class QueueItemDto
     /// <summary>Null, like everything below, until the patient comes.</summary>
     public long? EntryId { get; set; }
 
-    public int? QueueNumber { get; set; }
+    /// <summary>With an F in front if a device gave it without internet.</summary>
+    public string QueueNumber { get; set; }
 
     public QueueStatus? Status { get; set; }
 

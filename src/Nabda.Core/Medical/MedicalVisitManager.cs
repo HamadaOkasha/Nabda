@@ -69,9 +69,11 @@ public class MedicalVisitManager : DomainService
 
     /// <summary>Adds a version. The earlier ones stay.</summary>
     /// <param name="seenVersion">Which one the doctor had on the screen, or 0.</param>
+    /// <param name="isForHistory">Another text replaces it at once, so it is kept as it was written, with its mistakes.</param>
     /// <returns>The visit, with the number of the version that counts now.</returns>
     [UnitOfWork(isTransactional: true)]
-    public virtual async Task<MedicalVisit> SaveAsync(long appointmentId, int seenVersion, MedicalVisitText text)
+    public virtual async Task<MedicalVisit> SaveAsync(
+        long appointmentId, int seenVersion, MedicalVisitText text, bool isForHistory = false)
     {
         var appointment = await _appointments.GetAsync(appointmentId);
         await _lock.TakeAsync(appointment.TenantPatientId);
@@ -88,7 +90,7 @@ public class MedicalVisitManager : DomainService
             Diagnosis = MedicalLock.Clean(text.Diagnosis),
             Notes = MedicalLock.Clean(text.Notes),
             Treatment = MedicalLock.Clean(text.Treatment),
-            MedicinesJson = WriteMedicines(text.Medicines),
+            MedicinesJson = WriteMedicines(text.Medicines, !isForHistory),
             Recommendations = MedicalLock.Clean(text.Recommendations),
             RecommendedFollowUpDate = text.RecommendedFollowUpDate
         };
@@ -98,7 +100,7 @@ public class MedicalVisitManager : DomainService
             throw new UserFriendlyException(L("MedicalVisitEmpty"));
         }
 
-        if (version.RecommendedFollowUpDate != null)
+        if (version.RecommendedFollowUpDate != null && !isForHistory)
         {
             var last = await GetLastFollowUpDateAsync(appointment, visit?.RecommendedFollowUpDate);
             if (version.RecommendedFollowUpDate <= appointment.LocalDate || version.RecommendedFollowUpDate > last)
@@ -116,9 +118,25 @@ public class MedicalVisitManager : DomainService
             await _visits.InsertAndGetIdAsync(visit);
         }
 
+        var advised = visit.RecommendedFollowUpDate;
         await AddAsync(visit, version);
+        if (isForHistory)
+        {
+            visit.RecommendedFollowUpDate = advised; // One that was not checked must not count
+        }
 
         return visit;
+    }
+
+    /// <summary>
+    /// Makes an earlier text count again, as it was, crossed out or not. For a doctor who chose it over what was written
+    /// after it. Under the lock that <see cref="SaveAsync"/> has taken in the same transaction.
+    /// </summary>
+    public async Task RestoreAsync(long appointmentId, int seenVersion, MedicalVisitVersion earlier)
+    {
+        var visit = await _visits.FirstOrDefaultAsync(v => v.AppointmentId == appointmentId);
+        CheckSeen(visit, seenVersion);
+        await AddAsync(visit, Copy(earlier, earlier.IsVoided, earlier.VoidReason));
     }
 
     /// <param name="saved">The date that was advised before. It stays allowed, also if the period is shorter now.</param>
@@ -140,7 +158,7 @@ public class MedicalVisitManager : DomainService
             .Where(v => v.Id == id).Select(v => v.VersionNumber).SingleAsync();
         if (number != seenVersion || visit.VersionNumber != number)
         {
-            throw new UserFriendlyException(L("MedicalChangedMeanwhile"));
+            throw new ChangedMeanwhileException(L("MedicalChangedMeanwhile"));
         }
 
         if (visit.IsVoided)
@@ -150,27 +168,32 @@ public class MedicalVisitManager : DomainService
 
         var last = await (await _versions.GetAllAsync()).AsNoTracking()
             .SingleAsync(v => v.MedicalVisitId == id && v.VersionNumber == visit.VersionNumber);
-        await AddAsync(visit, new MedicalVisitVersion
-        {
-            Complaint = last.Complaint,
-            Diagnosis = last.Diagnosis,
-            Notes = last.Notes,
-            Treatment = last.Treatment,
-            MedicinesJson = last.MedicinesJson,
-            Recommendations = last.Recommendations,
-            RecommendedFollowUpDate = last.RecommendedFollowUpDate,
-            IsVoided = true,
-            VoidReason = reason.Trim()
-        });
+        await AddAsync(visit, Copy(last, true, reason.Trim()));
 
         return visit;
+    }
+
+    private static MedicalVisitVersion Copy(MedicalVisitVersion version, bool isVoided, string voidReason)
+    {
+        return new MedicalVisitVersion
+        {
+            Complaint = version.Complaint,
+            Diagnosis = version.Diagnosis,
+            Notes = version.Notes,
+            Treatment = version.Treatment,
+            MedicinesJson = version.MedicinesJson,
+            Recommendations = version.Recommendations,
+            RecommendedFollowUpDate = version.RecommendedFollowUpDate,
+            IsVoided = isVoided,
+            VoidReason = voidReason
+        };
     }
 
     private void CheckSeen(MedicalVisit visit, int seenVersion)
     {
         if ((visit?.VersionNumber ?? 0) != seenVersion)
         {
-            throw new UserFriendlyException(L("MedicalChangedMeanwhile"));
+            throw new ChangedMeanwhileException(L("MedicalChangedMeanwhile"));
         }
     }
 
@@ -185,13 +208,13 @@ public class MedicalVisitManager : DomainService
         await _versions.InsertAsync(version);
     }
 
-    private string WriteMedicines(IReadOnlyList<Medicine> medicines)
+    private string WriteMedicines(IReadOnlyList<Medicine> medicines, bool needsNames)
     {
         var clean = (medicines ?? Array.Empty<Medicine>())
             .Select(m => new Medicine(MedicalLock.Clean(m.Name), MedicalLock.Clean(m.Instructions)))
             .Where(m => m.Name != null || m.Instructions != null)
             .ToList();
-        if (clean.Any(m => m.Name == null))
+        if (needsNames && clean.Any(m => m.Name == null))
         {
             throw new UserFriendlyException(L("MedicineNameRequired"));
         }

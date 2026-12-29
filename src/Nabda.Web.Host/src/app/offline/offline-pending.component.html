@@ -1,0 +1,47 @@
+@if (unsendable().length) {
+    <div class="card">
+        <div class="card-body">
+            <h2 class="h5">{{ 'OfflineUnsendable' | localize }}</h2>
+            <p>{{ 'OfflineUnsendableHint' | localize }}</p>
+            <ul class="setup-list">
+                @for (operation of unsendable(); track operation.record.id) {
+                    <li class="row-line">
+                        <div>
+                            <strong>{{ 'OfflineOperationType_' + Type[operation.operation.type] | localize }}</strong>
+                            <div>{{ operation.patientName }}</div>
+                            <div class="text-muted">{{ timeOf(operation) }}</div>
+                        </div>
+                        <button type="button" class="btn btn-row btn-row-danger" (click)="discard(operation)">
+                            {{ 'Delete' | localize }}
+                        </button>
+                    </li>
+                }
+            </ul>
+        </div>
+    </div>
+}
+<div class="card">
+    <div class="card-body">
+        <p>{{ (work.unsent().length ? 'OfflineUnsentHint' : 'OfflineAllSent') | localize }}</p>
+        @if (work.unsent().length) {
+            <button
+                type="button"
+                class="btn btn-primary mb-3"
+                [disabled]="!work.isOnline() || work.isSending()"
+                (click)="work.refresh()">
+                {{ (work.isSending() ? 'Sending' : 'SendNow') | localize }}
+            </button>
+            <ul class="setup-list">
+                @for (operation of work.unsent(); track operation.record.id) {
+                    <li class="row-line">
+                        <div>
+                            <strong>{{ 'OfflineOperationType_' + Type[operation.operation.type] | localize }}</strong>
+                            <div>{{ operation.patientName }}</div>
+                        </div>
+                        <span class="text-muted">{{ timeOf(operation) }}</span>
+                    </li>
+                }
+            </ul>
+        }
+    </div>
+</div>

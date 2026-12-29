@@ -6,6 +6,7 @@ using Microsoft.EntityFrameworkCore;
 using Nabda.Bookings;
 using Nabda.FollowUps;
 using Nabda.Locking;
+using Nabda.Offline;
 using Nabda.Outbox;
 using Nabda.Scheduling;
 using Nabda.Timing;
@@ -41,7 +42,11 @@ public class QueueManager : DomainService
             {
                 QueueStatus.InConsultation, QueueStatus.Skipped, QueueStatus.Left, QueueStatus.Waiting
             },
-            [QueueStatus.Skipped] = new[] { QueueStatus.Called, QueueStatus.InConsultation, QueueStatus.Left },
+            [QueueStatus.Skipped] = new[]
+            {
+                // They are here after all
+                QueueStatus.Called, QueueStatus.InConsultation, QueueStatus.Left, QueueStatus.Waiting
+            },
             // Back to waiting if the wrong patient was started
             [QueueStatus.InConsultation] = new[] { QueueStatus.Completed, QueueStatus.Waiting },
             // They came back
@@ -51,6 +56,7 @@ public class QueueManager : DomainService
     private readonly BookingTransaction _transaction;
     private readonly AppointmentManager _appointmentManager;
     private readonly FollowUpManager _followUps;
+    private readonly DeviceManager _devices;
     private readonly IAppLock _appLock;
     private readonly IOutbox _outbox;
     private readonly IRepository<QueueEntry, long> _entries;
@@ -63,6 +69,7 @@ public class QueueManager : DomainService
         BookingTransaction transaction,
         AppointmentManager appointmentManager,
         FollowUpManager followUps,
+        DeviceManager devices,
         IAppLock appLock,
         IOutbox outbox,
         IRepository<QueueEntry, long> entries,
@@ -74,6 +81,7 @@ public class QueueManager : DomainService
         _transaction = transaction;
         _appointmentManager = appointmentManager;
         _followUps = followUps;
+        _devices = devices;
         _appLock = appLock;
         _outbox = outbox;
         _entries = entries;
@@ -88,8 +96,9 @@ public class QueueManager : DomainService
     /// The patient is here. Doing it again changes nothing. Someone who was counted as missed today, or who had left, is
     /// put back.
     /// </summary>
+    /// <param name="offlineNumber">The number that a device gave the patient while it was offline.</param>
     /// <returns>The ID of the entry.</returns>
-    public async Task<long> CheckInAsync(int doctorId, long appointmentId)
+    public async Task<long> CheckInAsync(int doctorId, long appointmentId, int? offlineNumber = null)
     {
         var current = await _transaction.ReadAsync(() => _appointments.GetAsync(appointmentId));
         var dates = BookingDates.For(current.SessionDate, current.StartUtc, current.BlockedUntilUtc);
@@ -99,11 +108,18 @@ public class QueueManager : DomainService
             var appointment = await _appointments.GetAsync(appointmentId);
             // Another request may have moved it since the dates were read
             context.RequireLocked(appointment.SessionDate, appointment.StartUtc, appointment.BlockedUntilUtc);
-            await RequireTodayAsync(appointment.ScheduleSessionId, appointment.SessionDate, context.Now);
+            await RequireTodayAsync(appointment.ScheduleSessionId, appointment.SessionDate, context.At);
 
             var entry = await _entries.FirstOrDefaultAsync(e => e.AppointmentId == appointmentId);
-            if (entry != null && entry.Status != QueueStatus.Left)
+            if (entry != null && (entry.Status != QueueStatus.Left || entry.EndTime > context.At))
             {
+                if (offlineNumber != null && entry.IsFor(appointment.ScheduleSessionId, appointment.SessionDate))
+                {
+                    // Two devices were offline, and this one is the second to say so
+                    entry.OfflineNumber ??= offlineNumber;
+                    entry.CheckInTime = context.At < entry.CheckInTime ? context.At : entry.CheckInTime;
+                }
+
                 return entry.Id;
             }
 
@@ -126,12 +142,14 @@ public class QueueManager : DomainService
                     entry.ScheduleSessionId = appointment.ScheduleSessionId;
                     entry.QueueDate = appointment.SessionDate;
                     entry.QueueNumber = await GetNextNumberAsync(appointment);
+                    entry.OfflineNumber = null;
                     (entry.IsUrgent, entry.UrgentReason) = (false, null);
                 }
 
-                entry.CheckInTime = context.Now;
+                entry.CheckInTime = context.At;
+                entry.OfflineNumber = offlineNumber ?? entry.OfflineNumber;
                 (entry.SkipCount, entry.SkippedTime) = (0, null);
-                await SetStatusAsync(entry, QueueStatus.Waiting, context.Now);
+                await SetStatusAsync(entry, QueueStatus.Waiting, context.At);
 
                 return entry.Id;
             }
@@ -144,10 +162,11 @@ public class QueueManager : DomainService
                 ScheduleSessionId = appointment.ScheduleSessionId,
                 QueueDate = appointment.SessionDate,
                 QueueNumber = await GetNextNumberAsync(appointment),
-                CheckInTime = context.Now
+                OfflineNumber = offlineNumber,
+                CheckInTime = context.At
             };
             await _entries.InsertAndGetIdAsync(entry);
-            await AddHistoryAsync(entry, null);
+            await AddHistoryAsync(entry, null, context.At);
 
             return entry.Id;
         });
@@ -165,14 +184,22 @@ public class QueueManager : DomainService
             }
 
             var settings = await _settings.FirstOrDefaultAsync(s => true) ?? new DoctorSettings();
-            var next = QueueOrder.GetWaiting(queue, settings.LateAfterMinutes, context.Now).FirstOrDefault()?.Entry;
+            var next = QueueOrder.GetWaiting(queue, settings.LateAfterMinutes, context.At).FirstOrDefault()?.Entry;
             if (next != null)
             {
-                await SetStatusAsync(next, QueueStatus.Called, context.Now);
+                await SetStatusAsync(next, QueueStatus.Called, context.At);
             }
 
             return next?.Id;
         });
+    }
+
+    /// <summary>
+    /// Calls one patient, whoever is next: a device that was offline did so with the queue as it knew it.
+    /// </summary>
+    public Task CallAsync(int doctorId, long entryId)
+    {
+        return ChangeAsync(doctorId, entryId, QueueStatus.Called);
     }
 
     /// <summary>Only one patient of the doctor is in consultation, in all sessions and branches.</summary>
@@ -194,7 +221,7 @@ public class QueueManager : DomainService
         {
             var appointment = await _appointments.GetAsync(entry.AppointmentId);
             await _appointmentManager.ChangeStatusAsync(appointment, AppointmentStatus.Completed, AppointmentActor.Staff);
-            await _followUps.GrantAsync(appointment, context.Now);
+            await _followUps.GrantAsync(appointment, context.At);
         });
     }
 
@@ -210,7 +237,7 @@ public class QueueManager : DomainService
             }
 
             await SetStatusAsync(
-                entry, entry.SkipCount + 1 >= MaxSkips ? QueueStatus.Left : QueueStatus.Skipped, context.Now);
+                entry, entry.SkipCount + 1 >= MaxSkips ? QueueStatus.Left : QueueStatus.Skipped, context.At);
         });
     }
 
@@ -242,7 +269,7 @@ public class QueueManager : DomainService
                 throw NotAllowed();
             }
 
-            await SetStatusAsync(entry, QueueStatus.Waiting, context.Now);
+            await SetStatusAsync(entry, QueueStatus.Waiting, context.At);
         });
     }
 
@@ -278,14 +305,25 @@ public class QueueManager : DomainService
                 throw new UserFriendlyException(L("QueueStillWaiting"));
             }
 
+            var session = await _sessions.FirstOrDefaultAsync(sessionId);
+            if (session != null)
+            {
+                // Someone may have come who only a device without internet knows of
+                var devices = await _devices.GetUnsyncedAsync(session.BranchId, context.Now);
+                if (devices.Count > 0)
+                {
+                    throw new UserFriendlyException(L("QueueDevicesOffline", string.Join("، ", devices)));
+                }
+            }
+
             var open = await (await _appointments.GetAllAsync())
                 .Where(a => a.ScheduleSessionId == sessionId && a.SessionDate == date &&
                             (a.Status == AppointmentStatus.Pending || a.Status == AppointmentStatus.Confirmed))
                 .ToListAsync();
             var settings = await _settings.FirstOrDefaultAsync(s => true) ?? new DoctorSettings();
-            var sessionEnd = ScheduleSession.GetEndUtc(await _sessions.FirstOrDefaultAsync(sessionId), date);
+            var sessionEnd = ScheduleSession.GetEndUtc(session, date);
             if (open.Any(a => !entries.ContainsKey(a.Id) &&
-                              (a.StartUtc?.AddMinutes(settings.LateAfterMinutes) ?? sessionEnd) > context.Now))
+                              (a.StartUtc?.AddMinutes(settings.LateAfterMinutes) ?? sessionEnd) > context.At))
             {
                 throw new UserFriendlyException(L("QueueLaterAppointments"));
             }
@@ -305,7 +343,7 @@ public class QueueManager : DomainService
                     left++;
                     if (entry.Status == QueueStatus.Skipped)
                     {
-                        await SetStatusAsync(entry, QueueStatus.Left, context.Now);
+                        await SetStatusAsync(entry, QueueStatus.Left, context.At);
                     }
 
                     // They came, so it must not count as missed. For a deposit it is the same as not coming
@@ -395,7 +433,7 @@ public class QueueManager : DomainService
                 await check(context, entry);
             }
 
-            await SetStatusAsync(entry, to, context.Now);
+            await SetStatusAsync(entry, to, context.At);
         });
     }
 
@@ -451,14 +489,15 @@ public class QueueManager : DomainService
                 break;
         }
 
-        await AddHistoryAsync(entry, from);
+        await AddHistoryAsync(entry, from, now);
     }
 
-    private Task AddHistoryAsync(QueueEntry entry, QueueStatus? from)
+    private Task AddHistoryAsync(QueueEntry entry, QueueStatus? from, DateTime time)
     {
         return _history.InsertAsync(new QueueStatusHistory
         {
-            TenantId = entry.TenantId, QueueEntryId = entry.Id, FromStatus = from, ToStatus = entry.Status
+            TenantId = entry.TenantId, QueueEntryId = entry.Id, FromStatus = from, ToStatus = entry.Status,
+            CreationTime = time
         });
     }
 

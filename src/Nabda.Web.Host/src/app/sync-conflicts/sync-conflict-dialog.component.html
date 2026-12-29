@@ -1,0 +1,159 @@
+<abp-modal-header [title]="'SyncConflict' | localize" (onCloseClick)="close()"></abp-modal-header>
+<div class="modal-body" [attr.inert]="saving() ? '' : null">
+    @if (conflict(); as c) {
+        <h3 class="h5">
+            {{ 'OfflineOperationType_' + Type[c.type] | localize }}
+            @if (c.patientName) {
+                -
+                <bdi>{{ c.patientName }}</bdi>
+            }
+        </h3>
+        <p class="alert alert-warning">{{ c.message || ('SyncReason_' + Reason[c.reason] | localize) }}</p>
+        <p class="text-muted">
+            {{ 'DoneOffline' | localize: c.userName : c.deviceName : (c.executedAt | instant) }}
+        </p>
+        <dl class="facts facts-grid">
+            @if (c.appointmentNumber) {
+                <div>
+                    <dt>{{ 'AppointmentNow' | localize }}</dt>
+                    <dd>
+                        {{ 'AppointmentStatus_' + AppointmentStatus[c.appointmentStatus] | localize }}
+                        <br />
+                        {{ c.appointmentDate | day }} {{ c.appointmentTime | clock }}
+                    </dd>
+                </div>
+            }
+            @if (c.amount != null) {
+                <div>
+                    <dt>{{ 'AmountInPounds' | localize }}</dt>
+                    <dd>{{ c.amount }}</dd>
+                </div>
+            }
+            @if (c.urgentReason) {
+                <div>
+                    <dt>{{ 'Reason' | localize }}</dt>
+                    <dd>{{ c.urgentReason }}</dd>
+                </div>
+            }
+            @if (c.booking) {
+                <div>
+                    <dt>{{ 'BookedOfflineFor' | localize }}</dt>
+                    <dd>
+                        @if (c.booking.startUtc) {
+                            {{ c.booking.startUtc | instant }}
+                        } @else {
+                            {{ c.booking.sessionDate | day }}
+                        }
+                    </dd>
+                </div>
+                @if (c.booking.phoneNumber) {
+                    <div>
+                        <dt>{{ 'PhoneNumber' | localize }}</dt>
+                        <dd>
+                            <a [href]="'tel:' + c.booking.phoneNumber" dir="ltr">{{ c.booking.phoneNumber }}</a>
+                        </dd>
+                    </div>
+                }
+            }
+            @if (c.note) {
+                <div class="is-wide">
+                    <dt>{{ 'DecisionBy' | localize: c.resolvedBy }}</dt>
+                    <dd>{{ c.note }}</dd>
+                </div>
+            }
+        </dl>
+        @if (c.visit) {
+            <div class="row mt-3">
+                <section [class]="c.serverVisit ? 'col-md-6' : 'col-12'">
+                    <h4 class="h6">{{ 'NotesOffline' | localize }}</h4>
+                    <app-medical-texts [of]="c.visit"></app-medical-texts>
+                </section>
+                @if (c.serverVisit) {
+                    <section class="col-md-6">
+                        <h4 class="h6">{{ 'NotesOnServer' | localize }}</h4>
+                        <app-medical-texts [of]="c.serverVisit"></app-medical-texts>
+                    </section>
+                }
+            </div>
+        }
+        @if (c.canResolve && !isDismissing()) {
+            @if (canMove()) {
+                <fieldset class="form-group">
+                    <legend class="field-title">{{ 'ChooseAnotherTime' | localize }}</legend>
+                    <app-slot-picker
+                        [branchId]="c.booking.branchId"
+                        [serviceId]="c.booking.serviceId"
+                        [(slot)]="slot"></app-slot-picker>
+                </fieldset>
+            }
+            @if (isMedical() && c.serverVisit) {
+                <p>{{ 'ChooseNotesHint' | localize }}</p>
+            }
+            <div class="page-actions justify-content-start">
+                @if (canMove() && slot()) {
+                    <button type="button" class="btn btn-primary" (click)="bookAt()">
+                        {{ 'BookAtChosenTime' | localize }}
+                    </button>
+                } @else if (c.canAdmit) {
+                    <button type="button" class="btn btn-primary" (click)="admit()">
+                        {{ 'AdmitPatient' | localize }}
+                    </button>
+                } @else if (isMedical()) {
+                    @if (c.serverVisit) {
+                        <button type="button" class="btn btn-default" (click)="choose(VisitChoice.Offline)">
+                            {{ 'KeepOfflineNotes' | localize }}
+                        </button>
+                        <button type="button" class="btn btn-default" (click)="choose(VisitChoice.Server)">
+                            {{ 'KeepServerNotes' | localize }}
+                        </button>
+                        <button type="button" class="btn btn-primary" (click)="merge()">
+                            {{ 'MergeNotes' | localize }}
+                        </button>
+                    } @else {
+                        <button type="button" class="btn btn-primary" (click)="apply()">
+                            {{ 'ApplyNow' | localize }}
+                        </button>
+                        <button type="button" class="btn btn-default" (click)="merge()">
+                            {{ 'CorrectNotes' | localize }}
+                        </button>
+                    }
+                } @else {
+                    <button type="button" class="btn btn-primary" (click)="apply()">{{ 'ApplyNow' | localize }}</button>
+                }
+                <button type="button" class="btn btn-row btn-row-danger" (click)="isDismissing.set(true)">
+                    {{ 'DismissConflict' | localize }}
+                </button>
+            </div>
+            @if (c.canAdmit) {
+                <p class="text-muted mt-2 mb-0">{{ 'AdmitPatientHint' | localize }}</p>
+            }
+        } @else if (c.canResolve) {
+            <form autocomplete="off" (validSubmit)="dismiss()">
+                <div class="form-group required">
+                    <label for="dismissNote">{{ 'DismissNote' | localize }}</label>
+                    <textarea
+                        class="form-control"
+                        id="dismissNote"
+                        name="note"
+                        rows="2"
+                        required
+                        maxChars="300"
+                        [(ngModel)]="note"
+                        #noteModel="ngModel"
+                        #noteEl></textarea>
+                    <abp-validation-summary [control]="noteModel" [controlEl]="noteEl"></abp-validation-summary>
+                </div>
+                <button type="submit" class="btn btn-primary" [disabled]="saving()">
+                    {{ 'DismissConflict' | localize }}
+                </button>
+                <button type="button" class="btn btn-link" (click)="isDismissing.set(false)">
+                    {{ 'Cancel' | localize }}
+                </button>
+            </form>
+        } @else if (c.status === Status.Open) {
+            <p class="mb-0">{{ 'SyncNotYours' | localize }}</p>
+        }
+    } @else {
+        <div class="text-center"><app-pulse-loader></app-pulse-loader></div>
+    }
+</div>

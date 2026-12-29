@@ -176,6 +176,17 @@ public class Reception_Tests : OpenClinicSqlTestBase, IDisposable
         await Queue.ReturnToWaitingAsync(doctor, second);
         (await EntryAsync(clinic, second)).StartTime.ShouldBeNull();
 
+        // Was only in the next room when called
+        (await Queue.CallNextAsync(doctor, clinic.SessionId, Monday)).ShouldBe(second);
+        await Queue.SkipAsync(doctor, second);
+        await Queue.ReturnToWaitingAsync(doctor, second);
+        (await EntryAsync(clinic, second)).Status.ShouldBe(QueueStatus.Waiting);
+        await InClinicAsync(clinic, async context =>
+        {
+            context.RemoveRange(await context.QueueStatusHistories.OrderByDescending(h => h.Id).Take(3).ToListAsync());
+            return (await context.QueueEntries.SingleAsync(e => e.Id == second)).SkipCount = 0;
+        });
+
         // Does not answer twice
         for (var i = 0; i < 2; i++)
         {

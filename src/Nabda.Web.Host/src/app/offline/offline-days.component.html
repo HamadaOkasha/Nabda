@@ -1,0 +1,52 @@
+@if (canBook()) {
+    <div class="page-actions mb-3">
+        <button type="button" class="btn btn-primary" [disabled]="!hasPlaces()" (click)="book()">
+            <i class="fas fa-calendar-plus" aria-hidden="true"></i>
+            {{ 'NewAppointment' | localize }}
+        </button>
+    </div>
+    <p class="text-muted">{{ (hasPlaces() ? 'OfflinePlacesHint' : 'NoOfflinePlaces') | localize }}</p>
+}
+@for (day of days(); track day.session.scheduleSessionId + day.session.date) {
+    <article class="card queue-session">
+        <header class="card-header">
+            <div>
+                <h2>{{ day.session.date | day }}</h2>
+                <span class="text-muted">
+                    {{ day.session.branchName }}, {{ day.session.startTime | clock }} -
+                    {{ day.session.endTime | clock }}
+                </span>
+            </div>
+        </header>
+        <div class="card-body">
+            <ul class="setup-list">
+                @for (item of day.items; track item.key) {
+                    <li class="row-line">
+                        <div>
+                            <strong>{{ item.patientName }}</strong>
+                            @if (item.appointmentStatus !== AppointmentStatus.Confirmed) {
+                                <span class="badge mx-1" [class]="badges[item.appointmentStatus]">
+                                    {{ 'AppointmentStatus_' + AppointmentStatus[item.appointmentStatus] | localize }}
+                                </span>
+                            }
+                            <div class="text-muted">
+                                <bdi>{{ item.serviceName }}</bdi>
+                                @if (item.patientPhone) {
+                                    ·
+                                    <a [href]="'tel:' + item.patientPhone" dir="ltr">{{ item.patientPhone }}</a>
+                                }
+                            </div>
+                        </div>
+                        <bdi>{{ item.startTime | clock }}</bdi>
+                    </li>
+                } @empty {
+                    <li class="empty-state">{{ 'NoAppointmentsThisDay' | localize }}</li>
+                }
+            </ul>
+        </div>
+    </article>
+} @empty {
+    <div class="card">
+        <p class="card-body empty-state mb-0">{{ 'NoSessionsAhead' | localize }}</p>
+    </div>
+}

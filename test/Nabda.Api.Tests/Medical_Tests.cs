@@ -203,6 +203,89 @@ public class Medical_Tests : ApiTestBase
             .StatusCode.ShouldBe(HttpStatusCode.NotFound);
     }
 
+    [Fact]
+    public async Task A_Registered_Browser_Takes_Records_Along_And_Brings_Notes_Back()
+    {
+        var clinic = await CreateClinicAsync();
+        var reads = await ReceptionistAsync(clinic, "Clinic.Queue", "Clinic.Medical.View");
+        var secret = "Secret" + Guid.NewGuid().ToString("N");
+        await ResultAsync(await SaveRecordAsync(clinic.Doctor, clinic, 0, secret));
+        await ExecuteAsync($"UPDATE Appointments SET LocalDate = d, SessionDate = d FROM (SELECT CAST(SYSUTCDATETIME() AT TIME ZONE 'UTC' AT TIME ZONE 'Egypt Standard Time' AS date) AS d) t WHERE Id = {clinic.AppointmentId}");
+        var doctor = await RegisterBrowserAsync(clinic.Doctor);
+        var reception = await RegisterBrowserAsync(reads);
+
+        (await PostJsonAsync(clinic.Doctor, "OfflineSync/DownloadPackage", await ProofAsync(doctor))).StatusCode.ShouldBe(Refused);
+        foreach (var device in (await GetAsync(clinic.Doctor, "OfflineDevice/GetAll")).GetProperty("items").EnumerateArray().ToList())
+        {
+            var approval = new { id = device.GetProperty("id").GetInt64() };
+            (await PostJsonAsync(reads, "OfflineDevice/Approve", approval)).StatusCode.ShouldBe(HttpStatusCode.Forbidden);
+            await ResultAsync(await PostJsonAsync(clinic.Doctor, "OfflineDevice/Approve", approval));
+        }
+
+        var response = await PostJsonAsync(clinic.Doctor, "OfflineSync/DownloadPackage", await ProofAsync(doctor));
+        (await response.Content.ReadAsStringAsync()).ShouldContain(secret);
+        response.Headers.CacheControl?.NoStore.ShouldBeTrue();
+        (await (await PostJsonAsync(reads, "OfflineSync/DownloadPackage", await ProofAsync(reception))).Content.ReadAsStringAsync())
+            .ShouldNotContain(secret);
+        (await PostJsonAsync(null, "OfflineSync/DownloadPackage", await ProofAsync(doctor))).StatusCode.ShouldBe(HttpStatusCode.Unauthorized);
+        (await PostJsonAsync(reads, "OfflineSync/DownloadPackage", await ProofAsync(doctor))).StatusCode.ShouldBe(HttpStatusCode.Forbidden);
+
+        var notes = JsonSerializer.Serialize(new
+        {
+            id = Guid.NewGuid(), sequence = 1, type = 11, executedAt = DateTime.UtcNow, appointmentId = clinic.AppointmentId,
+            visit = new { versionNumber = 0, diagnosis = secret, recommendedFollowUpDate = (string)null }
+        });
+        var proof = await ProofAsync(doctor);
+        var results = (await ResultAsync(await PostJsonAsync(clinic.Doctor, "OfflineSync/PushOperations", new
+        {
+            proof.deviceId, proof.challenge, proof.signature, operations = new[] { notes, notes }
+        }))).GetProperty("results").EnumerateArray().ToList();
+        results.Select(r => r.GetProperty("result").GetInt32()).ShouldBe(new[] { 1, 1 });
+        (await GetAsync(clinic.Doctor, "MedicalVisit/GetForAppointment?Id=" + clinic.AppointmentId))
+            .GetProperty("visit").GetProperty("versionNumber").GetInt32().ShouldBe(1);
+
+        // A PIN needs the password, also of someone who is signed in
+        async Task<HttpResponseMessage> KeyAsync(string password)
+        {
+            var signed = await ProofAsync(doctor);
+            return await PostJsonAsync(clinic.Doctor, "OfflineDevice/RecoverKey",
+                new { signed.deviceId, signed.challenge, signed.signature, password });
+        }
+
+        (await KeyAsync("Wrong-" + Password)).StatusCode.ShouldBe(Refused);
+        var key = (await ResultAsync(await KeyAsync(Password))).GetProperty("key").GetString();
+        Convert.FromBase64String(key).Length.ShouldBe(32);
+        (await ResultAsync(await KeyAsync(Password))).GetProperty("key").GetString().ShouldBe(key);
+        (await CountAsync("SELECT COUNT(*) FROM AbpAuditLogs WHERE Parameters LIKE '%' + @p + '%' OR Exception LIKE '%' + @p + '%'", secret))
+            .ShouldBe(0);
+
+        async Task<(System.Security.Cryptography.ECDsa Key, string Id, long UserId)> RegisterBrowserAsync(string token)
+        {
+            var pair = System.Security.Cryptography.ECDsa.Create(System.Security.Cryptography.ECCurve.NamedCurves.nistP256);
+            var state = await ResultAsync(await PostJsonAsync(token, "OfflineDevice/Register",
+                new { name = "Laptop", publicKey = Convert.ToBase64String(pair.ExportSubjectPublicKeyInfo()) }));
+            var user = await GetAsync(token, "Session/GetCurrentLoginInformations");
+            return (pair, state.GetProperty("deviceId").GetString(), user.GetProperty("user").GetProperty("id").GetInt64());
+        }
+
+        async Task<(string deviceId, string challenge, string signature)> SignAsync(
+            (System.Security.Cryptography.ECDsa Key, string Id, long UserId) browser)
+        {
+            var challenge = (await GetAsync(null, "OfflineDevice/GetChallenge")).GetProperty("challenge").GetString();
+            var signature = browser.Key.SignData(System.Text.Encoding.UTF8.GetBytes($"{browser.Id}|{browser.UserId}|{challenge}"),
+                System.Security.Cryptography.HashAlgorithmName.SHA256);
+            return (browser.Id, challenge, Convert.ToBase64String(signature));
+        }
+
+        async Task<Signed> ProofAsync((System.Security.Cryptography.ECDsa Key, string Id, long UserId) browser)
+        {
+            var (deviceId, challenge, signature) = await SignAsync(browser);
+            return new Signed(deviceId, challenge, signature);
+        }
+    }
+
+    private record Signed(string deviceId, string challenge, string signature);
+
     [Theory]
     [InlineData("2000-02-29", "2026-02-27", 25)]
     [InlineData("2000-02-29", "2026-02-28", 26)]

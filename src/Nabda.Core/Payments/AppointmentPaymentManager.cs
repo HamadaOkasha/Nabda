@@ -207,7 +207,8 @@ public class AppointmentPaymentManager : DomainService
                     Amount = money.Amount,
                     ReferenceNumber = reference,
                     SentBy = AppointmentActor.Staff,
-                    Status = AppointmentPaymentReview.Accepted
+                    Status = AppointmentPaymentReview.Accepted,
+                    CreationTime = context.At
                 });
                 await ConfirmIfPaidAsync(context, appointment);
                 await UpdateStatusAsync(appointment);

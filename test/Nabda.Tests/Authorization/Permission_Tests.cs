@@ -34,7 +34,7 @@ public class Permission_Tests : NabdaTestBase
     private static readonly string[] DoctorOnly =
     {
         "Clinic.Settings", "Clinic.Branches", "Clinic.Services", "Clinic.Schedule", "Clinic.Staff",
-        "Clinic.Subscription", "Clinic.Reports", "Clinic.Payments.Refund", "Clinic.Medical.Edit"
+        "Clinic.Subscription", "Clinic.Reports", "Clinic.Devices", "Clinic.Payments.Refund", "Clinic.Medical.Edit"
     };
 
     private static readonly string[] Receptionist =

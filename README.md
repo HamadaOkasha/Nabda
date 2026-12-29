@@ -147,6 +147,16 @@ The pages patients and search engines see are ASP.NET Core Razor Pages in `src/N
 | `RateLimiting:PageReports` | 20 per hour | Reports of a doctor's page per client IP. Phones on one mobile network can share an address. |
 | `RateLimiting:Pages` | 120 per 60 s | Public page requests per client IP, counted apart from the API's limits. Files are not counted. |
 
+## Working without internet
+
+The reception and the doctor can go on with today's queue while the internet is down. The doctor approves the browser under **Offline > Offline devices**, each user sets a PIN there, and `/offline` opens the work.
+
+- **The page itself** comes from Angular's service worker (`ngsw-config.json`, started by `src/offline-worker.js`), which is in production builds only: `yarn start` has none. It keeps the files of the portal and never an answer of the API. The web server must send `offline-worker.js`, `ngsw-worker.js`, `ngsw.json` and `index.html` with `Cache-Control: no-cache`, as `fast-nginx-default.conf` does, or browsers stay on an old version.
+- **In the browser** (`src/shared/offline`), IndexedDB holds a package for each user, encrypted with a key that the PIN opens. `OfflineKeeper` replaces it every few minutes and after each change while the user works online. What is done offline is added to a list (`OfflineWork`) and never changes the package: the screen shows the package with the list played on top (`buildView`).
+- **Sending.** `OfflineSyncAppService.PushOperations` takes the list in order and does each thing through the same managers as online, at the time it was done. A `SyncOperations` row is written in the same transaction, so a list that is sent twice counts once. What a rule refuses becomes a `SyncConflicts` row, and what depends on it waits too.
+- **Adding something to do offline** needs an `OfflineOperationType`, its permission, limits and execution in `OfflineOperations`, its effect in `offline-view.ts`, a text `OfflineOperationType_*` in both languages, and a test in `Offline_Tests`.
+- **To try it,** build the client for production, serve it over `https` or on `localhost`, then stop the server. The network switch of the browser's tools works too.
+
 ## Outbox
 
 To do something outside the database after a change, such as sending a message, call `IOutbox.EnqueueAsync(eventType, payload)` in the same transaction as the change, and implement `IOutboxHandler` for that event type. The payload holds IDs only. A handler can get the same message twice, so it must use the message ID to avoid repeating its effect.

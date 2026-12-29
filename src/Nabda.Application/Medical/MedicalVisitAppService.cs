@@ -36,6 +36,7 @@ public class MedicalVisitAppService : NabdaAppServiceBase, IMedicalVisitAppServi
     private readonly SensitiveAccessRecorder _recorder;
     private readonly MedicalAuthors _authors;
     private readonly MedicalPlan _plan;
+    private readonly MedicalVisitReader _reader;
     private readonly IRepository<TenantPatient, long> _patients;
     private readonly IRepository<Appointment, long> _appointments;
     private readonly IRepository<Branch> _branches;
@@ -49,6 +50,7 @@ public class MedicalVisitAppService : NabdaAppServiceBase, IMedicalVisitAppServi
         SensitiveAccessRecorder recorder,
         MedicalAuthors authors,
         MedicalPlan plan,
+        MedicalVisitReader reader,
         IRepository<TenantPatient, long> patients,
         IRepository<Appointment, long> appointments,
         IRepository<Branch> branches,
@@ -61,6 +63,7 @@ public class MedicalVisitAppService : NabdaAppServiceBase, IMedicalVisitAppServi
         _recorder = recorder;
         _authors = authors;
         _plan = plan;
+        _reader = reader;
         _patients = patients;
         _appointments = appointments;
         _branches = branches;
@@ -72,7 +75,7 @@ public class MedicalVisitAppService : NabdaAppServiceBase, IMedicalVisitAppServi
     {
         await _doctorAccess.CheckAsync(PermissionNames.Clinic_Medical_View);
         await _patients.GetAsync(input.PatientId);
-        var query = Current().Where(v => v.Visit.TenantPatientId == input.PatientId);
+        var query = _reader.GetCurrent().Where(v => v.Visit.TenantPatientId == input.PatientId);
         var count = await query.CountAsync();
         var rows = await query
             .OrderByDescending(v => v.Appointment.LocalDate).ThenByDescending(v => v.Visit.Id)
@@ -80,7 +83,7 @@ public class MedicalVisitAppService : NabdaAppServiceBase, IMedicalVisitAppServi
         var branches = await GetBranchNamesAsync(rows.Select(r => r.Appointment.BranchId));
         await _recorder.RecordAsync(AllVisits, input.PatientId, SensitiveAccessLog.View);
 
-        return new PagedResultDto<MedicalVisitDto>(count, rows.ConvertAll(r => ToDto(r, branches)));
+        return new PagedResultDto<MedicalVisitDto>(count, rows.ConvertAll(r => r.ToDto(branches)));
     }
 
     public async Task<AppointmentVisitDto> GetForAppointmentAsync(EntityDto<long> input)
@@ -89,8 +92,8 @@ public class MedicalVisitAppService : NabdaAppServiceBase, IMedicalVisitAppServi
         var appointment = await _appointments.GetAsync(input.Id);
         var patient = await _patients.GetAsync(appointment.TenantPatientId);
         var record = await _recordManager.FindAsync(patient.Id);
-        var row = await Current().FirstOrDefaultAsync(v => v.Appointment.Id == input.Id)
-            ?? new Row { Appointment = appointment, Visit = new MedicalVisit(), Version = new MedicalVisitVersion() };
+        var row = await _reader.GetCurrent().FirstOrDefaultAsync(v => v.Appointment.Id == input.Id)
+            ?? new MedicalVisitRow { Appointment = appointment, Visit = new MedicalVisit(), Version = new MedicalVisitVersion() };
         var branches = await GetBranchNamesAsync(new[] { appointment.BranchId });
         await _recorder.RecordAsync(MedicalRecordSubject, patient.Id, SensitiveAccessLog.View);
         if (row.Visit.Id != 0)
@@ -110,7 +113,7 @@ public class MedicalVisitAppService : NabdaAppServiceBase, IMedicalVisitAppServi
                 && await _doctorAccess.IsOpenForWorkAsync(doctorId)
                 && await _plan.IncludesRecordsAsync() && await _manager.CanWriteAsync(appointment),
             LastFollowUpDate = await _manager.GetLastFollowUpDateAsync(appointment, row.Visit.RecommendedFollowUpDate),
-            Visit = ToDto(row, branches)
+            Visit = row.ToDto(branches)
         };
     }
 
@@ -158,27 +161,9 @@ public class MedicalVisitAppService : NabdaAppServiceBase, IMedicalVisitAppServi
                 IsVoided = v.IsVoided,
                 VoidReason = v.VoidReason
             };
-            Fill(dto, v);
+            MedicalVisitReader.Fill(dto, v);
             return dto;
         }));
-    }
-
-    private class Row
-    {
-        public MedicalVisit Visit { get; set; }
-
-        public MedicalVisitVersion Version { get; set; }
-
-        public Appointment Appointment { get; set; }
-    }
-
-    private IQueryable<Row> Current()
-    {
-        return from visit in _visits.GetAll().AsNoTracking()
-            join version in _versions.GetAll().AsNoTracking()
-                on new { visit.Id, visit.VersionNumber } equals new { Id = version.MedicalVisitId, version.VersionNumber }
-            join appointment in _appointments.GetAll().AsNoTracking() on visit.AppointmentId equals appointment.Id
-            select new Row { Visit = visit, Version = version, Appointment = appointment };
     }
 
     private Task<Dictionary<int, string>> GetBranchNamesAsync(IEnumerable<int> ids)
@@ -186,35 +171,5 @@ public class MedicalVisitAppService : NabdaAppServiceBase, IMedicalVisitAppServi
         var wanted = ids.Distinct().ToList();
 
         return _branches.GetAll().Where(b => wanted.Contains(b.Id)).ToDictionaryAsync(b => b.Id, b => b.Name);
-    }
-
-    private static MedicalVisitDto ToDto(Row row, IReadOnlyDictionary<int, string> branches)
-    {
-        var dto = new MedicalVisitDto
-        {
-            Id = row.Visit.Id,
-            AppointmentId = row.Appointment.Id,
-            Date = row.Appointment.LocalDate,
-            BranchName = branches.GetValueOrDefault(row.Appointment.BranchId),
-            ServiceName = row.Appointment.ServiceName,
-            VersionNumber = row.Visit.VersionNumber,
-            IsVoided = row.Visit.IsVoided,
-            VoidReason = row.Version.VoidReason
-        };
-        Fill(dto, row.Version);
-
-        return dto;
-    }
-
-    private static void Fill(MedicalVisitTextDto dto, MedicalVisitVersion version)
-    {
-        dto.Complaint = version.Complaint;
-        dto.Diagnosis = version.Diagnosis;
-        dto.Notes = version.Notes;
-        dto.Treatment = version.Treatment;
-        dto.Medicines = MedicalVisitManager.ReadMedicines(version.MedicinesJson)
-            .Select(m => new MedicineDto { Name = m.Name, Instructions = m.Instructions }).ToList();
-        dto.Recommendations = version.Recommendations;
-        dto.RecommendedFollowUpDate = version.RecommendedFollowUpDate;
     }
 }

@@ -37,11 +37,11 @@ public class BookingWrites_Tests
     {
         var adding = NabdaCode.SourceFiles().Where(f => Adds(f.Text)).Select(f => f.File);
 
-        // Add absences, entries of the queue, payments, medical visits and rights to follow-ups, and read the appointments they are for
+        // Add absences, answers to offline work, entries of the queue, payments, medical visits and rights to follow-ups, and read the appointments they are for
         adding.ShouldBe(
             Managers.Append("Nabda.Core/Queue/QueueManager.cs").Append("Nabda.Core/Payments/AppointmentPaymentManager.cs")
                 .Append("Nabda.Core/Medical/MedicalVisitManager.cs").Append("Nabda.Core/FollowUps/FollowUpManager.cs")
-                .Append("Nabda.Core/Absences/EmergencyAbsenceManager.cs"),
+                .Append("Nabda.Core/Absences/EmergencyAbsenceManager.cs").Append("Nabda.Application/Offline/OfflineSync.cs"),
             ignoreOrder: true);
     }
 

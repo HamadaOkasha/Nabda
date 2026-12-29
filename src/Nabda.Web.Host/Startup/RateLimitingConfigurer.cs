@@ -35,7 +35,8 @@ namespace Nabda.Web.Host.Startup
                 CreatePathLimiter(configuration, "PasswordReset", path => path.StartsWithSegments("/api/PasswordReset")),
                 // Both ask for the password of the signed-in user, which could be guessed there
                 CreatePathLimiter(configuration, "ChangePassword", path => path.StartsWithSegments("/api/services/app/Profile/ChangePassword")
-                    || path.StartsWithSegments("/api/services/app/User/ResetPassword")),
+                    || path.StartsWithSegments("/api/services/app/User/ResetPassword")
+                    || path.StartsWithSegments("/api/services/app/OfflineDevice/RecoverKey")),
                 CreatePathLimiter(configuration, "DoctorRegistration", path => path.StartsWithSegments("/api/services/app/DoctorRegistration")),
                 CreateGlobalLimiter(configuration)
             };

@@ -15,6 +15,9 @@ export const CLINICS_PERMISSIONS = [
     'Platform.Tenants',
 ];
 
+/** Whoever works with the queue or the appointments can go on without internet. */
+export const OFFLINE_PERMISSIONS = ['Clinic.Queue', 'Clinic.Appointments.View'];
+
 /** The pages of the portal, for the side menu and the home page. */
 @Injectable({ providedIn: 'root' })
 export class AppMenu {
@@ -36,6 +39,15 @@ export class AppMenu {
             new MenuItem(this.text('Patients'), '/app/patients', 'fas fa-user-injured', 'Clinic.Patients.View'),
             new MenuItem(this.text('PatientPayments'), '/app/payments', 'fas fa-receipt', 'Clinic.Payments.View'),
             new MenuItem(this.text('MonthlyReport'), '/app/report', 'fas fa-chart-bar', 'Clinic.Reports'),
+            new MenuItem(this.text('OfflineShort'), '', 'fas fa-plug', null, [
+                new MenuItem(this.text('WorkOffline'), '/app/devices', 'fas fa-laptop-medical', OFFLINE_PERMISSIONS),
+                new MenuItem(
+                    this.text('SyncConflicts'),
+                    '/app/sync-conflicts',
+                    'fas fa-exclamation-triangle',
+                    OFFLINE_PERMISSIONS
+                ),
+            ]),
             new MenuItem(
                 this.text('MyApplication'),
                 '/app/application',

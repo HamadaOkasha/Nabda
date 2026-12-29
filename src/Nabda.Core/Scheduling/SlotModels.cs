@@ -69,9 +69,18 @@ public record SlotRequest
     /// <summary>The initial values are used until the clinic has its own row.</summary>
     public DoctorSettings Settings { get; init; } = new();
 
+    /// <summary>
+    /// The device that may be booking the places of the clinic offline. Then the rest of the clinic leaves them free, like
+    /// patients do.
+    /// </summary>
+    public string PlacesHeldBy { get; init; }
+
     public DateTime NowUtc { get; init; }
 
     public SlotChannel Channel { get; init; }
+
+    /// <summary>Whether the places that are kept for the clinic are closed to who asks.</summary>
+    internal SlotChannel PlacesFor => PlacesHeldBy == null ? Channel : SlotChannel.Online;
 }
 
 public record Slot

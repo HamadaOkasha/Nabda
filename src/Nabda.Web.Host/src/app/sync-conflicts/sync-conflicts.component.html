@@ -1,0 +1,84 @@
+<div [@routerTransition]>
+    <section class="content-header">
+        <div class="container-fluid page-title">
+            <h1>{{ 'SyncConflicts' | localize }}</h1>
+            <div class="page-actions" role="group" [attr.aria-label]="'Status' | localize">
+                <button
+                    type="button"
+                    class="btn btn-default"
+                    [class.active]="!isClosed()"
+                    [attr.aria-pressed]="!isClosed()"
+                    (click)="show(false)">
+                    {{ 'SyncOpen' | localize }}
+                </button>
+                <button
+                    type="button"
+                    class="btn btn-default"
+                    [class.active]="isClosed()"
+                    [attr.aria-pressed]="isClosed()"
+                    (click)="show(true)">
+                    {{ 'SyncClosed' | localize }}
+                </button>
+            </div>
+        </div>
+    </section>
+    <section class="content px-2 pb-3">
+        <div class="container-fluid">
+            <p>{{ 'SyncConflictsHint' | localize }}</p>
+            <app-page-state [loaded]="!!data()" [failed]="failed()" (retry)="reload()"></app-page-state>
+            @if (data()) {
+                <div class="card table-wrapper">
+                    <ul class="setup-list">
+                        @for (conflict of data().items; track conflict.id) {
+                            <li class="row-line">
+                                <div>
+                                    <strong>
+                                        {{ 'OfflineOperationType_' + Type[conflict.type] | localize }}
+                                        @if (conflict.patientName) {
+                                            -
+                                            <bdi>{{ conflict.patientName }}</bdi>
+                                        }
+                                    </strong>
+                                    @if (isClosed()) {
+                                        <span class="badge badge-secondary mx-1">
+                                            {{ 'SyncConflictStatus_' + Status[conflict.status] | localize }}
+                                        </span>
+                                    }
+                                    <p class="mb-0">
+                                        {{ conflict.message || ('SyncReason_' + Reason[conflict.reason] | localize) }}
+                                    </p>
+                                    <p class="text-muted mb-0">
+                                        {{
+                                            'DoneOffline'
+                                                | localize
+                                                    : conflict.userName
+                                                    : conflict.deviceName
+                                                    : (conflict.executedAt | instant)
+                                        }}
+                                    </p>
+                                    @if (conflict.note) {
+                                        <p class="mb-0 typed-text">{{ conflict.resolvedBy }}: {{ conflict.note }}</p>
+                                    }
+                                </div>
+                                <div class="page-actions">
+                                    <button type="button" class="btn btn-default" (click)="open(conflict)">
+                                        {{ (conflict.canResolve ? 'Decide' : 'Details') | localize }}
+                                    </button>
+                                </div>
+                            </li>
+                        } @empty {
+                            <li class="empty-state">{{ 'NoSyncConflicts' | localize }}</li>
+                        }
+                    </ul>
+                    @if (data().totalCount > rows) {
+                        <p-paginator
+                            [rows]="rows"
+                            [first]="first()"
+                            [totalRecords]="data().totalCount"
+                            (onPageChange)="changePage($event.first)"></p-paginator>
+                    }
+                </div>
+            }
+        </div>
+    </section>
+</div>

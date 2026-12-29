@@ -427,6 +427,13 @@
   dependencies:
     tslib "^2.3.0"
 
+"@angular/service-worker@^21.2.28":
+  version "21.2.28"
+  resolved "https://registry.yarnpkg.com/@angular/service-worker/-/service-worker-21.2.28.tgz#4348682fe7aebbee94983ce2d92341268b10e65d"
+  integrity sha512-96mm0xz1SNIj8VEkxKShMJS5rn29/bySxHIsVZUcL8ZEwf3hCNLYck/zrUVyzcQ+R6rLY60UGNg34vQl7rqahg==
+  dependencies:
+    tslib "^2.3.0"
+
 "@angularclass/hmr@^3.0.0":
   version "3.0.0"
   resolved "https://registry.npmjs.org/@angularclass/hmr/-/hmr-3.0.0.tgz"

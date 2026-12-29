@@ -13,6 +13,10 @@ const routes: Routes = [
         loadChildren: () => import('app/app.module').then((m) => m.AppModule), // Lazy load account module
         data: { preload: true },
     },
+    {
+        path: 'offline',
+        loadComponent: () => import('app/offline/offline.component').then((m) => m.OfflineComponent),
+    },
 ];
 
 @NgModule({

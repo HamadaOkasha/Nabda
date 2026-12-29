@@ -35,10 +35,14 @@
             </button>
         }
     </div>
-    <div class="slot-pages">
-        @if (canGoBack()) {
-            <button type="button" class="btn btn-link" (click)="showDays(-1)">{{ 'EarlierDays' | localize }}</button>
-        }
-        <button type="button" class="btn btn-link" (click)="showDays(1)">{{ 'LaterDays' | localize }}</button>
-    </div>
+    @if (!offered()) {
+        <div class="slot-pages">
+            @if (canGoBack()) {
+                <button type="button" class="btn btn-link" (click)="showDays(-1)">
+                    {{ 'EarlierDays' | localize }}
+                </button>
+            }
+            <button type="button" class="btn btn-link" (click)="showDays(1)">{{ 'LaterDays' | localize }}</button>
+        </div>
+    }
 }

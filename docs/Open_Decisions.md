@@ -340,6 +340,25 @@ For deployment: set `DataProtection__KeysPath` to a folder that survives a resta
 | Does a guest who registers later see older notifications? | No. Their bookings are in the account |
 | Does the doctor keep the notifications from before the clinic opened? | No. They were about the application, which shows its state itself |
 
+## 29. Working without internet
+
+| Question | For now |
+|---|---|
+| Who can? | Users with the queue or the appointments permission, in all plans, on a browser that the doctor approved |
+| Which browsers? | Current Chrome and Edge. Safari may work and is not promised |
+| What opens the data? | A PIN of 6 digits, set with internet and the password. Five wrong ones close the data until a new PIN is set, and nothing is lost. After 10 minutes without use the page locks itself |
+| Is a PIN enough if the computer is stolen? | Not against an expert who has the whole disk. Clinics should have a Windows password and BitLocker. The doctor should revoke the device at once |
+| How long can a device work without internet? | 24 hours from the last download. The page enforces it. The server takes work up to 30 days old, and older work waits for a decision |
+| Who books while the internet is down? | One device for each branch, and only the clinic's reserved places. While it is silent for more than 3 minutes these are closed to the other staff, and the website goes on with its own places. The doctor can stop waiting for it |
+| No reserved place is left for a patient without an appointment? | They cannot be booked until the internet is back |
+| What can the reception do? | Arrivals, calling, urgent cases, patients who leave, and bookings. Starting and finishing a visit, and its notes, are the doctor's |
+| Does the doctor see patients whom the reception adds offline? | Not before both have internet again. Two devices do not talk to each other |
+| Can a new follow-up be booked offline? | Only as an ordinary booking. The rules of follow-ups need the server |
+| Can names or phone numbers be corrected offline? | No |
+| What if something changed in the meantime? | Nothing is overwritten. It waits under "Needs a decision", and notes offer both texts |
+| **To decide:** unsent work on a revoked device that nobody unlocks | It is deleted with the rest, because revoking is for stolen devices. The list says how much was not sent |
+| A user is stopped while their work waits on a device? | It stays there encrypted until the account is active again |
+
 ## Decided
 
 | Date | Decision |

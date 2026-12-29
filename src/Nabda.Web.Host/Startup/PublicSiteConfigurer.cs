@@ -42,7 +42,7 @@ namespace Nabda.Web.Host.Startup
         // Addresses of this application that are not public, besides those of the conventionally routed controllers
         private static readonly string[] OtherPaths =
         {
-            "/app", "/account", "/assets", "/api", "/signalr", "/swagger", "/health", "/dev"
+            "/app", "/account", "/offline", "/assets", "/api", "/signalr", "/swagger", "/health", "/dev"
         };
 
         public static void Configure(IServiceCollection services, IConfiguration configuration)

@@ -29,6 +29,8 @@ public static class PermissionNames
     public const string Clinic_Schedule = "Clinic.Schedule";
     public const string Clinic_Staff = "Clinic.Staff";
     public const string Clinic_Subscription = "Clinic.Subscription";
+    /// <summary>The browsers that may work offline.</summary>
+    public const string Clinic_Devices = "Clinic.Devices";
     public const string Clinic_Reports = "Clinic.Reports";
     public const string Clinic_Payments_Refund = "Clinic.Payments.Refund";
     public const string Clinic_Appointments_View = "Clinic.Appointments.View";

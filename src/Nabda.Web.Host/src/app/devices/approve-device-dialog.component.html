@@ -1,0 +1,40 @@
+<form autocomplete="off" (validSubmit)="save()">
+    <abp-modal-header [title]="device.name" (onCloseClick)="close()"></abp-modal-header>
+    <div class="modal-body" [attr.inert]="saving() ? '' : null">
+        <p>{{ 'ApproveDeviceHint' | localize }}</p>
+        <div class="form-group">
+            <label for="deviceBranch">{{ 'Branch' | localize }}</label>
+            <select
+                class="custom-select"
+                id="deviceBranch"
+                name="branchId"
+                [ngModel]="branchId()"
+                (ngModelChange)="branchId.set($event)"
+                #branchModel="ngModel"
+                #branchEl>
+                <option [ngValue]="null">{{ 'AllBranches' | localize }}</option>
+                @for (branch of branches(); track branch.id) {
+                    <option [ngValue]="branch.id">{{ branch.name }}</option>
+                }
+            </select>
+            <abp-validation-summary [control]="branchModel" [controlEl]="branchEl"></abp-validation-summary>
+        </div>
+        @if (branchId()) {
+            <div class="form-group">
+                <div class="custom-control custom-checkbox">
+                    <input
+                        type="checkbox"
+                        class="custom-control-input"
+                        id="canBook"
+                        name="canBook"
+                        [(ngModel)]="canBook" />
+                    <label class="custom-control-label" for="canBook">
+                        <span>{{ 'DeviceCanBook' | localize }}</span>
+                    </label>
+                </div>
+                <small class="text-muted">{{ 'DeviceCanBookHint' | localize }}</small>
+            </div>
+        }
+    </div>
+    <abp-modal-footer [saving]="saving()" (onCancelClick)="close()"></abp-modal-footer>
+</form>

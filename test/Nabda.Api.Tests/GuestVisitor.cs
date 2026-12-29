@@ -261,6 +261,7 @@ public class GuestVisitor
         account.ShouldContain("Cancelled by the patient");
         account.ShouldNotContain("[P"); // A missing text
         Value(account, "Number").ShouldBe(number);
+        (await ReadAsync(await PostAsync("/en/account?handler=Add", account, new()))).ShouldContain("This field is required.");
         (await ReadAsync(await PostAsync("/en/account?handler=Add", account, new() { ["Number"] = "ABCD2345" })))
             .ShouldContain("There is no booking");
         ShouldLeadTo(await PostAsync("/en/account?handler=Open", account, new() { ["Number"] = "ABCD2345" }), "/en/account");
@@ -524,6 +525,9 @@ public class GuestVisitor
     {
         var html = await response.Content.ReadAsStringAsync();
         response.StatusCode.ShouldBe(HttpStatusCode.OK, html);
+        // The browser's own messages are not in the language of the page. The first wrong field is shown instead
+        Regex.Matches(html, "<form(?![^>]* novalidate)").Count.ShouldBe(0);
+        Regex.Matches(html, " autofocus").Count.ShouldBe(html.Contains("aria-invalid=\"true\"") ? 1 : 0);
 
         return html;
     }

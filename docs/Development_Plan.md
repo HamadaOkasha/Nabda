@@ -230,6 +230,8 @@ Activation by hand still creates the clinic through the same code that phase 9 w
 
 **Status:** the code of steps 1 to 10 is written, with the portal screens for doctors, reception and platform staff. Search with S-04, the online payment of plans with renewals and plan changes, patients' deposits with receipts and refunds (phase 12), patient accounts, the other dashboards, the list of appointments when a doctor is away, final rejection with a full refund, and procedures with their requirements are written too. With them, the code of phases 1 to 13 is complete. Before the first trial doctor: connect the WhatsApp and SMS providers (they are replaced by a fake sender), restore a backup on another server together with the file folder, and meet the conditions of spec 25.1.
 
+**Phase 21, clinic notes (29 December 2026):** extra charges on an appointment, procedures booked by the clinic only, the doctor refused as a patient of their own clinic, and a new home page. The rules are in sections 19, 21 and "Decided" of [Open_Decisions.md](Open_Decisions.md).
+
 **Public site and SEO tasks**
 
 | ID | Task | Acceptance criteria | Needs |

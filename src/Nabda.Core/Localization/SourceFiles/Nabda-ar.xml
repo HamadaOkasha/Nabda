@@ -1643,5 +1643,37 @@
     <text name="FigureWaitingNow" value="في الانتظار الآن" />
     <text name="ReportFollowUps" value="المتابعات" />
     <text name="ReportCompletedFollowUps" value="متابعات تمت" />
+    <text name="DoctorCannotBePatient" value="لا يمكن الحجز بهذا الرقم في هذه العيادة. استخدم رقم المريض." />
+    <text name="ChargeDescriptionRequired" value="اكتب بيان المبلغ الإضافي." />
+    <text name="ChargeNotPossible" value="تضاف المبالغ إلى موعد مؤكد أو مكتمل فقط." />
+    <text name="ChargeIsPaid" value="المريض دفع هذا المبلغ. سجّل رد المبلغ له أولًا، ثم ألغِه." />
+    <text name="ExtraCharges" value="مبالغ إضافية" />
+    <text name="AddCharge" value="إضافة مبلغ" />
+    <text name="AddChargeHint" value="لما يزيد على سعر الموعد، مثل حقنة أو أشعة. يُضاف إلى المطلوب من المريض، ثم سجّل دفعه من «تسجيل الدفع»." />
+    <text name="ChargeDescription" value="البيان" />
+    <text name="ChargeAdded" value="أضيف المبلغ" />
+    <text name="VoidCharge" value="إلغاء المبلغ" />
+    <text name="VoidChargeHint" value="يبقى المبلغ ظاهرًا في السجل على أنه ملغى." />
+    <text name="ChargeVoided" value="ملغى" />
+    <text name="ProcedureBookedByClinic" value="العمليات والإجراءات تحجزها العيادة فقط بعد الكشف، ولا يحجزها المريض من الموقع." />
+    <text name="PublicProcedureByClinic" value="يحجزه الطبيب لك بعد الكشف. احجز كشفًا أولًا." />
+    <text name="PublicExtraCharges" value="مبالغ إضافية" />
+    <text name="PublicTotal" value="الإجمالي" />
+    <text name="PublicHomeHeading" value="ابحث عن طبيبك واحجز موعدك" />
+    <text name="PublicPromiseReviewed" value="نراجع ترخيص كل طبيب" />
+    <text name="PublicPromiseFree" value="الحجز مجاني" />
+    <text name="PublicPromiseNoAccount" value="من غير حساب" />
+    <text name="PublicDoctorCount" value="عدد الأطباء: {0}" />
+    <text name="PublicHomeDoctors" value="أطباء على نبضة" />
+    <text name="PublicHow" value="كيف تحجز؟" />
+    <text name="PublicHowSearch" value="ابحث عن الطبيب" />
+    <text name="PublicHowSearchText" value="بالاسم أو التخصص أو المكان، وشاهد السعر ومواعيد العمل." />
+    <text name="PublicHowTime" value="اختر الموعد" />
+    <text name="PublicHowTimeText" value="تظهر لك المواعيد المتاحة فقط في الفرع الذي يناسبك." />
+    <text name="PublicHowConfirm" value="أكّد برقم موبايلك" />
+    <text name="PublicHowConfirmText" value="يصلك رمز تأكيد، ثم رقم الحجز لمتابعته أو تغييره." />
+    <text name="CorrectedPhoneNumber" value="رقم الموبايل الصحيح (اختياري)" />
+    <text name="CorrectedPhoneNumberHint" value="املأه فقط إذا كان الرقم المكتوب بدون إنترنت خطأ." />
+    <text name="PatientsMoveOnline" value="يمكن للمريض تغيير موعده من الموقع" />
   </texts>
 </localizationDictionary>

@@ -17,5 +17,9 @@ public interface IAppointmentPaymentAppService : IApplicationService
 
     Task RecordAsync(RecordPaymentDto input);
 
+    Task AddChargeAsync(AddChargeDto input);
+
+    Task VoidChargeAsync(VoidChargeDto input);
+
     Task RefundAsync(RefundPaymentDto input);
 }

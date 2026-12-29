@@ -430,6 +430,7 @@ public class GuestAppointmentAppService : NabdaAppServiceBase, IGuestAppointment
                 ServiceName = appointment.ServiceName,
                 Requirements = ProcedureRequirementDto.Of(BookedProcedure.Parse(appointment.Requirements)?.Details),
                 Price = appointment.Price,
+                ExtraCharges = appointment.ExtraCharges,
                 DepositDue = appointment.DepositDue,
                 KeepDeposit = appointment.KeepDeposit,
                 Payments = payments.Select(p => new GuestPaymentDto

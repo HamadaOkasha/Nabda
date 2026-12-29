@@ -228,6 +228,8 @@ For deployment: set `DataProtection__KeysPath` to a folder that survives a resta
 | When does a patient get the money back? | Always when the clinic cancels, and when the patient cancels in time. After the deadline, or if they do not come, as the clinic's setting says and as the patient read before booking. "Keep" is for everything they transferred, also a full price. A patient who checks in and leaves is treated like one who did not come. Bookings by the reception and bookings without a deposit are always paid back, because those patients did not read this rule |
 | Cash or the original method? | The original method is suggested, and cash is possible. For cash the patient signs a paper that the clinic keeps. **To decide:** whether a photo of it must be uploaded |
 | Who can record a refund? | The doctor only. While a receipt waits, nothing else can be recorded for that appointment. Receptionists with the permission can accept, reject and record payments |
+| Where do amounts on top of the price go? | "Extra charges" in the details of the appointment: a text and an amount, for a confirmed or completed visit or follow-up. The doctor adds them, and receptionists who may record payments. The patient sees only the sum. A mistake is removed with a reason and stays in the list; if it was paid, the money goes back first. What was paid for a charge before a cancellation follows the same rule as the deposit |
+| Where does an advance for an operation go? | Book the operation, then "Record the payment" on that booking with any amount up to its price. It counts for the price, and the rest is paid later |
 | Does Nabda take part in the transfer? | No. Patients pay the doctor directly |
 
 ## 20. Patient accounts
@@ -248,8 +250,8 @@ For deployment: set `DataProtection__KeysPath` to a folder that survives a resta
 
 | Question | For now |
 |---|---|
-| What can a doctor ask of a patient? | Lowest and highest age, men or women only, a referral, and texts for preparation, documents and tests. Patients read them on the doctor's page and before they book |
-| Who checks them? | The server, for online bookings and for bookings by the reception. Neither can book past them. The doctor can change the procedure |
+| What can a doctor ask of a patient? | Lowest and highest age, men or women only, a referral, and texts for preparation, documents and tests. Patients read them on the doctor's page |
+| Who checks them? | The server, when the reception books. It cannot book past them. The doctor can change the procedure. Patients cannot book a procedure themselves, so it has no deposit |
 | Is a referral uploaded? | No. The patient says that they have it and brings it. **To decide:** whether to ask for a photo of it, which would be medical data |
 | When may a doctor limit a procedure to men or women? | Only with a medical reason, which patients also read. Nobody at Nabda reviews it. **To decide:** whether platform staff should |
 | What is kept of the answers? | Only what the procedure asked, with the appointment: the age and whether the patient is a man or a woman. The approved consent text should name them |
@@ -363,6 +365,9 @@ For deployment: set `DataProtection__KeysPath` to a folder that survives a resta
 
 | Date | Decision |
 |---|---|
+| 29 December 2026 | Procedures and operations are booked by the clinic only (reception or doctor), after a consultation. The website shows them without times. Online bookings from before stay valid |
+| 29 December 2026 | A doctor cannot be a patient in their own clinic: the phone number of their account is refused there, on the website, in the portal and in offline work. They still book for patients. Someone who shares that number needs another one |
+| 29 December 2026 | Extra charges on an appointment are added by the doctor and by receptionists who may record payments |
 | 27 December 2026 | Verification codes and other messages go by WhatsApp first, with SMS as the backup |
 | 27 December 2026 | A trial release for 3 to 5 doctors comes before the rest of Release 1. See section 9 of the development plan |
 | 27 December 2026 | The public site must support SEO. It is built with Razor Pages in `Nabda.Web.Host`, separate from the Angular portal |

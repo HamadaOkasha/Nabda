@@ -10,6 +10,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Net;
+using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using Xunit;
 
@@ -194,9 +195,9 @@ public class PublicSearch_Tests : PublishedDoctorTestBase
         await PublishAsync("n", specialty.Id, (await CreatePlaceAsync()).AreaId);
         await ClearDirectoryAsync();
 
-        (await PageAsync("/en")).ShouldContain($"href=\"/en/specialty/{specialty.Slug}\">{specialty.NameEn} (1)</a>");
+        (await PageAsync("/en")).ShouldMatch($"href=\"/en/specialty/{specialty.Slug}\">\\s*<strong>{Regex.Escape(specialty.NameEn)}</strong>\\s*<span>Doctors: 1</span>");
         var arabic = await PageAsync("/ar");
-        arabic.ShouldContain($"href=\"/ar/specialty/{specialty.Slug}\">{specialty.NameAr} (1)</a>");
+        arabic.ShouldMatch($"href=\"/ar/specialty/{specialty.Slug}\">\\s*<strong>{Regex.Escape(specialty.NameAr)}</strong>\\s*<span>عدد الأطباء: 1</span>");
         arabic.ShouldContain("action=\"/ar/doctors\"");
         arabic.ShouldNotContain("[Public");
     }

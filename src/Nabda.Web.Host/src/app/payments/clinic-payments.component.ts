@@ -63,7 +63,7 @@ export class ClinicPaymentsComponent extends PagedPage<PaymentDto> {
     }
 
     accept(payment: PaymentDto): void {
-        this.openMoney({ kind: 'accept', payment, patientName: payment.patientName, max: payment.price });
+        this.openMoney({ kind: 'accept', payment, patientName: payment.patientName, max: payment.totalPrice });
     }
 
     refund(payment: PaymentDto): void {

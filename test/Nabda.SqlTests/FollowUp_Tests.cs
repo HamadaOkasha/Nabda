@@ -356,6 +356,35 @@ public class FollowUp_Tests : OpenClinicSqlTestBase, IDisposable
             (await context.Branches.SingleAsync()).IsPublished = isPublished);
     }
 
+    [Fact]
+    public async Task A_Procedure_Should_Have_Online_Follow_Ups_But_Never_For_The_Doctor()
+    {
+        var clinic = await CreateOpenClinicAsync();
+        using var session = ActFor(clinic);
+        await InClinicAsync(clinic, async context =>
+        {
+            var service = await context.Services.SingleAsync();
+            service.Type = ServiceType.Procedure;
+            await Resolve<ProcedureRules>().SetAsync(
+                service, new ProcedureDetails(null, null, null, null, false, null, null, null));
+            return true;
+        });
+        await SetPolicyAsync(clinic, p => p with { MaxCount = 2 });
+        var (visit, _) = await CompleteAsync(clinic, 10);
+
+        await OnlineAsync(clinic, visit, Monday.AddDays(7), 10);
+
+        var phone = await InClinicAsync(clinic, async context => await (
+            from appointment in context.Appointments
+            join patient in context.TenantPatients on appointment.TenantPatientId equals patient.Id
+            join person in context.Patients.IgnoreQueryFilters() on patient.PatientId equals person.Id
+            where appointment.Id == visit
+            select person.Phone).SingleAsync());
+        await SetDoctorPhoneAsync(clinic, phone);
+        await Should.ThrowAsync<UserFriendlyException>(() => OnlineAsync(clinic, visit, Monday.AddDays(7), 11));
+        await Should.ThrowAsync<UserFriendlyException>(() => BookAsync(clinic, visit, Monday.AddDays(7), 11));
+    }
+
     private Task RemindAsync() => Resolve<FollowUpReminders>().RunAsync();
 
     private Task<int> RemindersAsync(Clinic clinic, long visit)

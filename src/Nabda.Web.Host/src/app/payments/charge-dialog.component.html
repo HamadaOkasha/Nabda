@@ -1,0 +1,39 @@
+<form autocomplete="off" (validSubmit)="save()">
+    <abp-modal-header [title]="'AddCharge' | localize" (onCloseClick)="close()"></abp-modal-header>
+    <div class="modal-body" [attr.inert]="saving() ? '' : null">
+        <p>{{ 'AddChargeHint' | localize }}</p>
+        <div class="form-group required">
+            <label for="description">{{ 'ChargeDescription' | localize }}</label>
+            <input
+                type="text"
+                class="form-control"
+                id="description"
+                name="description"
+                required
+                maxChars="200"
+                [(ngModel)]="description"
+                #descriptionModel="ngModel"
+                #descriptionEl />
+            <abp-validation-summary [control]="descriptionModel" [controlEl]="descriptionEl"></abp-validation-summary>
+        </div>
+        <div class="form-group required">
+            <label for="amount">{{ 'AmountInPounds' | localize }}</label>
+            <input
+                type="number"
+                class="form-control"
+                id="amount"
+                name="amount"
+                dir="ltr"
+                step="any"
+                money
+                required
+                min="0.01"
+                max="1000000"
+                [(ngModel)]="amount"
+                #amountModel="ngModel"
+                #amountEl />
+            <abp-validation-summary [control]="amountModel" [controlEl]="amountEl"></abp-validation-summary>
+        </div>
+    </div>
+    <abp-modal-footer [saving]="saving()" (onCancelClick)="close()"></abp-modal-footer>
+</form>

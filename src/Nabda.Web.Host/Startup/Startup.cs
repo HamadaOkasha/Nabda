@@ -1,6 +1,5 @@
 using System.IO;
 ﻿using Abp.AspNetCore;
-using Abp.AspNetCore.Mvc.Antiforgery;
 using Abp.AspNetCore.SignalR.Hubs;
 using Abp.Castle.Logging.Log4Net;
 using Abp.Extensions;
@@ -46,7 +45,8 @@ namespace Nabda.Web.Host.Startup
             //MVC
             services.AddControllersWithViews(options =>
             {
-                options.Filters.Add(new AbpAutoValidateAntiforgeryTokenAttribute());
+                // No anti-forgery filter here: the API knows its users by a header, never by a cookie. The filter refused
+                // what the portal saved once the browser held the cookie of a public form. Razor pages check their own.
                 options.ModelMetadataDetailsProviders.Add(new LocalizedValidationMetadataProvider());
                 InvariantFormValueProviderFactory.Use(options.ValueProviderFactories);
             });

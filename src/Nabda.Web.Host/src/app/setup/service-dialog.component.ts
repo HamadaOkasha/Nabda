@@ -102,6 +102,8 @@ export class ServiceDialogComponent extends SetupDialog implements OnInit {
     }
 
     save(): void {
+        // Nobody is asked to pay in advance for what only the clinic books
+        const policy = this.type() === ServiceType.Procedure ? PaymentPolicy.AtClinic : this.policy();
         const content = {
             nameAr: this.nameAr,
             nameEn: this.nameEn || undefined,
@@ -111,8 +113,8 @@ export class ServiceDialogComponent extends SetupDialog implements OnInit {
             price: this.price,
             durationMinutes: this.durationMinutes,
             bufferMinutes: this.bufferMinutes ?? 0,
-            paymentPolicy: this.policy(),
-            depositAmount: this.policy() === PaymentPolicy.Deposit ? this.depositAmount : undefined,
+            paymentPolicy: policy,
+            depositAmount: policy === PaymentPolicy.Deposit ? this.depositAmount : undefined,
             needsApproval: this.needsApproval,
             bookingEnabled: this.bookingEnabled,
         };

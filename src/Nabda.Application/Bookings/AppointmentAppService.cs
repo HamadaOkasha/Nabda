@@ -285,7 +285,7 @@ public class AppointmentAppService : NabdaAppServiceBase, IAppointmentAppService
                 BranchName = branches.Where(b => b.Id == appointment.BranchId).Select(b => b.Name).FirstOrDefault(),
                 ServiceId = appointment.ServiceId,
                 ServiceName = appointment.ServiceName,
-                Price = appointment.Price,
+                Price = appointment.Price + appointment.ExtraCharges,
                 PaymentStatus = seesPayments ? appointment.PaymentStatus : null,
                 ContactedAt = appointment.ContactedAt,
                 Date = appointment.LocalDate,

@@ -77,6 +77,8 @@ public class SuspendedClinic_Tests : ClinicSetupTestBase
             () => payments.RejectAsync(new RejectPaymentDto { Id = 1, Reason = "Test" }),
             () => payments.RecordAsync(new RecordPaymentDto { Key = Guid.NewGuid(), AppointmentId = 1, Amount = 1, Method = ClinicPaymentMethod.Cash }),
             () => payments.RefundAsync(new RefundPaymentDto { Key = Guid.NewGuid(), Id = 1, Amount = 1, Method = ClinicPaymentMethod.Cash, Reason = "Test" }),
+            () => payments.AddChargeAsync(new AddChargeDto { Key = Guid.NewGuid(), AppointmentId = 1, Description = "Test", Amount = 1 }),
+            () => payments.VoidChargeAsync(new VoidChargeDto { Id = 1, Reason = "Test" }),
             () => queue.CheckInAsync(id),
             () => queue.CallNextAsync(session),
             () => queue.StartAsync(id),

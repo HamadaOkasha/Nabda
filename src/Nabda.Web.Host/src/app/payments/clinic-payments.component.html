@@ -40,7 +40,7 @@
                                             <bdi>{{ payment.referenceNumber }}</bdi>
                                         }
                                         <br />
-                                        {{ payment.serviceName }} ({{ 'PriceInPounds' | localize: payment.price }})
+                                        {{ payment.serviceName }} ({{ 'PriceInPounds' | localize: payment.totalPrice }})
                                         <br />
                                         {{ payment.appointmentDate | day }}
                                         <span class="badge" [class]="statusBadges[payment.appointmentStatus]">

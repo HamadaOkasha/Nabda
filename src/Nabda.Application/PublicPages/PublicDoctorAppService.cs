@@ -180,7 +180,7 @@ public class PublicDoctorAppService : NabdaAppServiceBase, IPublicDoctorAppServi
 
         // Only a clinic takes bookings, and so deposits
         var deposits = new Dictionary<int, decimal>();
-        foreach (var service in services.Where(s => s.TenantId != null && s.BookingEnabled))
+        foreach (var service in services.Where(s => s.TenantId != null && s.IsBookedOnline))
         {
             deposits[service.Id] = await _deposit.GetAsync(service);
         }
@@ -193,7 +193,8 @@ public class PublicDoctorAppService : NabdaAppServiceBase, IPublicDoctorAppServi
             {
                 Id = s.Service.Id,
                 BranchIds = s.Branches.Select(b => b.Id).ToList(),
-                CanBook = s.Service.BookingEnabled,
+                CanBook = s.Service.IsBookedOnline,
+                NeedsConsultation = s.Service.Type == ServiceType.Procedure,
                 Name = PublicNames.Pick(s.Service.NameAr, s.Service.NameEn),
                 Description = s.Service.Description,
                 Price = s.Service.Price,

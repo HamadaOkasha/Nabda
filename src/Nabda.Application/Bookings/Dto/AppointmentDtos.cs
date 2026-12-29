@@ -81,6 +81,7 @@ public class AppointmentDto : EntityDto<long>
 
     public string ServiceName { get; set; }
 
+    /// <summary>With what was added since it was booked.</summary>
     public decimal Price { get; set; }
 
     /// <summary>Null for a user who may not see payments.</summary>

@@ -102,49 +102,57 @@
                 <abp-validation-summary [control]="bufferModel" [controlEl]="bufferEl"></abp-validation-summary>
             </div>
         </div>
-        <div class="form-row">
-            <div class="form-group required col-md-6">
-                <label for="policy">{{ 'HowPatientsPay' | localize }}</label>
-                <select
-                    class="custom-select"
-                    id="policy"
-                    name="policy"
-                    required
-                    aria-describedby="policy-hint"
-                    [ngModel]="policy()"
-                    (ngModelChange)="policy.set($event)"
-                    #policyModel="ngModel"
-                    #policyEl>
-                    @for (option of policies; track option) {
-                        <option [ngValue]="option">{{ 'PaymentPolicy_' + PaymentPolicy[option] | localize }}</option>
+        @if (type() !== ServiceType.Procedure) {
+            <div class="form-row">
+                <div class="form-group required col-md-6">
+                    <label for="policy">{{ 'HowPatientsPay' | localize }}</label>
+                    <select
+                        class="custom-select"
+                        id="policy"
+                        name="policy"
+                        required
+                        aria-describedby="policy-hint"
+                        [ngModel]="policy()"
+                        (ngModelChange)="policy.set($event)"
+                        #policyModel="ngModel"
+                        #policyEl>
+                        @for (option of policies; track option) {
+                            <option [ngValue]="option">
+                                {{ 'PaymentPolicy_' + PaymentPolicy[option] | localize }}
+                            </option>
+                        }
+                    </select>
+                    <abp-validation-summary [control]="policyModel" [controlEl]="policyEl"></abp-validation-summary>
+                    @if (policy() !== PaymentPolicy.AtClinic) {
+                        <small class="form-text text-muted" id="policy-hint">
+                            {{ 'PaymentPolicyHint' | localize }}
+                        </small>
                     }
-                </select>
-                <abp-validation-summary [control]="policyModel" [controlEl]="policyEl"></abp-validation-summary>
-                @if (policy() !== PaymentPolicy.AtClinic) {
-                    <small class="form-text text-muted" id="policy-hint">{{ 'PaymentPolicyHint' | localize }}</small>
+                </div>
+                @if (policy() === PaymentPolicy.Deposit) {
+                    <div class="form-group required col-md-6">
+                        <label for="depositAmount">{{ 'DepositAmount' | localize }}</label>
+                        <input
+                            type="number"
+                            class="form-control"
+                            id="depositAmount"
+                            name="depositAmount"
+                            dir="ltr"
+                            step="any"
+                            money
+                            required
+                            min="0.01"
+                            [max]="price"
+                            [(ngModel)]="depositAmount"
+                            #depositModel="ngModel"
+                            #depositEl />
+                        <abp-validation-summary
+                            [control]="depositModel"
+                            [controlEl]="depositEl"></abp-validation-summary>
+                    </div>
                 }
             </div>
-            @if (policy() === PaymentPolicy.Deposit) {
-                <div class="form-group required col-md-6">
-                    <label for="depositAmount">{{ 'DepositAmount' | localize }}</label>
-                    <input
-                        type="number"
-                        class="form-control"
-                        id="depositAmount"
-                        name="depositAmount"
-                        dir="ltr"
-                        step="any"
-                        money
-                        required
-                        min="0.01"
-                        [max]="price"
-                        [(ngModel)]="depositAmount"
-                        #depositModel="ngModel"
-                        #depositEl />
-                    <abp-validation-summary [control]="depositModel" [controlEl]="depositEl"></abp-validation-summary>
-                </div>
-            }
-        </div>
+        }
         <div class="form-group">
             <label for="description">{{ 'ServiceDescription' | localize }}</label>
             <textarea
@@ -313,6 +321,9 @@
         } @else {
             <p class="alert alert-warning">{{ 'AddBranchFirst' | localize }}</p>
         }
+        @if (type() === ServiceType.Procedure) {
+            <p class="alert alert-info">{{ 'ProcedureBookedByClinic' | localize }}</p>
+        }
         <div class="custom-control custom-checkbox">
             <input
                 type="checkbox"
@@ -320,7 +331,9 @@
                 id="bookingEnabled"
                 name="bookingEnabled"
                 [(ngModel)]="bookingEnabled" />
-            <label class="custom-control-label" for="bookingEnabled">{{ 'PatientsBookOnline' | localize }}</label>
+            <label class="custom-control-label" for="bookingEnabled">
+                {{ (type() === ServiceType.Procedure ? 'PatientsMoveOnline' : 'PatientsBookOnline') | localize }}
+            </label>
         </div>
         <div class="custom-control custom-checkbox">
             <input

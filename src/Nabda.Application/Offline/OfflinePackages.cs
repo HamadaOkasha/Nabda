@@ -209,7 +209,7 @@ public class OfflinePackages : ITransientDependency
                 SessionDate = r.appointment.SessionDate,
                 Date = r.appointment.LocalDate,
                 StartUtc = r.appointment.StartUtc,
-                Price = seesPayments ? r.appointment.Price : null,
+                Price = seesPayments ? r.appointment.TotalPrice : null,
                 Paid = seesPayments ? paid.GetValueOrDefault(r.appointment.Id) : null
             };
             QueueAppService.Fill(dto, r.appointment, r.FullName, entry);

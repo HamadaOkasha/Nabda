@@ -350,7 +350,7 @@ public class ClinicActivation_Tests : ApiTestBase
         }
     }
 
-    /// <summary>A procedure asks the visitor, and the reception. What they answer is in no log.</summary>
+    /// <summary>A procedure shows the visitor what it asks, and only the clinic books it.</summary>
     private async Task AskOfPatientsAsync(string clinic, int branchId, string slug)
     {
         var requirements = new { minAge = 18, maxAge = 40, gender = 2, genderReason = "سبب طبي", referralRequired = true, preparation = "صيام 6 ساعات" };
@@ -358,7 +358,7 @@ public class ClinicActivation_Tests : ApiTestBase
         made.GetProperty("requirements").GetProperty("maxAge").GetInt32().ShouldBe(40);
         await CallAsync(clinic, "Service/SetBranches", new { id = Id(made), branchIds = new[] { branchId } });
 
-        await new GuestVisitor(Api).AskForProcedureAsync(slug, branchId, Id(made));
+        await new GuestVisitor(Api).ShouldNotBookProcedureAsync(slug, branchId, Id(made));
         await CallAsync(clinic, "Service/Deactivate", new { id = Id(made) });
     }
 
@@ -516,6 +516,13 @@ public class ClinicActivation_Tests : ApiTestBase
         var id = payment.GetProperty("id").GetInt64();
         await CallAsync(clinic, "AppointmentPayment/Accept", new { id, amount = 50, referenceNumber = "ref 1" });
         await visitor.ShouldSeeAsync("<dt>Paid</dt><dd>EGP 50");
+        await CallAsync(clinic, "Appointment/Confirm", new { id = payment.GetProperty("appointmentId").GetInt64() });
+        await CallAsync(clinic, "AppointmentPayment/AddCharge", new
+        {
+            key = Guid.NewGuid(), appointmentId = payment.GetProperty("appointmentId").GetInt64(),
+            description = "Private words", amount = 35
+        });
+        await visitor.ShouldSeeAsync("<dt>Extra charges</dt><dd>EGP 35");
 
         var appointmentId = payment.GetProperty("appointmentId").GetInt64();
         await CallAsync(clinic, "Appointment/Cancel", new { id = appointmentId, isForPatient = false, reason = "Ill" });
@@ -528,6 +535,11 @@ public class ClinicActivation_Tests : ApiTestBase
         await visitor.ShouldSeeAsync("<dt>Returned to you</dt><dd>EGP 50");
         (await GetAsync(clinic, "AppointmentPayment/GetAll?filter=2")).GetProperty("totalCount").GetInt32().ShouldBe(0);
         var money = await GetAsync(clinic, "AppointmentPayment/GetOfAppointment?id=" + appointmentId);
+        var charge = money.GetProperty("charges").EnumerateArray().Single();
+        Text(charge, "description").ShouldBe("Private words");
+        money.GetProperty("totalPrice").GetDecimal().ShouldBe(money.GetProperty("price").GetDecimal() + 35);
+        money.GetProperty("canAddCharge").GetBoolean().ShouldBeFalse();
+        await CallAsync(clinic, "AppointmentPayment/VoidCharge", new { id = charge.GetProperty("id").GetInt64(), reason = "Mistake" });
         money.GetProperty("held").GetDecimal().ShouldBe(0);
         money.GetProperty("payments").GetArrayLength().ShouldBe(2);
         money.GetProperty("refunds").GetArrayLength().ShouldBe(1);

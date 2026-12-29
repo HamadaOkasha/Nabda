@@ -1,5 +1,6 @@
 using Abp.Application.Services.Dto;
 using Abp.Auditing;
+using Abp.Authorization.Users;
 using Nabda.Bookings;
 using Nabda.Bookings.Dto;
 using Nabda.Dto;
@@ -92,6 +93,11 @@ public class ApplySyncConflictDto : EntityDto<long>
 {
     /// <summary>For a booking whose place is taken: the other one.</summary>
     public ApplyPlaceDto Place { get; set; }
+
+    /// <summary>For a booking that was refused because of its phone number: the right one. Empty keeps it.</summary>
+    [StringLength(AbpUserBase.MaxPhoneNumberLength)]
+    [DisableAuditing]
+    public string PhoneNumber { get; set; }
 
     /// <summary>For notes of a visit that has others by now. Both are kept in the history whatever is chosen.</summary>
     [EnumDataType(typeof(VisitChoice))]

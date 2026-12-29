@@ -30,6 +30,28 @@ public class AppointmentPaymentConfiguration : IEntityTypeConfiguration<Appointm
     }
 }
 
+public class AppointmentChargeConfiguration : IEntityTypeConfiguration<AppointmentCharge>
+{
+    public void Configure(EntityTypeBuilder<AppointmentCharge> builder)
+    {
+        builder.Property(c => c.Amount).HasPrecision(10, 2);
+        builder.HasOne<Tenant>().WithMany().HasForeignKey(c => c.TenantId).OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne<Appointment>().WithMany()
+            .HasForeignKey(c => new { c.AppointmentId, c.TenantId })
+            .HasPrincipalKey(a => new { a.Id, a.TenantId })
+            .OnDelete(DeleteBehavior.Restrict);
+
+        builder.ToTable(t =>
+        {
+            t.HasCheckConstraint("CK_AppointmentCharges_Amount", "[Amount] > 0");
+            t.HasCheckConstraint(
+                "CK_AppointmentCharges_Void",
+                "[VoidedAt] IS NULL AND [VoidedByUserId] IS NULL AND [VoidReason] IS NULL OR " +
+                "[VoidedAt] IS NOT NULL AND [VoidReason] IS NOT NULL");
+        });
+    }
+}
+
 public class PaymentVerificationLogConfiguration : IEntityTypeConfiguration<PaymentVerificationLog>
 {
     public void Configure(EntityTypeBuilder<PaymentVerificationLog> builder)

@@ -73,7 +73,9 @@
         @if (seesPayments) {
             <app-appointment-money
                 [appointmentId]="id"
-                (loaded)="leftToPay.set($event.price - $event.held)"></app-appointment-money>
+                (loaded)="leftToPay.set($event.totalPrice - $event.held)"
+                (changed)="chargeRemoved()"
+                (addCharge)="goTo('charge')"></app-appointment-money>
         }
         @if (a.status === AppointmentStatus.Completed && a.type === AppointmentType.Regular) {
             <app-follow-ups [appointmentId]="id" (loaded)="followUps.set($event)"></app-follow-ups>

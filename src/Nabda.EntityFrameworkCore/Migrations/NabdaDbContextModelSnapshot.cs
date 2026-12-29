@@ -2074,6 +2074,12 @@ namespace Nabda.Migrations
                     b.Property<DateTime?>("EndUtc")
                         .HasColumnType("datetime2");
 
+                    b.Property<decimal>("ExtraCharges")
+                        .ValueGeneratedOnAdd()
+                        .HasPrecision(10, 2)
+                        .HasColumnType("decimal(10,2)")
+                        .HasDefaultValue(0m);
+
                     b.Property<DateTime?>("FollowUpRemindedAt")
                         .HasColumnType("datetime2");
 
@@ -2203,6 +2209,8 @@ namespace Nabda.Migrations
 
                     b.ToTable("Appointments", t =>
                         {
+                            t.HasCheckConstraint("CK_Appointments_ExtraCharges", "[ExtraCharges] >= 0");
+
                             t.HasCheckConstraint("CK_Appointments_Original", "[Type] = 1 AND [OriginalAppointmentId] IS NULL OR [Type] = 2 AND [OriginalAppointmentId] IS NOT NULL");
 
                             t.HasCheckConstraint("CK_Appointments_Price", "[Price] >= 0");
@@ -4271,6 +4279,65 @@ namespace Nabda.Migrations
                         .IsUnique();
 
                     b.ToTable("TenantPatients");
+                });
+
+            modelBuilder.Entity("Nabda.Payments.AppointmentCharge", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<decimal>("Amount")
+                        .HasPrecision(10, 2)
+                        .HasColumnType("decimal(10,2)");
+
+                    b.Property<long>("AppointmentId")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime>("CreationTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<long?>("CreatorUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<int>("TenantId")
+                        .IsConcurrencyToken()
+                        .HasColumnType("int");
+
+                    b.Property<string>("VoidReason")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<DateTime?>("VoidedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<long?>("VoidedByUserId")
+                        .HasColumnType("bigint");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TenantId");
+
+                    b.HasIndex("AppointmentId", "TenantId");
+
+                    b.ToTable("AppointmentCharges", t =>
+                        {
+                            t.HasCheckConstraint("CK_AppointmentCharges_Amount", "[Amount] > 0");
+
+                            t.HasCheckConstraint("CK_AppointmentCharges_Void", "[VoidedAt] IS NULL AND [VoidedByUserId] IS NULL AND [VoidReason] IS NULL OR [VoidedAt] IS NOT NULL AND [VoidReason] IS NOT NULL");
+                        });
                 });
 
             modelBuilder.Entity("Nabda.Payments.AppointmentPayment", b =>
@@ -6604,6 +6671,22 @@ namespace Nabda.Migrations
                     b.HasOne("Nabda.MultiTenancy.Tenant", null)
                         .WithMany()
                         .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Nabda.Payments.AppointmentCharge", b =>
+                {
+                    b.HasOne("Nabda.MultiTenancy.Tenant", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Nabda.Bookings.Appointment", null)
+                        .WithMany()
+                        .HasForeignKey("AppointmentId", "TenantId")
+                        .HasPrincipalKey("Id", "TenantId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });

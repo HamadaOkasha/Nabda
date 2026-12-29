@@ -13,6 +13,7 @@ import {
     EntityDto,
     ServiceDto,
     ServiceServiceProxy,
+    ServiceType,
 } from '@shared/service-proxies/service-proxies';
 import { FollowUpPolicyDialogComponent } from './follow-up-policy-dialog.component';
 import { ServiceDialogComponent } from './service-dialog.component';
@@ -31,6 +32,7 @@ interface Data {
     imports: [LocalizePipe, PageStateComponent],
 })
 export class ServicesComponent extends LoadedPage<Data> {
+    readonly ServiceType = ServiceType;
     readonly isArabic = abp.localization.currentLanguage.name === 'ar';
     private readonly service = inject(ServiceServiceProxy);
     private readonly branches = inject(BranchServiceProxy);

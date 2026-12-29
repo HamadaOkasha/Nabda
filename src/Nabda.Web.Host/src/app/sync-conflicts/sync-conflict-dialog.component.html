@@ -86,44 +86,67 @@
                         [(slot)]="slot"></app-slot-picker>
                 </fieldset>
             }
-            @if (isMedical() && c.serverVisit) {
-                <p>{{ 'ChooseNotesHint' | localize }}</p>
-            }
-            <div class="page-actions justify-content-start">
-                @if (canMove() && slot()) {
-                    <button type="button" class="btn btn-primary" (click)="bookAt()">
-                        {{ 'BookAtChosenTime' | localize }}
-                    </button>
-                } @else if (c.canAdmit) {
-                    <button type="button" class="btn btn-primary" (click)="admit()">
-                        {{ 'AdmitPatient' | localize }}
-                    </button>
-                } @else if (isMedical()) {
-                    @if (c.serverVisit) {
-                        <button type="button" class="btn btn-default" (click)="choose(VisitChoice.Offline)">
-                            {{ 'KeepOfflineNotes' | localize }}
-                        </button>
-                        <button type="button" class="btn btn-default" (click)="choose(VisitChoice.Server)">
-                            {{ 'KeepServerNotes' | localize }}
-                        </button>
-                        <button type="button" class="btn btn-primary" (click)="merge()">
-                            {{ 'MergeNotes' | localize }}
-                        </button>
-                    } @else {
-                        <button type="button" class="btn btn-primary" (click)="apply()">
-                            {{ 'ApplyNow' | localize }}
-                        </button>
-                        <button type="button" class="btn btn-default" (click)="merge()">
-                            {{ 'CorrectNotes' | localize }}
-                        </button>
-                    }
-                } @else {
-                    <button type="button" class="btn btn-primary" (click)="apply()">{{ 'ApplyNow' | localize }}</button>
+            <form autocomplete="off" (validSubmit)="book()">
+                @if (c.booking?.phoneNumber) {
+                    <div class="form-group">
+                        <label for="correctedPhone">{{ 'CorrectedPhoneNumber' | localize }}</label>
+                        <input
+                            type="tel"
+                            class="form-control"
+                            id="correctedPhone"
+                            name="correctedPhone"
+                            dir="ltr"
+                            maxChars="32"
+                            phoneFormat
+                            aria-describedby="corrected-phone-hint"
+                            [(ngModel)]="phoneNumber"
+                            #phoneModel="ngModel"
+                            #phoneEl />
+                        <abp-validation-summary [control]="phoneModel" [controlEl]="phoneEl"></abp-validation-summary>
+                        <small class="form-text text-muted" id="corrected-phone-hint">
+                            {{ 'CorrectedPhoneNumberHint' | localize }}
+                        </small>
+                    </div>
                 }
-                <button type="button" class="btn btn-row btn-row-danger" (click)="isDismissing.set(true)">
-                    {{ 'DismissConflict' | localize }}
-                </button>
-            </div>
+                @if (isMedical() && c.serverVisit) {
+                    <p>{{ 'ChooseNotesHint' | localize }}</p>
+                }
+                <div class="page-actions justify-content-start">
+                    @if (canMove() && slot()) {
+                        <button type="submit" class="btn btn-primary">
+                            {{ 'BookAtChosenTime' | localize }}
+                        </button>
+                    } @else if (c.canAdmit) {
+                        <button type="button" class="btn btn-primary" (click)="admit()">
+                            {{ 'AdmitPatient' | localize }}
+                        </button>
+                    } @else if (isMedical()) {
+                        @if (c.serverVisit) {
+                            <button type="button" class="btn btn-default" (click)="choose(VisitChoice.Offline)">
+                                {{ 'KeepOfflineNotes' | localize }}
+                            </button>
+                            <button type="button" class="btn btn-default" (click)="choose(VisitChoice.Server)">
+                                {{ 'KeepServerNotes' | localize }}
+                            </button>
+                            <button type="button" class="btn btn-primary" (click)="merge()">
+                                {{ 'MergeNotes' | localize }}
+                            </button>
+                        } @else {
+                            <button type="button" class="btn btn-primary" (click)="apply()">
+                                {{ 'ApplyNow' | localize }}
+                            </button>
+                            <button type="button" class="btn btn-default" (click)="merge()">
+                                {{ 'CorrectNotes' | localize }}
+                            </button>
+                        }
+                    } @else {
+                        <button type="submit" class="btn btn-primary">{{ 'ApplyNow' | localize }}</button>
+                    }
+                    <button type="button" class="btn btn-row btn-row-danger" (click)="isDismissing.set(true)">
+                        {{ 'DismissConflict' | localize }}
+                    </button>
+                </div>
+            </form>
             @if (c.canAdmit) {
                 <p class="text-muted mt-2 mb-0">{{ 'AdmitPatientHint' | localize }}</p>
             }

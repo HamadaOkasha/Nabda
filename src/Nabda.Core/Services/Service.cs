@@ -61,4 +61,10 @@ public class Service : FullAuditedEntity, IHasOwnerDoctor
     public bool BookingEnabled { get; set; } = true;
 
     public bool IsActive { get; set; } = true;
+
+    /// <summary>
+    /// Whether patients can book it themselves. A procedure is booked by the clinic only, after a consultation. For one
+    /// that is booked already, <see cref="BookingEnabled"/> still says whether the patient may move it.
+    /// </summary>
+    public bool IsBookedOnline => BookingEnabled && Type != ServiceType.Procedure;
 }

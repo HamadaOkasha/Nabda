@@ -5,10 +5,10 @@
 }
 
 <article class="doctor">
-    <header class="doctor-head">
+    <header class="doctor-head @(Model.PhotoPath == null ? null : "with-photo")">
         @if (Model.PhotoPath != null)
         {
-            <img class="doctor-photo" src="@Model.PhotoPath" alt="@doctor.Name" width="128" height="128" />
+            <img class="doctor-portrait" src="@Model.PhotoPath" alt="@doctor.Name" width="288" height="352" />
         }
         <div>
             <h1>@doctor.Name</h1>
@@ -17,6 +17,10 @@
             {
                 <p>@Model.Format("PublicYearsOfExperience", doctor.YearsOfExperience)</p>
             }
+            @if (Model.BookingMessage == null && doctor.Services.Any(s => s.CanBook))
+            {
+                <p class="actions"><a class="action primary" href="@PublicSiteAddress.BookPath(Model.Language, doctor.Slug)" rel="nofollow">@Model.L("PublicBook")</a></p>
+            }
         </div>
     </header>
 
@@ -24,11 +28,7 @@
     {
         <p class="notice">@Model.L("PublicLicenseReviewed")</p>
     }
-    @if (Model.BookingMessage == null)
-    {
-        <p class="actions"><a class="action primary" href="@PublicSiteAddress.BookPath(Model.Language, doctor.Slug)" rel="nofollow">@Model.L("PublicBook")</a></p>
-    }
-    else
+    @if (Model.BookingMessage != null)
     {
         <p class="notice">@Model.BookingMessage</p>
     }
@@ -95,6 +95,10 @@
                             @if (service.OnlyInBranches != null)
                             {
                                 <p class="hint">@Model.Format("PublicOnlyIn", string.Join(Model.L("PublicListSeparator"), service.OnlyInBranches))</p>
+                            }
+                            @if (service.NeedsConsultation && Model.BookingMessage == null && doctor.Services.Any(s => s.CanBook))
+                            {
+                                <p class="hint">@Model.L("PublicProcedureByClinic")</p>
                             }
                             @if (service.DepositDue > 0)
                             {

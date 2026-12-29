@@ -183,6 +183,9 @@ public class GuestAppointmentDto
 
     public decimal Price { get; set; }
 
+    /// <summary>What the clinic added to the price, in one sum.</summary>
+    public decimal ExtraCharges { get; set; }
+
     public decimal DepositDue { get; set; }
 
     /// <summary>Oldest first.</summary>

@@ -26,6 +26,7 @@ public class AppointmentConfiguration : IEntityTypeConfiguration<Appointment>
         builder.Property(a => a.Language).IsUnicode(false).HasDefaultValue("ar");
         builder.Property(a => a.Number).IsUnicode(false).IsRequired();
         builder.HasIndex(a => a.Number).IsUnique();
+        builder.Property(a => a.ExtraCharges).HasPrecision(10, 2).HasDefaultValue(0m);
 
         // The last defence against double booking: equal starts only, overlaps are for the booking lock. A clinic is
         // one doctor.
@@ -43,6 +44,7 @@ public class AppointmentConfiguration : IEntityTypeConfiguration<Appointment>
         {
             t.HasCheckConstraint("CK_Appointments_Times", BookingConfigurationExtensions.TimesConstraint);
             t.HasCheckConstraint("CK_Appointments_Price", "[Price] >= 0");
+            t.HasCheckConstraint("CK_Appointments_ExtraCharges", "[ExtraCharges] >= 0");
             t.HasCheckConstraint(
                 "CK_Appointments_Original",
                 $"[Type] = {(int)AppointmentType.Regular} AND [OriginalAppointmentId] IS NULL OR " +

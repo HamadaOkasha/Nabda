@@ -835,6 +835,110 @@ export class AppointmentPaymentServiceProxy {
      * @param body (optional) 
      * @return OK
      */
+    addCharge(body: AddChargeDto | undefined): Observable<void> {
+        let url_ = this.baseUrl + "/api/services/app/AppointmentPayment/AddCharge";
+        url_ = url_.replace(/[?&]$/, "");
+
+        const content_ = JSON.stringify(body);
+
+        let options_ : any = {
+            body: content_,
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Content-Type": "application/json",
+            })
+        };
+
+        return this.http.request("post", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processAddCharge(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processAddCharge(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<void>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<void>;
+        }));
+    }
+
+    protected processAddCharge(response: HttpResponseBase): Observable<void> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return _observableOf(null as any);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    /**
+     * @param body (optional) 
+     * @return OK
+     */
+    voidCharge(body: VoidChargeDto | undefined): Observable<void> {
+        let url_ = this.baseUrl + "/api/services/app/AppointmentPayment/VoidCharge";
+        url_ = url_.replace(/[?&]$/, "");
+
+        const content_ = JSON.stringify(body);
+
+        let options_ : any = {
+            body: content_,
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Content-Type": "application/json",
+            })
+        };
+
+        return this.http.request("post", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processVoidCharge(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processVoidCharge(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<void>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<void>;
+        }));
+    }
+
+    protected processVoidCharge(response: HttpResponseBase): Observable<void> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return _observableOf(null as any);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    /**
+     * @param body (optional) 
+     * @return OK
+     */
     refund(body: RefundPaymentDto | undefined): Observable<void> {
         let url_ = this.baseUrl + "/api/services/app/AppointmentPayment/Refund";
         url_ = url_.replace(/[?&]$/, "");
@@ -13642,6 +13746,61 @@ export interface IActivateClinicInput {
     payment: PaymentInput;
 }
 
+export class AddChargeDto implements IAddChargeDto {
+    key: string;
+    appointmentId: number;
+    description: string;
+    amount: number;
+
+    constructor(data?: IAddChargeDto) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.key = _data["key"];
+            this.appointmentId = _data["appointmentId"];
+            this.description = _data["description"];
+            this.amount = _data["amount"];
+        }
+    }
+
+    static fromJS(data: any): AddChargeDto {
+        data = typeof data === 'object' ? data : {};
+        let result = new AddChargeDto();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["key"] = this.key;
+        data["appointmentId"] = this.appointmentId;
+        data["description"] = this.description;
+        data["amount"] = this.amount;
+        return data;
+    }
+
+    clone(): AddChargeDto {
+        const json = this.toJSON();
+        let result = new AddChargeDto();
+        result.init(json);
+        return result;
+    }
+}
+
+export interface IAddChargeDto {
+    key: string;
+    appointmentId: number;
+    description: string;
+    amount: number;
+}
+
 export class AgreementDto implements IAgreementDto {
     version: string | undefined;
     text: string | undefined;
@@ -13816,6 +13975,7 @@ export interface IApplyPlaceDto {
 export class ApplySyncConflictDto implements IApplySyncConflictDto {
     id: number;
     place: ApplyPlaceDto;
+    phoneNumber: string | undefined;
     visitChoice: VisitChoice | undefined;
     visit: OfflineVisitDto;
 
@@ -13832,6 +13992,7 @@ export class ApplySyncConflictDto implements IApplySyncConflictDto {
         if (_data) {
             this.id = _data["id"];
             this.place = _data["place"] ? ApplyPlaceDto.fromJS(_data["place"]) : <any>undefined;
+            this.phoneNumber = _data["phoneNumber"];
             this.visitChoice = _data["visitChoice"];
             this.visit = _data["visit"] ? OfflineVisitDto.fromJS(_data["visit"]) : <any>undefined;
         }
@@ -13848,6 +14009,7 @@ export class ApplySyncConflictDto implements IApplySyncConflictDto {
         data = typeof data === 'object' ? data : {};
         data["id"] = this.id;
         data["place"] = this.place ? this.place.toJSON() : <any>undefined;
+        data["phoneNumber"] = this.phoneNumber;
         data["visitChoice"] = this.visitChoice;
         data["visit"] = this.visit ? this.visit.toJSON() : <any>undefined;
         return data;
@@ -13864,6 +14026,7 @@ export class ApplySyncConflictDto implements IApplySyncConflictDto {
 export interface IApplySyncConflictDto {
     id: number;
     place: ApplyPlaceDto;
+    phoneNumber: string | undefined;
     visitChoice: VisitChoice | undefined;
     visit: OfflineVisitDto;
 }
@@ -14337,6 +14500,10 @@ export interface IAppointmentDtoPagedResultDto {
 
 export class AppointmentMoneyDto implements IAppointmentMoneyDto {
     price: number;
+    extraCharges: number;
+    totalPrice: number;
+    charges: ChargeDto[] | undefined;
+    canAddCharge: boolean;
     depositDue: number;
     held: number;
     payments: PaymentDto[] | undefined;
@@ -14354,6 +14521,14 @@ export class AppointmentMoneyDto implements IAppointmentMoneyDto {
     init(_data?: any) {
         if (_data) {
             this.price = _data["price"];
+            this.extraCharges = _data["extraCharges"];
+            this.totalPrice = _data["totalPrice"];
+            if (Array.isArray(_data["charges"])) {
+                this.charges = [] as any;
+                for (let item of _data["charges"])
+                    this.charges.push(ChargeDto.fromJS(item));
+            }
+            this.canAddCharge = _data["canAddCharge"];
             this.depositDue = _data["depositDue"];
             this.held = _data["held"];
             if (Array.isArray(_data["payments"])) {
@@ -14379,6 +14554,14 @@ export class AppointmentMoneyDto implements IAppointmentMoneyDto {
     toJSON(data?: any) {
         data = typeof data === 'object' ? data : {};
         data["price"] = this.price;
+        data["extraCharges"] = this.extraCharges;
+        data["totalPrice"] = this.totalPrice;
+        if (Array.isArray(this.charges)) {
+            data["charges"] = [];
+            for (let item of this.charges)
+                data["charges"].push(item.toJSON());
+        }
+        data["canAddCharge"] = this.canAddCharge;
         data["depositDue"] = this.depositDue;
         data["held"] = this.held;
         if (Array.isArray(this.payments)) {
@@ -14404,6 +14587,10 @@ export class AppointmentMoneyDto implements IAppointmentMoneyDto {
 
 export interface IAppointmentMoneyDto {
     price: number;
+    extraCharges: number;
+    totalPrice: number;
+    charges: ChargeDto[] | undefined;
+    canAddCharge: boolean;
     depositDue: number;
     held: number;
     payments: PaymentDto[] | undefined;
@@ -15557,6 +15744,73 @@ export interface IChannelStatusDto {
     channel: NotificationChannel;
     sent: number;
     failed: number;
+}
+
+export class ChargeDto implements IChargeDto {
+    id: number;
+    description: string | undefined;
+    amount: number;
+    time: moment.Moment;
+    addedBy: string | undefined;
+    isVoided: boolean;
+    voidReason: string | undefined;
+
+    constructor(data?: IChargeDto) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.id = _data["id"];
+            this.description = _data["description"];
+            this.amount = _data["amount"];
+            this.time = _data["time"] ? moment(_data["time"].toString()) : <any>undefined;
+            this.addedBy = _data["addedBy"];
+            this.isVoided = _data["isVoided"];
+            this.voidReason = _data["voidReason"];
+        }
+    }
+
+    static fromJS(data: any): ChargeDto {
+        data = typeof data === 'object' ? data : {};
+        let result = new ChargeDto();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["id"] = this.id;
+        data["description"] = this.description;
+        data["amount"] = this.amount;
+        data["time"] = this.time ? this.time.toISOString() : <any>undefined;
+        data["addedBy"] = this.addedBy;
+        data["isVoided"] = this.isVoided;
+        data["voidReason"] = this.voidReason;
+        return data;
+    }
+
+    clone(): ChargeDto {
+        const json = this.toJSON();
+        let result = new ChargeDto();
+        result.init(json);
+        return result;
+    }
+}
+
+export interface IChargeDto {
+    id: number;
+    description: string | undefined;
+    amount: number;
+    time: moment.Moment;
+    addedBy: string | undefined;
+    isVoided: boolean;
+    voidReason: string | undefined;
 }
 
 export class CheckDeviceDto implements ICheckDeviceDto {
@@ -22172,7 +22426,7 @@ export class PaymentDto implements IPaymentDto {
     appointmentDate: string;
     patientName: string | undefined;
     serviceName: string | undefined;
-    price: number;
+    totalPrice: number;
     method: ClinicPaymentMethod;
     amount: number;
     status: AppointmentPaymentReview;
@@ -22201,7 +22455,7 @@ export class PaymentDto implements IPaymentDto {
             this.appointmentDate = _data["appointmentDate"];
             this.patientName = _data["patientName"];
             this.serviceName = _data["serviceName"];
-            this.price = _data["price"];
+            this.totalPrice = _data["totalPrice"];
             this.method = _data["method"];
             this.amount = _data["amount"];
             this.status = _data["status"];
@@ -22230,7 +22484,7 @@ export class PaymentDto implements IPaymentDto {
         data["appointmentDate"] = this.appointmentDate;
         data["patientName"] = this.patientName;
         data["serviceName"] = this.serviceName;
-        data["price"] = this.price;
+        data["totalPrice"] = this.totalPrice;
         data["method"] = this.method;
         data["amount"] = this.amount;
         data["status"] = this.status;
@@ -22259,7 +22513,7 @@ export interface IPaymentDto {
     appointmentDate: string;
     patientName: string | undefined;
     serviceName: string | undefined;
-    price: number;
+    totalPrice: number;
     method: ClinicPaymentMethod;
     amount: number;
     status: AppointmentPaymentReview;
@@ -30080,6 +30334,53 @@ export enum VisitChoice {
     Offline = 1,
     Server = 2,
     Merged = 3,
+}
+
+export class VoidChargeDto implements IVoidChargeDto {
+    id: number;
+    reason: string;
+
+    constructor(data?: IVoidChargeDto) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.id = _data["id"];
+            this.reason = _data["reason"];
+        }
+    }
+
+    static fromJS(data: any): VoidChargeDto {
+        data = typeof data === 'object' ? data : {};
+        let result = new VoidChargeDto();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["id"] = this.id;
+        data["reason"] = this.reason;
+        return data;
+    }
+
+    clone(): VoidChargeDto {
+        const json = this.toJSON();
+        let result = new VoidChargeDto();
+        result.init(json);
+        return result;
+    }
+}
+
+export interface IVoidChargeDto {
+    id: number;
+    reason: string;
 }
 
 export class VoidMedicalVisitInput implements IVoidMedicalVisitInput {

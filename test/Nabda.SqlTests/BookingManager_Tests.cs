@@ -169,7 +169,6 @@ public class BookingManager_Tests : OpenClinicSqlTestBase
                      (good with { HasReferral = false }, "PatientReferralRequired")
                  })
         {
-            await ShouldSayAsync(error, () => Bookings.HoldAsync(Guid.NewGuid(), Choice(clinic, 10), NewPhone(), answers));
             await ShouldSayAsync(error, () => ByClinicAsync(answers));
         }
 
@@ -179,12 +178,11 @@ public class BookingManager_Tests : OpenClinicSqlTestBase
                 .Message.ShouldContain("18");
         }
 
-        (await CountAsync<AppointmentHold>(clinic)).ShouldBe(0);
-        var hold = await Bookings.HoldAsync(Guid.NewGuid(), Choice(clinic, 10), NewPhone(), good);
+        var first = await ByClinicAsync(good, 10);
 
         // The patient read the old ones, and keeps them
         await AskAsync(clinic, new ProcedureDetails(null, 20, null, null, false, "new", null, null));
-        var numbers = new[] { await ConfirmAsync(hold), await ByClinicAsync(new PatientAnswers(20, Gender.Male, false)) };
+        var numbers = new[] { first, await ByClinicAsync(new PatientAnswers(20, Gender.Male, false)) };
         var booked = await InClinicAsync(clinic, async context => (await context.Appointments
             .Where(a => numbers.Contains(a.Number)).OrderBy(a => a.Id).Select(a => a.Requirements).ToListAsync())
             .Select(BookedProcedure.Parse).ToList());
@@ -193,8 +191,53 @@ public class BookingManager_Tests : OpenClinicSqlTestBase
         // What was not asked is not kept
         (booked[1].Details.MaxAge, booked[1].PatientAge, booked[1].PatientGender).ShouldBe((20, 20, null));
 
-        Task<string> ByClinicAsync(PatientAnswers answers) => Bookings.BookByClinicAsync(
-            Guid.NewGuid(), Choice(clinic, 12), false, NewPhone(), Mona with { Answers = answers }, ConsentChannel.Paper);
+        Task<string> ByClinicAsync(PatientAnswers answers, int hour = 12) => Bookings.BookByClinicAsync(
+            Guid.NewGuid(), Choice(clinic, hour), false, NewPhone(), Mona with { Answers = answers }, ConsentChannel.Paper);
+    }
+
+    [Fact]
+    public async Task A_Procedure_Should_Be_Booked_By_The_Clinic_Only()
+    {
+        var clinic = await CreateOpenClinicAsync((_, settings) => settings.AutoConfirm = true);
+        using var session = ActFor(clinic);
+        var before = await ConfirmAsync(await HoldAsync(clinic, 13));
+        await AskAsync(clinic, new ProcedureDetails(null, null, null, null, false, null, null, null));
+
+        await RefusedAsync(BookingRefusal.NotAvailable, () => HoldAsync(clinic, 10));
+        await BookByClinicAsync(Choice(clinic, 10));
+
+        // What patients booked before stays theirs
+        var id = await InClinicAsync(clinic, c => c.Appointments.Where(a => a.Number == before).Select(a => a.Id).SingleAsync());
+        await Bookings.RescheduleByPatientAsync(
+            Guid.NewGuid(), id, clinic.SessionId, Monday, At(Monday, 11).StartUtc);
+        await Bookings.CancelByPatientAsync(id);
+    }
+
+    [Fact]
+    public async Task The_Doctor_Should_Not_Be_A_Patient_Of_Their_Own_Clinic()
+    {
+        var clinic = await CreateOpenClinicAsync();
+        var other = await CreateOpenClinicAsync();
+        var phone = NewPhone();
+        await SetDoctorPhoneAsync(clinic, phone);
+        using (ActFor(clinic))
+        {
+            // Nothing tells whose number it is before it is proven
+            var hold = await HoldAsync(clinic, 10, phone: phone);
+            await ShouldSayAsync("DoctorCannotBePatient", () => ConfirmAsync(hold));
+            await ShouldSayAsync("DoctorCannotBePatient", async () =>
+                await Bookings.StartPaymentAsync(hold.PublicId, hold.Token, await ProofAsync(phone)));
+            await ShouldSayAsync("DoctorCannotBePatient", () => BookByClinicAsync(Choice(clinic, 11), phone: phone));
+            await ShouldSayAsync(
+                "DoctorCannotBePatient", () => BookByClinicAsync(Choice(clinic, 11), phone: "0" + phone[3..]));
+            (await CountAsync<Appointment>(clinic)).ShouldBe(0);
+            await BookByClinicAsync(Choice(clinic, 11));
+        }
+
+        using (ActFor(other))
+        {
+            await ConfirmAsync(await HoldAsync(other, 10, phone: phone));
+        }
     }
 
     private Task AskAsync(Clinic clinic, ProcedureDetails details)

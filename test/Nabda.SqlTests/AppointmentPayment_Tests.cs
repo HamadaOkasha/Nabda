@@ -1,8 +1,13 @@
 using Abp.Domain.Entities;
+using Abp.Runtime.Session;
+using Abp.Timing;
 using Abp.UI;
 using Microsoft.EntityFrameworkCore;
+using Nabda.Authorization;
 using Nabda.Bookings;
 using Nabda.Payments;
+using Nabda.Reports;
+using Nabda.Reports.Dto;
 using Nabda.Scheduling;
 using Nabda.Services;
 using Shouldly;
@@ -18,14 +23,24 @@ using Xunit;
 namespace Nabda.SqlTests;
 
 /// <summary>Deposits, receipts, what a clinic accepts, and refunds.</summary>
-public class AppointmentPayment_Tests : OpenClinicSqlTestBase
+public class AppointmentPayment_Tests : OpenClinicSqlTestBase, IDisposable
 {
     private const decimal Price = 300;
     private const decimal Deposit = 100;
 
+    private readonly IClockProvider _originalClock = Clock.Provider;
+
+    private TestClock Time { get; } = new();
+
     public AppointmentPayment_Tests(SqlTestFixture fixture)
         : base(fixture)
     {
+        Clock.Provider = Time;
+    }
+
+    public void Dispose()
+    {
+        Clock.Provider = _originalClock;
     }
 
     private AppointmentPaymentManager Payments => Resolve<AppointmentPaymentManager>();
@@ -353,6 +368,126 @@ public class AppointmentPayment_Tests : OpenClinicSqlTestBase
 
         (await AppointmentAsync(clinic, id)).PaymentStatus.ShouldBe(AppointmentPaymentStatus.Paid);
         (await PaymentsAsync(clinic)).Count.ShouldBe(2);
+    }
+
+    [Fact]
+    public async Task A_Charge_Should_Add_To_What_The_Patient_Pays_And_Count_Once()
+    {
+        var clinic = await CreateDepositClinicAsync();
+        using var session = ActFor(clinic);
+        await BookByClinicAsync(Choice(clinic, 10));
+        var id = (await SingleAppointmentAsync(clinic)).Id;
+        await Payments.RecordAsync(Guid.NewGuid(), id, Cash(Price));
+
+        var key = Guid.NewGuid();
+        await Payments.AddChargeAsync(key, id, " Injection ", 50);
+        await Payments.AddChargeAsync(key, id, " Injection ", 50);
+        await Payments.AddChargeAsync(Guid.NewGuid(), id, "Dressing", 20.5m);
+        foreach (var (description, amount) in new[] { (" ", 5m), (new string('x', 201), 5), ("x", 0), ("x", -1), ("x", 1.005m), ("x", 1_000_000) })
+        {
+            await ShouldRefuseAsync(() => Payments.AddChargeAsync(Guid.NewGuid(), id, description, amount));
+        }
+
+        var appointment = await AppointmentAsync(clinic, id);
+        (appointment.Price, appointment.ExtraCharges).ShouldBe((Price, 70.5m));
+        appointment.PaymentStatus.ShouldBe(AppointmentPaymentStatus.PartiallyPaid);
+        await ShouldRefuseAsync(() => Payments.RecordAsync(Guid.NewGuid(), id, Cash(70.51m)));
+        await Payments.RecordAsync(Guid.NewGuid(), id, Cash(70.5m));
+        (await AppointmentAsync(clinic, id)).PaymentStatus.ShouldBe(AppointmentPaymentStatus.Paid);
+
+        // Paid, so the money goes back first
+        var charges = await ChargesAsync(clinic);
+        charges.Select(c => c.Description).ShouldBe(new[] { "Injection", "Dressing" });
+        await ShouldRefuseAsync(() => Payments.VoidChargeAsync(charges[0].Id, " "));
+        await ShouldRefuseAsync(() => Payments.VoidChargeAsync(charges[0].Id, "Mistake"));
+        await Payments.RefundAsync(Guid.NewGuid(), (await PaymentsAsync(clinic))[0].Id, Cash(50), "Mistake");
+        await Payments.VoidChargeAsync(charges[0].Id, "Mistake");
+        await Payments.VoidChargeAsync(charges[0].Id, "Again");
+
+        (await AppointmentAsync(clinic, id)).ExtraCharges.ShouldBe(20.5m);
+        var voided = (await ChargesAsync(clinic))[0];
+        (voided.VoidedAt != null, voided.VoidReason).ShouldBe((true, "Mistake"));
+
+        // The figures count the live charge and not the voided one
+        await InClinicAsync(clinic, c => c.Database.ExecuteSqlAsync(
+            $"UPDATE Appointments SET Status = {(int)AppointmentStatus.Completed} WHERE Id = {id}"));
+        var staff = await CreateStaffAsync(clinic, PermissionNames.Clinic_Reports);
+        using var signedIn = Resolve<IAbpSession>().Use(clinic.TenantId, staff);
+        var month = new GetMonthlyReportDto { Year = Monday.Year, Month = Monday.Month };
+        (await Resolve<IReportAppService>().GetMonthAsync(month)).CompletedValue.ShouldBe(Price + 20.5m);
+        Time.Offset = At(Monday, 10).StartUtc.Value - DateTime.UtcNow;
+        var figures = (await Resolve<IDashboardAppService>().GetClinicAsync()).Figures;
+        (figures.ValueToday, figures.ValueThisMonth).ShouldBe((Price + 20.5m, Price + 20.5m));
+    }
+
+    [Fact]
+    public async Task A_Charge_Needs_A_Confirmed_Appointment_Of_The_Own_Clinic()
+    {
+        var clinic = await CreateDepositClinicAsync();
+        var other = await CreateDepositClinicAsync();
+        long id;
+        using (ActFor(clinic))
+        {
+            var payment = await BookWithReceiptAsync(clinic, 10);
+            id = payment.AppointmentId;
+            await ShouldRefuseAsync(() => Payments.AddChargeAsync(Guid.NewGuid(), id, "x", 5)); // Pending
+            await Payments.AcceptAsync(payment.Id, Deposit, "REF-1");
+            await Payments.AddChargeAsync(Guid.NewGuid(), id, "x", 5);
+        }
+
+        var charge = (await ChargesAsync(clinic)).Single();
+        using (ActFor(other))
+        {
+            await Should.ThrowAsync<EntityNotFoundException>(() => Payments.AddChargeAsync(Guid.NewGuid(), id, "x", 5));
+            await Should.ThrowAsync<EntityNotFoundException>(() => Payments.VoidChargeAsync(charge.Id, "Not mine"));
+        }
+
+        using (ActFor(clinic))
+        {
+            await Bookings.CancelByClinicAsync(id, false, "Ill");
+            await ShouldRefuseAsync(() => Payments.AddChargeAsync(Guid.NewGuid(), id, "x", 5));
+            (await OwesAsync(clinic)).ShouldBeTrue();
+            await Payments.VoidChargeAsync(charge.Id, "Cancelled");
+            (await SingleAppointmentAsync(clinic)).ExtraCharges.ShouldBe(0);
+        }
+    }
+
+    [Fact]
+    public async Task Paying_And_Voiding_At_The_Same_Time_Should_Never_Leave_Too_Much_Money()
+    {
+        var clinic = await CreateDepositClinicAsync();
+        long id;
+        using (ActFor(clinic))
+        {
+            await BookByClinicAsync(Choice(clinic, 10));
+            id = (await SingleAppointmentAsync(clinic)).Id;
+            await Payments.AddChargeAsync(Guid.NewGuid(), id, "Injection", 50);
+        }
+
+        var charge = (await ChargesAsync(clinic)).Single();
+        var (turn, refused) = (-1, 0);
+        await AllAtOnceAsync(clinic, 2, async () =>
+        {
+            try
+            {
+                await (Interlocked.Increment(ref turn) == 0
+                    ? Payments.RecordAsync(Guid.NewGuid(), id, Cash(Price + 50))
+                    : Payments.VoidChargeAsync(charge.Id, "Mistake"));
+            }
+            catch (UserFriendlyException)
+            {
+                Interlocked.Increment(ref refused);
+            }
+        });
+
+        refused.ShouldBe(1);
+        var paid = (await PaymentsAsync(clinic)).Sum(p => p.Amount);
+        paid.ShouldBeLessThanOrEqualTo((await SingleAppointmentAsync(clinic)).TotalPrice);
+    }
+
+    private Task<List<AppointmentCharge>> ChargesAsync(Clinic clinic)
+    {
+        return InClinicAsync(clinic, c => c.AppointmentCharges.AsNoTracking().OrderBy(x => x.Id).ToListAsync());
     }
 
     [Fact]

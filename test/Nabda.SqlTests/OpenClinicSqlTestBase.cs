@@ -1,6 +1,8 @@
+using Abp.Authorization.Users;
 using Abp.Domain.Entities;
 using Abp.Timing;
 using Microsoft.EntityFrameworkCore;
+using Nabda.Authorization.Users;
 using Nabda.Bookings;
 using Nabda.Branches;
 using Nabda.Doctors;
@@ -34,6 +36,19 @@ public abstract class OpenClinicSqlTestBase : BookingSqlTestBase
 
     /// <summary>One for each patient: what a phone may book is limited in all clinics together.</summary>
     protected static string NewPhone() => "+20101" + RandomNumberGenerator.GetInt32(10_000_000).ToString("D7");
+
+    /// <summary>The number that the doctor of the clinic signs in with.</summary>
+    protected Task SetDoctorPhoneAsync(Clinic clinic, string phone)
+    {
+        return InUnitOfWorkAsync(async () =>
+        {
+            var context = await ContextAsync();
+            var userId = await context.Doctors.Where(d => d.Id == clinic.DoctorId).Select(d => d.UserId).SingleAsync();
+            var user = await context.Users.IgnoreQueryFilters().SingleAsync(u => u.Id == userId);
+            (user.TenantId, user.PhoneNumber) = (clinic.TenantId, phone);
+            await context.SaveChangesAsync();
+        });
+    }
 
     /// <summary>What entering the right code gives.</summary>
     protected async Task<string> ProofAsync(string phone, OtpPurpose purpose = OtpPurpose.Booking)
@@ -113,6 +128,31 @@ public abstract class OpenClinicSqlTestBase : BookingSqlTestBase
         start.SetResult();
 
         return await Task.WhenAll(attempts).WaitAsync(Deadline);
+    }
+
+    /// <summary>A receptionist of the clinic, with these permissions.</summary>
+    protected async Task<long> CreateStaffAsync(Clinic clinic, params string[] permissions)
+    {
+        var name = "s" + Guid.NewGuid().ToString("N");
+
+        return await InClinicAsync(clinic, async context =>
+        {
+            var user = new User
+            {
+                TenantId = clinic.TenantId, UserType = UserType.Receptionist, UserName = name,
+                NormalizedUserName = name.ToUpperInvariant(), Name = "Test", Surname = "Staff", IsActive = true,
+                EmailAddress = name + "@test.invalid", NormalizedEmailAddress = (name + "@test.invalid").ToUpperInvariant(),
+                Password = "not-used"
+            };
+            context.Add(user);
+            await context.SaveChangesAsync();
+            context.AddRange(permissions.Select(p => new UserPermissionSetting
+            {
+                TenantId = clinic.TenantId, UserId = user.Id, Name = p, IsGranted = true
+            }));
+
+            return user.Id;
+        });
     }
 
     /// <summary>A clinic that patients can book: reviewed, published, and with a schedule for years ahead.</summary>

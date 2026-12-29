@@ -164,6 +164,12 @@ public class AvailabilityManager : DomainService
                 : daysLeft;
         }
 
+        // Not when a paid booking is completed: the money has been sent
+        if (query.Channel == SlotChannel.Online && query.WithoutAppointmentId == null && !query.IgnoresAbsences)
+        {
+            service.BookingEnabled = service.IsBookedOnline;
+        }
+
         var absenceEnd = query.WithoutAppointmentId == null
             ? null
             : await _absences.FindOpenEndAsync(query.WithoutAppointmentId.Value);

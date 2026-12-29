@@ -36,6 +36,7 @@ The disks of the database, the files, the keys and the backups must be encrypted
 |---|---|
 | `ASPNETCORE_ENVIRONMENT` | `Production`. Search engines may read the site only then |
 | `ConnectionStrings__Default` | The database, with the login that can only read, write and execute |
+| `Max Pool Size` in the connection string | Leave it out: the API then allows 400 connections. Fewer than 200 can make it stand still under load |
 | `App__ServerRootAddress`, `App__ClientRootAddress` | The public addresses of the site and of the portal, with `https` |
 | `App__CorsOrigins`, `App__PortalOrigins`, `App__PatientOrigins` | The portal, the portal, the site. **The API also starts without the last two, and then refuses sign-ins**, so try one of each kind |
 | `App__KnownProxies` | The address of the proxy. Without it every visitor shares one limit |

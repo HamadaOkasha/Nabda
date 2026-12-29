@@ -276,6 +276,7 @@ Phase 20 runs before Release 1 goes live.
 | Backup and restore of that database | Restored in seconds. Same number of rows in all 83 tables, and no errors from `DBCC CHECKDB` |
 | Private files (spec 25.1) | Uploaded files are encrypted on the disk. Files from before stay readable |
 | Deployment, monitoring, backup and recovery | [Operations.md](Operations.md), with scripts for a backup and for a trial restore in `ops/`. Both were run on a test database with its files |
+| Load test and simultaneous use, with the functions of Release 2 | 1,000 people without an error, after two fixes. 200 presses on one time give one booking. The target for reads has to be measured again at full speed, because this run was on battery: [test/load](../test/load/README.md) |
 | Accepted risks | Still open. ABP 10.5.2 is the newest version, needs AutoMapper 14, and does not start with EF Core 10. EF Core 9 is on its newest patch, 9.0.23. No mapping refers to itself, which the AutoMapper advisories need |
 
 **Left for the production server:** the same load test, a restore on another server together with the file folder, the security headers of the proxy, and the item below.

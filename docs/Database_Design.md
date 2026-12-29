@@ -287,6 +287,7 @@ erDiagram
 | `AppointmentStatusHistories` | Clinic | AppointmentId, Action, FromStatus, ToStatus, OldStart, NewStart, Reason, ActorType | Append only |
 | `QueueEntries` | Clinic | AppointmentId, BranchId, ScheduleSessionId, QueueDate, QueueNumber, Status, CheckInTime, CalledTime, StartTime, EndTime, SkippedTime, IsUrgent, UrgentReason, SkipCount, RowVersion | Unique `AppointmentId`. Unique (TenantId, QueueDate, ScheduleSessionId, QueueNumber): a session belongs to one branch. Unique `TenantId` where status is InConsultation |
 | `QueueStatusHistories` | Clinic | QueueEntryId, FromStatus, ToStatus | Append only |
+| `AppointmentCharges` | Clinic | AppointmentId, Description, Amount, VoidedAt, VoidedByUserId, VoidReason, RowVersion | What was added to the price. Never deleted: a mistake is voided. `Appointments.ExtraCharges` is the sum of the others |
 | `AppointmentPayments` | Clinic | AppointmentId, Method, Amount, Status (Waiting, Accepted, Rejected), ReferenceNumber, ReceiptFileId, SentBy, RejectReason, RowVersion | Unique (TenantId, Method, ReferenceNumber) where accepted. No Type column: the amount, the price and `DepositDue` say it |
 | ~~`PaymentReceipts`~~ | | | Not built: a payment has one receipt, and another receipt is another payment |
 | `PaymentVerificationLogs` | Clinic | AppointmentPaymentId, FromStatus, ToStatus, Reason | Append only |
@@ -414,3 +415,4 @@ Each group is one migration, reviewed before the next begins.
 | 10 | MedicalRecords, MedicalRecordVersions, MedicalVisits, MedicalVisitVersions, MedicalAttachments, and the new columns of TenantPatients | 15 |
 | 11 | FollowUpPolicies, FollowUpPolicyBranches, FollowUpEntitlements | 16 |
 | 12 | EmergencyClosureEvents, EmergencyClosureTargets, EmergencyClosureAppointments, EmergencyRescheduleOffers | 17 |
+| 13 | AppointmentCharges, and Appointments.ExtraCharges | 21 |

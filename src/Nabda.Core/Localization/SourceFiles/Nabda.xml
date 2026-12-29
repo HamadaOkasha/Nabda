@@ -1643,5 +1643,37 @@
     <text name="FigureWaitingNow" value="In the waiting room now" />
     <text name="ReportFollowUps" value="Follow-ups" />
     <text name="ReportCompletedFollowUps" value="Follow-ups that took place" />
+    <text name="DoctorCannotBePatient" value="This number cannot be used to book at this clinic. Use the patient's number." />
+    <text name="ChargeDescriptionRequired" value="Write what the extra charge is for." />
+    <text name="ChargeNotPossible" value="Only a confirmed or completed appointment can have extra charges." />
+    <text name="ChargeIsPaid" value="The patient has paid this amount. Record the refund first, then remove the charge." />
+    <text name="ExtraCharges" value="Extra charges" />
+    <text name="AddCharge" value="Add a charge" />
+    <text name="AddChargeHint" value="For what comes on top of the price, such as an injection or an X-ray. The patient then owes it as well. Record its payment with &quot;Record the payment&quot;." />
+    <text name="ChargeDescription" value="What it is for" />
+    <text name="ChargeAdded" value="The charge was added" />
+    <text name="VoidCharge" value="Remove the charge" />
+    <text name="VoidChargeHint" value="It stays in the list as removed." />
+    <text name="ChargeVoided" value="Removed" />
+    <text name="ProcedureBookedByClinic" value="Procedures are booked by the clinic only, after a consultation. Patients cannot book them on the website." />
+    <text name="PublicProcedureByClinic" value="The doctor books this for you after a consultation. Book a consultation first." />
+    <text name="PublicExtraCharges" value="Extra charges" />
+    <text name="PublicTotal" value="Total" />
+    <text name="PublicHomeHeading" value="Find your doctor and book a time" />
+    <text name="PublicPromiseReviewed" value="We check every doctor's licence" />
+    <text name="PublicPromiseFree" value="Booking is free" />
+    <text name="PublicPromiseNoAccount" value="No account needed" />
+    <text name="PublicDoctorCount" value="Doctors: {0}" />
+    <text name="PublicHomeDoctors" value="Doctors on Nabda" />
+    <text name="PublicHow" value="How to book" />
+    <text name="PublicHowSearch" value="Find the doctor" />
+    <text name="PublicHowSearchText" value="By name, specialty or place. You see the price and the working hours." />
+    <text name="PublicHowTime" value="Choose a time" />
+    <text name="PublicHowTimeText" value="You see only the free times, at the branch that suits you." />
+    <text name="PublicHowConfirm" value="Confirm with your phone" />
+    <text name="PublicHowConfirmText" value="You get a code, then a booking number to follow or change it." />
+    <text name="CorrectedPhoneNumber" value="Correct phone number (optional)" />
+    <text name="CorrectedPhoneNumberHint" value="Fill this in only if the number typed without internet is wrong." />
+    <text name="PatientsMoveOnline" value="Patients can move it online" />
   </texts>
 </localizationDictionary>

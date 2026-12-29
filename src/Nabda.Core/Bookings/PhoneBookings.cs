@@ -2,12 +2,16 @@ using Abp.Domain.Repositories;
 using Abp.Domain.Services;
 using Abp.Configuration;
 using Abp.Domain.Uow;
+using Abp.UI;
 using Microsoft.EntityFrameworkCore;
+using Nabda.Authorization.Users;
 using Nabda.Configuration;
 using Nabda.Data;
+using Nabda.Doctors;
 using Nabda.Locking;
 using Nabda.Patients;
 using Nabda.Timing;
+using Nabda.Validation;
 using System;
 using System.Linq;
 using System.Threading.Tasks;
@@ -25,19 +29,26 @@ public class PhoneBookings : DomainService
     private readonly IRepository<AppointmentHold, long> _holds;
     private readonly IRepository<TenantPatient, long> _tenantPatients;
     private readonly IRepository<Patient, long> _patients;
+    private readonly IRepository<Doctor> _doctors;
+    private readonly IRepository<User, long> _users;
 
     public PhoneBookings(
         IAppLock appLock,
         IRepository<Appointment, long> appointments,
         IRepository<AppointmentHold, long> holds,
         IRepository<TenantPatient, long> tenantPatients,
-        IRepository<Patient, long> patients)
+        IRepository<Patient, long> patients,
+        IRepository<Doctor> doctors,
+        IRepository<User, long> users)
     {
         _appLock = appLock;
         _appointments = appointments;
         _holds = holds;
         _tenantPatients = tenantPatients;
         _patients = patients;
+        _doctors = doctors;
+        _users = users;
+        LocalizationSourceName = NabdaConsts.LocalizationSourceName;
     }
 
     /// <summary>
@@ -92,6 +103,24 @@ public class PhoneBookings : DomainService
             {
                 throw context.Refuse(BookingRefusal.TooManyBookings);
             }
+        }
+    }
+
+    /// <summary>
+    /// Refuses the doctor as a patient of their own clinic. Online only for a proven phone, or the answer would tell
+    /// anyone whose number it is.
+    /// </summary>
+    /// <param name="phone">Normalized.</param>
+    public async Task CheckIsNotDoctorAsync(BookingContext context, string phone)
+    {
+        var users = await _users.GetAllAsync();
+        var own = await (await _doctors.GetAllAsync())
+            .Where(d => d.Id == context.DoctorId)
+            .Select(d => users.Where(u => u.Id == d.UserId).Select(u => u.PhoneNumber).FirstOrDefault())
+            .FirstOrDefaultAsync();
+        if (PhoneNumbers.TryNormalize(own, out var normalized) && normalized == phone)
+        {
+            throw new UserFriendlyException(L("DoctorCannotBePatient"));
         }
     }
 

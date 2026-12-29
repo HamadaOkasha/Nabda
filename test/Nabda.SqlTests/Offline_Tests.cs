@@ -415,6 +415,30 @@ public class Offline_Tests : OpenClinicSqlTestBase, IDisposable
     }
 
     [Fact]
+    public async Task A_Booking_For_The_Doctor_Should_Wait_For_A_Decision_Without_Stopping_The_Rest()
+    {
+        var (clinic, _, reception) = await CreateOfflineClinicAsync();
+        SetTime(10, 0);
+        var phone = NewPhone();
+        await SetDoctorPhoneAsync(clinic, phone);
+        reception.Do(OfflineOperationType.Book, null, o =>
+        {
+            o.Booking = Booking(clinic, null, isWalkIn: true);
+            o.Booking.PhoneNumber = phone;
+        });
+        reception.Do(OfflineOperationType.Book, null, o => o.Booking = Booking(clinic, null, isWalkIn: true));
+
+        (await PushAsync(reception)).Select(r => r.Result).ShouldBe(new SyncResult?[] { SyncResult.Conflict, SyncResult.Applied });
+        (await CountAsync<Appointment>(clinic)).ShouldBe(1);
+
+        // With the patient's own number it is booked after all
+        using var session = Use(reception);
+        var conflict = (await Conflicts.GetAllAsync(new GetSyncConflictsDto())).Items.Single();
+        await Conflicts.ApplyAsync(new ApplySyncConflictDto { Id = conflict.Id, PhoneNumber = NewPhone() });
+        (await CountAsync<Appointment>(clinic)).ShouldBe(2);
+    }
+
+    [Fact]
     public async Task Work_On_A_Booking_That_Arrives_Before_It_Should_Not_Be_Lost()
     {
         var (clinic, _, reception) = await CreateOfflineClinicAsync();
@@ -617,6 +641,9 @@ public class Offline_Tests : OpenClinicSqlTestBase, IDisposable
         theirs.Records.ShouldBeNull();
         theirs.Appointments.Single().PatientPhone.ShouldNotBeNull();
         theirs.Appointments.Single().Price.ShouldBe(100);
+        await InClinicAsync(clinic, c => c.Database.ExecuteSqlAsync(
+            $"UPDATE Appointments SET ExtraCharges = 50 WHERE TenantId = {clinic.TenantId}"));
+        (await PackageAsync(reception)).Appointments.Single().Price.ShouldBe(150);
         theirs.Consent.Text.ShouldNotBeNullOrEmpty();
 
         // The same computer, with someone who may read records online but never takes them along
@@ -847,30 +874,6 @@ public class Offline_Tests : OpenClinicSqlTestBase, IDisposable
         {
             using var session = Use(device);
             await Resolve<Abp.Runtime.Caching.ICacheManager>().GetCache("AbpZeroUserPermissions").ClearAsync();
-        });
-    }
-
-    private async Task<long> CreateStaffAsync(Clinic clinic, params string[] permissions)
-    {
-        var name = "s" + Guid.NewGuid().ToString("N");
-
-        return await InClinicAsync(clinic, async context =>
-        {
-            var user = new User
-            {
-                TenantId = clinic.TenantId, UserType = UserType.Receptionist, UserName = name,
-                NormalizedUserName = name.ToUpperInvariant(), Name = "Test", Surname = "Staff", IsActive = true,
-                EmailAddress = name + "@test.invalid", NormalizedEmailAddress = (name + "@test.invalid").ToUpperInvariant(),
-                Password = "not-used"
-            };
-            context.Add(user);
-            await context.SaveChangesAsync();
-            context.AddRange(permissions.Select(p => new UserPermissionSetting
-            {
-                TenantId = clinic.TenantId, UserId = user.Id, Name = p, IsGranted = true
-            }));
-
-            return user.Id;
         });
     }
 

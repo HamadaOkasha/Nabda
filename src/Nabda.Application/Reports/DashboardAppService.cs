@@ -107,8 +107,8 @@ public class DashboardAppService : NabdaAppServiceBase, IDashboardAppService
 
         return new ClinicFiguresDto
         {
-            ValueToday = await completed.Where(a => a.LocalDate == today).SumAsync(a => a.Price),
-            ValueThisMonth = await completed.Where(a => a.LocalDate >= month && a.LocalDate <= today).SumAsync(a => a.Price),
+            ValueToday = await completed.Where(a => a.LocalDate == today).SumAsync(a => a.Price + a.ExtraCharges),
+            ValueThisMonth = await completed.Where(a => a.LocalDate >= month && a.LocalDate <= today).SumAsync(a => a.Price + a.ExtraCharges),
             FollowUpsThisMonth = await completed.CountAsync(a =>
                 a.Type == AppointmentType.FollowUp && a.LocalDate >= month && a.LocalDate <= today),
             Patients = await _patients.CountAsync(),

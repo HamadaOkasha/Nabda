@@ -61,6 +61,8 @@ export class SyncConflictDialogComponent extends SetupDialog implements OnInit {
     readonly AppointmentStatus = AppointmentStatus;
     readonly VisitChoice = VisitChoice;
     note = '';
+    /** Empty keeps the number that was typed offline. */
+    phoneNumber = '';
 
     private readonly load = injectDialogLoad();
     private readonly service = inject(SyncConflictServiceProxy);
@@ -74,14 +76,25 @@ export class SyncConflictDialogComponent extends SetupDialog implements OnInit {
         this.load(this.service.get(this.id), (conflict) => this.conflict.set(conflict));
     }
 
+    /** At the time that was chosen here, or else as it was asked for. */
+    book(): void {
+        if (this.canMove() && this.slot()) {
+            this.bookAt();
+        } else {
+            this.apply();
+        }
+    }
+
     apply(): void {
-        this.do(this.service.apply(new ApplySyncConflictDto({ id: this.id } as ApplySyncConflictDto)));
+        const input = { id: this.id, phoneNumber: this.phoneNumber || undefined } as ApplySyncConflictDto;
+        this.do(this.service.apply(new ApplySyncConflictDto(input)));
     }
 
     bookAt(): void {
         const { scheduleSessionId, sessionDate, startUtc } = this.slot();
         const place = new ApplyPlaceDto({ scheduleSessionId, sessionDate, startUtc });
-        this.do(this.service.apply(new ApplySyncConflictDto({ id: this.id, place } as ApplySyncConflictDto)));
+        const input = { id: this.id, place, phoneNumber: this.phoneNumber || undefined } as ApplySyncConflictDto;
+        this.do(this.service.apply(new ApplySyncConflictDto(input)));
     }
 
     admit(): void {

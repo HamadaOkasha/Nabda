@@ -59,7 +59,8 @@ public class PaymentDto : EntityDto<long>
 
     public string ServiceName { get; set; }
 
-    public decimal Price { get; set; }
+    /// <summary>Of the appointment, with what was added to it.</summary>
+    public decimal TotalPrice { get; set; }
 
     public ClinicPaymentMethod Method { get; set; }
 
@@ -99,7 +100,19 @@ public class RefundDto : EntityDto<long>
 /// <summary>All the money of one appointment.</summary>
 public class AppointmentMoneyDto
 {
+    /// <summary>When it was booked.</summary>
     public decimal Price { get; set; }
+
+    /// <summary>What was added since, without what was voided.</summary>
+    public decimal ExtraCharges { get; set; }
+
+    /// <summary>Both together: what the patient pays in all.</summary>
+    public decimal TotalPrice { get; set; }
+
+    public List<ChargeDto> Charges { get; set; }
+
+    /// <summary>Not before it is confirmed, and not after it was cancelled or missed.</summary>
+    public bool CanAddCharge { get; set; }
 
     /// <summary>What the patient had to transfer when they booked.</summary>
     public decimal DepositDue { get; set; }
@@ -110,6 +123,43 @@ public class AppointmentMoneyDto
     public List<PaymentDto> Payments { get; set; }
 
     public List<RefundDto> Refunds { get; set; }
+}
+
+public class ChargeDto : EntityDto<long>
+{
+    public string Description { get; set; }
+
+    public decimal Amount { get; set; }
+
+    public DateTime Time { get; set; }
+
+    public string AddedBy { get; set; }
+
+    public bool IsVoided { get; set; }
+
+    public string VoidReason { get; set; }
+}
+
+public class AddChargeDto
+{
+    /// <summary>As in <see cref="RecordPaymentDto.Key"/>.</summary>
+    [Required]
+    public Guid? Key { get; set; }
+
+    public long AppointmentId { get; set; }
+
+    [Required]
+    [StringLength(AppointmentCharge.MaxDescriptionLength)]
+    public string Description { get; set; }
+
+    public decimal Amount { get; set; }
+}
+
+public class VoidChargeDto : EntityDto<long>
+{
+    [Required]
+    [StringLength(PaymentVerificationLog.MaxReasonLength)]
+    public string Reason { get; set; }
 }
 
 public class AcceptPaymentDto : EntityDto<long>

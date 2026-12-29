@@ -182,6 +182,7 @@ public class BookingManager : DomainService
                 throw context.Refuse(BookingRefusal.PhoneNotVerified);
             }
 
+            await _phoneBookings.CheckIsNotDoctorAsync(context, hold.Phone);
             await _phoneBookings.CheckNewBookingAsync(context, hold.Phone, hold.LocalDate);
             // Nobody should send money for a time that was taken away since
             await RequireAsync(context, ToChoice(hold), SlotChannel.Online, hold.Id);
@@ -221,6 +222,7 @@ public class BookingManager : DomainService
                 throw context.Refuse(BookingRefusal.PhoneNotVerified);
             }
 
+            await _phoneBookings.CheckIsNotDoctorAsync(context, hold.Phone);
             await _phoneBookings.CheckNewBookingAsync(context, hold.Phone, hold.LocalDate);
         }, null);
     }
@@ -355,6 +357,7 @@ public class BookingManager : DomainService
             await GetDatesAsync(choice),
             async context =>
             {
+                await _phoneBookings.CheckIsNotDoctorAsync(context, normalizedPhone);
                 var (slot, availability) = await RequireAsync(context, choice, SlotChannel.Clinic);
                 CheckWithoutTime(context, choice, isWalkIn, availability);
 
@@ -452,6 +455,7 @@ public class BookingManager : DomainService
             {
                 await _followUps.RequireOneLeftAsync(context, originalId, channel);
                 var original = await _appointments.GetAsync(originalId);
+                await _phoneBookings.CheckIsNotDoctorAsync(context, await GetPhoneAsync(original));
                 var (slot, availability) = await RequireAsync(context, choice, channel);
                 CheckWithoutTime(context, choice, isWalkIn, availability);
 

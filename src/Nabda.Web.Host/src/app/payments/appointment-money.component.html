@@ -1,17 +1,47 @@
 <h5>{{ 'PatientPayments' | localize }}</h5>
 @if (money(); as m) {
-    @if (m.price > 0) {
+    @if (m.totalPrice > 0) {
         <div class="paid-bar" aria-hidden="true">
-            <span [style.width.%]="(100 * m.held) / m.price"></span>
+            <span [style.width.%]="(100 * m.held) / m.totalPrice"></span>
         </div>
     }
     <p>
-        {{ 'PaidOfPrice' | localize: ('PriceInPounds' | localize: m.held) : ('PriceInPounds' | localize: m.price) }}
+        {{
+            'PaidOfPrice' | localize: ('PriceInPounds' | localize: m.held) : ('PriceInPounds' | localize: m.totalPrice)
+        }}
         @if (m.depositDue > 0) {
             <br />
             {{ 'DepositAsked' | localize: ('PriceInPounds' | localize: m.depositDue) }}
         }
     </p>
+    @if (m.charges.length) {
+        <h6>{{ 'ExtraCharges' | localize }}</h6>
+        <ul class="history">
+            @for (charge of m.charges; track charge.id) {
+                <li>
+                    <strong>{{ 'PriceInPounds' | localize: charge.amount }}</strong>
+                    {{ charge.description }}
+                    <span class="text-muted">{{ charge.addedBy }}, {{ charge.time | instant }}</span>
+                    @if (charge.isVoided) {
+                        <span class="badge badge-secondary">{{ 'ChargeVoided' | localize }}</span>
+                        <div>{{ charge.voidReason }}</div>
+                    } @else if (canChange) {
+                        <button type="button" class="btn btn-row btn-row-danger" (click)="voidCharge(charge)">
+                            {{ 'VoidCharge' | localize }}
+                        </button>
+                    }
+                </li>
+            }
+        </ul>
+    }
+    @if (canChange && m.canAddCharge) {
+        <p>
+            <button type="button" class="btn btn-default" (click)="addCharge.emit()">
+                <i class="fas fa-plus" aria-hidden="true"></i>
+                {{ 'AddCharge' | localize }}
+            </button>
+        </p>
+    }
     @if (m.payments.length) {
         <ol class="history">
             @for (payment of m.payments; track payment.id) {

@@ -23,7 +23,7 @@ import { STATUS_BADGES } from './appointment-status';
 import { FollowUpsComponent } from './follow-ups.component';
 import { ProcedureRequirementsComponent } from './procedure-requirements.component';
 
-export type NextStep = 'move' | 'cancel' | 'pay' | 'visit' | 'followUp';
+export type NextStep = 'move' | 'cancel' | 'pay' | 'visit' | 'followUp' | 'charge';
 
 /** Everything about one appointment, and what can still be done with it. */
 @Component({
@@ -109,6 +109,12 @@ export class AppointmentDetailsDialogComponent extends AppComponentBase implemen
             },
             error: () => this.saving.set(false),
         });
+    }
+
+    /** The price has changed, here and in the list. */
+    chargeRemoved(): void {
+        this.onSave.emit();
+        this.appointments.get(this.id).subscribe((result) => this.appointment.set(result));
     }
 
     goTo(step: NextStep): void {

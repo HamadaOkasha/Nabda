@@ -7,10 +7,12 @@ using Abp.Domain.Uow;
 using Abp.Linq.Extensions;
 using Microsoft.EntityFrameworkCore;
 using Nabda.Authorization;
+using Nabda.Authorization.Users;
 using Nabda.Bookings;
 using Nabda.Doctors;
 using Nabda.Patients;
 using Nabda.Payments.Dto;
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 
@@ -32,6 +34,8 @@ public class AppointmentPaymentAppService : NabdaAppServiceBase, IAppointmentPay
     private readonly IRepository<Appointment, long> _appointments;
     private readonly IRepository<AppointmentPayment, long> _payments;
     private readonly IRepository<PaymentRefund, long> _refunds;
+    private readonly IRepository<AppointmentCharge, long> _charges;
+    private readonly IRepository<User, long> _users;
 
     public AppointmentPaymentAppService(
         AppointmentPaymentManager manager,
@@ -40,7 +44,9 @@ public class AppointmentPaymentAppService : NabdaAppServiceBase, IAppointmentPay
         ClinicPatients patients,
         IRepository<Appointment, long> appointments,
         IRepository<AppointmentPayment, long> payments,
-        IRepository<PaymentRefund, long> refunds)
+        IRepository<PaymentRefund, long> refunds,
+        IRepository<AppointmentCharge, long> charges,
+        IRepository<User, long> users)
     {
         _manager = manager;
         _transaction = transaction;
@@ -49,6 +55,8 @@ public class AppointmentPaymentAppService : NabdaAppServiceBase, IAppointmentPay
         _appointments = appointments;
         _payments = payments;
         _refunds = refunds;
+        _charges = charges;
+        _users = users;
     }
 
     [AbpAuthorize(PermissionNames.Clinic_Payments_View)]
@@ -96,6 +104,10 @@ public class AppointmentPaymentAppService : NabdaAppServiceBase, IAppointmentPay
         return new AppointmentMoneyDto
         {
             Price = appointment.Price,
+            ExtraCharges = appointment.ExtraCharges,
+            TotalPrice = appointment.TotalPrice,
+            Charges = await GetChargesAsync(input.Id),
+            CanAddCharge = appointment.Status is AppointmentStatus.Confirmed or AppointmentStatus.Completed,
             DepositDue = appointment.DepositDue,
             Held = payments.Where(p => p.Status == AppointmentPaymentReview.Accepted).Sum(p => p.Amount - p.Refunded),
             Payments = payments,
@@ -128,6 +140,22 @@ public class AppointmentPaymentAppService : NabdaAppServiceBase, IAppointmentPay
             input.Key.Value, input.AppointmentId, new PaidMoney(input.Method, input.Amount, input.ReferenceNumber));
     }
 
+    [AbpAuthorize(PermissionNames.Clinic_Payments_Verify)]
+    [UnitOfWork(IsDisabled = true)]
+    public async Task AddChargeAsync(AddChargeDto input)
+    {
+        await CheckAsync(PermissionNames.Clinic_Payments_Verify);
+        await _manager.AddChargeAsync(input.Key.Value, input.AppointmentId, input.Description, input.Amount);
+    }
+
+    [AbpAuthorize(PermissionNames.Clinic_Payments_Verify)]
+    [UnitOfWork(IsDisabled = true)]
+    public async Task VoidChargeAsync(VoidChargeDto input)
+    {
+        await CheckAsync(PermissionNames.Clinic_Payments_Verify);
+        await _manager.VoidChargeAsync(input.Id, input.Reason);
+    }
+
     [AbpAuthorize(PermissionNames.Clinic_Payments_Refund)]
     [UnitOfWork(IsDisabled = true)]
     public async Task RefundAsync(RefundPaymentDto input)
@@ -135,6 +163,26 @@ public class AppointmentPaymentAppService : NabdaAppServiceBase, IAppointmentPay
         await CheckAsync(PermissionNames.Clinic_Payments_Refund);
         await _manager.RefundAsync(
             input.Key.Value, input.Id, new PaidMoney(input.Method, input.Amount, input.ReferenceNumber), input.Reason);
+    }
+
+    private async Task<List<ChargeDto>> GetChargesAsync(long appointmentId)
+    {
+        var users = await _users.GetAllAsync();
+
+        return await (await _charges.GetAllAsync()).AsNoTracking()
+            .Where(c => c.AppointmentId == appointmentId)
+            .OrderBy(c => c.Id)
+            .Select(c => new ChargeDto
+            {
+                Id = c.Id,
+                Description = c.Description,
+                Amount = c.Amount,
+                Time = c.CreationTime,
+                AddedBy = users.Where(u => u.Id == c.CreatorUserId).Select(u => u.Name).FirstOrDefault(),
+                IsVoided = c.VoidedAt != null,
+                VoidReason = c.VoidReason
+            })
+            .ToListAsync();
     }
 
     private Task CheckAsync(string permission)
@@ -161,7 +209,7 @@ public class AppointmentPaymentAppService : NabdaAppServiceBase, IAppointmentPay
                 AppointmentDate = appointment.LocalDate,
                 PatientName = patient.FullName,
                 ServiceName = appointment.ServiceName,
-                Price = appointment.Price,
+                TotalPrice = appointment.Price + appointment.ExtraCharges,
                 Method = payment.Method,
                 Amount = payment.Amount,
                 Status = payment.Status,

@@ -19,6 +19,7 @@ using Nabda.Notifications;
 using Nabda.Otp;
 using Nabda.Patients;
 using Nabda.Outbox;
+using Nabda.Payments;
 using Nabda.Privacy;
 using Nabda.PublicPages;
 using Nabda.Reports;
@@ -106,7 +107,8 @@ public class PlatformData_Tests : NabdaTestBase
         (typeof(PatientManager), "Finds the patient of a booking by the phone and name that were given"),
         (typeof(PatientAccountManager), "The account of a proven phone, and the patients that it may see"),
         (typeof(PatientAccountBookings), "The appointments of the signed-in patient, with the names of their doctors"),
-        (typeof(PhoneBookings), "Counts what a phone has booked, for its limits"),
+        (typeof(PhoneBookings), "Counts what a phone has booked, for its limits, and whether it is the doctor's own"),
+        (typeof(AppointmentPaymentAppService), "The names of the users of the current clinic who added a charge"),
         (typeof(BookingManager), "Reads the phone of the patient whose appointment moves"),
         (typeof(PatientNotification), "Reads the phone and doctor of the appointment a message is about"),
         (typeof(StaffNotice), "Finds the staff of the clinic of an appointment, or the platform staff, that a notice is for"),

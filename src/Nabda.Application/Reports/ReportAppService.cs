@@ -46,7 +46,7 @@ public class ReportAppService : NabdaAppServiceBase, IReportAppService
             .GroupBy(a => new { a.Status, a.Source, a.Type, a.BranchId })
             .Select(g => new
             {
-                g.Key.Status, g.Key.Source, g.Key.Type, g.Key.BranchId, Count = g.Count(), Value = g.Sum(a => a.Price)
+                g.Key.Status, g.Key.Source, g.Key.Type, g.Key.BranchId, Count = g.Count(), Value = g.Sum(a => a.Price + a.ExtraCharges)
             })
             .ToListAsync();
         var names = await _branches.GetAll().ToDictionaryAsync(b => b.Id, b => b.Name);

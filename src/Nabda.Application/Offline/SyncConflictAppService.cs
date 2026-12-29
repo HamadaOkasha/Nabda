@@ -171,6 +171,11 @@ public class SyncConflictAppService : NabdaAppServiceBase, ISyncConflictAppServi
                 ? null : DateTime.SpecifyKind(place.StartUtc.Value.ToUniversalTime(), DateTimeKind.Utc);
         }
 
+        if (operation.Type == OfflineOperationType.Book && !string.IsNullOrWhiteSpace(input.PhoneNumber))
+        {
+            operation.Booking.PhoneNumber = input.PhoneNumber;
+        }
+
         var appointmentId = await RunAsync(row, operation, user);
         var rest = operation.Type == OfflineOperationType.Book
             ? await ApplyWaitingAsync(appointmentId)

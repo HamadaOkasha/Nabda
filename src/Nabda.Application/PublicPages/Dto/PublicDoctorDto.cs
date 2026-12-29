@@ -80,6 +80,9 @@ public class PublicServiceDto
     /// <summary>Whether visitors can book it themselves.</summary>
     public bool CanBook { get; set; }
 
+    /// <summary>A procedure: the clinic books it, after a consultation.</summary>
+    public bool NeedsConsultation { get; set; }
+
     public string Name { get; set; }
 
     public string Description { get; set; }

@@ -19,6 +19,11 @@
     <div><dt>@Model.L("PublicBranch")</dt><dd>@appointment.BranchName<br />@appointment.Address</dd></div>
     <div><dt>@Model.L("PublicService")</dt><dd>@appointment.ServiceName</dd></div>
     <div><dt>@Model.L("PublicPriceLabel")</dt><dd>@Model.Price(appointment.Price)</dd></div>
+    @if (appointment.ExtraCharges > 0)
+    {
+        <div><dt>@Model.L("PublicExtraCharges")</dt><dd>@Model.Price(appointment.ExtraCharges)</dd></div>
+        <div><dt>@Model.L("PublicTotal")</dt><dd><strong>@Model.Price(appointment.Price + appointment.ExtraCharges)</strong></dd></div>
+    }
     @if (Model.Paid > 0)
     {
         <div><dt>@Model.L("PublicPaid")</dt><dd>@Model.Price(Model.Paid)</dd></div>

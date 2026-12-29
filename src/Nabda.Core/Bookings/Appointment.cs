@@ -98,6 +98,12 @@ public class Appointment : BookedSlot
     [StringLength(Services.Service.MaxNameLength)]
     public string ServiceName { get; set; }
 
+    /// <summary>
+    /// What was added to the price, in Egyptian pounds: the sum of the charges that are not voided. Set by
+    /// <see cref="Payments.AppointmentPaymentManager"/> only.
+    /// </summary>
+    public decimal ExtraCharges { get; set; }
+
     public int DurationMinutes { get; set; }
 
     public int BufferMinutes { get; set; }
@@ -129,6 +135,9 @@ public class Appointment : BookedSlot
     public long? ContactedByUserId { get; set; }
 
     public long? OriginalAppointmentId { get; set; }
+
+    /// <summary>What the patient pays in all. Not for queries, which need the two columns.</summary>
+    public decimal TotalPrice => Price + ExtraCharges;
 
     /// <summary>They came without an appointment. One that the clinic has moved since is an appointment like any other.</summary>
     public bool IsWalkIn => Source == AppointmentSource.WalkIn && StartUtc == null && RescheduleCount == 0;

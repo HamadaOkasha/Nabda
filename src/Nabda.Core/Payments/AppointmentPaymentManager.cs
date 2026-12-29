@@ -1,6 +1,7 @@
 using Abp.Domain.Entities;
 using Abp.Domain.Repositories;
 using Abp.Domain.Services;
+using Abp.Runtime.Session;
 using Abp.UI;
 using Microsoft.EntityFrameworkCore;
 using Nabda.Absences;
@@ -10,6 +11,7 @@ using Nabda.Notifications;
 using Nabda.Outbox;
 using Nabda.Patients;
 using Nabda.Scheduling;
+using Nabda.Services;
 using Nabda.Validation;
 using System;
 using System.Collections.Generic;
@@ -46,8 +48,11 @@ public class AppointmentPaymentManager : DomainService
     private readonly IRepository<Appointment, long> _appointments;
     private readonly IRepository<AppointmentPayment, long> _payments;
     private readonly IRepository<PaymentRefund, long> _refunds;
+    private readonly IRepository<AppointmentCharge, long> _charges;
     private readonly IRepository<PaymentVerificationLog, long> _log;
     private readonly IRepository<ScheduleSession> _sessions;
+
+    public IAbpSession AbpSession { get; set; } = NullAbpSession.Instance;
 
     public AppointmentPaymentManager(
         BookingTransaction transaction,
@@ -60,6 +65,7 @@ public class AppointmentPaymentManager : DomainService
         IRepository<Appointment, long> appointments,
         IRepository<AppointmentPayment, long> payments,
         IRepository<PaymentRefund, long> refunds,
+        IRepository<AppointmentCharge, long> charges,
         IRepository<PaymentVerificationLog, long> log,
         IRepository<ScheduleSession> sessions)
     {
@@ -73,6 +79,7 @@ public class AppointmentPaymentManager : DomainService
         _appointments = appointments;
         _payments = payments;
         _refunds = refunds;
+        _charges = charges;
         _log = log;
         _sessions = sessions;
         LocalizationSourceName = NabdaConsts.LocalizationSourceName;
@@ -256,6 +263,87 @@ public class AppointmentPaymentManager : DomainService
             });
     }
 
+    /// <summary>
+    /// Adds to what a visit or a follow-up costs. The patient pays it at the clinic, like the rest of the price.
+    /// </summary>
+    public async Task AddChargeAsync(Guid key, long appointmentId, string description, decimal amount)
+    {
+        description = description?.Trim();
+        if (string.IsNullOrEmpty(description) || description.Length > AppointmentCharge.MaxDescriptionLength)
+        {
+            throw new UserFriendlyException(L("ChargeDescriptionRequired"));
+        }
+
+        if (amount <= 0 || amount > Service.MaxPrice || decimal.Round(amount, 2) != amount)
+        {
+            throw new UserFriendlyException(L("ClinicPaymentAmountInvalid"));
+        }
+
+        var current = await GetAsync(appointmentId);
+        await _transaction.RunOnceAsync(
+            new IdempotentRequest("AddCharge", key, new { appointmentId, description, amount }),
+            current.DoctorId,
+            BookingManager.GetDates(current),
+            async context =>
+            {
+                var appointment = await GetLockedAsync(context, appointmentId);
+                if (appointment.Status != AppointmentStatus.Confirmed && appointment.Status != AppointmentStatus.Completed)
+                {
+                    throw new UserFriendlyException(L("ChargeNotPossible"));
+                }
+
+                if (appointment.ExtraCharges + amount > Service.MaxPrice)
+                {
+                    throw new UserFriendlyException(L("ClinicPaymentAmountInvalid"));
+                }
+
+                var id = await _charges.InsertAndGetIdAsync(new AppointmentCharge
+                {
+                    TenantId = appointment.TenantId,
+                    AppointmentId = appointmentId,
+                    Description = description,
+                    Amount = amount,
+                    CreationTime = context.At
+                });
+                appointment.ExtraCharges += amount;
+                await UpdateStatusAsync(appointment);
+
+                return id.ToString(CultureInfo.InvariantCulture);
+            });
+    }
+
+    /// <summary>Takes back a charge that was a mistake. Doing it again changes nothing.</summary>
+    public async Task VoidChargeAsync(long chargeId, string reason)
+    {
+        var checkedReason = CheckReason(reason);
+        var appointmentId = (await _transaction.ReadAsync(() => _charges.GetAsync(chargeId))).AppointmentId;
+
+        await ChangeAsync(appointmentId, async (context, appointment) =>
+        {
+            var charge = await _charges.GetAsync(chargeId);
+            if (charge.VoidedAt != null)
+            {
+                return;
+            }
+
+            var payments = await GetPaymentsAsync(appointmentId);
+            if (payments.Any(p => p.Status == AppointmentPaymentReview.Waiting))
+            {
+                throw new UserFriendlyException(L("ReviewReceiptFirst"));
+            }
+
+            if (await GetHeldAsync(payments) > appointment.TotalPrice - charge.Amount)
+            {
+                throw new UserFriendlyException(L("ChargeIsPaid"));
+            }
+
+            charge.VoidedAt = context.Now;
+            charge.VoidedByUserId = AbpSession.UserId;
+            charge.VoidReason = checkedReason;
+            appointment.ExtraCharges -= charge.Amount;
+        });
+    }
+
     private async Task ReviewAsync(
         long paymentId, AppointmentPaymentReview to,
         Func<BookingContext, Appointment, AppointmentPayment, Task> review)
@@ -353,7 +441,7 @@ public class AppointmentPaymentManager : DomainService
 
     private async Task RequireRoomAsync(Appointment appointment, decimal amount)
     {
-        var left = appointment.Price - await GetHeldAsync(await GetPaymentsAsync(appointment.Id));
+        var left = appointment.TotalPrice - await GetHeldAsync(await GetPaymentsAsync(appointment.Id));
         if (amount > left)
         {
             throw new UserFriendlyException(L("PaymentMoreThanPrice", left));
@@ -431,7 +519,7 @@ public class AppointmentPaymentManager : DomainService
             : paid == 0 ? AppointmentPaymentStatus.Unpaid
             : refunded >= paid ? AppointmentPaymentStatus.Refunded
             : refunded > 0 ? AppointmentPaymentStatus.PartiallyRefunded
-            : paid < appointment.Price ? AppointmentPaymentStatus.PartiallyPaid
+            : paid < appointment.TotalPrice ? AppointmentPaymentStatus.PartiallyPaid
             : AppointmentPaymentStatus.Paid;
     }
 

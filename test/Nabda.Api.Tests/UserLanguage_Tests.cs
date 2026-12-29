@@ -1,3 +1,6 @@
+using Microsoft.AspNetCore.Antiforgery;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Options;
 using Shouldly;
 using System.Net;
 using System.Net.Http;
@@ -39,12 +42,30 @@ public class UserLanguage_Tests : ApiTestBase
         (await LanguageAsync(header: "en")).ShouldBe("en");
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task A_Public_Form_Should_Still_Need_Its_Own_Token(bool withCookie)
+    {
+        using var request = new HttpRequestMessage(HttpMethod.Post, "/ar/booking") { Content = new FormUrlEncodedContent([]) };
+        if (withCookie)
+        {
+            request.Headers.Add("Cookie", FormCookie + "=old");
+        }
+
+        using var response = await Api.Client.SendAsync(request);
+        response.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
+    }
+
+    /// <summary>What a form of the public site leaves in the browser, which sends it to the API of the same host too.</summary>
+    private string FormCookie => Api.Services.GetRequiredService<IOptions<AntiforgeryOptions>>().Value.Cookie.Name;
+
     private async Task ChooseAsync(string token, string language)
     {
-        // At its start the portal sends the token only, also when the browser holds an anti-forgery cookie
+        // The portal sends the token only, also when the browser holds the cookie of a public form
         using var response = await PostAsync(
             "/api/services/app/Profile/ChangeLanguage", new { languageName = language },
-            cookie: "XSRF-TOKEN=old", accessToken: token);
+            cookie: $"XSRF-TOKEN=old; {FormCookie}=old", accessToken: token);
         response.StatusCode.ShouldBe(HttpStatusCode.OK);
     }
 

@@ -32,7 +32,7 @@
                                 @if (!service.isActive) {
                                     <span class="badge badge-warning">{{ 'Inactive' | localize }}</span>
                                 }
-                                @if (!service.bookingEnabled) {
+                                @if (!service.bookingEnabled || service.type === ServiceType.Procedure) {
                                     <span class="badge badge-secondary">{{ 'NotBookedOnline' | localize }}</span>
                                 }
                                 @if (service.needsApproval) {

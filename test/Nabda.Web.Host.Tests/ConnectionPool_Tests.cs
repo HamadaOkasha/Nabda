@@ -20,4 +20,10 @@ public class ConnectionPool_Tests
         builder.DataSource.ShouldBe("a");
         builder.InitialCatalog.ShouldBe("b");
     }
+
+    [Fact]
+    public void A_Name_Should_Stay()
+    {
+        ConnectionPool.WithRoom("Default").ShouldBe("Default");
+    }
 }

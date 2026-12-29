@@ -11,10 +11,10 @@ namespace Nabda.Configuration
         /// </summary>
         public const int DefaultMaxSize = 400;
 
-        /// <summary>The same connection string, with room for this unless it says its own size.</summary>
+        /// <summary>The same connection string, with room for this unless it says its own size. A bare name stays as it is.</summary>
         public static string WithRoom(string connectionString)
         {
-            return new SqlConnectionStringBuilder(connectionString).ShouldSerialize("Max Pool Size")
+            return !connectionString.Contains("=") || new SqlConnectionStringBuilder(connectionString).ShouldSerialize("Max Pool Size")
                 ? connectionString
                 : connectionString.TrimEnd(' ', ';') + ";Max Pool Size=" + DefaultMaxSize;
         }

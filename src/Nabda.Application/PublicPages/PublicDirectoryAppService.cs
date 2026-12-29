@@ -15,6 +15,7 @@ using Nabda.PublicPages.Dto;
 using Nabda.Specialties;
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using System.Threading.Tasks;
 
@@ -27,11 +28,15 @@ namespace Nabda.PublicPages;
 public class PublicDirectoryAppService : NabdaAppServiceBase, IPublicDirectoryAppService
 {
     public const string CacheName = "Nabda.PublicDirectory";
+    public const string CardCacheName = "Nabda.PublicDirectory.Cards";
 
     private const int PageSize = 10;
 
     // Every page with a search form needs the counts. The doctors themselves are always read as they are now
     private static readonly TimeSpan CacheTime = TimeSpan.FromMinutes(5);
+
+    // Whether they can be booked and where, for the list only. Their own page and a booking read it as it is now
+    private static readonly TimeSpan CardCacheTime = TimeSpan.FromMinutes(1);
 
     private readonly PublicDoctorFinder _finder;
     private readonly IRepository<Specialty> _specialties;
@@ -91,6 +96,7 @@ public class PublicDirectoryAppService : NabdaAppServiceBase, IPublicDirectoryAp
         foreach (var doctor in doctors)
         {
             var specialty = specialties[doctor.SpecialtyId];
+            var card = await GetCardAsync(doctor);
             result.Doctors.Add(new PublicDoctorSummaryDto
             {
                 Slug = doctor.Slug,
@@ -99,8 +105,8 @@ public class PublicDirectoryAppService : NabdaAppServiceBase, IPublicDirectoryAp
                 Title = doctor.FinalApprovedAt == null ? null : doctor.ApprovedTitle,
                 YearsOfExperience = doctor.YearsOfExperience,
                 PhotoId = doctor.ProfileImageId,
-                BookingState = await _finder.GetBookingStateAsync(doctor, Clock.Now),
-                Places = await GetPlacesAsync(doctor)
+                BookingState = card.State,
+                Places = card.Places
             });
         }
 
@@ -147,6 +153,21 @@ public class PublicDirectoryAppService : NabdaAppServiceBase, IPublicDirectoryAp
     private Task<int> GetMinDoctorsAsync()
     {
         return SettingManager.GetSettingValueForApplicationAsync<int>(AppSettingNames.PublicMinDoctorsToIndex);
+    }
+
+    /// <summary>Eight queries for each doctor, which would make a list the most expensive page of the site.</summary>
+    private async Task<Card> GetCardAsync(Doctor doctor)
+    {
+        var key = $"{doctor.Id}@{CultureInfo.CurrentUICulture.Name}";
+        var cache = _cacheManager.GetCache<string, Card>(CardCacheName);
+        var card = await cache.GetOrDefaultAsync(key);
+        if (card == null)
+        {
+            card = new Card(await _finder.GetBookingStateAsync(doctor, Clock.Now), await GetPlacesAsync(doctor));
+            await cache.SetAsync(key, card, absoluteExpireTime: new DateTimeOffset(Clock.Now.Add(CardCacheTime)));
+        }
+
+        return card;
     }
 
     private async Task<List<List<string>>> GetPlacesAsync(Doctor doctor)
@@ -242,6 +263,8 @@ public class PublicDirectoryAppService : NabdaAppServiceBase, IPublicDirectoryAp
             DoctorCount = doctorCount
         };
     }
+
+    private record Card(PublicBookingState State, List<List<string>> Places);
 
     /// <summary>Cached for both languages, so the names are chosen later.</summary>
     private record BranchRow(int DoctorId, Name Specialty, Name Markaz, Name Governorate);

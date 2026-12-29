@@ -9,6 +9,7 @@ Checks the targets of section 3.6 of the specification on a database with 500 cl
 5. `top-queries.sql` shows which queries cost the database most.
 
 6. `python other_clinic.py` signs in as one clinic and calls every API method that takes an ID with the IDs of another clinic (Swagger must be on, as in Development). It fails if any row of the other clinic changes. Read what it prints: each answer that succeeded must hold no data of a clinic.
+7. `node rush.mjs 200` lets everyone press at the same moment: 200 bookings for one time at the reception and on the website, buttons pressed twice, a queue in which everything is pressed at once, and 25 clinics that send their offline work together, four times each. It fails if anything happens twice.
 
 ## Results
 
@@ -21,4 +22,17 @@ Checks the targets of section 3.6 of the specification on a database with 500 cl
 
 The first run, whose public pages also answered with errors because of wrong addresses in the script, showed that no query used the index on the clinic. `UseAbpQueryCompiler` fixed it. Repeat the test on the production server before launch: these figures do not tell how that server performs.
 
-That 200 requests for one time give one booking is tested by `DoubleBooking_Tests`.
+29 December 2026, with the functions of Release 2 in the test, on the same machine. **It ran on battery, at about 40% of its speed**, so compare these times only with each other:
+
+| 1,000 people | Limit of 100 connections, just after a start | 400 connections, just after a start | The same with doctor cards kept for a minute | Once warm |
+|---|---|---|---|---|
+| Requests with an error | Nearly all | None | None | None |
+| Doctor search, half of the requests | 66 s | 5.4 s | 0.2 s | 0.05 s |
+| Booking, half / 95% | Over 60 s | 5.4 s / 11.4 s | 2.4 s / 6.7 s | 0.35 s / 1.2 s |
+| All reads, 95% | 70 s | 5.9 s | Not noted | 0.85 s |
+
+A request can need a second connection to the database while it holds one. With the usual 100 connections, 100 requests at once could each wait for another, and nothing moved any more. `ConnectionPool` now allows 400 unless the connection string says something else. A page of the doctor search ran about 80 queries, 8 for each doctor on it.
+
+`rush.mjs` held in every run: one booking for 200 presses, at the reception and on the website, in at most 6 seconds. Afterwards the database had no time that was booked twice, no patient who arrived twice and no message that failed.
+
+`DoubleBooking_Tests` checks in CI that 200 requests for one time give one booking.

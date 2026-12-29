@@ -31,10 +31,18 @@ function Invoke-Sql([string] $query) {
     if ($LASTEXITCODE -ne 0) { throw "The database refused: $query" }
 }
 
-function Copy-Folder([string] $from, [string] $to) {
+# With -OnlyNew a file that is there already stays as it is, so a damaged one cannot replace its good copy
+function Copy-Folder([string] $from, [string] $to, [switch] $OnlyNew) {
     if (-not (Test-Path -LiteralPath $from -PathType Container)) { throw "There is no folder $from." }
-    robocopy $from $to /E /R:2 /W:5 /NP /NFL /NDL /NJH /NJS | Out-Null
+    $keep = if ($OnlyNew) { '/XC', '/XN', '/XO' } else { @() }
+    robocopy $from $to /E @keep /R:2 /W:5 /NP /NFL /NDL /NJH /NJS | Out-Null
     if ($LASTEXITCODE -ge 8) { throw "Copying $from failed with code $LASTEXITCODE." }
+}
+
+# An encrypted file is 36 bytes longer than what it holds
+function Test-Whole([string] $path, [long] $size) {
+    $found = Get-Item -LiteralPath $path -ErrorAction SilentlyContinue
+    return $found -and $found.Length -in $size, ($size + 36)
 }
 
 # Rows saved before the backup began, whose file is not in the copy or does not have its length
@@ -44,11 +52,13 @@ function Assert-Files([string] $copy) {
     if ($LASTEXITCODE -ne 0) { throw "The list of files cannot be read: $($rows -join "`n")" }
     foreach ($row in $rows | Where-Object { $_ }) {
         $path, $size = $row.Trim() -split '\|'
-        $found = Get-Item -LiteralPath (Join-Path $copy $path) -ErrorAction SilentlyContinue
-        # An encrypted file is 36 bytes longer than what it holds
-        if (-not $found -or $found.Length -notin [long]$size, ([long]$size + 36)) {
-            throw "The file $path is missing or not whole. Is FilesPath right?"
+        if (Test-Whole (Join-Path $copy $path) $size) { continue }
+        # It may have been copied while it was being written
+        if (Test-Whole (Join-Path $FilesPath $path) $size) {
+            New-Item -ItemType Directory -Force (Split-Path (Join-Path $copy $path)) | Out-Null
+            Copy-Item -LiteralPath (Join-Path $FilesPath $path) (Join-Path $copy $path) -Force
         }
+        if (-not (Test-Whole (Join-Path $copy $path) $size)) { throw "The file $path is missing or not whole. Is FilesPath right?" }
     }
 }
 
@@ -67,7 +77,8 @@ if ($LogOnly) {
     Invoke-Sql "BACKUP LOG [$Database] TO DISK = N'$($file.Replace("'", "''"))' WITH CHECKSUM, INIT"
     $newest = Get-Whole | Select-Object -First 1
     if (-not $newest) { throw 'There is no whole full backup, so this log cannot be used and new files are not copied.' }
-    Copy-Folder $FilesPath (Join-Path $newest.FullName 'files')
+    Copy-Folder $FilesPath (Join-Path $newest.FullName 'files') -OnlyNew
+    Assert-Files (Join-Path $newest.FullName 'files')
     Write-Host "Done: $file"
     return
 }

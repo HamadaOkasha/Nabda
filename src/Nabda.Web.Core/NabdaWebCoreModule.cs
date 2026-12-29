@@ -47,7 +47,8 @@ namespace Nabda
 
         public override void PreInitialize()
         {
-            Configuration.DefaultNameOrConnectionString = _appConfiguration.GetRequired(NabdaConsts.ConnectionStringKey);
+            Configuration.DefaultNameOrConnectionString =
+                ConnectionPool.WithRoom(_appConfiguration.GetRequired(NabdaConsts.ConnectionStringKey));
 
             var passPhrase = _appConfiguration.GetRequired(NabdaConsts.EncryptionPassPhraseKey, NabdaConsts.MinSecretLength);
             Configuration.Settings.SettingEncryptionConfiguration.DefaultPassPhrase = passPhrase;

@@ -102,7 +102,7 @@ public class StoredFileManager : DomainService
             return null;
         }
 
-        var content = _fileStore.OpenRead(file.StoragePath);
+        var content = await _fileStore.OpenReadAsync(file.StoragePath);
         try
         {
             await _accessLogRepository.InsertAsync(new SensitiveAccessLog
@@ -140,7 +140,7 @@ public class StoredFileManager : DomainService
         var file = await _fileRepository.SingleAsync(f => f.Id == id && f.Category == FileCategory.ProfileImage);
 
         using var saved = new MemoryStream();
-        await using (var content = _fileStore.OpenRead(file.StoragePath))
+        await using (var content = await _fileStore.OpenReadAsync(file.StoragePath))
         {
             await content.CopyToAsync(saved);
         }

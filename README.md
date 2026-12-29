@@ -165,7 +165,9 @@ The API processes the outbox in the background. Set `App:OutboxWorkerEnabled` to
 
 ## Private files
 
-Uploaded documents, images and receipts are stored on the API server's disk, and their details in the `StoredFiles` table. **Back up the folder together with the database**: each is useless without the other. All instances of the API need the same folder.
+Uploaded documents, images and receipts are stored on the API server's disk, and their details in the `StoredFiles` table. **Back up the folder together with the database**: each is useless without the other. All instances of the API need the same folder. [docs/Operations.md](docs/Operations.md) has the scripts for this, and the rest of running Nabda in production.
+
+Files are encrypted on the disk (`FileCipher`) with a key made from `Encryption:PassPhrase`. **Do not change or lose the pass phrase once there are files**: they cannot be opened without it, from a backup either.
 
 | Setting | Default | Meaning |
 | --- | --- | --- |
@@ -184,7 +186,7 @@ Set these variables, then run `docker compose up -d --build` in `docker/ng`. The
 | --- | --- |
 | `NABDA_DB_CONNECTION` | SQL Server connection string |
 | `NABDA_JWT_KEY` | Signing key, at least 32 characters |
-| `NABDA_ENCRYPTION_PASSPHRASE` | Pass phrase for encrypted settings |
+| `NABDA_ENCRYPTION_PASSPHRASE` | Pass phrase for encrypted settings and uploaded files. Never change it once there is data |
 | `NABDA_INITIAL_ADMIN_PASSWORD` | Password of the admin users that seeding creates |
 
 The API listens on port 8080 in its container and runs without root rights. Uploaded files are kept in the `host-files` volume, at `FileStorage__RootPath`. The client reads the addresses in `docker/ng/appconfig.json`.

@@ -158,7 +158,7 @@ public class StoredFileDownload_Tests : FileStorage_TestBase
     [InlineData("ab/../../outside")]
     [InlineData("C:/Windows/win.ini")]
     [InlineData("/etc/passwd")]
-    public void The_Store_Should_Not_Leave_Its_Folder(string path)
+    public async Task The_Store_Should_Not_Leave_Its_Folder(string path)
     {
         if (path.StartsWith("C:") && !OperatingSystem.IsWindows())
         {
@@ -168,14 +168,15 @@ public class StoredFileDownload_Tests : FileStorage_TestBase
 
         var store = Resolve<IFileStore>();
 
-        Should.Throw<ArgumentException>(() => store.OpenRead(path));
+        await Should.ThrowAsync<ArgumentException>(() => store.OpenReadAsync(path));
         Should.Throw<ArgumentException>(() => store.Delete(path));
     }
 
     [Fact]
     public void The_Store_Should_Work_In_A_Drive_Root()
     {
-        var store = new LocalDiskFileStore(new FileStorageOptions(Path.GetPathRoot(Root)));
+        var store = new LocalDiskFileStore(
+            new FileStorageOptions(Path.GetPathRoot(Root)), Resolve<FileCipher>());
 
         // No such file: only the path check runs
         Should.NotThrow(() => store.Delete(store.GetPath(Guid.NewGuid())));

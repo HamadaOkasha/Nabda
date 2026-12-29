@@ -292,7 +292,7 @@ public class ClinicActivation_Tests : ApiTestBase
 
         clinic = await ClinicAsync(staff, applicationId, stage: 5);
         clinic.GetProperty("refundDue").GetDecimal().ShouldBeGreaterThan(0);
-        var refund = new { doctorId = clinic.GetProperty("doctorId").GetInt32(), method = 1, refundedOn = $"{DateTime.UtcNow:yyyy-MM-dd}" };
+        var refund = new { doctorId = clinic.GetProperty("doctorId").GetInt32(), method = 1, refundedOn = $"{EgyptTime.Today(DateTime.UtcNow):yyyy-MM-dd}" };
         (await SendAsync(HttpMethod.Post, Services + "ClinicActivation/Refund", await StaffWithoutPermissionAsync(), JsonContent.Create(refund)))
             .StatusCode.ShouldBe(HttpStatusCode.Forbidden);
         // This doctor has also renewed, so there are two payments

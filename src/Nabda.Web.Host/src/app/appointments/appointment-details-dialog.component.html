@@ -1,46 +1,42 @@
 <abp-modal-header [title]="'AppointmentDetails' | localize" (onCloseClick)="bsModalRef.hide()"></abp-modal-header>
-<div class="modal-body">
+<div class="modal-body appointment-details">
     @if (appointment(); as a) {
-        <dl class="facts">
-            <div>
-                <dt>{{ 'Patient' | localize }}</dt>
-                <dd>
+        <div class="appointment-patient">
+            <span class="appointment-patient-icon" aria-hidden="true"><i class="fas fa-user"></i></span>
+            <div class="appointment-patient-name">
+                <strong>
                     @if (canOpenPatient) {
                         <a [routerLink]="['/app/patients', a.patientId]" (click)="bsModalRef.hide()">
-                            {{ a.patientName }}
+                            <bdi>{{ a.patientName }}</bdi>
                         </a>
                     } @else {
-                        {{ a.patientName }}
+                        <bdi>{{ a.patientName }}</bdi>
                     }
-                </dd>
-            </div>
-            @if (a.patientPhone) {
-                <div>
-                    <dt>{{ 'PhoneNumber' | localize }}</dt>
-                    <dd>
+                </strong>
+                <div class="appointment-patient-more">
+                    @if (a.patientPhone) {
                         <a [href]="'tel:' + a.patientPhone">
+                            <i class="fas fa-phone" aria-hidden="true"></i>
+                            <span class="sr-only">{{ 'PhoneNumber' | localize }}</span>
                             <bdi dir="ltr">{{ a.patientPhone }}</bdi>
                         </a>
-                    </dd>
+                    }
+                    @if (a.patientAge != null) {
+                        <span>{{ 'PatientAge' | localize }}: {{ a.patientAge }}</span>
+                    }
                 </div>
-            }
-            @if (a.patientAge != null) {
-                <div>
-                    <dt>{{ 'PatientAge' | localize }}</dt>
-                    <dd>{{ a.patientAge }}</dd>
-                </div>
-            }
-            <div>
-                <dt>{{ 'Status' | localize }}</dt>
-                <dd>
-                    <span class="badge" [class]="badges[a.status]">
-                        {{ 'AppointmentStatus_' + AppointmentStatus[a.status] | localize }}
-                    </span>
-                </dd>
             </div>
+            <span class="badge" [class]="badges[a.status]">
+                <span class="sr-only">{{ 'Status' | localize }}:</span>
+                {{ 'AppointmentStatus_' + AppointmentStatus[a.status] | localize }}
+            </span>
+        </div>
+        <dl class="facts facts-grid">
             <div>
                 <dt>{{ 'AppointmentTime' | localize }}</dt>
-                <dd>{{ a.date | day }} {{ a.startTime | clock }}</dd>
+                <dd>
+                    <strong>{{ a.date | day }} {{ a.startTime | clock }}</strong>
+                </dd>
             </div>
             <div>
                 <dt>{{ 'Branch' | localize }}</dt>
@@ -114,9 +110,12 @@
 </div>
 @if (appointment() && (isOpen() || canPay() || canOpenVisit() || canBookFollowUp())) {
     <div class="modal-footer appointment-actions">
-        @if (canOpenVisit()) {
-            <button type="button" class="btn btn-default" [disabled]="saving()" (click)="goTo('visit')">
-                {{ 'MedicalVisit' | localize }}
+        @if (appointment().status === AppointmentStatus.Pending && isGranted('Clinic.Appointments.Confirm')) {
+            <button type="button" class="btn btn-primary" [disabled]="saving()" (click)="confirm()">
+                @if (saving()) {
+                    <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
+                }
+                {{ 'ConfirmAppointment' | localize }}
             </button>
         }
         @if (canBookFollowUp()) {
@@ -124,17 +123,14 @@
                 {{ 'BookFollowUp' | localize }}
             </button>
         }
+        @if (canOpenVisit()) {
+            <button type="button" class="btn btn-default" [disabled]="saving()" (click)="goTo('visit')">
+                {{ 'MedicalVisit' | localize }}
+            </button>
+        }
         @if (canPay()) {
             <button type="button" class="btn btn-default" [disabled]="saving()" (click)="goTo('pay')">
                 {{ 'RecordPayment' | localize }}
-            </button>
-        }
-        @if (appointment().status === AppointmentStatus.Pending && isGranted('Clinic.Appointments.Confirm')) {
-            <button type="button" class="btn btn-primary" [disabled]="saving()" (click)="confirm()">
-                @if (saving()) {
-                    <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
-                }
-                {{ 'ConfirmAppointment' | localize }}
             </button>
         }
         @if (isOpen() && isGranted('Clinic.Appointments.Edit')) {

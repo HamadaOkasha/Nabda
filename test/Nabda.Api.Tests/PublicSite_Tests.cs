@@ -23,7 +23,7 @@ public class PublicSite_Tests : ApiTestBase
     private const string Root = SiteAddress;
 
     private const string Csp =
-        "default-src 'none'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'";
+        "default-src 'none'; style-src 'self'; img-src 'self'; font-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'";
 
     public PublicSite_Tests(ApiFixture api)
         : base(api)
@@ -212,6 +212,7 @@ public class PublicSite_Tests : ApiTestBase
     [InlineData("/robots.txt", HttpStatusCode.OK, "no-cache")]
     [InlineData("/public/site.css", HttpStatusCode.OK, "public, max-age=86400")]
     [InlineData("/public/site.css?v=1", HttpStatusCode.OK, "public, max-age=31536000, immutable")]
+    [InlineData("/public/fonts/plex-arabic-400.woff2?v=1", HttpStatusCode.OK, "public, max-age=31536000, immutable")]
     [InlineData("/public/img/logo.svg", HttpStatusCode.OK, "public, max-age=86400")]
     public async Task Public_Responses_Carry_Their_Headers(string path, HttpStatusCode status, string cacheControl)
     {

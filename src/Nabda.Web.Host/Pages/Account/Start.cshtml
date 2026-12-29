@@ -4,19 +4,24 @@
     var phone = Model.FieldError("Phone");
 }
 
-<h1>@Model.Title</h1>
-<p>@Model.L("PublicAccountStartHint")</p>
-<partial name="_Problem" model="Model" />
-<p class="hint">@Model.L("PublicRequiredHint")</p>
-<form method="post" class="form">
-    <input type="hidden" name="FormKey" value="@Model.FormKey" />
-    <div class="field">
-        <label for="Phone">@Model.L("PublicPhone") <span aria-hidden="true">*</span></label>
-        <input id="Phone" name="Phone" type="tel" autocomplete="tel" maxlength="20" dir="ltr" value="@Model.Phone" required
-               aria-invalid="@(phone == null ? "false" : "true")" aria-describedby="PhoneHint PhoneError" />
-        <p class="hint" id="PhoneHint">@Model.L("PublicAccountPhoneHint")</p>
-        <p class="field-error" id="PhoneError">@phone</p>
+<div class="auth">
+    <partial name="_AuthBrand" />
+    <div class="auth-main">
+        <h1>@Model.Title</h1>
+        <p>@Model.L("PublicAccountStartHint")</p>
+        <partial name="_Problem" model="Model" />
+        <p class="hint">@Model.L("PublicRequiredHint")</p>
+        <form method="post" class="form">
+            <input type="hidden" name="FormKey" value="@Model.FormKey" />
+            <div class="field">
+                <label for="Phone">@Model.L("PublicPhone") <span aria-hidden="true">*</span></label>
+                <input id="Phone" name="Phone" type="tel" autocomplete="tel" maxlength="20" dir="ltr" value="@Model.Phone" required
+                       aria-invalid="@(phone == null ? "false" : "true")" aria-describedby="PhoneHint PhoneError" />
+                <p class="hint" id="PhoneHint">@Model.L("PublicAccountPhoneHint")</p>
+                <p class="field-error" id="PhoneError">@phone</p>
+            </div>
+            <button class="button primary">@Model.L("PublicSendCode")</button>
+        </form>
+        <p><a class="action" href="@PublicSiteAddress.AccountPath(Model.Language)/login">@Model.L("PublicAccountLogin")</a></p>
     </div>
-    <button class="button primary">@Model.L("PublicSendCode")</button>
-</form>
-<p><a class="action" href="@PublicSiteAddress.AccountPath(Model.Language)/login">@Model.L("PublicAccountLogin")</a></p>
+</div>

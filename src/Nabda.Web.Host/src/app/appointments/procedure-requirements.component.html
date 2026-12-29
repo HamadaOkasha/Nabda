@@ -1,5 +1,5 @@
 @let r = requirements();
-<dl class="facts">
+<dl class="facts facts-grid">
     @if (r.minAge != null || r.maxAge != null) {
         <div>
             <dt>{{ 'ProcedureAges' | localize }}</dt>
@@ -27,19 +27,19 @@
         </div>
     }
     @if (r.preparation) {
-        <div>
+        <div class="is-wide">
             <dt>{{ 'Preparation' | localize }}</dt>
             <dd dir="auto">{{ r.preparation }}</dd>
         </div>
     }
     @if (r.requiredDocuments) {
-        <div>
+        <div class="is-wide">
             <dt>{{ 'RequiredDocuments' | localize }}</dt>
             <dd dir="auto">{{ r.requiredDocuments }}</dd>
         </div>
     }
     @if (r.requiredTests) {
-        <div>
+        <div class="is-wide">
             <dt>{{ 'RequiredTests' | localize }}</dt>
             <dd dir="auto">{{ r.requiredTests }}</dd>
         </div>

@@ -36,7 +36,7 @@ The disks of the database, the files, the keys and the backups must be encrypted
 |---|---|
 | `ASPNETCORE_ENVIRONMENT` | `Production`. Search engines may read the site only then |
 | `ConnectionStrings__Default` | The database, with the login that can only read, write and execute |
-| `Max Pool Size` in the connection string | Leave it out: the API then allows 400 connections. Fewer than 200 can make it stand still under load |
+| `Max Pool Size` in the connection string | Leave it out: the API then allows 400 connections. The usual 100 made it stand still in the load test |
 | `App__ServerRootAddress`, `App__ClientRootAddress` | The public addresses of the site and of the portal, with `https` |
 | `App__CorsOrigins`, `App__PortalOrigins`, `App__PatientOrigins` | The portal, the portal, the site. **The API also starts without the last two, and then refuses sign-ins**, so try one of each kind |
 | `App__KnownProxies` | The address of the proxy. Without it every visitor shares one limit |
@@ -78,6 +78,8 @@ Use any service that can call an address, watch the server and send a message to
 | Free space on every disk | 5 minutes | Below 20% |
 | Processor and memory | 1 minute | Above 85% for 10 minutes |
 | `complete.txt` in the newest backup | Daily | It is older than 26 hours |
+| The newest `.trn` in `<Database>-log` | 15 minutes | It is older than 45 minutes |
+| The result of both backup tasks | After each | The script ended with an error, also when there is a new `.trn`: then new files are missing |
 | `ERROR` and `FATAL` in `App_Data/Logs/Logs.txt` | 5 minutes | Any new line |
 
 The log keeps the last 11 files of 10 MB, so collect it elsewhere if you need more. These errors come from Nabda itself and always need someone:

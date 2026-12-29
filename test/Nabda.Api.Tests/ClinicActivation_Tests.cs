@@ -320,7 +320,7 @@ public class ClinicActivation_Tests : ApiTestBase
     {
         var home = await GetAsync(clinic, "Dashboard/GetClinic");
         var day = home.GetProperty("appointments");
-        foreach (var count in new[] { "today", "pending", "nextDays", "withoutDoctor" })
+        foreach (var count in new[] { "today", "confirmedToday", "waitingNow", "pending", "nextDays", "withoutDoctor" })
         {
             day.GetProperty(count).GetInt32().ShouldBe(0, count);
         }
@@ -328,6 +328,7 @@ public class ClinicActivation_Tests : ApiTestBase
         home.GetProperty("waitingReceipts").GetInt32().ShouldBe(0);
         home.GetProperty("figures").GetProperty("patients").GetInt32().ShouldBe(2);
         home.GetProperty("figures").GetProperty("newPatientsThisMonth").GetInt32().ShouldBe(2);
+        home.GetProperty("figures").GetProperty("followUpsThisMonth").GetInt32().ShouldBe(0);
         home.GetProperty("figures").GetProperty("valueThisMonth").GetDecimal().ShouldBe(0);
         (await GetAsync(clinic, "Appointment/GetWithoutDoctor")).GetProperty("items").GetArrayLength().ShouldBe(0);
 
@@ -595,6 +596,7 @@ public class ClinicActivation_Tests : ApiTestBase
         }
 
         var entryId = (await CallAsync(reception, "Queue/CheckIn", new { id })).GetProperty("id").GetInt64();
+        await ShouldShowDayAsync(confirmed: 1, waiting: 1, completed: 0);
         await CallAsync(reception, "Queue/MarkUrgent", new { id = entryId, reason = "ضيق تنفس" });
         (await CallAsync(reception, "Queue/CallNext", new { scheduleSessionId = sessionId, date }))
             .GetProperty("entryId").GetInt64().ShouldBe(entryId);
@@ -606,6 +608,7 @@ public class ClinicActivation_Tests : ApiTestBase
         patient.GetProperty("isUrgent").GetBoolean().ShouldBeTrue();
         await SetFollowUpsAsync(doctor, reception, serviceId, branchId);
         await SendDoneAsync("Queue/Finish");
+        await ShouldShowDayAsync(confirmed: 0, waiting: 0, completed: 1);
 
         // The doctor finds them by phone, the reception does not
         var list = $"Appointment/GetAll?from={date}&to={date}&keyword=";
@@ -627,6 +630,14 @@ public class ClinicActivation_Tests : ApiTestBase
         (await SendAsync(HttpMethod.Get, Services + "Appointment/GetAll?from=2026-01-01&to=2027-01-01", doctor))
             .StatusCode.ShouldBe(HttpStatusCode.BadRequest);
         await FollowUpAsync(doctor, reception, found, sessionId, phone);
+
+        async Task ShouldShowDayAsync(int confirmed, int waiting, int completed)
+        {
+            var day = (await GetAsync(reception, "Dashboard/GetClinic")).GetProperty("appointments");
+            day.GetProperty("confirmedToday").GetInt32().ShouldBe(confirmed);
+            day.GetProperty("waitingNow").GetInt32().ShouldBe(waiting);
+            day.GetProperty("completedToday").GetInt32().ShouldBe(completed);
+        }
 
         async Task SendDoneAsync(string method)
         {
@@ -689,6 +700,22 @@ public class ClinicActivation_Tests : ApiTestBase
         followUp.GetProperty("originalAppointmentId").GetInt64().ShouldBe(id);
         Text(followUp, "patientName").ShouldBe("هدى علي");
         followUp.GetProperty("price").GetDecimal().ShouldBe(20);
+
+        var month = $"Report/GetMonth?year={today.Year}&month={today.Month}";
+        var report = await GetAsync(doctor, month);
+        (report.GetProperty("followUps").GetInt32(), report.GetProperty("completedFollowUps").GetInt32()).ShouldBe((1, 0));
+        var entryId = (await CallAsync(reception, "Queue/CheckIn", new { id = booked.GetProperty("id").GetInt64() }))
+            .GetProperty("id").GetInt64();
+        foreach (var step in new[] { "Start", "Finish" })
+        {
+            (await SendAsync(HttpMethod.Post, Services + "Queue/" + step, reception, JsonContent.Create(new { id = entryId })))
+                .StatusCode.ShouldBe(HttpStatusCode.OK, step);
+        }
+
+        report = await GetAsync(doctor, month);
+        (report.GetProperty("followUps").GetInt32(), report.GetProperty("completedFollowUps").GetInt32()).ShouldBe((1, 1));
+        (await GetAsync(doctor, "Dashboard/GetClinic")).GetProperty("figures").GetProperty("followUpsThisMonth").GetInt32()
+            .ShouldBe(1);
 
         var visitor = new GuestVisitor(Api, phone);
         await visitor.FollowUpAsync(Text(visit, "number"));

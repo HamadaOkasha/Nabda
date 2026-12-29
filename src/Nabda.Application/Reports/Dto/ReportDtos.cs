@@ -40,6 +40,12 @@ public class MonthlyReportDto
     /// <summary>Of <see cref="Completed"/>: the patients who came through the page.</summary>
     public int CompletedOnline { get; set; }
 
+    /// <summary>Of <see cref="Total"/>: follow-ups of an earlier visit, whatever became of them.</summary>
+    public int FollowUps { get; set; }
+
+    /// <summary>Of <see cref="Completed"/>.</summary>
+    public int CompletedFollowUps { get; set; }
+
     /// <summary>The prices of the completed visits, in Egyptian pounds. Not what was paid, which is not recorded yet.</summary>
     public decimal CompletedValue { get; set; }
 

@@ -58,11 +58,5 @@ public class FileCipher_Tests : FileStorage_TestBase
         cipher.Open("a", cipher.Close("a", Array.Empty<byte>())).ShouldBeEmpty();
     }
 
-    private async Task<byte[]> ReadAsync(string path)
-    {
-        using var content = new MemoryStream();
-        await (await Resolve<IFileStore>().OpenReadAsync(path)).CopyToAsync(content);
-
-        return content.ToArray();
-    }
+    private Task<byte[]> ReadAsync(string path) => Resolve<IFileStore>().ReadAsync(path);
 }

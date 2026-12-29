@@ -4,7 +4,7 @@
 .DESCRIPTION
     Run it every month on another server than the one in use. It never touches a database that exists already.
 .EXAMPLE
-    .\Test-NabdaRestore.ps1 -Server localhost -BackupFolder E:\Backup\full-20270101-010000
+    .\Test-NabdaRestore.ps1 -Server localhost -BackupFolder E:\Backup\Nabda-full-20270101-010000
 #>
 [CmdletBinding()]
 param(
@@ -38,12 +38,17 @@ try {
     $watch.Stop()
     Invoke-Sql "DBCC CHECKDB ([$name]) WITH NO_INFOMSGS" | Out-Host
 
-    $paths = @(Invoke-Sql 'SELECT StoragePath FROM StoredFiles' $name | Where-Object { $_ })
-    $missing = @($paths | Where-Object { -not (Test-Path (Join-Path $BackupFolder "files/$($_.Trim())")) })
+    $paths = @(Invoke-Sql "SELECT CONCAT(StoragePath, '|', Size) FROM StoredFiles" $name | Where-Object { $_ })
+    $missing = @($paths | Where-Object {
+        $path, $size = $_.Trim() -split '\|'
+        $found = Get-Item -LiteralPath (Join-Path $BackupFolder "files/$path") -ErrorAction SilentlyContinue
+        # An encrypted file is 36 bytes longer than what it holds
+        -not $found -or $found.Length -notin [long]$size, ([long]$size + 36)
+    })
     $counts = Invoke-Sql ("SELECT CONCAT((SELECT COUNT(*) FROM Doctors), ' doctors, ', (SELECT COUNT(*) FROM Appointments), " +
         "' appointments, last booking ', (SELECT CONVERT(varchar(19), MAX(CreationTime), 120) FROM Appointments))") $name
-    Write-Host "Restored in $([int]$watch.Elapsed.TotalSeconds) s. $counts. $($paths.Count) files, $($missing.Count) missing."
-    if ($missing.Count) { throw "Files are missing, for example $($missing[0])." }
+    Write-Host "Restored in $([int]$watch.Elapsed.TotalSeconds) s. $counts. $($paths.Count) files, $($missing.Count) missing or not whole."
+    if ($missing.Count) { throw "Files are missing or not whole, for example $($missing[0])." }
 }
 finally {
     Invoke-Sql "IF DB_ID('$name') IS NOT NULL BEGIN ALTER DATABASE [$name] SET SINGLE_USER WITH ROLLBACK IMMEDIATE; DROP DATABASE [$name]; END" | Out-Null

@@ -42,9 +42,7 @@ public class StoredFileSave_Tests : FileStorage_TestBase
         row.OwnerDoctorId.ShouldBe(7);
         row.UploadedBy.ShouldBe(42);
         row.StoragePath.ShouldBe($"{saved.Id.ToString("N").Substring(0, 2)}/{saved.Id:N}");
-        using var kept = new MemoryStream();
-        await (await Resolve<IFileStore>().OpenReadAsync(row.StoragePath)).CopyToAsync(kept);
-        kept.ToArray().ShouldBe(content);
+        (await Resolve<IFileStore>().ReadAsync(row.StoragePath)).ShouldBe(content);
     }
 
     public static TheoryData<byte[]> RefusedFiles => new()

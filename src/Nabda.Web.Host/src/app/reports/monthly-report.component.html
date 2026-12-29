@@ -45,6 +45,14 @@
                         <strong>{{ r.completedOnline }}</strong>
                     </div>
                     <div class="card">
+                        <span>{{ 'ReportFollowUps' | localize }}</span>
+                        <strong>{{ r.followUps }}</strong>
+                    </div>
+                    <div class="card">
+                        <span>{{ 'ReportCompletedFollowUps' | localize }}</span>
+                        <strong>{{ r.completedFollowUps }}</strong>
+                    </div>
+                    <div class="card">
                         <span>{{ 'ReportValue' | localize }}</span>
                         <strong>{{ 'PriceInPounds' | localize: r.completedValue }}</strong>
                     </div>

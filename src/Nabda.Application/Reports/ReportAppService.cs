@@ -43,8 +43,11 @@ public class ReportAppService : NabdaAppServiceBase, IReportAppService
         var end = first.AddMonths(1);
         var groups = await _appointments.GetAll()
             .Where(a => a.LocalDate >= first && a.LocalDate < end)
-            .GroupBy(a => new { a.Status, a.Source, a.BranchId })
-            .Select(g => new { g.Key.Status, g.Key.Source, g.Key.BranchId, Count = g.Count(), Value = g.Sum(a => a.Price) })
+            .GroupBy(a => new { a.Status, a.Source, a.Type, a.BranchId })
+            .Select(g => new
+            {
+                g.Key.Status, g.Key.Source, g.Key.Type, g.Key.BranchId, Count = g.Count(), Value = g.Sum(a => a.Price)
+            })
             .ToListAsync();
         var names = await _branches.GetAll().ToDictionaryAsync(b => b.Id, b => b.Name);
 
@@ -57,6 +60,9 @@ public class ReportAppService : NabdaAppServiceBase, IReportAppService
             Completed = CountStatus(AppointmentStatus.Completed),
             CompletedOnline = groups.Where(g =>
                 g.Status == AppointmentStatus.Completed && g.Source == AppointmentSource.Online).Sum(g => g.Count),
+            FollowUps = groups.Where(g => g.Type == AppointmentType.FollowUp).Sum(g => g.Count),
+            CompletedFollowUps = groups.Where(g =>
+                g.Type == AppointmentType.FollowUp && g.Status == AppointmentStatus.Completed).Sum(g => g.Count),
             CompletedValue = groups.Where(g => g.Status == AppointmentStatus.Completed).Sum(g => g.Value),
             CancelledByClinic = CountStatus(AppointmentStatus.CancelledByDoctor),
             CancelledByPatient = CountStatus(AppointmentStatus.CancelledByPatient),

@@ -8,6 +8,7 @@ using Shouldly;
 using System;
 using System.IO;
 using System.Linq;
+using System.Security.Cryptography;
 using System.Threading.Tasks;
 using Xunit;
 
@@ -75,6 +76,17 @@ public class StoredFileDownload_Tests : FileStorage_TestBase
     }
 
     [Fact]
+    public async Task An_Exchanged_File_Should_Not_Be_Sent()
+    {
+        var file = await SaveWithoutPolicyAsync(Pdf);
+        AddPolicy(WithoutPolicy, allow: true);
+        await File.WriteAllBytesAsync(Path.Combine(Root, file.StoragePath), Jpeg);
+
+        await Should.ThrowAsync<CryptographicException>(() => Manager.OpenForDownloadAsync(file.Id, UserId, null));
+        (await LogCountAsync()).ShouldBe(0);
+    }
+
+    [Fact]
     public async Task Another_Tenants_File_Should_Be_Refused_Even_If_The_Policy_Allows()
     {
         var file = await SaveWithoutPolicyAsync(Pdf, tenantId: 2);
@@ -109,8 +121,6 @@ public class StoredFileDownload_Tests : FileStorage_TestBase
         await Should.ThrowAsync<Exception>(() => Manager.OpenForDownloadAsync(file.Id, UserId, null));
 
         (await LogCountAsync()).ShouldBe(0);
-        // The opened file was closed again
-        File.Delete(Path.Combine(Root, file.StoragePath));
     }
 
     [Theory]
@@ -168,7 +178,7 @@ public class StoredFileDownload_Tests : FileStorage_TestBase
 
         var store = Resolve<IFileStore>();
 
-        await Should.ThrowAsync<ArgumentException>(() => store.OpenReadAsync(path));
+        await Should.ThrowAsync<ArgumentException>(() => store.ReadAsync(path));
         Should.Throw<ArgumentException>(() => store.Delete(path));
     }
 

@@ -31,12 +31,11 @@ public class LocalDiskFileStore : IFileStore, ITransientDependency
         await file.WriteAsync(_cipher.Close(storagePath, content));
     }
 
-    /// <summary>In memory: files are small, and nothing is sent before all of it is known to be whole.</summary>
-    public async Task<Stream> OpenReadAsync(string storagePath)
+    public async Task<byte[]> ReadAsync(string storagePath)
     {
         var file = await File.ReadAllBytesAsync(GetFullPath(storagePath));
 
-        return new MemoryStream(_cipher.Open(storagePath, file), writable: false);
+        return _cipher.Open(storagePath, file);
     }
 
     public void Delete(string storagePath)

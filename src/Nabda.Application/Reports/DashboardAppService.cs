@@ -7,6 +7,7 @@ using Nabda.Bookings;
 using Nabda.Doctors;
 using Nabda.Patients;
 using Nabda.Payments;
+using Nabda.Queue;
 using Nabda.Reports.Dto;
 using Nabda.Timing;
 using System;
@@ -27,19 +28,22 @@ public class DashboardAppService : NabdaAppServiceBase, IDashboardAppService
     private readonly IRepository<Appointment, long> _appointments;
     private readonly IRepository<AppointmentPayment, long> _payments;
     private readonly IRepository<TenantPatient, long> _patients;
+    private readonly IRepository<QueueEntry, long> _queue;
 
     public DashboardAppService(
         DoctorAccess doctorAccess,
         AffectedAppointments affected,
         IRepository<Appointment, long> appointments,
         IRepository<AppointmentPayment, long> payments,
-        IRepository<TenantPatient, long> patients)
+        IRepository<TenantPatient, long> patients,
+        IRepository<QueueEntry, long> queue)
     {
         _doctorAccess = doctorAccess;
         _affected = affected;
         _appointments = appointments;
         _payments = payments;
         _patients = patients;
+        _queue = queue;
     }
 
     public async Task<ClinicDashboardDto> GetClinicAsync()
@@ -80,6 +84,9 @@ public class DashboardAppService : NabdaAppServiceBase, IDashboardAppService
         return new ClinicDayDto
         {
             Today = ofToday.Values.Sum() - cancelled,
+            ConfirmedToday = Count(AppointmentStatus.Confirmed),
+            WaitingNow = await _queue.CountAsync(q =>
+                q.QueueDate == today && (q.Status == QueueStatus.Waiting || q.Status == QueueStatus.Called)),
             CompletedToday = Count(AppointmentStatus.Completed),
             MissedToday = Count(AppointmentStatus.NoShow),
             CancelledToday = cancelled,
@@ -102,6 +109,8 @@ public class DashboardAppService : NabdaAppServiceBase, IDashboardAppService
         {
             ValueToday = await completed.Where(a => a.LocalDate == today).SumAsync(a => a.Price),
             ValueThisMonth = await completed.Where(a => a.LocalDate >= month && a.LocalDate <= today).SumAsync(a => a.Price),
+            FollowUpsThisMonth = await completed.CountAsync(a =>
+                a.Type == AppointmentType.FollowUp && a.LocalDate >= month && a.LocalDate <= today),
             Patients = await _patients.CountAsync(),
             NewPatientsThisMonth = await _patients.CountAsync(p => p.CreationTime >= monthStart)
         };

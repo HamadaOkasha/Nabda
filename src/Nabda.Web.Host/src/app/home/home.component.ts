@@ -173,6 +173,8 @@ export class HomeComponent extends AppComponentBase implements OnInit {
                     link: page,
                     query: { from: this.today, to: this.today },
                 },
+                { label: 'AppointmentStatus_Confirmed', value: appointments.confirmedToday },
+                { label: 'FigureWaitingNow', value: appointments.waitingNow, link: '/app/queue' },
                 { label: 'ReportCompleted', value: appointments.completedToday },
                 { label: 'AppointmentStatus_NoShow', value: appointments.missedToday },
                 { label: 'FigureCancelled', value: appointments.cancelledToday }
@@ -199,6 +201,7 @@ export class HomeComponent extends AppComponentBase implements OnInit {
             day.push({ label: 'FigureValue', value: this.pounds(figures.valueToday) });
             month.push(
                 { label: 'FigureValue', value: this.pounds(figures.valueThisMonth), link: '/app/report' },
+                { label: 'ReportCompletedFollowUps', value: figures.followUpsThisMonth },
                 { label: 'FigureNewPatients', value: figures.newPatientsThisMonth }
             );
         }

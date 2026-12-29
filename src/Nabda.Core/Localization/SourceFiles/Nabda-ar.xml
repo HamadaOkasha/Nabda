@@ -1640,5 +1640,8 @@
     <text name="UnsentOnThisDevice" value="عمل سجلته بدون إنترنت ما زال على هذا الجهاز فقط: {0}" />
     <text name="EnterPinToSend" value="أدخل رقمك السري لإرساله" />
     <text name="DeviceClosesPlaces" value="مواعيد العيادة في فرعه مغلقة أمام باقي الموظفين حتى يعود." />
+    <text name="FigureWaitingNow" value="في الانتظار الآن" />
+    <text name="ReportFollowUps" value="المتابعات" />
+    <text name="ReportCompletedFollowUps" value="متابعات تمت" />
   </texts>
 </localizationDictionary>

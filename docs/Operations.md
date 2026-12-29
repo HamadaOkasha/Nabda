@@ -18,25 +18,26 @@ The disks of the database, the files, the keys and the backups must be encrypted
 **Secrets.** Keep these in the secret store of the server and one copy in a safe outside it, never beside the backups:
 
 - `Encryption__PassPhrase`. Without it the uploaded files, the secret settings and unsent offline work cannot be read, from a backup either. **Do not change it** once there is data.
-- `Authentication__JwtBearer__SecurityKey`. Changing it signs everyone out, and does no other harm.
-- The connection string, and the passwords of the message providers.
+- `Authentication__JwtBearer__SecurityKey`. Changing it ends the access of everyone for a moment only: the portal gets a new token by itself. To sign everyone out, see "Someone got in" in section 7.
+- `ConnectionStrings__Default`, and the passwords of the message providers.
 
 ## 2. The first installation
 
 1. Create an empty database and two logins: one that owns the database, for the Migrator, and one that can only read, write and execute, for the API.
 2. Turn on read committed snapshot: `ALTER DATABASE [Nabda] SET READ_COMMITTED_SNAPSHOT ON WITH ROLLBACK IMMEDIATE;`. Set the recovery model to `FULL`.
 3. Publish: `dotnet publish src/Nabda.Migrator -c Release -o migrator`, and build the images from `src/Nabda.Web.Host/Dockerfile` (context: the repository) and `Dockerfile.client` (context: `src/Nabda.Web.Host`).
-4. Run the Migrator with `ASPNETCORE_ENVIRONMENT=Production`, the two secrets, `App__InitialAdminPassword` and `App__InitialAdminUserName`: `dotnet Nabda.Migrator.dll -q`. It must end with exit code 0.
-5. Start the API with the settings below. It refuses to start when an important one is missing, and says which.
+4. Run the Migrator with `ASPNETCORE_ENVIRONMENT=Production`, `ConnectionStrings__Default` with the login that owns the database, the two secrets, `App__InitialAdminPassword` and `App__InitialAdminUserName`: `dotnet Nabda.Migrator.dll -q`. It must end with exit code 0.
+5. Start the API with the settings below. It refuses to start when most of the important ones are missing, and says which.
 6. Mount an `appconfig.production.json` with the real addresses into the portal, as `docker/ng/docker-compose.yml` does. That compose file is for local use: it has no HTTPS.
-7. Sign in as the platform admin, change the password, and remove `App__InitialAdminPassword`.
+7. Sign in as the platform admin, change the password, and remove `App__InitialAdminPassword`. The Migrator has also made an `admin` with the same password in the clinic `Default`: switch that user off, or change its password too.
 8. Follow the checks in section 4, then make a backup and restore it (section 6) before the first clinic is let in.
 
 | Setting | In production |
 |---|---|
 | `ASPNETCORE_ENVIRONMENT` | `Production`. Search engines may read the site only then |
+| `ConnectionStrings__Default` | The database, with the login that can only read, write and execute |
 | `App__ServerRootAddress`, `App__ClientRootAddress` | The public addresses of the site and of the portal, with `https` |
-| `App__CorsOrigins`, `App__PortalOrigins`, `App__PatientOrigins` | The portal, the portal, the site |
+| `App__CorsOrigins`, `App__PortalOrigins`, `App__PatientOrigins` | The portal, the portal, the site. **The API also starts without the last two, and then refuses sign-ins**, so try one of each kind |
 | `App__KnownProxies` | The address of the proxy. Without it every visitor shares one limit |
 | `FileStorage__RootPath`, `DataProtection__KeysPath` | Two private folders that survive a new version |
 | `App__Contact__Phone`, `WhatsApp`, `Email` | How visitors reach you |
@@ -93,6 +94,17 @@ SELECT COUNT(*) FROM OutboxMessages WHERE ProcessedAt IS NULL AND FailedAt IS NU
 SELECT TOP 20 Id, EventType, FailedAt FROM OutboxMessages WHERE FailedAt IS NOT NULL ORDER BY FailedAt DESC;
 ```
 
+Slow queries and deadlocks are kept by SQL Server itself, without a setting:
+
+```sql
+-- The slowest queries, by average time in milliseconds. Above 500 is worth a look
+SELECT TOP 20 s.execution_count, s.total_elapsed_time / s.execution_count / 1000 AS AverageMs, SUBSTRING(t.text, 1, 300) AS Query
+FROM sys.dm_exec_query_stats s CROSS APPLY sys.dm_exec_sql_text(s.sql_handle) t
+WHERE s.execution_count > 20 ORDER BY AverageMs DESC;
+-- Deadlocks since SQL Server started. The API tries again by itself, so only a number that grows fast matters
+SELECT cntr_value FROM sys.dm_os_performance_counters WHERE counter_name = 'Number of Deadlocks/sec' AND instance_name = '_Total';
+```
+
 **The targets** (spec 3.6) and how to measure them again are in [test/load](../test/load/README.md).
 
 ## 6. Backup
@@ -101,20 +113,20 @@ SELECT TOP 20 Id, EventType, FailedAt FROM OutboxMessages WHERE FailedAt IS NOT 
 |---|---|
 | What | The database, the folder of files and the folder of keys, together |
 | Full backup | Every night: `ops/Backup-Nabda.ps1` |
-| Log backup | Every 15 minutes: the same script with `-LogOnly`. At most 15 minutes of work are lost |
-| Kept | 14 days, then deleted by the script. Keep one backup of each month for a year if the lawyer agrees |
+| Log backup | Every 15 minutes: the same script with `-LogOnly`. It also copies the new files into the newest full backup, so at most 15 minutes of work are lost |
+| Kept | 14 days, then deleted by the script. The two newest whole ones always stay. If the lawyer agrees, copy one of each month **to another folder** and keep it for a year: the script deletes old ones from its own |
 | Second copy | In another building, in Egypt, that the server can write to but not delete from |
 | Encryption | An encrypted disk on both sides. SQL Server Standard can also encrypt the backup itself |
-| Checked | Every month: `ops/Test-NabdaRestore.ps1` on another server. It restores under another name, checks the database, looks for each file, and deletes it again |
+| Checked | Every month: `ops/Test-NabdaRestore.ps1` on another server. It restores under another name, checks the database, looks for each file and its length, and deletes it again. Once in a while, also start the API with the restored database, the copied files and the pass phrase **from the safe**, and open one document: only that shows that the pass phrase is the right one |
 
 ```powershell
 .\Backup-Nabda.ps1 -Server localhost -Database Nabda -FilesPath D:\Nabda\Files -KeysPath D:\Nabda\Keys -TargetPath E:\Backup
-.\Test-NabdaRestore.ps1 -Server localhost -BackupFolder E:\Backup\full-20270101-010000
+.\Test-NabdaRestore.ps1 -Server localhost -BackupFolder E:\Backup\Nabda-full-20270101-010000
 ```
 
 The scripts need `sqlcmd` and Windows. SQL Server writes the backup itself, so run them on its machine, with an account that both SQL Server and the script may use. On Linux, do the same three steps with `BACKUP DATABASE ... WITH CHECKSUM`, `RESTORE VERIFYONLY` and `rsync`, in this order: files are only added, so each row of the backup then has its file.
 
-A patient who had data deleted may still be in backups until these are too old. After a restore, deletions made since the backup have to be done again: the list of requests in the portal shows them.
+A patient who had data deleted may still be in backups until these are too old. After a restore, deletions made since the backup have to be done again. **The list of requests in the portal is in the same database, so it does not show them.** Whoever does a deletion therefore also writes the number and the day of the request, without a name, in a list outside the server. After a restore, compare that list with the portal, and ask the patients again for what is missing.
 
 ## 7. Recovery
 
@@ -125,7 +137,12 @@ A patient who had data deleted may still be in backups until these are too old. 
 | Data were changed or deleted by mistake | Restore the backup and the logs until just before (`STOPAT`) **under another name**, and copy back what is missing | Hours |
 | The database is damaged | Back up the log if that still works, restore the last full backup `WITH NORECOVERY`, then each log, the last one `WITH RECOVERY` | About an hour |
 | The server is gone | A new server: section 2 without the Migrator, the secrets from the safe, then the database, files and keys from the second copy | Up to 4 hours |
-| Someone got in | Take the API off the net, keep the logs and disks as they are, change the signing key and all passwords, and start the record in the portal under data breaches: the PDPC must know within 72 hours | |
+| Someone got in | Take the API off the net, keep the logs and disks as they are, change the signing key and all passwords, sign everyone out with the query below before the API goes back, and start the record in the portal under data breaches: the PDPC must know within 72 hours | |
+
+```sql
+-- Signs everyone out: nobody gets a new token without a password. Change the signing key as well, for the tokens in use
+UPDATE RefreshTokens SET RevokedAt = GETUTCDATE(), RevokeReason = 3 WHERE RevokedAt IS NULL;
+```
 
 After a restore, tell the clinics to compare their day with their own notes. Offline devices do not send again what they have sent already.
 

@@ -15714,6 +15714,8 @@ export interface IClinicDashboardDto {
 
 export class ClinicDayDto implements IClinicDayDto {
     today: number;
+    confirmedToday: number;
+    waitingNow: number;
     completedToday: number;
     missedToday: number;
     cancelledToday: number;
@@ -15733,6 +15735,8 @@ export class ClinicDayDto implements IClinicDayDto {
     init(_data?: any) {
         if (_data) {
             this.today = _data["today"];
+            this.confirmedToday = _data["confirmedToday"];
+            this.waitingNow = _data["waitingNow"];
             this.completedToday = _data["completedToday"];
             this.missedToday = _data["missedToday"];
             this.cancelledToday = _data["cancelledToday"];
@@ -15752,6 +15756,8 @@ export class ClinicDayDto implements IClinicDayDto {
     toJSON(data?: any) {
         data = typeof data === 'object' ? data : {};
         data["today"] = this.today;
+        data["confirmedToday"] = this.confirmedToday;
+        data["waitingNow"] = this.waitingNow;
         data["completedToday"] = this.completedToday;
         data["missedToday"] = this.missedToday;
         data["cancelledToday"] = this.cancelledToday;
@@ -15771,6 +15777,8 @@ export class ClinicDayDto implements IClinicDayDto {
 
 export interface IClinicDayDto {
     today: number;
+    confirmedToday: number;
+    waitingNow: number;
     completedToday: number;
     missedToday: number;
     cancelledToday: number;
@@ -15956,6 +15964,7 @@ export interface IClinicDtoPagedResultDto {
 export class ClinicFiguresDto implements IClinicFiguresDto {
     valueToday: number;
     valueThisMonth: number;
+    followUpsThisMonth: number;
     patients: number;
     newPatientsThisMonth: number;
 
@@ -15972,6 +15981,7 @@ export class ClinicFiguresDto implements IClinicFiguresDto {
         if (_data) {
             this.valueToday = _data["valueToday"];
             this.valueThisMonth = _data["valueThisMonth"];
+            this.followUpsThisMonth = _data["followUpsThisMonth"];
             this.patients = _data["patients"];
             this.newPatientsThisMonth = _data["newPatientsThisMonth"];
         }
@@ -15988,6 +15998,7 @@ export class ClinicFiguresDto implements IClinicFiguresDto {
         data = typeof data === 'object' ? data : {};
         data["valueToday"] = this.valueToday;
         data["valueThisMonth"] = this.valueThisMonth;
+        data["followUpsThisMonth"] = this.followUpsThisMonth;
         data["patients"] = this.patients;
         data["newPatientsThisMonth"] = this.newPatientsThisMonth;
         return data;
@@ -16004,6 +16015,7 @@ export class ClinicFiguresDto implements IClinicFiguresDto {
 export interface IClinicFiguresDto {
     valueToday: number;
     valueThisMonth: number;
+    followUpsThisMonth: number;
     patients: number;
     newPatientsThisMonth: number;
 }
@@ -20590,6 +20602,8 @@ export class MonthlyReportDto implements IMonthlyReportDto {
     walkIn: number;
     completed: number;
     completedOnline: number;
+    followUps: number;
+    completedFollowUps: number;
     completedValue: number;
     cancelledByClinic: number;
     cancelledByPatient: number;
@@ -20616,6 +20630,8 @@ export class MonthlyReportDto implements IMonthlyReportDto {
             this.walkIn = _data["walkIn"];
             this.completed = _data["completed"];
             this.completedOnline = _data["completedOnline"];
+            this.followUps = _data["followUps"];
+            this.completedFollowUps = _data["completedFollowUps"];
             this.completedValue = _data["completedValue"];
             this.cancelledByClinic = _data["cancelledByClinic"];
             this.cancelledByPatient = _data["cancelledByPatient"];
@@ -20646,6 +20662,8 @@ export class MonthlyReportDto implements IMonthlyReportDto {
         data["walkIn"] = this.walkIn;
         data["completed"] = this.completed;
         data["completedOnline"] = this.completedOnline;
+        data["followUps"] = this.followUps;
+        data["completedFollowUps"] = this.completedFollowUps;
         data["completedValue"] = this.completedValue;
         data["cancelledByClinic"] = this.cancelledByClinic;
         data["cancelledByPatient"] = this.cancelledByPatient;
@@ -20676,6 +20694,8 @@ export interface IMonthlyReportDto {
     walkIn: number;
     completed: number;
     completedOnline: number;
+    followUps: number;
+    completedFollowUps: number;
     completedValue: number;
     cancelledByClinic: number;
     cancelledByPatient: number;

@@ -20,5 +20,5 @@
 <p class="hint">@Model.L("PublicPayLate")</p>
 @if (Model.IsClosed)
 {
-    <p><a class="action" href="@Nabda.PublicPages.PublicSiteAddress.DoctorPath(Model.Language, Model.Pending.Slug)">@Model.L("PublicBackToDoctor")</a></p>
+    <p><a class="button back" href="@Nabda.PublicPages.PublicSiteAddress.DoctorPath(Model.Language, Model.Pending.Slug)">@Model.L("PublicBackToDoctor")</a></p>
 }

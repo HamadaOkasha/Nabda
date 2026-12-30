@@ -3,15 +3,23 @@
     var site = (Nabda.Web.Host.Pages.Account.IndexModel)ViewData["Site"];
     var payment = site.PaymentText(Model);
 }
-<section class="card">
-    <h3>@Model.DoctorName</h3>
-    <p>@site.Day(Model.Date) - @site.TimeOr(Model.Time, Model.SessionStart)</p>
-    <p>@Model.ServiceName - @Model.PatientName</p>
-    <p><strong>@site.StatusText(Model.Status)</strong></p>
-    @if (payment != null)
-    {
-        <p>@payment</p>
-    }
+<section class="card booking">
+    <p class="booking-date" aria-hidden="true">
+        <strong>@Model.Date.Day</strong>
+        <span>@Model.Date.ToString("MMM", System.Globalization.CultureInfo.CurrentCulture)</span>
+    </p>
+    <div class="booking-text">
+        <h3>@Model.DoctorName</h3>
+        <p>@site.Day(Model.Date) - @site.TimeOr(Model.Time, Model.SessionStart)</p>
+        <p>@Model.ServiceName - @Model.PatientName</p>
+        <p class="booking-state">
+            <strong class="state @Nabda.Web.Host.Pages.Account.IndexModel.StatusTone(Model.Status)">@site.StatusText(Model.Status)</strong>
+            @if (payment != null)
+            {
+                <span class="state">@payment</span>
+            }
+        </p>
+    </div>
     <form method="post" class="actions">
         <button class="button" name="Number" value="@Model.Number" asp-page-handler="Open"
                 aria-label="@site.Format("PublicOpenBooking", Model.DoctorName, site.Day(Model.Date))">@site.L("PublicDetails")</button>

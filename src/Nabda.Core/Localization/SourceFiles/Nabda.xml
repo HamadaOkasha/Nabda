@@ -405,6 +405,8 @@
     <text name="PublicMoveQuestion" value="You can move the appointment once. Choose the new time." />
     <text name="PublicCallToChange" value="The appointment can no longer be changed here. To change it, call the clinic." />
     <text name="PublicBackToBooking" value="Back to the booking" />
+    <text name="PublicBackToAccount" value="Back to my account" />
+    <text name="PublicBackToProfile" value="Back to my details" />
     <text name="TodayQueue" value="Today&#x27;s queue" />
     <text name="Appointments" value="Appointments" />
     <text name="Patients" value="Patients" />
@@ -1054,6 +1056,9 @@
     <text name="PublicUpcoming" value="Upcoming bookings" />
     <text name="PublicPrevious" value="Previous bookings" />
     <text name="PublicNoUpcoming" value="You have no upcoming bookings." />
+    <text name="PublicNoUpcomingHint" value="Choose a doctor and a time, and your booking will show here." />
+    <text name="PublicNoticesHint" value="Confirmations and reminders of your appointments" />
+    <text name="PublicProfileHint" value="Your name, password and data" />
     <text name="PublicNoPrevious" value="You have no previous bookings." />
     <text name="PublicDetails" value="Details" />
     <text name="PublicOpenBooking" value="Details of the booking with {0} on {1}" />

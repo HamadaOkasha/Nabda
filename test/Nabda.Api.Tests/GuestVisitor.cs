@@ -266,6 +266,7 @@ public class GuestVisitor
             .ShouldContain("There is no booking");
         ShouldLeadTo(await PostAsync("/en/account?handler=Open", account, new() { ["Number"] = "ABCD2345" }), "/en/account");
         ShouldLeadTo(await PostAsync("/en/account?handler=Open", account, new() { ["Number"] = number }), "/en/booking/details");
+        (await GetAsync("/en/booking/details")).ShouldContain("<a class=\"button back\" href=\"/en/account\">Back to my account</a>");
         (await GetAsync("/en/booking/details")).ShouldNotContain("free account");
 
         await ReadNoticesAsync(number);

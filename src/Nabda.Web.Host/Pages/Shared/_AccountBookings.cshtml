@@ -2,7 +2,7 @@
 @{
     var site = (Nabda.Web.Host.Pages.Account.IndexModel)ViewData["Site"];
 }
-<div class="cards">
+<div class="bookings">
     @foreach (var booking in Model.Items)
     {
         <partial name="_AccountBooking" model="booking" view-data="ViewData" />

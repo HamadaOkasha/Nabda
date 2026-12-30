@@ -1,7 +1,7 @@
 @page
 @model Nabda.Web.Host.Pages.Account.NotificationsModel
 
-<p><a class="action" href="@PublicSiteAddress.AccountPath(Model.Language)">@Model.L("PublicMyAccount")</a></p>
+<p><a class="button back" href="@PublicSiteAddress.AccountPath(Model.Language)">@Model.L("PublicBackToAccount")</a></p>
 <h1>@Model.Title</h1>
 @if (Model.Notices.Items.Count == 0)
 {

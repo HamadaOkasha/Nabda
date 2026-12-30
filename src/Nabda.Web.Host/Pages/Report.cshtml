@@ -5,6 +5,7 @@
     var details = Model.FieldError("Details");
 }
 
+<p><a class="button back" href="@PublicSiteAddress.DoctorPath(Model.Language, Model.Doctor.Slug)">@Model.L("PublicBackToDoctor")</a></p>
 <h1>@Model.Title</h1>
 @if (Model.Sent)
 {
@@ -35,4 +36,3 @@ else
         <button class="button primary">@Model.L("PublicReportSend")</button>
     </form>
 }
-<p><a class="action" href="@PublicSiteAddress.DoctorPath(Model.Language, Model.Doctor.Slug)">@Model.L("PublicBackToDoctor")</a></p>

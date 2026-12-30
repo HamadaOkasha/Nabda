@@ -5,10 +5,10 @@
     var away = Model.Away;
 }
 
+<p><a class="button back" href="/@Model.Language/booking/details">@Model.L("PublicBackToBooking")</a></p>
 <h1>@Model.Title</h1>
 <p>@Model.Format("PublicAwayIntro", appointment.DoctorName, Model.Day(appointment.Date), Model.TimeOr(appointment.Time, appointment.SessionStart))</p>
 <p class="actions">
-    <a class="action" href="/@Model.Language/booking/details">@Model.L("PublicBackToBooking")</a>
     <a class="action" href="#cancel">@Model.L(Model.HasPaid ? "PublicAwayRefund" : "PublicCancelAppointment")</a>
 </p>
 <partial name="_Problem" model="Model" />

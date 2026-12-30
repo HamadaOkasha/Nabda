@@ -62,8 +62,8 @@ public class PublicSite_Tests : ApiTestBase
         var html = await GetPageAsync(path, HttpStatusCode.OK);
 
         html.ShouldContain($"<h1>{title}</h1>");
-        html.ShouldContain($"href=\"{PortalOrigin}/account/register\"");
-        html.ShouldContain($"href=\"{PortalOrigin}/account/login\"");
+        html.ShouldContain($"href=\"{PortalOrigin}/account/register?lang={path[1..3]}\"");
+        html.ShouldContain($"href=\"{PortalOrigin}/account/login?lang={path[1..3]}\"");
         html.ShouldNotContain("[Public");
         html.Contains("noindex").ShouldBe(!isIndexed);
         (await Api.Client.GetStringAsync("/sitemap.xml")).Contains($"<loc>{Root}{path}</loc>").ShouldBe(isIndexed);

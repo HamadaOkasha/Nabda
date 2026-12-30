@@ -55,10 +55,10 @@ namespace Nabda.Web.Host.Pages
         public string Language => CultureInfo.CurrentUICulture.Name;
 
         /// <summary>In the portal, which can be on another host.</summary>
-        public string DoctorRegistration => _address.DoctorRegistration;
+        public string DoctorRegistration => _address.DoctorRegistration(Language);
 
         /// <inheritdoc cref="DoctorRegistration"/>
-        public string ClinicLogin => _address.ClinicLogin;
+        public string ClinicLogin => _address.ClinicLogin(Language);
 
         public string L(string name)
         {

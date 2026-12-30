@@ -4,8 +4,8 @@
     var doctor = Model.Doctor;
 }
 
+<p><a class="button back" href="@PublicSiteAddress.DoctorPath(Model.Language, doctor.Slug)">@Model.L("PublicBackToDoctor")</a></p>
 <h1>@Model.Title</h1>
-<p><a class="action" href="@PublicSiteAddress.DoctorPath(Model.Language, doctor.Slug)">@Model.L("PublicBackToDoctor")</a></p>
 <partial name="_Problem" model="Model" />
 
 @if (Model.Services.Count == 0)

@@ -9,20 +9,21 @@ namespace Nabda.PublicPages;
 /// </summary>
 public class PublicSiteAddress
 {
+    private readonly string _portalRoot;
+
     public PublicSiteAddress(string root, string portalRoot)
     {
         Root = root.TrimEnd('/');
-        DoctorRegistration = portalRoot.TrimEnd('/') + "/account/register";
-        ClinicLogin = portalRoot.TrimEnd('/') + "/account/login";
+        _portalRoot = portalRoot.TrimEnd('/');
     }
 
     public string Root { get; }
 
-    /// <summary>The whole address, because the portal can be on another host.</summary>
-    public string DoctorRegistration { get; }
+    /// <summary>The whole address, because the portal can be on another host. It opens in the language of the page.</summary>
+    public string DoctorRegistration(string language) => $"{_portalRoot}/account/register?lang={language}";
 
-    /// <summary>Where doctors and receptionists sign in.</summary>
-    public string ClinicLogin { get; }
+    /// <summary>Where doctors and receptionists sign in, in the language of the page.</summary>
+    public string ClinicLogin(string language) => $"{_portalRoot}/account/login?lang={language}";
 
     public static string AboutPath(string language) => $"/{language}/about";
 

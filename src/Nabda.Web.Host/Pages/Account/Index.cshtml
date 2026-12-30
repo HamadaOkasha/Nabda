@@ -4,32 +4,64 @@
     var number = Model.FieldError("Number");
 }
 
-<h1>@Model.Format("PublicAccountHello", Model.Account.FullName)</h1>
-<p class="actions">
-    <a class="action primary" href="@PublicSiteAddress.SearchPath(Model.Language)">@Model.L("PublicBook")</a>
-    <a class="action" href="@PublicSiteAddress.AccountPath(Model.Language)/notifications">@(Model.UnreadNotices == 0 ? Model.L("Notifications") : Model.Format("NotificationsUnread", Model.UnreadNotices))</a>
-    <a class="action" href="@PublicSiteAddress.AccountPath(Model.Language)/profile">@Model.L("PublicProfile")</a>
-</p>
-<h2>@Model.L("PublicUpcoming")</h2>
-@if (Model.Upcoming.Items.Count == 0)
-{
-    <p>@Model.L("PublicNoUpcoming")</p>
-}
-<partial name="_AccountBookings" model="Model.Upcoming" view-data="@(new ViewDataDictionary(ViewData) { ["Site"] = Model })" />
-<h2>@Model.L("PublicPrevious")</h2>
-@if (Model.Previous.Items.Count == 0)
-{
-    <p>@Model.L("PublicNoPrevious")</p>
-}
-<partial name="_AccountBookings" model="Model.Previous" view-data="@(new ViewDataDictionary(ViewData) { ["Site"] = Model })" />
-<h2>@Model.L("PublicAccountAdd")</h2>
-<p>@Model.L("PublicAccountAddHint")</p>
-<form method="post" class="form">
-    <div class="field">
-        <label for="Number">@Model.L("PublicNumber") <span aria-hidden="true">*</span></label>
-        <input id="Number" name="Number" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="20" dir="ltr" value="@Model.Number" required
-               aria-invalid="@(number == null ? "false" : "true")" aria-describedby="NumberError" />
-        <p class="field-error" id="NumberError">@number</p>
+<header class="account-head">
+    <div>
+        <h1>@Model.Format("PublicAccountHello", Model.Account.FullName)</h1>
+        <p>@Model.L("PublicAccountDescription")</p>
     </div>
-    <button class="button" asp-page-handler="Add">@Model.L("PublicAccountAddButton")</button>
-</form>
+    <a class="button primary" href="@PublicSiteAddress.SearchPath(Model.Language)">@Model.L("PublicBook")</a>
+</header>
+<nav class="shortcuts" aria-label="@Model.Title">
+    <a class="shortcut@(Model.UnreadNotices == 0 ? null : " is-new")" href="@PublicSiteAddress.AccountPath(Model.Language)/notifications">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7 2.5 7h-17S6 15 6 9" /><path d="M10 20a2.2 2.2 0 0 0 4 0" /></svg>
+        <span>
+            <strong>@(Model.UnreadNotices == 0 ? Model.L("Notifications") : Model.Format("NotificationsUnread", Model.UnreadNotices))</strong>
+            <span>@Model.L("PublicNoticesHint")</span>
+        </span>
+    </a>
+    <a class="shortcut" href="@PublicSiteAddress.AccountPath(Model.Language)/profile">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="4" /><path d="M4 21c0-4.5 3.5-7 8-7s8 2.5 8 7" /></svg>
+        <span>
+            <strong>@Model.L("PublicProfile")</strong>
+            <span>@Model.L("PublicProfileHint")</span>
+        </span>
+    </a>
+</nav>
+<div class="account-body">
+    <div>
+        <section aria-labelledby="upcoming">
+            <h2 id="upcoming">@Model.L("PublicUpcoming")</h2>
+            @if (Model.Upcoming.Items.Count == 0)
+            {
+                <div class="empty">
+                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5" /><path d="M3.5 10h17M8 2.5v4M16 2.5v4" /></svg>
+                    <p><strong>@Model.L("PublicNoUpcoming")</strong></p>
+                    <p>@Model.L("PublicNoUpcomingHint")</p>
+                    <p><a class="button" href="@PublicSiteAddress.SearchPath(Model.Language)">@Model.L("PublicSearchTitle")</a></p>
+                </div>
+            }
+            <partial name="_AccountBookings" model="Model.Upcoming" view-data="@(new ViewDataDictionary(ViewData) { ["Site"] = Model })" />
+        </section>
+        <section aria-labelledby="previous">
+            <h2 id="previous">@Model.L("PublicPrevious")</h2>
+            @if (Model.Previous.Items.Count == 0)
+            {
+                <p class="empty">@Model.L("PublicNoPrevious")</p>
+            }
+            <partial name="_AccountBookings" model="Model.Previous" view-data="@(new ViewDataDictionary(ViewData) { ["Site"] = Model })" />
+        </section>
+    </div>
+    <section class="card account-add">
+        <h2>@Model.L("PublicAccountAdd")</h2>
+        <p>@Model.L("PublicAccountAddHint")</p>
+        <form method="post" class="form">
+            <div class="field">
+                <label for="Number">@Model.L("PublicNumber") <span aria-hidden="true">*</span></label>
+                <input id="Number" name="Number" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="20" dir="ltr" value="@Model.Number" required
+                       aria-invalid="@(number == null ? "false" : "true")" aria-describedby="NumberError" />
+                <p class="field-error" id="NumberError">@number</p>
+            </div>
+            <button class="button" asp-page-handler="Add">@Model.L("PublicAccountAddButton")</button>
+        </form>
+    </section>
+</div>

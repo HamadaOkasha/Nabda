@@ -2,7 +2,9 @@ import { ChangeDetectionStrategy, Component, computed, inject, Injector } from '
 import { NgTemplateOutlet } from '@angular/common';
 import { BsModalService } from 'ngx-bootstrap/modal';
 import { AppComponentBase } from '@shared/app-component-base';
+import { CallSoundComponent } from '@shared/components/call-sound/call-sound.component';
 import { formatInstant, today } from '@shared/helpers/dates';
+import { PatientCaller } from '@shared/helpers/patient-caller';
 import { OfflineSession as OfflineSessionService } from '@shared/offline/offline-session';
 import { OfflineRecord, OfflineSession, OfflineVisit } from '@shared/offline/offline-types';
 import { OfflineItem, ofItem, orderQueue } from '@shared/offline/offline-view';
@@ -43,7 +45,7 @@ interface SessionView {
     templateUrl: './offline-today.component.html',
     changeDetection: ChangeDetectionStrategy.OnPush,
     standalone: true,
-    imports: [ClockPipe, DayPipe, LocalizePipe, NgTemplateOutlet],
+    imports: [CallSoundComponent, ClockPipe, DayPipe, LocalizePipe, NgTemplateOutlet],
 })
 export class OfflineTodayComponent extends AppComponentBase {
     readonly work = inject(OfflineWork);
@@ -72,6 +74,7 @@ export class OfflineTodayComponent extends AppComponentBase {
     readonly AppointmentType = AppointmentType;
 
     private readonly session = inject(OfflineSessionService);
+    private readonly caller = inject(PatientCaller);
     private readonly modals = inject(BsModalService);
 
     constructor(injector: Injector) {
@@ -82,8 +85,13 @@ export class OfflineTodayComponent extends AppComponentBase {
         this.run(this.work.checkIn(item));
     }
 
-    callNext(view: SessionView): void {
-        this.do(view.next, OfflineOperationType.Call);
+    callNext({ next }: SessionView): void {
+        this.run(this.work.add(next, { type: OfflineOperationType.Call }).then(() => this.callAgain(next)));
+    }
+
+    /** Only the sound: the patient has been called already. */
+    callAgain(item: OfflineItem): void {
+        this.caller.call(item.queueNumber);
     }
 
     start(item: OfflineItem): void {

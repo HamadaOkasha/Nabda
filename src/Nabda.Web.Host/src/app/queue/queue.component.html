@@ -6,6 +6,7 @@
                 <p class="text-muted mb-0">{{ queue()?.date | day }}</p>
             </div>
             <div class="page-actions">
+                <app-call-sound></app-call-sound>
                 @if (branches().length > 1) {
                     <select
                         class="custom-select"
@@ -97,6 +98,10 @@
                                                     [disabled]="busy()"
                                                     (click)="start(item)">
                                                     {{ 'StartVisit' | localize }}
+                                                </button>
+                                                <button type="button" class="btn btn-default" (click)="callAgain(item)">
+                                                    <i class="fas fa-bullhorn" aria-hidden="true"></i>
+                                                    {{ 'CallAgain' | localize }}
                                                 </button>
                                                 <button
                                                     type="button"

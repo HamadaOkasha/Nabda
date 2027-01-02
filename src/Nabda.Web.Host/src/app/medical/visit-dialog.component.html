@@ -2,13 +2,21 @@
     <abp-modal-header [title]="'MedicalVisit' | localize" (onCloseClick)="close()"></abp-modal-header>
     <div class="modal-body" [attr.inert]="saving() ? '' : null">
         @if (context(); as c) {
-            <p>
-                <strong>{{ c.patientName }}</strong>
-                @if (c.patientAge != null) {
-                    <span class="mx-1">({{ 'AgeInYears' | localize: c.patientAge }})</span>
-                }
-                <span class="text-muted">{{ c.visit.date | day }}</span>
-            </p>
+            <div class="visit-patient">
+                <i class="fas fa-user" aria-hidden="true"></i>
+                <div>
+                    <strong>
+                        <bdi>{{ c.patientName }}</bdi>
+                    </strong>
+                    <div class="text-muted">
+                        <bdi>{{ c.visit.date | day }}</bdi>
+                        @if (c.patientAge != null) {
+                            ·
+                            <bdi>{{ 'AgeInYears' | localize: c.patientAge }}</bdi>
+                        }
+                    </div>
+                </div>
+            </div>
             @if (c.allergies) {
                 <div class="alert alert-danger">
                     <strong>{{ 'Allergies' | localize }}</strong>
@@ -31,26 +39,40 @@
                 </p>
             }
             @if (c.canWrite) {
-                @for (field of fields; track field.key) {
-                    <div class="form-group">
-                        <label [for]="field.key">{{ field.label | localize }}</label>
-                        <textarea
-                            class="form-control"
-                            [id]="field.key"
-                            [name]="field.key"
-                            rows="2"
-                            [maxChars]="field.max"
-                            [(ngModel)]="texts[field.key]"
-                            #fieldModel="ngModel"
-                            #fieldEl></textarea>
-                        <abp-validation-summary [control]="fieldModel" [controlEl]="fieldEl"></abp-validation-summary>
+                <section class="visit-section" aria-labelledby="visitExamination">
+                    <h5 id="visitExamination">
+                        <i class="fas fa-stethoscope" aria-hidden="true"></i>
+                        {{ 'VisitExamination' | localize }}
+                    </h5>
+                    <div class="visit-fields">
+                        @for (field of fields; track field.key) {
+                            <div class="form-group">
+                                <label [for]="field.key">{{ field.label | localize }}</label>
+                                <textarea
+                                    class="form-control"
+                                    [id]="field.key"
+                                    [name]="field.key"
+                                    rows="3"
+                                    [maxChars]="field.max"
+                                    [(ngModel)]="texts[field.key]"
+                                    #fieldModel="ngModel"
+                                    #fieldEl></textarea>
+                                <abp-validation-summary
+                                    [control]="fieldModel"
+                                    [controlEl]="fieldEl"></abp-validation-summary>
+                            </div>
+                        }
                     </div>
-                }
-                <fieldset class="form-group">
-                    <legend class="field-title">{{ 'Medicines' | localize }}</legend>
+                </section>
+                <section class="visit-section" aria-labelledby="visitMedicines">
+                    <h5 id="visitMedicines">
+                        <i class="fas fa-pills" aria-hidden="true"></i>
+                        {{ 'Medicines' | localize }}
+                    </h5>
                     @for (row of medicines(); track row.key) {
-                        <div class="form-row medicine-row">
-                            <div class="form-group required col-md-5">
+                        <div class="medicine-row" role="group" [attr.aria-label]="'MedicineName' | localize">
+                            <span class="medicine-number" aria-hidden="true">{{ $index + 1 }}</span>
+                            <div class="form-group required">
                                 <label [for]="'medicine-' + row.key">{{ 'MedicineName' | localize }}</label>
                                 <input
                                     type="text"
@@ -66,7 +88,7 @@
                                     [control]="medicineModel"
                                     [controlEl]="medicineEl"></abp-validation-summary>
                             </div>
-                            <div class="form-group col-md-5">
+                            <div class="form-group">
                                 <label [for]="'instructions-' + row.key">
                                     {{ 'MedicineInstructions' | localize }}
                                 </label>
@@ -83,51 +105,64 @@
                                     [control]="instructionsModel"
                                     [controlEl]="instructionsEl"></abp-validation-summary>
                             </div>
-                            <div class="form-group col-md-2">
-                                <button
-                                    type="button"
-                                    class="btn btn-row btn-row-danger"
-                                    (click)="removeMedicine(row)">
-                                    {{ 'RemoveMedicine' | localize }}
-                                </button>
-                            </div>
+                            <button
+                                type="button"
+                                class="btn btn-row btn-row-danger"
+                                [attr.aria-label]="('RemoveMedicine' | localize) + ' ' + (row.name || $index + 1)"
+                                [title]="'RemoveMedicine' | localize"
+                                (click)="removeMedicine(row)">
+                                <i class="fas fa-trash" aria-hidden="true"></i>
+                            </button>
                         </div>
+                    } @empty {
+                        <p class="text-muted">{{ 'NoMedicinesWritten' | localize }}</p>
                     }
                     @if (medicines().length < maxMedicines) {
-                        <button type="button" class="btn btn-default" (click)="addMedicine()">
+                        <button type="button" class="btn btn-default" id="addMedicine" (click)="addMedicine()">
+                            <i class="fas fa-plus" aria-hidden="true"></i>
                             {{ 'AddMedicine' | localize }}
                         </button>
                     }
-                </fieldset>
-                <div class="form-group">
-                    <label for="recommendations">{{ 'Recommendations' | localize }}</label>
-                    <textarea
-                        class="form-control"
-                        id="recommendations"
-                        name="recommendations"
-                        rows="2"
-                        maxChars="4000"
-                        [(ngModel)]="texts.recommendations"
-                        #recommendationsModel="ngModel"
-                        #recommendationsEl></textarea>
-                    <abp-validation-summary
-                        [control]="recommendationsModel"
-                        [controlEl]="recommendationsEl"></abp-validation-summary>
-                </div>
-                <div class="form-group">
-                    <label for="followUpDate">{{ 'RecommendedFollowUpDate' | localize }}</label>
-                    <input
-                        type="date"
-                        class="form-control"
-                        id="followUpDate"
-                        name="followUpDate"
-                        [min]="firstFollowUp"
-                        [max]="lastFollowUp"
-                        [(ngModel)]="followUpDate"
-                        #followUpModel="ngModel"
-                        #followUpEl />
-                    <abp-validation-summary [control]="followUpModel" [controlEl]="followUpEl"></abp-validation-summary>
-                </div>
+                </section>
+                <section class="visit-section" aria-labelledby="visitAfter">
+                    <h5 id="visitAfter">
+                        <i class="fas fa-calendar-check" aria-hidden="true"></i>
+                        {{ 'VisitAfter' | localize }}
+                    </h5>
+                    <div class="visit-fields">
+                        <div class="form-group">
+                            <label for="recommendations">{{ 'Recommendations' | localize }}</label>
+                            <textarea
+                                class="form-control"
+                                id="recommendations"
+                                name="recommendations"
+                                rows="3"
+                                maxChars="4000"
+                                [(ngModel)]="texts.recommendations"
+                                #recommendationsModel="ngModel"
+                                #recommendationsEl></textarea>
+                            <abp-validation-summary
+                                [control]="recommendationsModel"
+                                [controlEl]="recommendationsEl"></abp-validation-summary>
+                        </div>
+                        <div class="form-group">
+                            <label for="followUpDate">{{ 'RecommendedFollowUpDate' | localize }}</label>
+                            <input
+                                type="date"
+                                class="form-control"
+                                id="followUpDate"
+                                name="followUpDate"
+                                [min]="firstFollowUp"
+                                [max]="lastFollowUp"
+                                [(ngModel)]="followUpDate"
+                                #followUpModel="ngModel"
+                                #followUpEl />
+                            <abp-validation-summary
+                                [control]="followUpModel"
+                                [controlEl]="followUpEl"></abp-validation-summary>
+                        </div>
+                    </div>
+                </section>
             } @else if (c.visit.versionNumber) {
                 <app-medical-texts [of]="c.visit"></app-medical-texts>
             } @else {

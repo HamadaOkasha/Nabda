@@ -11,6 +11,9 @@
     }
     <ul class="nav nav-pills nav-sidebar flex-column nav-child-indent" data-widget="treeview" data-accordion="false">
         @for (item of menuItems; track item) {
+            @if (sectionStarts.has(item)) {
+                <li class="nav-header">{{ item.section }}</li>
+            }
             <ng-container *ngTemplateOutlet="sidebarInner; context: { item: item }"></ng-container>
         }
     </ul>
@@ -58,6 +61,7 @@
                     class="nav-link"
                     href="javascript:;"
                     [class.active]="item.isActive"
+                    [attr.aria-expanded]="!item.isCollapsed"
                     (click)="item.isCollapsed = !item.isCollapsed">
                     <i class="nav-icon {{ item.icon }}"></i>
                     <p>

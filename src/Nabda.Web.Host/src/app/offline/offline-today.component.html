@@ -14,6 +14,7 @@
                 </span>
             </div>
             <div class="page-actions">
+                <app-call-sound></app-call-sound>
                 <button
                     type="button"
                     class="btn btn-primary"
@@ -51,6 +52,10 @@
                                     <ng-container
                                         [ngTemplateOutlet]="startButton"
                                         [ngTemplateOutletContext]="{ $implicit: item }"></ng-container>
+                                    <button type="button" class="btn btn-default" (click)="callAgain(item)">
+                                        <i class="fas fa-bullhorn" aria-hidden="true"></i>
+                                        {{ 'CallAgain' | localize }}
+                                    </button>
                                     <button type="button" class="btn btn-default" (click)="skip(item)">
                                         {{ 'DidNotAnswer' | localize }}
                                     </button>

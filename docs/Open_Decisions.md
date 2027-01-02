@@ -193,6 +193,7 @@ For deployment: set `DataProtection__KeysPath` to a folder that survives a resta
 | Can a session close early? | Not while an appointment is still to come. Move or cancel those first |
 | A night session runs past midnight. How long can the reception work on it? | Until 3 hours after its end |
 | Which name does a clinic see? | The one written in its own first booking. Another spelling would tell that the patient has been in another clinic |
+| What is heard when a patient is called? | A chime, then the queue number if the computer has a voice in the language of the page. Never the name, because the whole waiting room hears it. Every open queue page sounds, unless its sound is turned off: within 15 seconds, or about a minute if its tab is hidden |
 | Who sees phone numbers? | Only staff with the permission to view patients. The names show to everyone who can see appointments or the queue |
 
 ## 17. Reminders and the monthly report

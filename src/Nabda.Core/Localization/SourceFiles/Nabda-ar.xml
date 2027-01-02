@@ -409,6 +409,8 @@
     <text name="PublicBackToBooking" value="العودة إلى الحجز" />
     <text name="PublicBackToAccount" value="العودة إلى حسابي" />
     <text name="PublicBackToProfile" value="العودة إلى بياناتي" />
+    <text name="MenuDailyWork" value="العمل اليومي" />
+    <text name="MenuManagement" value="الإدارة" />
     <text name="TodayQueue" value="قائمة اليوم" />
     <text name="Appointments" value="المواعيد" />
     <text name="Patients" value="المرضى" />
@@ -502,6 +504,11 @@
     <text name="QueueDone" value="انتهوا اليوم" />
     <text name="QueueNumber" value="رقم الدور" />
     <text name="CallNext" value="نداء المريض التالي" />
+    <text name="CallAgain" value="إعادة النداء" />
+    <text name="CallSpeech" value="رقم {0}، تفضل بالدخول." />
+    <text name="CallSoundOn" value="صوت النداء يعمل" />
+    <text name="CallSoundOff" value="صوت النداء مغلق" />
+    <text name="CallSoundBlocked" value="اضغط لتشغيل صوت النداء" />
     <text name="StartVisit" value="بدء الكشف" />
     <text name="FinishVisit" value="إنهاء الكشف" />
     <text name="DidNotAnswer" value="لم يرد" />
@@ -1342,6 +1349,9 @@
     <text name="MedicalVisit" value="سجل الزيارة" />
     <text name="AgeInYears" value="العمر {0}" />
     <text name="VoidedVisitCanBeWritten" value="الحفظ يكتبه من جديد." />
+    <text name="VisitExamination" value="الكشف والتشخيص" />
+    <text name="VisitAfter" value="بعد الزيارة" />
+    <text name="NoMedicinesWritten" value="لم تُضف أدوية بعد." />
     <text name="MedicineName" value="الدواء" />
     <text name="MedicineInstructions" value="الجرعة والمواعيد والمدة" />
     <text name="RemoveMedicine" value="إزالة" />

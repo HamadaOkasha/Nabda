@@ -24,6 +24,8 @@ export class SidebarMenuComponent extends AppComponentBase implements OnInit {
     homeRoute = '/app/home';
     favoriteRoutes = signal<ReadonlySet<string>>(new Set<string>());
     favoriteItems = computed(() => this.links.filter((item) => this.favoriteRoutes().has(item.route)));
+    /** The first item of each section that this user sees carries its heading. */
+    sectionStarts = new Set<MenuItem>();
     private links: MenuItem[] = [];
 
     constructor(
@@ -44,6 +46,13 @@ export class SidebarMenuComponent extends AppComponentBase implements OnInit {
     ngOnInit(): void {
         this.menuItems = this.menu.getItems();
         this.patchMenuItems(this.menuItems);
+        const sections = new Set<string>([undefined]);
+        for (const item of this.menuItems.filter((i) => this.menu.isVisible(i))) {
+            if (!sections.has(item.section)) {
+                sections.add(item.section);
+                this.sectionStarts.add(item);
+            }
+        }
         this.links = this.menu.getLinks(this.menuItems);
         this.favoriteRoutes.set(this.readFavorites());
         // Another tab changed the favorites (a null key means storage was cleared)

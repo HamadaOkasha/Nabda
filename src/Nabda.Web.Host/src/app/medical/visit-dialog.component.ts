@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject, Injector, OnInit, signal } from '@angular/core';
+import { afterNextRender, ChangeDetectionStrategy, Component, inject, Injector, OnInit, signal } from '@angular/core';
 import { injectDialogLoad } from '@shared/components/loader/dialog-load';
 import { PulseLoaderComponent } from '@shared/components/loader/pulse-loader.component';
 import { AbpModalFooterComponent } from '@shared/components/modal/abp-modal-footer.component';
@@ -60,6 +60,7 @@ export class VisitDialogComponent extends TypedDialog implements OnInit {
 
     protected readonly load = injectDialogLoad();
     private nextKey = 0;
+    private readonly renderer = inject(Injector);
     private readonly service = inject(MedicalVisitServiceProxy);
 
     constructor(injector: Injector) {
@@ -71,11 +72,15 @@ export class VisitDialogComponent extends TypedDialog implements OnInit {
     }
 
     addMedicine(): void {
-        this.medicines.update((rows) => [...rows, this.rowOf()]);
+        const row = this.rowOf();
+        this.medicines.update((rows) => [...rows, row]);
+        this.focus(`medicine-${row.key}`);
     }
 
     removeMedicine(row: MedicineRow): void {
         this.medicines.update((rows) => rows.filter((other) => other !== row));
+        // The button that had the focus is gone
+        this.focus('addMedicine');
     }
 
     /** If someone else saved meanwhile, the server refuses, and what was typed stays here to be copied. */
@@ -110,6 +115,11 @@ export class VisitDialogComponent extends TypedDialog implements OnInit {
     protected typed(): string {
         const medicines = this.medicines().map(({ name, instructions }) => [name, instructions]);
         return JSON.stringify([this.texts, medicines, this.followUpDate || '']);
+    }
+
+    /** What is on the screen after the change that was just made. */
+    private focus(id: string): void {
+        afterNextRender({ read: () => document.getElementById(id)?.focus() }, { injector: this.renderer });
     }
 
     private rowOf(medicine?: MedicineDto): MedicineRow {

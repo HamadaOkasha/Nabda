@@ -409,6 +409,8 @@
     <text name="PublicBackToBooking" value="Back to the booking" />
     <text name="PublicBackToAccount" value="Back to my account" />
     <text name="PublicBackToProfile" value="Back to my details" />
+    <text name="MenuDailyWork" value="Daily work" />
+    <text name="MenuManagement" value="Management" />
     <text name="TodayQueue" value="Today&#x27;s queue" />
     <text name="Appointments" value="Appointments" />
     <text name="Patients" value="Patients" />
@@ -502,6 +504,11 @@
     <text name="QueueDone" value="Finished today" />
     <text name="QueueNumber" value="Queue number" />
     <text name="CallNext" value="Call the next patient" />
+    <text name="CallAgain" value="Call again" />
+    <text name="CallSpeech" value="Number {0}, please come in." />
+    <text name="CallSoundOn" value="Call sound is on" />
+    <text name="CallSoundOff" value="Call sound is off" />
+    <text name="CallSoundBlocked" value="Click to turn on the call sound" />
     <text name="StartVisit" value="Start the visit" />
     <text name="FinishVisit" value="Finish the visit" />
     <text name="DidNotAnswer" value="Did not answer" />
@@ -1342,6 +1349,9 @@
     <text name="MedicalVisit" value="Visit record" />
     <text name="AgeInYears" value="Age {0}" />
     <text name="VoidedVisitCanBeWritten" value="Saving writes it again." />
+    <text name="VisitExamination" value="Examination and diagnosis" />
+    <text name="VisitAfter" value="After the visit" />
+    <text name="NoMedicinesWritten" value="No medicines yet." />
     <text name="MedicineName" value="Medicine" />
     <text name="MedicineInstructions" value="Dose, times and duration" />
     <text name="RemoveMedicine" value="Remove" />

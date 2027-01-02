@@ -54,14 +54,41 @@
         @RenderBody()
     </main>
     <footer class="site-footer">
-        <p>@view.L("PublicProductName")</p>
-        <a class="action" href="@PublicSiteAddress.SearchPath(language)">@view.L("PublicSearchTitle")</a>
-        <a class="action" href="@PublicSiteAddress.TrackingPath(language)" rel="nofollow">@view.L("PublicTrackLink")</a>
-        <a class="action" href="@view.ClinicLogin" rel="nofollow">@view.L("PublicClinicLogin")</a>
-        <a class="action" href="@view.DoctorRegistration">@view.L("PublicRegisterDoctor")</a>
-        <a class="action" href="@PublicSiteAddress.AboutPath(language)">@view.L("PublicAboutNabda")</a>
-        <a class="action" href="@PublicSiteAddress.ContactPath(language)">@view.L("PublicContact")</a>
-        <a class="action" href="@PublicSiteAddress.PrivacyPath(language)">@view.L("PublicPrivacy")</a>
+        <div class="footer-columns">
+            <div class="footer-brand">
+                <a href="/@language">
+                    <img src="~/public/img/logo-white.svg" alt="@view.L("PublicProductName")" width="139" height="36" loading="lazy" />
+                </a>
+                <p>@view.L("PublicFooterText")</p>
+            </div>
+            <nav aria-labelledby="footer-patients">
+                <h2 id="footer-patients">@view.L("PublicForPatients")</h2>
+                <ul>
+                    <li><a href="@PublicSiteAddress.SearchPath(language)">@view.L("PublicSearchTitle")</a></li>
+                    <li><a href="@PublicSiteAddress.TrackingPath(language)" rel="nofollow">@view.L("PublicTrackLink")</a></li>
+                    <li><a href="@PublicSiteAddress.AccountPath(language)" rel="nofollow">@view.L("PublicMyAccount")</a></li>
+                </ul>
+            </nav>
+            <nav aria-labelledby="footer-doctors">
+                <h2 id="footer-doctors">@view.L("PublicForDoctors")</h2>
+                <ul>
+                    <li><a href="@view.DoctorRegistration">@view.L("PublicRegisterDoctor")</a></li>
+                    <li><a href="@view.ClinicLogin" rel="nofollow">@view.L("PublicClinicLogin")</a></li>
+                </ul>
+            </nav>
+            <nav aria-labelledby="footer-nabda">
+                <h2 id="footer-nabda">@view.L("PublicProductName")</h2>
+                <ul>
+                    <li><a href="@PublicSiteAddress.AboutPath(language)">@view.L("PublicAboutNabda")</a></li>
+                    <li><a href="@PublicSiteAddress.ContactPath(language)">@view.L("PublicContact")</a></li>
+                    <li><a href="@PublicSiteAddress.PrivacyPath(language)">@view.L("PublicPrivacy")</a></li>
+                </ul>
+            </nav>
+        </div>
+        <div class="footer-end">
+            <p>@view.Format("PublicCopyright", Nabda.Timing.EgyptTime.Today(DateTime.UtcNow).Year)</p>
+            <a href="@view.PathIn(other)" hreflang="@other" lang="@other">@view.L("PublicLanguageName", other)</a>
+        </div>
     </footer>
 </body>
 </html>

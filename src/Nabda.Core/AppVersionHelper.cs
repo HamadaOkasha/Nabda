@@ -11,9 +11,9 @@ public class AppVersionHelper
 {
     /// <summary>
     /// Gets current version of the application.
-    /// It's also shown in the web page.
+    /// It's also shown in the web page. Raise it for every release: docs/Operations.md, section 3.
     /// </summary>
-    public const string Version = "9.3.0";
+    public const string Version = "1.0.0";
 
     /// <summary>
     /// Gets release (last build) date of the application.

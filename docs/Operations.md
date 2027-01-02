@@ -41,14 +41,14 @@ The disks of the database, the files, the keys and the backups must be encrypted
 | `App__CorsOrigins`, `App__PortalOrigins`, `App__PatientOrigins` | The portal, the portal, the site. **The API also starts without the last two, and then refuses sign-ins**, so try one of each kind |
 | `App__KnownProxies` | The address of the proxy. Without it every visitor shares one limit |
 | `FileStorage__RootPath`, `DataProtection__KeysPath` | Two private folders that survive a new version |
-| `App__Contact__Phone`, `WhatsApp`, `Email` | How visitors reach you |
+| `App__Contact__Phone`, `WhatsApp`, `Email` | How visitors reach you. The phone, WhatsApp and social links in the footer are written in the portal, under Platform settings. On the contact page they come before these |
 | `Notifications__*` | The real providers. `Fake` is refused outside development |
 
 The proxy adds `Strict-Transport-Security`, passes WebSockets on `/signalr` through, and accepts uploads of 6 MB.
 
 ## 3. A new version
 
-1. Take a version of `main` whose five checks are green.
+1. Raise `Version` in `src/Nabda.Core/AppVersionHelper.cs` and merge it. Everyone sees it at the bottom of the portal, with the day of the build: 1.0.1 for fixes, 1.1.0 for new features. Then take that version of `main` once its five checks are green.
 2. Make a backup.
 3. Run the Migrator of the new version. Then start the new API and the new portal.
 4. Do the checks in section 4.

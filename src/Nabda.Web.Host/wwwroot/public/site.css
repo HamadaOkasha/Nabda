@@ -70,6 +70,8 @@
     --panel: linear-gradient(170deg, #0c3c46 0%, #175554 50%, #1b6c5e 100%);
     --action: linear-gradient(100deg, #104e4b 0%, #148060 100%);
     --action-hover: linear-gradient(100deg, #0c3c46 0%, #106a50 100%);
+    /* How wide the content is on large screens */
+    --page: 76rem;
     --radius: 0.5rem;
     --radius-large: 0.75rem;
 }
@@ -152,7 +154,7 @@ textarea {
 .site-footer,
 main {
     inline-size: 100%;
-    max-inline-size: 68rem;
+    max-inline-size: calc(var(--page) + 2rem);
     margin-inline: auto;
     padding-inline: 1rem;
 }
@@ -160,7 +162,7 @@ main {
 .site-header,
 .site-footer {
     max-inline-size: none;
-    padding-inline: max(1rem, (100% - 66rem) / 2);
+    padding-inline: max(1rem, (100% - var(--page)) / 2);
     background: var(--surface);
 }
 
@@ -180,9 +182,70 @@ main {
 }
 
 .site-footer {
-    border-block-start: 1px solid var(--line);
-    color: var(--muted);
+    padding-block: 2.5rem 0;
+    color: rgb(255 255 255 / 80%);
+    background: var(--deep);
     font-size: 0.9375rem;
+}
+
+.site-footer a {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 2.75rem;
+    color: inherit;
+    text-decoration: none;
+}
+
+.site-footer a:hover {
+    color: #fff;
+    text-decoration: underline;
+    text-underline-offset: 0.25rem;
+}
+
+.site-footer :focus-visible {
+    outline-color: #fff;
+}
+
+.site-footer h2 {
+    margin: 0 0 0.25rem;
+    color: #fff;
+    font-size: 1rem;
+}
+
+.site-footer ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.footer-columns {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.75rem 1.5rem;
+    padding-block-end: 2rem;
+}
+
+.footer-brand {
+    grid-column: 1 / -1;
+}
+
+.footer-brand p {
+    max-inline-size: 24rem;
+    margin: 0.5rem 0 0;
+}
+
+.footer-end {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0 1.5rem;
+    padding-block: 0.75rem;
+    border-block-start: 1px solid rgb(255 255 255 / 16%);
+}
+
+.footer-end p {
+    margin: 0;
 }
 
 .site-header .language-link {
@@ -416,10 +479,6 @@ h3,
 }
 
 /* Search and lists */
-.site-footer .action {
-    margin-inline-end: 1rem;
-}
-
 .doctors,
 .links {
     margin: 0;
@@ -1311,6 +1370,14 @@ input[autocomplete="one-time-code"] {
 }
 
 @media (min-width: 48rem) {
+    .footer-columns {
+        grid-template-columns: 2fr repeat(3, minmax(0, 1fr));
+    }
+
+    .footer-brand {
+        grid-column: auto;
+    }
+
     .book-bar {
         display: none;
     }
@@ -1330,6 +1397,43 @@ input[autocomplete="one-time-code"] {
 
     .split > .card {
         padding: 1.25rem;
+    }
+}
+
+/* The home page: its first panel goes from edge to edge, and the rest keeps the width of the other pages */
+main:has(> .hero) {
+    max-inline-size: none;
+    padding-inline: 0;
+    padding-block-start: 0;
+}
+
+main:has(> .hero) > :not(.hero) {
+    inline-size: min(100% - 2rem, var(--page));
+    margin-inline: auto;
+}
+
+main > .hero {
+    padding-inline: max(1rem, (100% - var(--page)) / 2);
+    border-radius: 0;
+}
+
+@media (min-width: 48rem) {
+    main > .hero {
+        padding-block: 4rem 6rem;
+    }
+
+    main > .hero h1 {
+        font-size: clamp(2.5rem, 4vw, 3.5rem);
+    }
+
+    main > .hero > .lead {
+        max-inline-size: 42rem;
+        font-size: 1.25rem;
+    }
+
+    /* Over the edge of the panel */
+    main > .hero + .shortcuts {
+        margin-block-start: -3rem;
     }
 }
 

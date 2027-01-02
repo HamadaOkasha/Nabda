@@ -941,6 +941,9 @@
     <text name="PublicAboutFree" value="Searching and booking are free, and you do not need an account. You pay the doctor&#x27;s fee at the clinic." />
     <text name="PublicAboutReviewed" value="We review the practice licence of each doctor before their page is published." />
     <text name="PublicAboutNotMedical" value="Nabda does not give medical advice. In an emergency call the ambulance on 123." />
+    <text name="PublicForPatients" value="For patients" />
+    <text name="PublicFooterText" value="Find your doctor, book a time that suits you, and follow your booking from anywhere." />
+    <text name="PublicCopyright" value="© {0} Nabda. All rights reserved." />
     <text name="PublicForDoctors" value="For doctors" />
     <text name="PublicForDoctorsText" value="Get your own page with a link and a QR code, take bookings online, and run the reception, the queue and the reminders from one place." />
     <text name="PublicRegisterDoctor" value="Register as a doctor" />

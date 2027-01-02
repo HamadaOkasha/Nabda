@@ -941,6 +941,9 @@
     <text name="PublicAboutFree" value="البحث والحجز مجانيان ولا يحتاجان إلى حساب. تدفع سعر الكشف في العيادة." />
     <text name="PublicAboutReviewed" value="نراجع ترخيص مزاولة المهنة لكل طبيب قبل نشر صفحته." />
     <text name="PublicAboutNotMedical" value="نبضة لا تقدم استشارات طبية. في حالات الطوارئ اتصل بالإسعاف على 123." />
+    <text name="PublicForPatients" value="للمرضى" />
+    <text name="PublicFooterText" value="ابحث عن طبيبك، واحجز الموعد المناسب لك، وتابع حجزك من أي مكان." />
+    <text name="PublicCopyright" value="© {0} نبضة. جميع الحقوق محفوظة." />
     <text name="PublicForDoctors" value="للأطباء" />
     <text name="PublicForDoctorsText" value="احصل على صفحة خاصة بك برابط ورمز QR، واستقبل الحجوزات عبر الإنترنت، وأدر الاستقبال وقائمة الانتظار والتذكيرات من مكان واحد." />
     <text name="PublicRegisterDoctor" value="سجّل كطبيب" />

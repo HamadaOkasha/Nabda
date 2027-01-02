@@ -5,78 +5,82 @@
     var chosen = Model.Services.SingleOrDefault(s => s.Id == Model.Service);
 }
 
-<partial name="_BookSteps" model="@(new BookSteps { Page = Model, Current = 1, HasDeposit = chosen?.DepositDue > 0 })" />
-<p><a class="button back" href="@PublicSiteAddress.DoctorPath(Model.Language, doctor.Slug)">@Model.L("PublicBackToDoctor")</a></p>
-<h1>@Model.Title</h1>
-<partial name="_Problem" model="Model" />
+<header class="hero compact">
+    <p><a class="button back" href="@PublicSiteAddress.DoctorPath(Model.Language, doctor.Slug)">@Model.L("PublicBackToDoctor")</a></p>
+    <h1>@Model.Title</h1>
+</header>
+<div class="page-body">
+    <partial name="_BookSteps" model="@(new BookSteps { Page = Model, Current = 1, HasDeposit = chosen?.DepositDue > 0 })" />
+    <partial name="_Problem" model="Model" />
 
-@if (Model.Services.Count == 0)
-{
-    <p class="notice">@Model.L("PublicNoServices")</p>
-}
-else
-{
-    @if (doctor.Branches.Count > 1 || Model.Services.Count > 1)
+    @if (Model.Services.Count == 0)
     {
-        <form method="get" class="form card choose">
-            @if (doctor.Branches.Count > 1)
-            {
-                <div class="field">
-                    <label for="Branch">@Model.L("PublicBranch")</label>
-                    <select id="Branch" name="Branch" required>
-                        @foreach (var branch in doctor.Branches)
-                        {
-                            <option value="@branch.Id" selected="@(branch.Id == Model.Branch)">@branch.Name</option>
-                        }
-                    </select>
-                </div>
-            }
-            @if (Model.Services.Count > 1)
-            {
-                <div class="field">
-                    <label for="Service">@Model.L("PublicService")</label>
-                    <select id="Service" name="Service" required>
-                        @foreach (var service in Model.Services)
-                        {
-                            <option value="@service.Id" selected="@(service.Id == Model.Service)">@service.Name - @Model.Price(service.Price)</option>
-                        }
-                    </select>
-                </div>
-            }
-            <button class="@(Model.Times == null ? "button primary" : "button")">@Model.L("PublicShowTimes")</button>
-        </form>
+        <p class="notice">@Model.L("PublicNoServices")</p>
     }
+    else
+    {
+        @if (doctor.Branches.Count > 1 || Model.Services.Count > 1)
+        {
+            <form method="get" class="form card choose">
+                @if (doctor.Branches.Count > 1)
+                {
+                    <div class="field">
+                        <label for="Branch">@Model.L("PublicBranch")</label>
+                        <select id="Branch" name="Branch" required>
+                            @foreach (var branch in doctor.Branches)
+                            {
+                                <option value="@branch.Id" selected="@(branch.Id == Model.Branch)">@branch.Name</option>
+                            }
+                        </select>
+                    </div>
+                }
+                @if (Model.Services.Count > 1)
+                {
+                    <div class="field">
+                        <label for="Service">@Model.L("PublicService")</label>
+                        <select id="Service" name="Service" required>
+                            @foreach (var service in Model.Services)
+                            {
+                                <option value="@service.Id" selected="@(service.Id == Model.Service)">@service.Name - @Model.Price(service.Price)</option>
+                            }
+                        </select>
+                    </div>
+                }
+                <button class="@(Model.Times == null ? "button primary" : "button")">@Model.L("PublicShowTimes")</button>
+            </form>
+        }
 
-    @if (Model.Times != null)
-    {
-        <h2>@Model.L("PublicChooseTime")</h2>
-        @if (Model.Times.Slots.Count == 0)
+        @if (Model.Times != null)
         {
-            <p class="notice">@Model.L("PublicNoTimes")</p>
-        }
-        @foreach (var day in Model.Days)
-        {
-            <section class="card day">
-                <h3>@Model.Day(day.Key)</h3>
-                <ul class="times">
-                    @foreach (var slot in day)
-                    {
-                        <li>
-                            <a class="button" rel="nofollow" href="/@Model.Language/book/details/@doctor.Slug?branch=@Model.Branch&amp;service=@Model.Service&amp;slot=@slot.Code">@(slot.Time == null ? Model.Format("PublicWithoutTime", Model.Time(slot.SessionStart)) : Model.Time(slot.Time.Value))</a>
-                        </li>
-                    }
-                </ul>
-            </section>
-        }
-        <p class="actions">
-            @if (Model.Times.NextFrom != null)
+            <h2>@Model.L("PublicChooseTime")</h2>
+            @if (Model.Times.Slots.Count == 0)
             {
-                <a class="action" rel="nofollow" href="?branch=@Model.Branch&amp;service=@Model.Service&amp;from=@Model.Times.NextFrom.Value.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture)">@Model.L("PublicLaterTimes")</a>
+                <p class="notice">@Model.L("PublicNoTimes")</p>
             }
-            @if (Model.From != null)
+            @foreach (var day in Model.Days)
             {
-                <a class="action" rel="nofollow" href="?branch=@Model.Branch&amp;service=@Model.Service">@Model.L("PublicFirstTimes")</a>
+                <section class="card day">
+                    <h3>@Model.Day(day.Key)</h3>
+                    <ul class="times">
+                        @foreach (var slot in day)
+                        {
+                            <li>
+                                <a class="button" rel="nofollow" href="/@Model.Language/book/details/@doctor.Slug?branch=@Model.Branch&amp;service=@Model.Service&amp;slot=@slot.Code">@(slot.Time == null ? Model.Format("PublicWithoutTime", Model.Time(slot.SessionStart)) : Model.Time(slot.Time.Value))</a>
+                            </li>
+                        }
+                    </ul>
+                </section>
             }
-        </p>
+            <p class="actions">
+                @if (Model.Times.NextFrom != null)
+                {
+                    <a class="action" rel="nofollow" href="?branch=@Model.Branch&amp;service=@Model.Service&amp;from=@Model.Times.NextFrom.Value.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture)">@Model.L("PublicLaterTimes")</a>
+                }
+                @if (Model.From != null)
+                {
+                    <a class="action" rel="nofollow" href="?branch=@Model.Branch&amp;service=@Model.Service">@Model.L("PublicFirstTimes")</a>
+                }
+            </p>
+        }
     }
-}
+</div>

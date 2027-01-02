@@ -1,10 +1,14 @@
 @page
 @model Nabda.Web.Host.Pages.PrivacyModel
 
-<h1>@Model.Title</h1>
-<div class="card prose">
-    @foreach (var paragraph in Model.Paragraphs)
-    {
-        <p>@paragraph</p>
-    }
+<header class="hero compact">
+    <h1>@Model.Title</h1>
+</header>
+<div class="page-body">
+    <div class="card prose">
+        @foreach (var paragraph in Model.Paragraphs)
+        {
+            <p>@paragraph</p>
+        }
+    </div>
 </div>

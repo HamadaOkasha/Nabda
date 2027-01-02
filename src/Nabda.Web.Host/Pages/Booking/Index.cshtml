@@ -5,35 +5,39 @@
     var phone = Model.FieldError("Phone");
 }
 
-<h1>@Model.Title</h1>
-<p>@Model.Description</p>
-<div class="split">
-    <section class="card">
-        <partial name="_Problem" model="Model" />
-        <p class="hint">@Model.L("PublicRequiredHint")</p>
-        <form method="post" class="form">
-            <input type="hidden" name="FormKey" value="@Model.FormKey" />
-            <div class="field">
-                <label for="Number">@Model.L("PublicNumber") <span aria-hidden="true">*</span></label>
-                <input id="Number" name="Number" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="20" required dir="ltr" value="@Model.Number"
-                       aria-invalid="@(number == null ? "false" : "true")" aria-describedby="NumberError" />
-                <p class="field-error" id="NumberError">@number</p>
-            </div>
-            <div class="field">
-                <label for="Phone">@Model.L("PublicPhone") <span aria-hidden="true">*</span></label>
-                <input id="Phone" name="Phone" type="tel" autocomplete="tel" maxlength="20" required dir="ltr" value="@Model.Phone"
-                       aria-invalid="@(phone == null ? "false" : "true")" aria-describedby="PhoneHint PhoneError" />
-                <p class="hint" id="PhoneHint">@Model.L("PublicTrackPhoneHint")</p>
-                <p class="field-error" id="PhoneError">@phone</p>
-            </div>
-            <button class="button primary">@Model.L("PublicContinue")</button>
-        </form>
-    </section>
-    <a class="shortcut" href="@PublicSiteAddress.AccountPath(Model.Language)" rel="nofollow">
-        <partial name="_Icon" model="@("user")" />
-        <span>
-            <strong>@Model.L("PublicMyAccount")</strong>
-            <span>@Model.L("PublicAccountOptional")</span>
-        </span>
-    </a>
+<header class="hero compact">
+    <h1>@Model.Title</h1>
+    <p class="lead">@Model.Description</p>
+</header>
+<div class="page-body">
+    <div class="split">
+        <section class="card">
+            <partial name="_Problem" model="Model" />
+            <p class="hint">@Model.L("PublicRequiredHint")</p>
+            <form method="post" class="form">
+                <input type="hidden" name="FormKey" value="@Model.FormKey" />
+                <div class="field">
+                    <label for="Number">@Model.L("PublicNumber") <span aria-hidden="true">*</span></label>
+                    <input id="Number" name="Number" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="20" required dir="ltr" value="@Model.Number"
+                           aria-invalid="@(number == null ? "false" : "true")" aria-describedby="NumberError" />
+                    <p class="field-error" id="NumberError">@number</p>
+                </div>
+                <div class="field">
+                    <label for="Phone">@Model.L("PublicPhone") <span aria-hidden="true">*</span></label>
+                    <input id="Phone" name="Phone" type="tel" autocomplete="tel" maxlength="20" required dir="ltr" value="@Model.Phone"
+                           aria-invalid="@(phone == null ? "false" : "true")" aria-describedby="PhoneHint PhoneError" />
+                    <p class="hint" id="PhoneHint">@Model.L("PublicTrackPhoneHint")</p>
+                    <p class="field-error" id="PhoneError">@phone</p>
+                </div>
+                <button class="button primary">@Model.L("PublicContinue")</button>
+            </form>
+        </section>
+        <a class="shortcut" href="@PublicSiteAddress.AccountPath(Model.Language)" rel="nofollow">
+            <partial name="_Icon" model="@("user")" />
+            <span>
+                <strong>@Model.L("PublicMyAccount")</strong>
+                <span>@Model.L("PublicAccountOptional")</span>
+            </span>
+        </a>
+    </div>
 </div>

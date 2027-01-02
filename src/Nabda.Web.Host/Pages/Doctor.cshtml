@@ -3,29 +3,40 @@
 @{
     var doctor = Model.Doctor;
     var canBook = Model.BookingMessage == null && doctor.Services.Any(s => s.CanBook);
+    var hasAbout = !string.IsNullOrWhiteSpace(doctor.Bio) || !string.IsNullOrWhiteSpace(doctor.Qualifications);
+    var places = doctor.Branches.Select(b => string.Join(Model.L("PublicListSeparator"), b.Places.Distinct())).Distinct().Where(p => p != "");
 }
 
-<article class="doctor">
+<header class="hero compact">
     <p><a class="button back" href="@PublicSiteAddress.SearchPath(Model.Language)">@Model.L("PublicAllDoctors")</a></p>
-    <header class="doctor-head @(Model.PhotoPath == null ? null : "with-photo")">
+    <div class="doctor-head">
         @if (Model.PhotoPath != null)
         {
             <img class="doctor-portrait" src="@Model.PhotoPath" alt="@doctor.Name" width="288" height="352" />
         }
+        else
+        {
+            <span class="doctor-photo no-photo"><partial name="_Icon" model="@("user")" /></span>
+        }
         <div>
             <h1>@doctor.Name</h1>
             <p class="lead">@Model.Specialty</p>
+            @foreach (var place in places)
+            {
+                <p class="fact"><partial name="_Icon" model="@("pin")" /><span>@place</span></p>
+            }
             @if (doctor.YearsOfExperience > 0)
             {
-                <p>@Model.Format("PublicYearsOfExperience", doctor.YearsOfExperience)</p>
+                <p class="fact"><partial name="_Icon" model="@("award")" /><span>@Model.Format("PublicYearsOfExperience", doctor.YearsOfExperience)</span></p>
             }
             @if (canBook)
             {
                 <p class="actions"><a class="action primary" href="@PublicSiteAddress.BookPath(Model.Language, doctor.Slug)" rel="nofollow">@Model.L("PublicBook")</a></p>
             }
         </div>
-    </header>
-
+    </div>
+</header>
+<article class="page-body">
     @if (!doctor.IsApproved)
     {
         <p class="notice">@Model.L("PublicLicenseReviewed")</p>
@@ -35,110 +46,115 @@
         <p class="notice">@Model.BookingMessage</p>
     }
 
-    <section>
-        <h2>@Model.L("PublicBranches")</h2>
-        <div class="cards">
-            @foreach (var branch in doctor.Branches)
+    <div class="doctor-parts@(hasAbout || doctor.Services.Count > 0 ? " beside" : null)">
+        @if (doctor.Services.Count > 0)
+        {
+            <section>
+                <h2>@Model.L("PublicServices")</h2>
+                <ul class="services">
+                    @foreach (var service in doctor.Services)
+                    {
+                        <li>
+                            <div>
+                                <strong>@service.Name</strong>
+                                @if (!string.IsNullOrWhiteSpace(service.Description))
+                                {
+                                    <p class="text">@service.Description</p>
+                                }
+                                @if (service.OnlyInBranches != null)
+                                {
+                                    <p class="hint">@Model.Format("PublicOnlyIn", string.Join(Model.L("PublicListSeparator"), service.OnlyInBranches))</p>
+                                }
+                                @if (service.NeedsConsultation && canBook)
+                                {
+                                    <p class="hint">@Model.L("PublicProcedureByClinic")</p>
+                                }
+                                @if (service.DepositDue > 0)
+                                {
+                                    <p class="hint">@Model.Format("PublicServiceDeposit", Model.Price(service.DepositDue))</p>
+                                }
+                                @if (Model.RequirementLines(service.Requirements).Count > 0)
+                                {
+                                    <details class="fold">
+                                        <summary>@Model.L("ProcedureRequirements")</summary>
+                                        <partial name="_Requirements" model="Model.RequirementLines(service.Requirements)" />
+                                    </details>
+                                }
+                            </div>
+                            <span class="price">@Model.Price(service.Price)</span>
+                        </li>
+                    }
+                </ul>
+            </section>
+        }
+        <section class="doctor-branches">
+            <h2>@Model.L("PublicBranches")</h2>
+            <div class="cards">
+                @foreach (var branch in doctor.Branches)
+                {
+                    var map = Model.MapAddress(branch);
+                    <section class="card">
+                        <h3>@branch.Name</h3>
+                        <p>@branch.Address<br />@string.Join(Model.L("PublicListSeparator"), branch.Places.Distinct())</p>
+                        @if (branch.Hours.Count > 0)
+                        {
+                            <h4>@Model.L("PublicHours")</h4>
+                            <dl class="hours">
+                                @foreach (var day in Model.Days(branch))
+                                {
+                                    <div>
+                                        <dt>@Model.DayName(day.Key)</dt>
+                                        <dd>
+                                            @foreach (var hours in day)
+                                            {
+                                                <span>@Model.Format("PublicFromTo", Model.Time(hours.From), Model.Time(hours.To))</span>
+                                            }
+                                        </dd>
+                                    </div>
+                                }
+                            </dl>
+                        }
+                        @if (branch.Phone != null || map != null)
+                        {
+                            <p class="actions">
+                                @if (branch.Phone != null)
+                                {
+                                    <a class="action primary" href="tel:@branch.Phone">@Model.L("PublicCall")&nbsp;<bdi dir="ltr">@Model.LocalPhone(branch.Phone)</bdi></a>
+                                }
+                                @if (map != null)
+                                {
+                                    <a class="action" href="@map" rel="noopener">@Model.L("PublicMap")</a>
+                                }
+                            </p>
+                        }
+                    </section>
+                }
+            </div>
+        </section>
+        @if (hasAbout)
+        {
+            <div>
+            @if (!string.IsNullOrWhiteSpace(doctor.Bio))
             {
-                var map = Model.MapAddress(branch);
-                <section class="card">
-                    <h3>@branch.Name</h3>
-                    <p>@branch.Address<br />@string.Join(Model.L("PublicListSeparator"), branch.Places.Distinct())</p>
-                    @if (branch.Hours.Count > 0)
-                    {
-                        <h4>@Model.L("PublicHours")</h4>
-                        <dl class="hours">
-                            @foreach (var day in Model.Days(branch))
-                            {
-                                <div>
-                                    <dt>@Model.DayName(day.Key)</dt>
-                                    <dd>
-                                        @foreach (var hours in day)
-                                        {
-                                            <span>@Model.Format("PublicFromTo", Model.Time(hours.From), Model.Time(hours.To))</span>
-                                        }
-                                    </dd>
-                                </div>
-                            }
-                        </dl>
-                    }
-                    @if (branch.Phone != null || map != null)
-                    {
-                        <p class="actions">
-                            @if (branch.Phone != null)
-                            {
-                                <a class="action primary" href="tel:@branch.Phone">@Model.L("PublicCall")&nbsp;<bdi dir="ltr">@Model.LocalPhone(branch.Phone)</bdi></a>
-                            }
-                            @if (map != null)
-                            {
-                                <a class="action" href="@map" rel="noopener">@Model.L("PublicMap")</a>
-                            }
-                        </p>
-                    }
+                <section>
+                    <h2>@Model.L("PublicAbout")</h2>
+                    <p class="card text">@doctor.Bio</p>
                 </section>
             }
-        </div>
-    </section>
-
-    @if (doctor.Services.Count > 0)
-    {
-        <section>
-            <h2>@Model.L("PublicServices")</h2>
-            <ul class="services">
-                @foreach (var service in doctor.Services)
-                {
-                    <li>
-                        <div>
-                            <strong>@service.Name</strong>
-                            @if (!string.IsNullOrWhiteSpace(service.Description))
-                            {
-                                <p class="text">@service.Description</p>
-                            }
-                            @if (service.OnlyInBranches != null)
-                            {
-                                <p class="hint">@Model.Format("PublicOnlyIn", string.Join(Model.L("PublicListSeparator"), service.OnlyInBranches))</p>
-                            }
-                            @if (service.NeedsConsultation && canBook)
-                            {
-                                <p class="hint">@Model.L("PublicProcedureByClinic")</p>
-                            }
-                            @if (service.DepositDue > 0)
-                            {
-                                <p class="hint">@Model.Format("PublicServiceDeposit", Model.Price(service.DepositDue))</p>
-                            }
-                            @if (Model.RequirementLines(service.Requirements).Count > 0)
-                            {
-                                <details class="fold">
-                                    <summary>@Model.L("ProcedureRequirements")</summary>
-                                    <partial name="_Requirements" model="Model.RequirementLines(service.Requirements)" />
-                                </details>
-                            }
-                        </div>
-                        <span class="price">@Model.Price(service.Price)</span>
-                    </li>
-                }
-            </ul>
-        </section>
-    }
-
-    @if (!string.IsNullOrWhiteSpace(doctor.Bio))
-    {
-        <section>
-            <h2>@Model.L("PublicAbout")</h2>
-            <p class="card text">@doctor.Bio</p>
-        </section>
-    }
-    @if (!string.IsNullOrWhiteSpace(doctor.Qualifications))
-    {
-        <section>
-            <h2>@Model.L("PublicQualifications")</h2>
-            <p class="card text">@doctor.Qualifications</p>
-        </section>
-    }
+            @if (!string.IsNullOrWhiteSpace(doctor.Qualifications))
+            {
+                <section>
+                    <h2>@Model.L("PublicQualifications")</h2>
+                    <p class="card text">@doctor.Qualifications</p>
+                </section>
+            }
+            </div>
+        }
+    </div>
     <p class="hint"><a class="action" href="@PublicSiteAddress.ReportPath(Model.Language, doctor.Slug)" rel="nofollow">@Model.L("PublicReportLink")</a></p>
-    @if (canBook)
-    {
-        @* Phones: always within reach *@
-        <p class="book-bar"><a class="button primary" href="@PublicSiteAddress.BookPath(Model.Language, doctor.Slug)" rel="nofollow">@Model.L("PublicBook")</a></p>
-    }
 </article>
+@if (canBook)
+{
+    @* Phones: always within reach *@
+    <p class="book-bar"><a class="button primary" href="@PublicSiteAddress.BookPath(Model.Language, doctor.Slug)" rel="nofollow">@Model.L("PublicBook")</a></p>
+}

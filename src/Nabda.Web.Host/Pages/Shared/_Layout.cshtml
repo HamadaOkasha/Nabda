@@ -2,6 +2,7 @@
     var view = (Nabda.Web.Host.Pages.PublicPageModel)Model;
     var language = view.Language;
     var other = SiteLanguages.Other(language);
+    var isSignedIn = (view as Nabda.Web.Host.Pages.Account.AccountPageModel)?.Account != null;
 }
 <!DOCTYPE html>
 <html lang="@language" dir="@SiteLanguages.Direction(language)">
@@ -42,11 +43,17 @@
 </head>
 <body>
     <a class="skip-link" href="#content">@view.L("PublicSkipToContent")</a>
-    <header class="site-header">
+    <header class="site-header@(isSignedIn ? " signed-in" : null)">
         <a class="home-link" href="/@language">
             <img src="~/public/img/logo.svg" alt="@view.L("PublicProductName")" width="139" height="36" />
         </a>
         <a class="language-link account-link" href="@PublicSiteAddress.AccountPath(language)" rel="nofollow">@view.L("PublicMyAccount")</a>
+        @if (isSignedIn)
+        {
+            <form method="post" action="@PublicSiteAddress.AccountPath(language)/profile?handler=Logout" asp-antiforgery="true">
+                <button class="button danger-line">@view.L("PublicSignOut")</button>
+            </form>
+        }
         <a class="language-link clinic-link" href="@view.ClinicLogin" rel="nofollow">@view.L("PublicClinicLogin")</a>
         <a class="language-link" href="@view.PathIn(other)" hreflang="@other" lang="@other">@view.L("PublicLanguageName", other)</a>
     </header>

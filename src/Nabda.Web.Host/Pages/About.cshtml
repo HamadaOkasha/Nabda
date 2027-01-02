@@ -1,14 +1,24 @@
 @page
 @model Nabda.Web.Host.Pages.AboutModel
 
-<h1>@Model.Title</h1>
-<div class="card prose">
-    <p>@Model.L("PublicAboutWhat")</p>
+<header class="hero compact">
+    <h1>@Model.Title</h1>
+    <p class="lead">@Model.L("PublicAboutWhat")</p>
+</header>
+<div class="page-body">
     <h2>@Model.L("PublicAboutPatients")</h2>
-    <p>@Model.L("PublicAboutFree")</p>
-    <p>@Model.L("PublicAboutReviewed")</p>
+    <div class="cards">
+        <div class="card point">
+            <partial name="_Icon" model="@("calendar")" />
+            <p>@Model.L("PublicAboutFree")</p>
+        </div>
+        <div class="card point">
+            <partial name="_Icon" model="@("award")" />
+            <p>@Model.L("PublicAboutReviewed")</p>
+        </div>
+    </div>
     <p class="notice">@Model.L("PublicAboutNotMedical")</p>
+    <section class="for-doctors">
+        <partial name="_ForDoctors" model="Model" />
+    </section>
 </div>
-<section class="for-doctors">
-    <partial name="_ForDoctors" model="Model" />
-</section>

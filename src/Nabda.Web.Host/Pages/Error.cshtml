@@ -1,10 +1,9 @@
 @page "/site-error/{code:int}"
 @model Nabda.Web.Host.Pages.ErrorModel
 
-<div class="empty">
-    <partial name="_Icon" model="@("info")" />
+<header class="hero compact">
     <h1>@Model.Title</h1>
-    <p>@Model.Description</p>
+    <p class="lead">@Model.Description</p>
     <p class="actions">
         <a class="action primary" href="/@Model.Language">@Model.L("PublicHomeLink")</a>
         @if (Model.HttpContext.Response.StatusCode == 404)
@@ -12,4 +11,4 @@
             <a class="action" href="@PublicSiteAddress.SearchPath(Model.Language)">@Model.L("PublicSearchTitle")</a>
         }
     </p>
-</div>
+</header>

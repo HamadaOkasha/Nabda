@@ -299,7 +299,9 @@ public class GuestVisitor
         // They proved the phone for a new password, and signed out instead
         await LetTimePassAsync();
         await ProvePhoneAsync();
-        ShouldLeadTo(await PostAsync("/en/account/profile?handler=Logout", profile, new()), "/en");
+        // In the header of every page of the account
+        account.ShouldContain("action=\"/en/account/profile?handler=Logout\"");
+        ShouldLeadTo(await PostAsync("/en/account/profile?handler=Logout", account, new()), "/en");
         await ShouldBeSignedOutAsync();
         ShouldLeadTo(await SendAsync(new HttpRequestMessage(HttpMethod.Get, "/en/account/password")), "/en/account/start");
         ShouldLeadTo(await SendAsync(new HttpRequestMessage(HttpMethod.Get, "/en/booking/details")), "/en/booking");

@@ -4,36 +4,40 @@
     var contact = Model.Contact;
 }
 
-<h1>@Model.Title</h1>
-<div class="card prose">
-    <p>@Model.L("PublicContactAppointment")</p>
-    <p><a class="button" href="@PublicSiteAddress.TrackingPath(Model.Language)" rel="nofollow">@Model.L("PublicTrackLink")</a></p>
-    <p>@Model.L("PublicContactReport")</p>
-</div>
-@if (!contact.IsEmpty)
-{
-    <h2>@Model.L("PublicContactNabda")</h2>
-    <div class="shortcuts">
-        @if (!string.IsNullOrWhiteSpace(contact.Phone))
-        {
-            <a class="shortcut" href="tel:@contact.Phone">
-                <partial name="_Icon" model="@("phone")" />
-                <span><strong>@Model.L("PublicContactPhone")</strong><span><bdi dir="ltr">@Model.LocalPhone(contact.Phone)</bdi></span></span>
-            </a>
-        }
-        @if (!string.IsNullOrWhiteSpace(contact.WhatsApp))
-        {
-            <a class="shortcut" href="https://wa.me/@contact.WhatsApp.TrimStart('+')" rel="noopener">
-                <partial name="_Icon" model="@("message")" />
-                <span><strong>@Model.L("PublicContactWhatsApp")</strong><span><bdi dir="ltr">@Model.LocalPhone(contact.WhatsApp)</bdi></span></span>
-            </a>
-        }
-        @if (!string.IsNullOrWhiteSpace(contact.Email))
-        {
-            <a class="shortcut" href="mailto:@contact.Email">
-                <partial name="_Icon" model="@("mail")" />
-                <span><strong>@Model.L("PublicContactEmail")</strong><span><bdi dir="ltr">@contact.Email</bdi></span></span>
-            </a>
-        }
+<header class="hero compact">
+    <h1>@Model.Title</h1>
+</header>
+<div class="page-body">
+    <div class="card prose">
+        <p>@Model.L("PublicContactAppointment")</p>
+        <p><a class="button" href="@PublicSiteAddress.TrackingPath(Model.Language)" rel="nofollow">@Model.L("PublicTrackLink")</a></p>
+        <p>@Model.L("PublicContactReport")</p>
     </div>
-}
+    @if (!contact.IsEmpty)
+    {
+        <h2>@Model.L("PublicContactNabda")</h2>
+        <div class="shortcuts">
+            @if (!string.IsNullOrWhiteSpace(contact.Phone))
+            {
+                <a class="shortcut" href="tel:@contact.Phone">
+                    <partial name="_Icon" model="@("phone")" />
+                    <span><strong>@Model.L("PublicContactPhone")</strong><span><bdi dir="ltr">@Model.LocalPhone(contact.Phone)</bdi></span></span>
+                </a>
+            }
+            @if (!string.IsNullOrWhiteSpace(contact.WhatsApp))
+            {
+                <a class="shortcut" href="https://wa.me/@contact.WhatsApp.TrimStart('+')" rel="noopener">
+                    <partial name="_Icon" model="@("message")" />
+                    <span><strong>@Model.L("PublicContactWhatsApp")</strong><span><bdi dir="ltr">@Model.LocalPhone(contact.WhatsApp)</bdi></span></span>
+                </a>
+            }
+            @if (!string.IsNullOrWhiteSpace(contact.Email))
+            {
+                <a class="shortcut" href="mailto:@contact.Email">
+                    <partial name="_Icon" model="@("mail")" />
+                    <span><strong>@Model.L("PublicContactEmail")</strong><span><bdi dir="ltr">@contact.Email</bdi></span></span>
+                </a>
+            }
+        </div>
+    }
+</div>

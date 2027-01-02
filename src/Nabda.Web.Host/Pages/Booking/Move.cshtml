@@ -1,11 +1,15 @@
 @page
 @model Nabda.Web.Host.Pages.Booking.MoveModel
 
-<p><a class="button back" href="/@Model.Language/booking/details">@Model.L("PublicBackToBooking")</a></p>
-<h1>@Model.Title</h1>
-<p>@Model.L("PublicMoveQuestion")</p>
-<partial name="_Problem" model="Model" />
-<form method="post">
-    <input type="hidden" name="Key" value="@Model.Key" />
-    <partial name="_TimeButtons" model="Model.TimeButtons" />
-</form>
+<header class="hero compact">
+    <p><a class="button back" href="/@Model.Language/booking/details">@Model.L("PublicBackToBooking")</a></p>
+    <h1>@Model.Title</h1>
+    <p class="lead">@Model.L("PublicMoveQuestion")</p>
+</header>
+<div class="page-body">
+    <partial name="_Problem" model="Model" />
+    <form method="post">
+        <input type="hidden" name="Key" value="@Model.Key" />
+        <partial name="_TimeButtons" model="Model.TimeButtons" />
+    </form>
+</div>

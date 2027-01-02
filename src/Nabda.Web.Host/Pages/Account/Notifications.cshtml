@@ -1,54 +1,58 @@
 @page
 @model Nabda.Web.Host.Pages.Account.NotificationsModel
 
-<p><a class="button back" href="@PublicSiteAddress.AccountPath(Model.Language)">@Model.L("PublicBackToAccount")</a></p>
-<h1>@Model.Title</h1>
-@if (Model.Notices.Items.Count == 0)
-{
-    <div class="empty">
-        <partial name="_Icon" model="@("bell")" />
-        <p>@Model.L("NoNotifications")</p>
-    </div>
-}
-@if (Model.Unread > 0)
-{
-    <form method="post" class="actions">
-        <button class="button" asp-page-handler="ReadAll">@Model.L("MarkAllRead")</button>
-    </form>
-}
-<div class="bookings">
-    @foreach (var notice in Model.Notices.Items)
+<header class="hero compact">
+    <p><a class="button back" href="@PublicSiteAddress.AccountPath(Model.Language)">@Model.L("PublicBackToAccount")</a></p>
+    <h1>@Model.Title</h1>
+</header>
+<div class="page-body">
+    @if (Model.Notices.Items.Count == 0)
     {
-        <section class="card message@(notice.IsRead ? null : " is-new")">
-            <h2>@notice.Title</h2>
-            @if (!notice.IsRead)
+        <div class="empty">
+            <partial name="_Icon" model="@("bell")" />
+            <p>@Model.L("NoNotifications")</p>
+        </div>
+    }
+    @if (Model.Unread > 0)
+    {
+        <form method="post" class="actions">
+            <button class="button" asp-page-handler="ReadAll">@Model.L("MarkAllRead")</button>
+        </form>
+    }
+    <div class="bookings">
+        @foreach (var notice in Model.Notices.Items)
+        {
+            <section class="card message@(notice.IsRead ? null : " is-new")">
+                <h2>@notice.Title</h2>
+                @if (!notice.IsRead)
+                {
+                    <p><strong class="state good">@Model.L("NotificationNew")</strong></p>
+                }
+                @foreach (var line in Model.Details(notice))
+                {
+                    <p>@line</p>
+                }
+                <p class="hint">@Model.Format("NotificationSentOn", Model.SentOn(notice))</p>
+                <form method="post" class="actions">
+                    <input type="hidden" name="Id" value="@notice.Id" />
+                    <button class="button" name="Number" value="@notice.Number" asp-page-handler="Open"
+                            aria-label="@Model.Format("NotificationOpen", notice.Title, notice.Number)">@Model.L("PublicDetails")</button>
+                </form>
+            </section>
+        }
+    </div>
+    @if (Model.Notices.PageCount > 1)
+    {
+        <nav class="actions pager" aria-label="@Model.Title">
+            @if (Model.Notices.Page > 1)
             {
-                <p><strong class="state good">@Model.L("NotificationNew")</strong></p>
+                <a class="action" rel="prev" href="@Model.PathOfPage(Model.Notices.Page - 1)">@Model.L("PublicPreviousPage")</a>
             }
-            @foreach (var line in Model.Details(notice))
+            <span>@Model.Format("PublicPageOf", Model.Notices.Page, Model.Notices.PageCount)</span>
+            @if (Model.Notices.Page < Model.Notices.PageCount)
             {
-                <p>@line</p>
+                <a class="action" rel="next" href="@Model.PathOfPage(Model.Notices.Page + 1)">@Model.L("PublicNextPage")</a>
             }
-            <p class="hint">@Model.Format("NotificationSentOn", Model.SentOn(notice))</p>
-            <form method="post" class="actions">
-                <input type="hidden" name="Id" value="@notice.Id" />
-                <button class="button" name="Number" value="@notice.Number" asp-page-handler="Open"
-                        aria-label="@Model.Format("NotificationOpen", notice.Title, notice.Number)">@Model.L("PublicDetails")</button>
-            </form>
-        </section>
+        </nav>
     }
 </div>
-@if (Model.Notices.PageCount > 1)
-{
-    <nav class="actions pager" aria-label="@Model.Title">
-        @if (Model.Notices.Page > 1)
-        {
-            <a class="action" rel="prev" href="@Model.PathOfPage(Model.Notices.Page - 1)">@Model.L("PublicPreviousPage")</a>
-        }
-        <span>@Model.Format("PublicPageOf", Model.Notices.Page, Model.Notices.PageCount)</span>
-        @if (Model.Notices.Page < Model.Notices.PageCount)
-        {
-            <a class="action" rel="next" href="@Model.PathOfPage(Model.Notices.Page + 1)">@Model.L("PublicNextPage")</a>
-        }
-    </nav>
-}

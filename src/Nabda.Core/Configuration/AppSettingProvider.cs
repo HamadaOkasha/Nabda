@@ -47,7 +47,13 @@ public class AppSettingProvider : SettingProvider
             new SettingDefinition(AppSettingNames.BookingReminderHours, "24"),
             new SettingDefinition(AppSettingNames.PublicMinDoctorsToIndex, "3", scopes: SettingScopes.Application),
             new SettingDefinition(AppSettingNames.PaymentInstructionsAr, "", scopes: SettingScopes.Application),
-            new SettingDefinition(AppSettingNames.PaymentInstructionsEn, "", scopes: SettingScopes.Application)
+            new SettingDefinition(AppSettingNames.PaymentInstructionsEn, "", scopes: SettingScopes.Application),
+            new SettingDefinition(AppSettingNames.ContactPhone, "", scopes: SettingScopes.Application),
+            new SettingDefinition(AppSettingNames.ContactWhatsApp, "", scopes: SettingScopes.Application),
+            new SettingDefinition(AppSettingNames.ContactFacebook, "", scopes: SettingScopes.Application),
+            new SettingDefinition(AppSettingNames.ContactInstagram, "", scopes: SettingScopes.Application),
+            new SettingDefinition(AppSettingNames.ContactTikTok, "", scopes: SettingScopes.Application),
+            new SettingDefinition(AppSettingNames.ContactYouTube, "", scopes: SettingScopes.Application)
         };
     }
 }

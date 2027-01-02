@@ -11,6 +11,7 @@ import {
     PlatformSettingsServiceProxy,
     UpdatePlatformSettingsInput,
 } from '@shared/service-proxies/service-proxies';
+import { ContactLinksComponent } from './contact-links.component';
 
 interface Group {
     title: string;
@@ -23,7 +24,7 @@ interface Group {
     animations: [appModuleAnimation()],
     changeDetection: ChangeDetectionStrategy.OnPush,
     standalone: true,
-    imports: [...FORM_IMPORTS, LocalizePipe, PageStateComponent],
+    imports: [...FORM_IMPORTS, ContactLinksComponent, LocalizePipe, PageStateComponent],
 })
 export class PlatformSettingsComponent extends LoadedPage<Group[]> {
     private readonly service = inject(PlatformSettingsServiceProxy);

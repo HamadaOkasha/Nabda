@@ -953,6 +953,12 @@
     <text name="PublicContactNabda" value="لأي أمر آخر تواصل مع نبضة:" />
     <text name="PublicContactPhone" value="الهاتف" />
     <text name="PublicContactWhatsApp" value="واتساب" />
+    <text name="PublicFollowNabda" value="تابع نبضة وتواصل معها" />
+    <text name="PublicFacebook" value="فيسبوك" />
+    <text name="PublicInstagram" value="إنستجرام" />
+    <text name="PublicTikTok" value="تيك توك" />
+    <text name="PublicYouTube" value="يوتيوب" />
+    <text name="PublicWhatsApp" value="واتساب" />
     <text name="PublicContactEmail" value="البريد الإلكتروني" />
     <text name="PublicPrivacy" value="سياسة الخصوصية" />
     <text name="PublicPrivacyDescription" value="ما تحفظه نبضة عند الحجز، ومن يمكنه الاطلاع عليه، وما يمكنك طلبه." />
@@ -1247,6 +1253,15 @@
     <text name="Setting_App_Otp_PlatformPerDay" value="الرموز للمنصة كلها في اليوم" />
     <text name="Setting_App_Login_PortalSessionHours" value="ساعات بقاء تسجيل دخول العاملين" />
     <text name="Setting_App_PublicPages_MinDoctorsToIndex" value="عدد الأطباء اللازم لظهور القائمة في محركات البحث" />
+    <text name="ContactLinks" value="روابط التواصل" />
+    <text name="ContactLinksHint" value="تظهر في أسفل الموقع العام لكل الزوار. اترك الحقل فارغًا لإخفاء رابطه." />
+    <text name="ContactPhoneLabel" value="رقم الاتصال" />
+    <text name="ContactPhoneHint" value="موبايل، أو أرضي مع كود المحافظة، أو خط ساخن من 5 أرقام." />
+    <text name="ContactWhatsAppHint" value="رقم موبايل، أو رابط يبدأ بـ https://wa.me" />
+    <text name="ContactLinkHint" value="انسخ رابط الصفحة كاملًا، مثل {0}" />
+    <text name="ContactPhoneInvalid" value="اكتب رقم موبايل مصري، أو رقمًا أرضيًا مع كود المحافظة، أو خطًا ساخنًا من 5 أرقام." />
+    <text name="ContactWhatsAppInvalid" value="اكتب رقم موبايل مصري، أو رابط واتساب كاملًا مثل https://wa.me/201012345678" />
+    <text name="ContactLinkInvalid" value="اكتب الرابط الكامل للصفحة على {0}." />
     <text name="AuditLog" value="سجل العمليات" />
     <text name="AuditLogHint" value="ما قام به موظفو نبضة. ولا يظهر هنا ما يحدث داخل العيادات." />
     <text name="AuditStaffActions" value="العمليات" />

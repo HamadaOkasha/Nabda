@@ -1,0 +1,69 @@
+<app-page-state [loaded]="!!data()" [failed]="failed()" (retry)="reload()"></app-page-state>
+@if (data(); as links) {
+    <form class="card" autocomplete="off" (validSubmit)="save()">
+        <div class="card-body" [attr.inert]="busy() ? '' : null">
+            <h2>{{ 'ContactLinks' | localize }}</h2>
+            <p>{{ 'ContactLinksHint' | localize }}</p>
+            <div class="form-row">
+                <div class="form-group col-md-6">
+                    <label for="phone">{{ 'ContactPhoneLabel' | localize }}</label>
+                    <input
+                        type="text"
+                        inputmode="tel"
+                        class="form-control"
+                        id="phone"
+                        name="phone"
+                        contactLink="Phone"
+                        aria-describedby="phone-hint"
+                        dir="ltr"
+                        maxChars="300"
+                        [(ngModel)]="links.phone"
+                        #phoneModel="ngModel"
+                        #phoneEl />
+                    <abp-validation-summary [control]="phoneModel" [controlEl]="phoneEl"></abp-validation-summary>
+                    <small class="form-text text-muted" id="phone-hint">{{ 'ContactPhoneHint' | localize }}</small>
+                </div>
+                <div class="form-group col-md-6">
+                    <label for="whatsApp">{{ 'PublicWhatsApp' | localize }}</label>
+                    <input
+                        type="text"
+                        class="form-control"
+                        id="whatsApp"
+                        name="whatsApp"
+                        contactLink="WhatsApp"
+                        aria-describedby="whatsApp-hint"
+                        dir="ltr"
+                        maxChars="300"
+                        [(ngModel)]="links.whatsApp"
+                        #whatsAppModel="ngModel"
+                        #whatsAppEl />
+                    <abp-validation-summary [control]="whatsAppModel" [controlEl]="whatsAppEl"></abp-validation-summary>
+                    <small class="form-text text-muted" id="whatsApp-hint">{{ 'ContactWhatsAppHint' | localize }}</small>
+                </div>
+                @for (network of networks; track network.field) {
+                    <div class="form-group col-md-6">
+                        <label [for]="network.field">{{ 'Public' + network.name | localize }}</label>
+                        <input
+                            type="text"
+                            class="form-control"
+                            [id]="network.field"
+                            [name]="network.field"
+                            [contactLink]="network.name"
+                            [network]="'Public' + network.name | localize"
+                            [attr.aria-describedby]="network.field + '-hint'"
+                            dir="ltr"
+                            maxChars="300"
+                            [(ngModel)]="links[network.field]"
+                            #linkModel="ngModel"
+                            #linkEl />
+                        <abp-validation-summary [control]="linkModel" [controlEl]="linkEl"></abp-validation-summary>
+                        <small class="form-text text-muted" [id]="network.field + '-hint'">{{ 'ContactLinkHint' | localize: network.example }}</small>
+                    </div>
+                }
+            </div>
+        </div>
+        <div class="card-footer">
+            <button type="submit" class="btn btn-primary" [disabled]="busy()">{{ 'Save' | localize }}</button>
+        </div>
+    </form>
+}

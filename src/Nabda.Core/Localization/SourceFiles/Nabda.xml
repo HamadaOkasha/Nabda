@@ -953,6 +953,12 @@
     <text name="PublicContactNabda" value="For anything else, contact Nabda:" />
     <text name="PublicContactPhone" value="Phone" />
     <text name="PublicContactWhatsApp" value="WhatsApp" />
+    <text name="PublicFollowNabda" value="Follow and contact Nabda" />
+    <text name="PublicFacebook" value="Facebook" />
+    <text name="PublicInstagram" value="Instagram" />
+    <text name="PublicTikTok" value="TikTok" />
+    <text name="PublicYouTube" value="YouTube" />
+    <text name="PublicWhatsApp" value="WhatsApp" />
     <text name="PublicContactEmail" value="Email" />
     <text name="PublicPrivacy" value="Privacy policy" />
     <text name="PublicPrivacyDescription" value="What Nabda stores when you book, who can see it, and what you can ask for." />
@@ -1247,6 +1253,15 @@
     <text name="Setting_App_Otp_PlatformPerDay" value="Codes for the whole platform in a day" />
     <text name="Setting_App_Login_PortalSessionHours" value="Hours before staff must sign in again" />
     <text name="Setting_App_PublicPages_MinDoctorsToIndex" value="Doctors a list needs to appear in search engines" />
+    <text name="ContactLinks" value="Contact links" />
+    <text name="ContactLinksHint" value="Every visitor sees them at the bottom of the public site. Leave one empty to hide it." />
+    <text name="ContactPhoneLabel" value="Phone number for calls" />
+    <text name="ContactPhoneHint" value="A mobile number, a landline with its area code, or a hotline of 5 digits." />
+    <text name="ContactWhatsAppHint" value="A mobile number, or a link that starts with https://wa.me" />
+    <text name="ContactLinkHint" value="Copy the whole address of the page, such as {0}" />
+    <text name="ContactPhoneInvalid" value="Enter an Egyptian mobile number, a landline with its area code, or a hotline of 5 digits." />
+    <text name="ContactWhatsAppInvalid" value="Enter an Egyptian mobile number, or a whole WhatsApp link such as https://wa.me/201012345678" />
+    <text name="ContactLinkInvalid" value="Enter the whole address of the page on {0}." />
     <text name="AuditLog" value="Audit log" />
     <text name="AuditLogHint" value="What the employees of Nabda did. What happens inside a clinic is not shown here." />
     <text name="AuditStaffActions" value="Actions" />

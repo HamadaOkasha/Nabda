@@ -8,6 +8,7 @@ using Abp.Timing;
 using Microsoft.EntityFrameworkCore;
 using Nabda.Branches;
 using Nabda.Configuration;
+using Nabda.Configuration.Dto;
 using Nabda.Data;
 using Nabda.Doctors;
 using Nabda.Geography;
@@ -148,6 +149,11 @@ public class PublicDirectoryAppService : NabdaAppServiceBase, IPublicDirectoryAp
                 .Select(m => new PublicListPageDto { SpecialtySlug = s.Slug, PlaceSlug = m.Slug })
                 .Prepend(new PublicListPageDto { SpecialtySlug = s.Slug }))
             .ToList();
+    }
+
+    public Task<ContactLinksDto> GetContactLinksAsync()
+    {
+        return SettingManager.GetContactLinksAsync();
     }
 
     private Task<int> GetMinDoctorsAsync()

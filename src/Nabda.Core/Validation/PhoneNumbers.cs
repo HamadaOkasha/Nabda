@@ -31,18 +31,21 @@ public static class PhoneNumbers
 
     private static bool TryNormalize(string input, Regex pattern, out string normalized)
     {
-        // Spaces are allowed anywhere, and Arabic-Indic (U+0660) or Persian (U+06F0) digits are accepted.
-        var text = new string((input ?? "")
+        var match = pattern.Match(ToPlainDigits(input));
+        normalized = match.Success ? "+20" + match.Groups[1].Value : null;
+
+        return match.Success;
+    }
+
+    /// <summary>Without spaces, and with Arabic-Indic (U+0660) or Persian (U+06F0) digits as 0 to 9.</summary>
+    public static string ToPlainDigits(string input)
+    {
+        return new string((input ?? "")
             .Where(c => !char.IsWhiteSpace(c))
             .Select(c => c is >= '\u0660' and <= '\u0669' ? (char)('0' + c - '\u0660')
                 : c is >= '\u06F0' and <= '\u06F9' ? (char)('0' + c - '\u06F0')
                 : c)
             .ToArray());
-
-        var match = pattern.Match(text);
-        normalized = match.Success ? "+20" + match.Groups[1].Value : null;
-
-        return match.Success;
     }
 
     /// <summary>For logs: keeps the last three digits. Anything that is not a mobile number is hidden whole.</summary>

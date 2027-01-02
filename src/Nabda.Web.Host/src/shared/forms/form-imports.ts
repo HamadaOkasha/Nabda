@@ -4,6 +4,7 @@ import { EqualValidator } from '../directives/equal-validator.directive';
 import { PasswordEyeDirective } from './password-eye.directive';
 import { ValidSubmitDirective } from './valid-submit.directive';
 import {
+    ContactLinkValidator,
     DayValidator,
     EmailFormatValidator,
     MaxCharsValidator,
@@ -22,6 +23,7 @@ export {
     MoneyValidator,
     EmailFormatValidator,
     PhoneFormatValidator,
+    ContactLinkValidator,
     WholeNumberValidator,
     EqualValidator,
     AbpValidationSummaryComponent,
@@ -39,6 +41,7 @@ export const FORM_IMPORTS = [
     MoneyValidator,
     EmailFormatValidator,
     PhoneFormatValidator,
+    ContactLinkValidator,
     WholeNumberValidator,
     EqualValidator,
     AbpValidationSummaryComponent,

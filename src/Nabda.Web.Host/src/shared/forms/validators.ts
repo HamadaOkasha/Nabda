@@ -18,6 +18,52 @@ const provideValidator = (type: () => Type<Validator>) => ({
     multi: true,
 });
 
+const MOBILE = /^(\+20|0020|0)1[0125][0-9]{8}$/;
+const LANDLINE = /^(\+20|0020|0)([2-9][0-9]{7,8}|13[0-9]{7})$/;
+
+const CONTACT_HOSTS = {
+    WhatsApp: ['wa.me', 'whatsapp.com'],
+    Facebook: ['facebook.com', 'fb.com', 'fb.me'],
+    Instagram: ['instagram.com'],
+    TikTok: ['tiktok.com'],
+    YouTube: ['youtube.com', 'youtu.be'],
+};
+export type ContactLinkName = 'Phone' | keyof typeof CONTACT_HOSTS;
+
+/** Spaces are allowed anywhere in a phone number, and Arabic or Persian digits are accepted. */
+function plainDigits(value: unknown): string {
+    return String(value ?? '')
+        .replace(/\s/g, '')
+        .replace(/[\u0660-\u0669\u06F0-\u06F9]/g, (digit) => String(digit.charCodeAt(0) % 16));
+}
+
+/** People copy it without its start. */
+function withScheme(text: string): string {
+    return text.includes('://') ? text : 'https://' + text;
+}
+
+/** An Arabic letter takes six characters in the address that is stored. */
+function tooLong(text: string): ValidationErrors | null {
+    return new URL(withScheme(text)).href.length > 300 ? { maxlength: { requiredLength: 300 } } : null;
+}
+
+/** Copied with or without its https:// at the start. */
+function isPageOn(text: string, hosts: string[]): boolean {
+    const address = withScheme(text);
+    if (/\s/.test(text) || !URL.canParse(address)) {
+        return false;
+    }
+    const { protocol, hostname, port, username, password, pathname, search } = new URL(address);
+    return (
+        protocol === 'https:' &&
+        !port &&
+        !username &&
+        !password &&
+        pathname + search !== '/' &&
+        hosts.some((host) => hostname === host || hostname.endsWith('.' + host))
+    );
+}
+
 /** A required text of only spaces is missing: the server rejects it too. */
 @Directive({
     selector:
@@ -148,17 +194,50 @@ export class PhoneFormatValidator implements Validator {
     readonly phoneFormat = input('');
 
     validate({ value }: AbstractControl): ValidationErrors | null {
-        // Spaces are allowed anywhere, and Arabic or Persian digits are accepted
-        const text = String(value ?? '')
-            .replace(/\s/g, '')
-            .replace(/[\u0660-\u0669\u06F0-\u06F9]/g, (digit) => String(digit.charCodeAt(0) % 16));
-        if (!text || /^(\+20|0020|0)1[0125][0-9]{8}$/.test(text)) {
+        const text = plainDigits(value);
+        if (!text || MOBILE.test(text)) {
             return null;
         }
         if (this.phoneFormat() !== 'any') {
             return { phone: true };
         }
-        return /^(\+20|0020|0)([2-9][0-9]{7,8}|13[0-9]{7})$/.test(text) ? null : { anyPhone: true };
+        return LANDLINE.test(text) ? null : { anyPhone: true };
+    }
+}
+
+/**
+ * How visitors reach Nabda: a number, or an address on the site of the network that it names.
+ * Accepts what ContactLinks on the server accepts: keep them in step.
+ */
+@Directive({
+    selector: '[contactLink][ngModel], [contactLink][formControlName], [contactLink][formControl]',
+    providers: [provideValidator(() => ContactLinkValidator)],
+    standalone: true,
+})
+export class ContactLinkValidator implements Validator {
+    readonly contactLink = input.required<ContactLinkName>();
+    /** Its name in the language of the page, for the message. */
+    readonly network = input('');
+
+    validate({ value }: AbstractControl): ValidationErrors | null {
+        const text = String(value ?? '').trim();
+        const name = this.contactLink();
+        if (!text) {
+            return null;
+        }
+        if (name === 'Phone') {
+            const number = plainDigits(text);
+            return MOBILE.test(number) || LANDLINE.test(number) || /^1[5-9][0-9]{3}$/.test(number)
+                ? null
+                : { contactPhone: true };
+        }
+        if (name === 'WhatsApp') {
+            if (MOBILE.test(plainDigits(text))) {
+                return null;
+            }
+            return isPageOn(text, CONTACT_HOSTS.WhatsApp) ? tooLong(text) : { contactWhatsApp: true };
+        }
+        return isPageOn(text, CONTACT_HOSTS[name]) ? tooLong(text) : { contactLink: { network: this.network() } };
     }
 }
 

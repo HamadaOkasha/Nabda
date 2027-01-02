@@ -16,7 +16,7 @@
                         name="method"
                         required
                         [ngModel]="method()"
-                        (ngModelChange)="method.set($event)"
+                        (ngModelChange)="setMethod($event)"
                         #methodModel="ngModel"
                         #methodEl>
                         @for (option of methods; track option) {
@@ -64,6 +64,30 @@
                         [control]="referenceModel"
                         [controlEl]="referenceEl"></abp-validation-summary>
                 </div>
+                @if (kind !== 'refund' && accounts().length > 0) {
+                    <div class="form-group col-md-6">
+                        <label for="accountId">{{ 'ReceivedOnAccount' | localize }}</label>
+                        <select
+                            class="custom-select"
+                            id="accountId"
+                            name="accountId"
+                            [(ngModel)]="accountId"
+                            #accountModel="ngModel"
+                            #accountEl>
+                            @if (!isAccountSaid()) {
+                                <option [ngValue]="null">{{ 'AccountNotKnown' | localize }}</option>
+                            }
+                            @for (account of accounts(); track account.id) {
+                                <option [ngValue]="account.id">
+                                    {{ account.accountNumber }} - {{ account.accountName }}
+                                </option>
+                            }
+                        </select>
+                        <abp-validation-summary
+                            [control]="accountModel"
+                            [controlEl]="accountEl"></abp-validation-summary>
+                    </div>
+                }
             }
         </div>
         @if (kind === 'refund') {

@@ -212,7 +212,8 @@ public class GuestBookingAppService : NabdaAppServiceBase, IGuestBookingAppServi
             return await _payments.BookAsync(
                 input.Key, input.PublicId, input.Token,
                 new PatientDetails(input.FullName, input.ConsentVersion, CurrentLanguage),
-                new PaidMoney(receipt.Method, receipt.Amount, receipt.ReferenceNumber), receipt.File);
+                new PaidMoney(receipt.Method, receipt.Amount, receipt.ReferenceNumber, receipt.PaymentAccountId),
+                receipt.File);
         }
     }
 

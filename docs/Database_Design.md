@@ -249,7 +249,7 @@ All **Owned** tables have `OwnerDoctorId` and a nullable `TenantId`. Payment onl
 | `SessionServices` | Owned | ScheduleSessionId, ServiceId | No rows means all services of the branch |
 | `ScheduleExceptions` | Owned | FromDate, ToDate, StartTime, EndTime, BranchId, Type, Reason | Leave or closure. A null branch means all branches |
 | `DoctorSettings` | Clinic | AutoConfirm, MinNoticeMinutes, MaxDaysAhead, CancellationDeadlineHours (default 6, range 0 to 48), KeepDepositAfterDeadline, LateAfterMinutes (default 15), BookingPaused | Created with the tenant. One row per clinic |
-| `ClinicPaymentAccounts` | Clinic | Method, AccountNumber, AccountName, IsActive | The wallet and InstaPay details shown to patients. Missing from the spec |
+| `ClinicPaymentAccounts` | Clinic | Method, AccountNumber, AccountName, IsActive, MonthlyLimit | The wallet and InstaPay details shown to patients, while active and below the limit of the month. What an account received is summed from `AppointmentPayments`. Missing from the spec |
 
 Schedule modes: **Duration** gives each patient a start time. **DailyCapacity** gives a session without a start time. **Hybrid** gives start times and also limits the total.
 
@@ -288,7 +288,7 @@ erDiagram
 | `QueueEntries` | Clinic | AppointmentId, BranchId, ScheduleSessionId, QueueDate, QueueNumber, Status, CheckInTime, CalledTime, StartTime, EndTime, SkippedTime, IsUrgent, UrgentReason, SkipCount, RowVersion | Unique `AppointmentId`. Unique (TenantId, QueueDate, ScheduleSessionId, QueueNumber): a session belongs to one branch. Unique `TenantId` where status is InConsultation |
 | `QueueStatusHistories` | Clinic | QueueEntryId, FromStatus, ToStatus | Append only |
 | `AppointmentCharges` | Clinic | AppointmentId, Description, Amount, VoidedAt, VoidedByUserId, VoidReason, RowVersion | What was added to the price. Never deleted: a mistake is voided. `Appointments.ExtraCharges` is the sum of the others |
-| `AppointmentPayments` | Clinic | AppointmentId, Method, Amount, Status (Waiting, Accepted, Rejected), ReferenceNumber, ReceiptFileId, SentBy, RejectReason, RowVersion | Unique (TenantId, Method, ReferenceNumber) where accepted. No Type column: the amount, the price and `DepositDue` say it |
+| `AppointmentPayments` | Clinic | AppointmentId, Method, PaymentAccountId (null if not known), Amount, Status (Waiting, Accepted, Rejected), ReferenceNumber, ReceiptFileId, SentBy, RejectReason, RowVersion | Unique (TenantId, Method, ReferenceNumber) where accepted. No Type column: the amount, the price and `DepositDue` say it |
 | ~~`PaymentReceipts`~~ | | | Not built: a payment has one receipt, and another receipt is another payment |
 | `PaymentVerificationLogs` | Clinic | AppointmentPaymentId, FromStatus, ToStatus, Reason | Append only |
 | `PaymentRefunds` | Clinic | AppointmentPaymentId, Amount, Method, ReferenceNumber, Reason | Append only. Total refunds cannot exceed the payment, checked under the booking lock. The clinic keeps the paper that a patient signs for cash |

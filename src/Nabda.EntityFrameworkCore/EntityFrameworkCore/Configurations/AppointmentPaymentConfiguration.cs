@@ -18,6 +18,10 @@ public class AppointmentPaymentConfiguration : IEntityTypeConfiguration<Appointm
             .HasForeignKey(p => new { p.AppointmentId, p.TenantId })
             .HasPrincipalKey(a => new { a.Id, a.TenantId })
             .OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne<ClinicPaymentAccount>().WithMany()
+            .HasForeignKey(p => new { p.PaymentAccountId, p.TenantId })
+            .HasPrincipalKey(a => new { a.Id, a.TenantId })
+            .OnDelete(DeleteBehavior.Restrict);
         builder.HasOne<StoredFile>().WithMany().HasForeignKey(p => p.ReceiptFileId).OnDelete(DeleteBehavior.Restrict);
 
         builder.HasIndex(p => new { p.TenantId, p.Method, p.ReferenceNumber })
@@ -25,6 +29,8 @@ public class AppointmentPaymentConfiguration : IEntityTypeConfiguration<Appointm
             .HasDatabaseName(AppointmentPaymentManager.ReferenceIndex)
             .HasFilter($"[ReferenceNumber] IS NOT NULL AND [Status] = {(int)AppointmentPaymentReview.Accepted}");
         builder.HasIndex(p => new { p.TenantId, p.Status, p.Id });
+        builder.HasIndex(p => new { p.PaymentAccountId, p.TenantId, p.CreationTime })
+            .IncludeProperties(p => new { p.Amount, p.Status });
 
         builder.ToTable(t => t.HasCheckConstraint("CK_AppointmentPayments_Amount", "[Amount] > 0"));
     }

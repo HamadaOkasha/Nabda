@@ -22,11 +22,41 @@ public class PaymentAccountInputDto
     public string AccountName { get; set; }
 
     public bool IsActive { get; set; } = true;
+
+    /// <summary>Egyptian pounds. Null for no limit.</summary>
+    [Range(1, ClinicPaymentAccount.MaxMonthlyLimit)]
+    public decimal? MonthlyLimit { get; set; }
 }
 
 public class PaymentAccountDto : PaymentAccountInputDto, IEntityDto
 {
     public int Id { get; set; }
+}
+
+public class PaymentAccountUsageDto : PaymentAccountDto
+{
+    /// <summary>What the clinic accepted this month.</summary>
+    public decimal UsedThisMonth { get; set; }
+
+    public bool IsNearLimit { get; set; }
+
+    /// <summary>Patients do not see it until the next month.</summary>
+    public bool IsLimitReached { get; set; }
+}
+
+public class SetPaymentAccountActiveDto : EntityDto
+{
+    public bool IsActive { get; set; }
+}
+
+/// <summary>To choose where a transfer arrived.</summary>
+public class PaymentAccountOptionDto : EntityDto
+{
+    public ClinicPaymentMethod Method { get; set; }
+
+    public string AccountNumber { get; set; }
+
+    public string AccountName { get; set; }
 }
 
 public enum PaymentListFilter : byte
@@ -63,6 +93,8 @@ public class PaymentDto : EntityDto<long>
     public decimal TotalPrice { get; set; }
 
     public ClinicPaymentMethod Method { get; set; }
+
+    public int? PaymentAccountId { get; set; }
 
     public decimal Amount { get; set; }
 
@@ -170,6 +202,9 @@ public class AcceptPaymentDto : EntityDto<long>
     [Required]
     [StringLength(AppointmentPayment.MaxReferenceNumberLength)]
     public string ReferenceNumber { get; set; }
+
+    /// <summary>Where it arrived. Null to keep what the patient said.</summary>
+    public int? PaymentAccountId { get; set; }
 }
 
 public class RejectPaymentDto : EntityDto<long>
@@ -196,6 +231,9 @@ public class RecordPaymentDto
     /// <summary>Of a transfer.</summary>
     [StringLength(AppointmentPayment.MaxReferenceNumberLength)]
     public string ReferenceNumber { get; set; }
+
+    /// <summary>Of a transfer, if it is known.</summary>
+    public int? PaymentAccountId { get; set; }
 }
 
 public class RefundPaymentDto : EntityDto<long>

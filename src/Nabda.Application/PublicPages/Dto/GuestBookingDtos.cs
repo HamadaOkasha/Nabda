@@ -121,6 +121,9 @@ public class GuestReceiptDto
 {
     public ClinicPaymentMethod Method { get; set; }
 
+    /// <summary>Null if the patient did not choose one that the page showed.</summary>
+    public int? PaymentAccountId { get; set; }
+
     public decimal Amount { get; set; }
 
     public string ReferenceNumber { get; set; }
@@ -132,6 +135,8 @@ public class GuestReceiptDto
 /// <summary>Where to send the money.</summary>
 public class GuestPaymentAccountDto
 {
+    public int Id { get; set; }
+
     public ClinicPaymentMethod Method { get; set; }
 
     public string AccountNumber { get; set; }

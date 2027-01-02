@@ -3,6 +3,9 @@
         [title]="(account ? 'EditPaymentAccount' : 'NewPaymentAccount') | localize"
         (onCloseClick)="close()"></abp-modal-header>
     <div class="modal-body" [attr.inert]="saving() ? '' : null">
+        @if (account) {
+            <p class="text-muted">{{ 'EditAccountHint' | localize }}</p>
+        }
         <div class="form-row">
             <div class="form-group required col-md-6">
                 <label for="method">{{ 'PaymentMethod' | localize }}</label>
@@ -51,11 +54,39 @@
                     #nameEl />
                 <abp-validation-summary [control]="nameModel" [controlEl]="nameEl"></abp-validation-summary>
             </div>
+            <div class="form-group col-md-6">
+                <label for="monthlyLimit">{{ 'MonthlyLimit' | localize }}</label>
+                <input
+                    type="number"
+                    class="form-control"
+                    id="monthlyLimit"
+                    name="monthlyLimit"
+                    dir="ltr"
+                    step="any"
+                    money
+                    min="1"
+                    max="10000000"
+                    aria-describedby="monthlyLimit-hint"
+                    [(ngModel)]="monthlyLimit"
+                    #limitModel="ngModel"
+                    #limitEl />
+                <abp-validation-summary [control]="limitModel" [controlEl]="limitEl"></abp-validation-summary>
+                <small class="form-text text-muted" id="monthlyLimit-hint">
+                    {{ 'MonthlyLimitHint' | localize }}
+                </small>
+            </div>
         </div>
-        <div class="custom-control custom-checkbox">
-            <input type="checkbox" class="custom-control-input" id="isActive" name="isActive" [(ngModel)]="isActive" />
-            <label class="custom-control-label" for="isActive">{{ 'ShowToPatients' | localize }}</label>
-        </div>
+        @if (!account) {
+            <div class="custom-control custom-checkbox">
+                <input
+                    type="checkbox"
+                    class="custom-control-input"
+                    id="isActive"
+                    name="isActive"
+                    [(ngModel)]="isActive" />
+                <label class="custom-control-label" for="isActive">{{ 'ShowToPatients' | localize }}</label>
+            </div>
+        }
     </div>
     <abp-modal-footer [saving]="saving()" (onCancelClick)="close()"></abp-modal-footer>
 </form>

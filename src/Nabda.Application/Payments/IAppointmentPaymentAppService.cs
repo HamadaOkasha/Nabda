@@ -11,6 +11,9 @@ public interface IAppointmentPaymentAppService : IApplicationService
 
     Task<AppointmentMoneyDto> GetOfAppointmentAsync(EntityDto<long> input);
 
+    /// <summary>All of the clinic's accounts, also those that patients do not see now.</summary>
+    Task<ListResultDto<PaymentAccountOptionDto>> GetAccountsAsync();
+
     Task AcceptAsync(AcceptPaymentDto input);
 
     Task RejectAsync(RejectPaymentDto input);

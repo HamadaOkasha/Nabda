@@ -27,6 +27,7 @@ export class PaymentAccountDialogComponent extends SetupDialog implements OnInit
     accountNumber = '';
     accountName = '';
     isActive = true;
+    monthlyLimit: number | null = null;
 
     private readonly service = inject(PaymentAccountServiceProxy);
 
@@ -36,8 +37,8 @@ export class PaymentAccountDialogComponent extends SetupDialog implements OnInit
 
     ngOnInit(): void {
         if (this.account) {
-            const { method, accountNumber, accountName, isActive } = this.account;
-            Object.assign(this, { method, accountNumber, accountName, isActive });
+            const { method, accountNumber, accountName, isActive, monthlyLimit } = this.account;
+            Object.assign(this, { method, accountNumber, accountName, isActive, monthlyLimit });
         }
     }
 
@@ -47,6 +48,7 @@ export class PaymentAccountDialogComponent extends SetupDialog implements OnInit
             accountNumber: this.accountNumber,
             accountName: this.accountName,
             isActive: this.isActive,
+            monthlyLimit: this.monthlyLimit ?? undefined,
         };
         this.submit(
             this.account

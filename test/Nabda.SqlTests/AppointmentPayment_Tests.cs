@@ -10,6 +10,7 @@ using Nabda.Reports;
 using Nabda.Reports.Dto;
 using Nabda.Scheduling;
 using Nabda.Services;
+using Nabda.Timing;
 using Shouldly;
 using System;
 using System.Collections.Generic;
@@ -556,6 +557,145 @@ public class AppointmentPayment_Tests : OpenClinicSqlTestBase, IDisposable
         (await OwesAsync(clinic)).ShouldBeFalse();
     }
 
+    [Fact]
+    public async Task An_Account_Should_Be_Hidden_From_The_Limit_Until_The_Next_Month()
+    {
+        var clinic = await CreateDepositClinicAsync();
+        using var session = ActFor(clinic);
+        var account = await AccountAsync(clinic, a => a.MonthlyLimit = 250);
+
+        // What waits or is not linked does not count, nor what was rejected
+        var rejected = await BookWithReceiptAsync(clinic, 10, Monday.AddDays(7), account);
+        await Payments.RejectAsync(rejected.Id, "No money");
+        var unknown = await BookWithReceiptAsync(clinic, 10);
+        await Payments.AcceptAsync(unknown.Id, 300, "A-0");
+        var payment = await BookWithReceiptAsync(clinic, 11, accountId: account);
+        (await UsedAsync(account)).ShouldBe(0);
+
+        await Payments.AcceptAsync(payment.Id, 200, "A-1");
+        (await UsedAsync(account)).ShouldBe(200);
+        (await VisibleAsync()).ShouldBe(new[] { account });
+
+        await Payments.RecordAsync(Guid.NewGuid(), payment.AppointmentId, Wallet(50, "A-2", account));
+        (await VisibleAsync()).ShouldBeEmpty();
+        (await HoldAsync(clinic, 12, phone: NewPhone())).DepositDue.ShouldBe(0);
+
+        // The money did come in
+        await Payments.RefundAsync(Guid.NewGuid(), payment.Id, Cash(200), "Cancelled");
+        (await UsedAsync(account)).ShouldBe(250);
+
+        var second = await AddAccountAsync(clinic);
+        (await VisibleAsync()).ShouldBe(new[] { second });
+        (await HoldAsync(clinic, 13, phone: NewPhone())).DepositDue.ShouldBe(Deposit);
+
+        // By itself, but not the one that the clinic paused
+        await AccountAsync(clinic, a => a.IsActive = false, second);
+        var today = EgyptTime.Today(DateTime.UtcNow);
+        var next = new DateTime(today.Year, today.Month, 1).AddMonths(1);
+        Time.Offset = EgyptTime.ToUtcBoundary(next).AddMinutes(1) - DateTime.UtcNow;
+        (await UsedAsync(account)).ShouldBe(0);
+        (await VisibleAsync()).ShouldBe(new[] { account });
+    }
+
+    [Fact]
+    public async Task A_Month_Should_Start_At_Midnight_In_Egypt()
+    {
+        var clinic = await CreateDepositClinicAsync();
+        using var session = ActFor(clinic);
+        var account = await AccountAsync(clinic);
+        var payment = await BookWithReceiptAsync(clinic, 10, accountId: account);
+        await Payments.AcceptAsync(payment.Id, Deposit, "A-1");
+        var today = EgyptTime.Today(DateTime.UtcNow);
+        var start = EgyptTime.ToUtcBoundary(new DateTime(today.Year, today.Month, 1));
+
+        foreach (var (time, used) in new[] { (start.AddSeconds(-1), 0m), (start, Deposit) })
+        {
+            await InClinicAsync(clinic, async c =>
+                (await c.AppointmentPayments.SingleAsync(p => p.Id == payment.Id)).CreationTime = time);
+            (await UsedAsync(account)).ShouldBe(used);
+        }
+    }
+
+    [Fact]
+    public async Task A_Receipt_Should_Arrive_Whatever_Happened_To_Its_Account()
+    {
+        var other = await CreateDepositClinicAsync();
+        var foreign = await AccountAsync(other);
+        var clinic = await CreateDepositClinicAsync();
+        using var session = ActFor(clinic);
+        var paused = await AccountAsync(clinic, a => a.IsActive = false);
+        var deleted = await AddAccountAsync(clinic);
+        await InClinicAsync(clinic, async c => c.Remove(await c.ClinicPaymentAccounts.SingleAsync(a => a.Id == deleted)));
+        var shown = await AddAccountAsync(clinic, ClinicPaymentMethod.InstaPay);
+
+        // The method is that of the account
+        var payment = await BookWithReceiptAsync(clinic, 12, accountId: paused, method: ClinicPaymentMethod.InstaPay);
+        (payment.PaymentAccountId, payment.Method).ShouldBe((paused, ClinicPaymentMethod.Wallet));
+        foreach (var (id, hour) in new[] { (deleted, 10), (foreign, 11) })
+        {
+            var unknown = await BookWithReceiptAsync(clinic, hour, accountId: id, method: ClinicPaymentMethod.InstaPay);
+            (unknown.PaymentAccountId, unknown.Method).ShouldBe((null, ClinicPaymentMethod.InstaPay));
+        }
+
+        // The clinic has to choose a right one
+        await ShouldRefuseAsync(() => Payments.AcceptAsync(payment.Id, Deposit, "A-1", foreign));
+        await ShouldRefuseAsync(() => Payments.AcceptAsync(payment.Id, Deposit, "A-1", shown));
+        await Payments.AcceptAsync(payment.Id, Deposit, "A-1");
+        (await PaymentsAsync(clinic)).Single(p => p.Id == payment.Id).PaymentAccountId.ShouldBe(paused);
+        foreach (var money in new[] { Wallet(5, "A-2", foreign), Wallet(5, "A-2", shown), Cash(5) with { AccountId = paused } })
+        {
+            await ShouldRefuseAsync(() => Payments.RecordAsync(Guid.NewGuid(), payment.AppointmentId, money));
+        }
+
+        await Payments.RecordAsync(Guid.NewGuid(), payment.AppointmentId, Wallet(5, "A-2", paused));
+        (await PaymentsAsync(clinic)).Last().PaymentAccountId.ShouldBe(paused);
+    }
+
+    /// <summary>Otherwise a payment that an offline device sends again after an update would be refused.</summary>
+    [Fact]
+    public void Cash_Should_Have_The_Same_Content_As_Before_Accounts_Were_Known()
+    {
+        System.Text.Json.JsonSerializer.Serialize(Cash(5))
+            .ShouldBe("{\"Method\":3,\"Amount\":5,\"Reference\":null}");
+    }
+
+    private static PaidMoney Wallet(decimal amount, string reference, int accountId) =>
+        new(ClinicPaymentMethod.Wallet, amount, reference, accountId);
+
+    private Task<int[]> VisibleAsync()
+    {
+        return Resolve<BookingTransaction>().ReadAsync(async () =>
+            (await Resolve<PaymentAccountUsage>().GetVisibleAsync()).Select(a => a.Id).ToArray());
+    }
+
+    private Task<decimal> UsedAsync(int accountId)
+    {
+        return Resolve<BookingTransaction>().ReadAsync(async () =>
+            (await Resolve<PaymentAccountUsage>().GetUsedAsync(new[] { accountId })).GetValueOrDefault(accountId));
+    }
+
+    /// <summary>Changes an account, the first one by default.</summary>
+    private Task<int> AccountAsync(Clinic clinic, Action<ClinicPaymentAccount> change = null, int? id = null)
+    {
+        return InClinicAsync(clinic, async c =>
+        {
+            var account = await c.ClinicPaymentAccounts.OrderBy(a => a.Id).FirstAsync(a => id == null || a.Id == id);
+            change?.Invoke(account);
+
+            return account.Id;
+        });
+    }
+
+    private async Task<int> AddAccountAsync(Clinic clinic, ClinicPaymentMethod method = ClinicPaymentMethod.Wallet)
+    {
+        await InClinicAsync(clinic, c => Task.FromResult(c.Add(new ClinicPaymentAccount
+        {
+            TenantId = clinic.TenantId, Method = method, AccountNumber = "second", AccountName = "Clinic"
+        })));
+
+        return await InClinicAsync(clinic, c => c.ClinicPaymentAccounts.MaxAsync(a => a.Id));
+    }
+
     private static PaidMoney Cash(decimal amount) => new(ClinicPaymentMethod.Cash, amount, null);
 
     private static Stream Receipt() => new MemoryStream(Encoding.ASCII.GetBytes("%PDF-1.7\n%%EOF"));
@@ -567,13 +707,16 @@ public class AppointmentPayment_Tests : OpenClinicSqlTestBase, IDisposable
         return await Bookings.StartPaymentAsync(hold.PublicId, hold.Token, await ProofAsync(phone));
     }
 
-    private Task<string> BookAsync(HeldSlot hold, Guid? key = null)
+    private Task<string> BookAsync(
+        HeldSlot hold, Guid? key = null, int? accountId = null, ClinicPaymentMethod method = ClinicPaymentMethod.Wallet)
     {
         return Payments.BookAsync(key ?? Guid.NewGuid(), hold.PublicId, hold.Token, Mona,
-            new PaidMoney(ClinicPaymentMethod.Wallet, Deposit, " ref-1 "), Receipt());
+            new PaidMoney(method, Deposit, " ref-1 ", accountId), Receipt());
     }
 
-    private async Task<AppointmentPayment> BookWithReceiptAsync(Clinic clinic, int hour, DateOnly? date = null)
+    private async Task<AppointmentPayment> BookWithReceiptAsync(
+        Clinic clinic, int hour, DateOnly? date = null, int? accountId = null,
+        ClinicPaymentMethod method = ClinicPaymentMethod.Wallet)
     {
         var phone = NewPhone();
         var choice = Choice(clinic, hour) with
@@ -582,7 +725,7 @@ public class AppointmentPayment_Tests : OpenClinicSqlTestBase, IDisposable
         };
         var hold = await Bookings.HoldAsync(Guid.NewGuid(), choice, phone);
         await StartAsync(hold, phone);
-        await BookAsync(hold);
+        await BookAsync(hold, accountId: accountId, method: method);
 
         return (await PaymentsAsync(clinic)).Last();
     }

@@ -16,14 +16,32 @@
                             <bdi dir="ltr">{{ account.accountNumber }}</bdi>
                         </strong>
                         @if (!account.isActive) {
-                            <span class="badge mx-1 badge-secondary">{{ 'Hidden' | localize }}</span>
+                            <span class="badge mx-1 badge-secondary">{{ 'AccountPaused' | localize }}</span>
+                        }
+                        @if (account.isLimitReached) {
+                            <span class="badge mx-1 badge-danger">{{ 'AccountLimitReached' | localize }}</span>
+                        } @else if (account.isNearLimit) {
+                            <span class="badge mx-1 badge-warning">{{ 'AccountNearLimit' | localize }}</span>
                         }
                         <p>
                             {{ 'PlatformPaymentMethod_' + ClinicPaymentMethod[account.method] | localize }} -
                             {{ account.accountName }}
                         </p>
+                        @if (account.monthlyLimit) {
+                            <p>
+                                {{
+                                    'AccountUsed'
+                                        | localize
+                                            : (account.usedThisMonth | number)
+                                            : (account.monthlyLimit | number)
+                                }}
+                            </p>
+                        }
                     </div>
                     <div class="page-actions">
+                        <button type="button" class="btn btn-default" (click)="setActive(account, !account.isActive)">
+                            {{ (account.isActive ? 'PauseAccount' : 'ResumeAccount') | localize }}
+                        </button>
                         <button type="button" class="btn btn-default" (click)="edit(account)">
                             {{ 'Edit' | localize }}
                         </button>
@@ -36,5 +54,15 @@
                 <li class="empty-state">{{ 'NoPaymentAccounts' | localize }}</li>
             }
         </ul>
+        @if (noneVisible() || hasLimit()) {
+            <div class="card-body">
+                @if (noneVisible()) {
+                    <p>{{ 'NoVisibleAccount' | localize }}</p>
+                }
+                @if (hasLimit()) {
+                    <p class="text-muted">{{ 'AccountLimitNote' | localize }}</p>
+                }
+            </div>
+        }
     }
 </div>

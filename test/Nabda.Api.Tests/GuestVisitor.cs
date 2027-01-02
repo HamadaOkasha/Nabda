@@ -21,6 +21,7 @@ public class GuestVisitor
     private readonly ApiFixture _api;
     private readonly Dictionary<string, string> _cookies = new();
     private readonly string _phone;
+    private string _account = "InstaPay";
 
     /// <param name="phone">None for a new one.</param>
     public GuestVisitor(ApiFixture api, string phone = null)
@@ -397,10 +398,17 @@ public class GuestVisitor
         var pay = await GetAsync("/en/book/pay");
         ShouldBeAtStep(pay, 4);
         pay.ShouldContain("clinic@instapay");
+        _account = Regex.Match(pay, "value=\"(InstaPay-[0-9]+)\"").Groups[1].Value;
+        pay.ShouldContain("Mobile wallet - another account");
         pay.ShouldNotContain("[P"); // A missing text
         Value(pay, "Receipt.Amount").ShouldBe("50");
         var rejected = await ReadAsync(await SendReceiptAsync("/en/book/pay", pay, "", "x", null));
         Regex.Matches(rejected, "aria-invalid=\"true\"").Count.ShouldBe(3);
+        var account = _account;
+        _account = "InstaPay-x";
+        rejected = await ReadAsync(await SendReceiptAsync("/en/book/pay", pay, reference, "50", ApiTestBase.Png));
+        Regex.Match(rejected, "<[^>]*aria-invalid=\"true\"[^>]*>").Value.ShouldContain("Receipt.Method");
+        _account = account;
         rejected = await ReadAsync(await SendReceiptAsync("/en/book/pay", pay, reference, "50", new byte[] { 1, 2, 3 }));
         rejected.ShouldContain("class=\"problem\"");
 
@@ -434,7 +442,7 @@ public class GuestVisitor
     {
         var form = new MultipartFormDataContent
         {
-            { new StringContent("InstaPay"), "Receipt.Method" }, { new StringContent(amount), "Receipt.Amount" },
+            { new StringContent(_account), "Receipt.Method" }, { new StringContent(amount), "Receipt.Amount" },
             { new StringContent(reference), "Receipt.Reference" },
             { new StringContent(Value(page, "__RequestVerificationToken")), "__RequestVerificationToken" }
         };

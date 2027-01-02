@@ -1,6 +1,7 @@
 @model Nabda.Web.Host.Pages.ReceiptFormView
 @{
     var site = Model.Page;
+    var method = site.FieldError("Method");
     var amount = site.FieldError("Amount");
     var reference = site.FieldError("Reference");
     var file = site.FieldError("File");
@@ -24,12 +25,17 @@ else
 <form method="post" enctype="multipart/form-data" class="form" asp-page-handler="@Model.Handler">
     <div class="field">
         <label for="Method">@site.L("PublicTransferMethod") <span aria-hidden="true">*</span></label>
-        <select id="Method" name="Receipt.Method" required>
-            @foreach (var method in Model.Methods)
+        <select id="Method" name="Receipt.Method" required aria-invalid="@(method == null ? "false" : "true")" aria-describedby="MethodError">
+            @if (Model.Accounts.Count > 1)
             {
-                <option value="@method" selected="@(method == Model.Form.Method)">@Model.NameOf(method)</option>
+                <option value="">@site.L("PublicChooseAccount")</option>
+            }
+            @foreach (var choice in Model.Choices)
+            {
+                <option value="@choice.Value" selected="@(choice.Value == Model.Form.Method)">@choice.Text</option>
             }
         </select>
+        <p class="field-error" id="MethodError">@method</p>
     </div>
     <div class="field">
         <label for="Amount">@site.L("PublicTransferAmount") <span aria-hidden="true">*</span></label>

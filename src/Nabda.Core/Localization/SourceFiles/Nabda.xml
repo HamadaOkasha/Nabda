@@ -984,7 +984,7 @@
     <text name="PublicWallet" value="Mobile wallet" />
     <text name="PublicInstaPay" value="InstaPay" />
     <text name="PublicReceiptTitle" value="After the transfer" />
-    <text name="PublicTransferMethod" value="How did you transfer?" />
+    <text name="PublicTransferMethod" value="Which account did you transfer to?" />
     <text name="PublicTransferAmount" value="The amount you transferred, in pounds" />
     <text name="PublicTransferReference" value="Reference number of the transfer" />
     <text name="PublicTransferReferenceHint" value="It is in the message or on the screen that confirmed the transfer." />
@@ -1043,7 +1043,24 @@
     <text name="PaymentAccountNumber" value="Wallet number or InstaPay address" />
     <text name="PaymentAccountName" value="Name of the account holder" />
     <text name="NoPaymentAccounts" value="No accounts yet. Until you add one, patients pay at the clinic." />
-    <text name="Hidden" value="Hidden" />
+    <text name="PaymentAccountNotFound" value="This account was not found in the clinic. Choose another one." />
+    <text name="PublicOtherAccount" value="{0} - another account" />
+    <text name="PauseAccount" value="Pause" />
+    <text name="ResumeAccount" value="Resume" />
+    <text name="AccountPaused" value="Paused" />
+    <text name="AccountPausedNow" value="The account is paused. Patients do not see it." />
+    <text name="AccountResumedNow" value="The account is back." />
+    <text name="MonthlyLimit" value="Monthly limit in pounds" />
+    <text name="MonthlyLimitHint" value="Optional. When the confirmed transfers reach it, patients do not see the account until the next month starts." />
+    <text name="AccountUsed" value="{0} of {1} pounds used this month" />
+    <text name="AccountNearLimit" value="Near the limit" />
+    <text name="AccountLimitReached" value="Limit reached: patients do not see it this month" />
+    <text name="AccountLimitNote" value="The limit counts only the transfers that you confirmed in Nabda. Nabda cannot see the real balance of your wallet." />
+    <text name="NoVisibleAccount" value="Patients see no account now, so they book without a deposit." />
+    <text name="ReceivedOnAccount" value="The account that received it" />
+    <text name="AccountNotKnown" value="Not known" />
+    <text name="EditAccountHint" value="Only for corrections. To use another wallet or InstaPay, add a new account, so that its month starts from zero." />
+    <text name="PublicChooseAccount" value="Choose the account" />
     <text name="ReviewReceiptFirst" value="The patient has sent a receipt that waits for you. Accept or reject it first." />
     <text name="PatientMessage_DepositIncomplete" value="Nabda: the clinic received only part of the deposit for appointment {0} with {1} on {2} {3}. To see what is left and send its receipt: {4}" />
     <text name="PublicDepositLeft" value="The clinic received part of the deposit. Transfer the rest and send its receipt here to complete the booking." />

@@ -161,7 +161,9 @@ public class GuestAppointmentAppService : NabdaAppServiceBase, IGuestAppointment
         using (AbpSession.Use(found.TenantId, null))
         {
             await _payments.SendReceiptAsync(
-                found.Id, new PaidMoney(receipt.Method, receipt.Amount, receipt.ReferenceNumber), receipt.File);
+                found.Id,
+                new PaidMoney(receipt.Method, receipt.Amount, receipt.ReferenceNumber, receipt.PaymentAccountId),
+                receipt.File);
         }
     }
 

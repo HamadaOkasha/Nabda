@@ -4364,6 +4364,9 @@ namespace Nabda.Migrations
                     b.Property<byte>("Method")
                         .HasColumnType("tinyint");
 
+                    b.Property<int?>("PaymentAccountId")
+                        .HasColumnType("int");
+
                     b.Property<Guid?>("ReceiptFileId")
                         .HasColumnType("uniqueidentifier");
 
@@ -4395,6 +4398,10 @@ namespace Nabda.Migrations
                     b.HasIndex("ReceiptFileId");
 
                     b.HasIndex("AppointmentId", "TenantId");
+
+                    b.HasIndex("PaymentAccountId", "TenantId", "CreationTime");
+
+                    SqlServerIndexBuilderExtensions.IncludeProperties(b.HasIndex("PaymentAccountId", "TenantId", "CreationTime"), new[] { "Amount", "Status" });
 
                     b.HasIndex("TenantId", "Method", "ReferenceNumber")
                         .IsUnique()
@@ -4454,6 +4461,10 @@ namespace Nabda.Migrations
                     b.Property<byte>("Method")
                         .HasColumnType("tinyint");
 
+                    b.Property<decimal?>("MonthlyLimit")
+                        .HasPrecision(10, 2)
+                        .HasColumnType("decimal(10,2)");
+
                     b.Property<int>("TenantId")
                         .IsConcurrencyToken()
                         .HasColumnType("int");
@@ -4462,7 +4473,10 @@ namespace Nabda.Migrations
 
                     b.HasIndex("TenantId");
 
-                    b.ToTable("ClinicPaymentAccounts");
+                    b.ToTable("ClinicPaymentAccounts", t =>
+                        {
+                            t.HasCheckConstraint("CK_ClinicPaymentAccounts_MonthlyLimit", "[MonthlyLimit] > 0");
+                        });
                 });
 
             modelBuilder.Entity("Nabda.Payments.PaymentRefund", b =>
@@ -6710,6 +6724,12 @@ namespace Nabda.Migrations
                         .HasPrincipalKey("Id", "TenantId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+
+                    b.HasOne("Nabda.Payments.ClinicPaymentAccount", null)
+                        .WithMany()
+                        .HasForeignKey("PaymentAccountId", "TenantId")
+                        .HasPrincipalKey("Id", "TenantId")
+                        .OnDelete(DeleteBehavior.Restrict);
                 });
 
             modelBuilder.Entity("Nabda.Payments.ClinicPaymentAccount", b =>

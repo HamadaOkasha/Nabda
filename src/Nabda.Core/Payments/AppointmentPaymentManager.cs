@@ -18,13 +18,22 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Linq;
+using System.Text.Json.Serialization;
 using System.Threading.Tasks;
 
 namespace Nabda.Payments;
 
 /// <summary>Money that was sent or handed over.</summary>
 /// <param name="Reference">Null for cash.</param>
-public record PaidMoney(ClinicPaymentMethod Method, decimal Amount, string Reference);
+/// <param name="AccountId">
+/// Of the clinic, if it is known. Left out when null, so that a request from before it existed still has the same content
+/// when it is sent again: see <see cref="BookingTransaction.RunOnceAsync"/>.
+/// </param>
+public record PaidMoney(
+    ClinicPaymentMethod Method,
+    decimal Amount,
+    string Reference,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] int? AccountId = null);
 
 /// <summary>
 /// The money of the current clinic's appointments: receipts of patients, what the clinic accepts, and refunds. Call it
@@ -51,6 +60,7 @@ public class AppointmentPaymentManager : DomainService
     private readonly IRepository<AppointmentCharge, long> _charges;
     private readonly IRepository<PaymentVerificationLog, long> _log;
     private readonly IRepository<ScheduleSession> _sessions;
+    private readonly IRepository<ClinicPaymentAccount> _accounts;
 
     public IAbpSession AbpSession { get; set; } = NullAbpSession.Instance;
 
@@ -67,7 +77,8 @@ public class AppointmentPaymentManager : DomainService
         IRepository<PaymentRefund, long> refunds,
         IRepository<AppointmentCharge, long> charges,
         IRepository<PaymentVerificationLog, long> log,
-        IRepository<ScheduleSession> sessions)
+        IRepository<ScheduleSession> sessions,
+        IRepository<ClinicPaymentAccount> accounts)
     {
         _transaction = transaction;
         _bookings = bookings;
@@ -82,6 +93,7 @@ public class AppointmentPaymentManager : DomainService
         _charges = charges;
         _log = log;
         _sessions = sessions;
+        _accounts = accounts;
         LocalizationSourceName = NabdaConsts.LocalizationSourceName;
     }
 
@@ -141,13 +153,20 @@ public class AppointmentPaymentManager : DomainService
     /// The clinic has seen the money. An appointment that waited only for it is confirmed. Doing it again changes nothing.
     /// </summary>
     /// <param name="amount">What was received, which can differ from what the patient wrote. So can the reference.</param>
-    public async Task AcceptAsync(long paymentId, decimal amount, string reference)
+    /// <param name="accountId">Where it arrived. Null to keep what the patient said.</param>
+    public async Task AcceptAsync(long paymentId, decimal amount, string reference, int? accountId = null)
     {
         await ReviewAsync(paymentId, AppointmentPaymentReview.Accepted, async (context, appointment, payment) =>
         {
             var checkedReference = Check(new PaidMoney(payment.Method, amount, reference), isTransfer: true);
             await RequireRoomAsync(appointment, amount);
             await RequireNewReferenceAsync(payment.Method, checkedReference, payment.Id);
+
+            if (accountId != null)
+            {
+                await RequireAccountAsync(accountId, payment.Method);
+                payment.PaymentAccountId = accountId;
+            }
 
             payment.Amount = amount;
             payment.ReferenceNumber = checkedReference;
@@ -206,11 +225,13 @@ public class AppointmentPaymentManager : DomainService
 
                 await RequireRoomAsync(appointment, money.Amount);
                 await RequireNewReferenceAsync(money.Method, reference, null);
+                await RequireAccountAsync(money.AccountId, money.Method);
                 var id = await AddAsync(new AppointmentPayment
                 {
                     TenantId = appointment.TenantId,
                     AppointmentId = appointment.Id,
                     Method = money.Method,
+                    PaymentAccountId = money.AccountId,
                     Amount = money.Amount,
                     ReferenceNumber = reference,
                     SentBy = AppointmentActor.Staff,
@@ -458,10 +479,22 @@ public class AppointmentPaymentManager : DomainService
         }
     }
 
+    private async Task RequireAccountAsync(int? accountId, ClinicPaymentMethod method)
+    {
+        if (accountId != null && !await (await _accounts.GetAllAsync()).AnyAsync(a => a.Id == accountId && a.Method == method))
+        {
+            throw new UserFriendlyException(L("PaymentAccountNotFound"));
+        }
+    }
+
     private async Task AddReceiptAsync(Appointment appointment, PaidMoney money, string reference, Stream receipt)
     {
+        // The money has left. So an account that was paused, filled up or deleted since does not refuse the receipt
+        var account = money.AccountId == null ? null : await _accounts.FirstOrDefaultAsync(money.AccountId.Value);
+        var method = account?.Method ?? money.Method;
+
         await RequireRoomAsync(appointment, money.Amount);
-        await RequireNewReferenceAsync(money.Method, reference, null);
+        await RequireNewReferenceAsync(method, reference, null);
 
         receipt.Position = 0; // The work runs again after a deadlock
         var file = await _files.SaveAsync(
@@ -470,7 +503,8 @@ public class AppointmentPaymentManager : DomainService
         {
             TenantId = appointment.TenantId,
             AppointmentId = appointment.Id,
-            Method = money.Method,
+            Method = method,
+            PaymentAccountId = account?.Id,
             Amount = money.Amount,
             ReferenceNumber = reference,
             ReceiptFileId = file.Id,

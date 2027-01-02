@@ -80,6 +80,11 @@ namespace Nabda.Web.Host.Pages
         /// <returns>Null if something is wrong. The caller disposes the file.</returns>
         protected GuestReceiptDto Read(ReceiptForm form)
         {
+            if (!form.TryReadAccount(out var method, out var accountId))
+            {
+                FieldErrors[nameof(form.Method)] = L("PublicRequiredField");
+            }
+
             Require(nameof(form.Reference), form.Reference);
             Require(nameof(form.Amount), form.Amount);
             if (!FieldErrors.ContainsKey(nameof(form.Amount)) &&
@@ -102,7 +107,8 @@ namespace Nabda.Web.Host.Pages
 
             return new GuestReceiptDto
             {
-                Method = form.Method,
+                Method = method,
+                PaymentAccountId = accountId,
                 Amount = amount,
                 ReferenceNumber = form.Reference,
                 File = form.File.OpenReadStream()

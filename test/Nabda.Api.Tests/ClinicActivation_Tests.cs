@@ -503,6 +503,33 @@ public class ClinicActivation_Tests : ApiTestBase
         (await SendAsync(HttpMethod.Post, Services + "PaymentAccount/Create", clinic,
             JsonContent.Create(new { method = 3, accountNumber = "x", accountName = "x" }))).IsSuccessStatusCode.ShouldBeFalse();
         await CallAsync(clinic, "PaymentAccount/Create", new { method = 2, accountNumber = "clinic@instapay", accountName = "Clinic" });
+        var account = (await GetAsync(clinic, "PaymentAccount/GetAll")).GetProperty("items").EnumerateArray().Single().GetProperty("id").GetInt32();
+        object Limit(decimal monthlyLimit) => new
+        {
+            id = account, method = 2, accountNumber = "clinic@instapay", accountName = "Clinic", isActive = true, monthlyLimit
+        };
+        foreach (var limit in new[] { 0, -1, 10_000_001, 50.005m })
+        {
+            (await SendAsync(HttpMethod.Put, Services + "PaymentAccount/Update", clinic, JsonContent.Create(Limit(limit))))
+                .IsSuccessStatusCode.ShouldBeFalse();
+        }
+
+        (await SendAsync(HttpMethod.Put, Services + "PaymentAccount/Update", clinic, JsonContent.Create(Limit(50))))
+            .StatusCode.ShouldBe(HttpStatusCode.OK);
+        foreach (var other in new[] { (await CreateDoctorAsync()).Token, await StaffWithoutPermissionAsync(), null })
+        {
+            (await SendAsync(HttpMethod.Post, Services + "PaymentAccount/SetActive", other, JsonContent.Create(new { id = account })))
+                .IsSuccessStatusCode.ShouldBeFalse();
+            (await SendAsync(HttpMethod.Get, Services + "AppointmentPayment/GetAccounts", other)).IsSuccessStatusCode.ShouldBeFalse();
+        }
+
+        // While it is paused, patients do not transfer
+        await CallAsync(clinic, "PaymentAccount/SetActive", new { id = account, isActive = false });
+        (await Api.Client.GetStringAsync("/en/doctor/" + slug)).ShouldNotContain("EGP 50");
+        (await SendAsync(HttpMethod.Put, Services + "PaymentAccount/Update", clinic, JsonContent.Create(Limit(50))))
+            .StatusCode.ShouldBe(HttpStatusCode.OK);
+        (await GetAsync(clinic, "PaymentAccount/GetAll")).GetProperty("items")[0].GetProperty("isActive").GetBoolean().ShouldBeFalse();
+        await CallAsync(clinic, "PaymentAccount/SetActive", new { id = account, isActive = true });
 
         var visitor = new GuestVisitor(Api);
         await visitor.PayDepositAsync(slug, "ref 1");
@@ -526,6 +553,10 @@ public class ClinicActivation_Tests : ApiTestBase
         var id = payment.GetProperty("id").GetInt64();
         await CallAsync(clinic, "AppointmentPayment/Accept", new { id, amount = 50, referenceNumber = "ref 1" });
         await visitor.ShouldSeeAsync("<dt>Paid</dt><dd>EGP 50");
+        var full = (await GetAsync(clinic, "PaymentAccount/GetAll")).GetProperty("items").EnumerateArray().Single();
+        full.GetProperty("usedThisMonth").GetDecimal().ShouldBe(50);
+        full.GetProperty("isLimitReached").GetBoolean().ShouldBeTrue();
+        (await GetAsync(clinic, "AppointmentPayment/GetAccounts")).GetProperty("items").GetArrayLength().ShouldBe(1);
         await CallAsync(clinic, "Appointment/Confirm", new { id = payment.GetProperty("appointmentId").GetInt64() });
         await CallAsync(clinic, "AppointmentPayment/AddCharge", new
         {

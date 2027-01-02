@@ -180,9 +180,11 @@ public class PublicDoctorAppService : NabdaAppServiceBase, IPublicDoctorAppServi
 
         // Only a clinic takes bookings, and so deposits
         var deposits = new Dictionary<int, decimal>();
-        foreach (var service in services.Where(s => s.TenantId != null && s.IsBookedOnline))
+        var withDeposit = services
+            .Where(s => s.TenantId != null && s.IsBookedOnline && ServiceDeposit.GetDue(s) > 0).ToList();
+        if (withDeposit.Count > 0 && await _deposit.CanTransferAsync())
         {
-            deposits[service.Id] = await _deposit.GetAsync(service);
+            deposits = withDeposit.ToDictionary(s => s.Id, ServiceDeposit.GetDue);
         }
 
         return services

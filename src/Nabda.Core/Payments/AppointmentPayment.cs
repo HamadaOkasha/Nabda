@@ -25,6 +25,9 @@ public class AppointmentPayment : CreationAuditedEntity<long>, IClinicData
 
     public ClinicPaymentMethod Method { get; set; }
 
+    /// <summary>Where the money went. Null for cash, and if it is not known.</summary>
+    public int? PaymentAccountId { get; set; }
+
     /// <summary>Egyptian pounds. What the patient wrote, until the clinic accepts what it received.</summary>
     public decimal Amount { get; set; }
 

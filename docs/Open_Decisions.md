@@ -231,6 +231,7 @@ For deployment: set `DataProtection__KeysPath` to a folder that survives a resta
 | Who can record a refund? | The doctor only. While a receipt waits, nothing else can be recorded for that appointment. Receptionists with the permission can accept, reject and record payments |
 | Where do amounts on top of the price go? | "Extra charges" in the details of the appointment: a text and an amount, for a confirmed or completed visit or follow-up. The doctor adds them, and receptionists who may record payments. The patient sees only the sum. A mistake is removed with a reason and stays in the list; if it was paid, the money goes back first. What was paid for a charge before a cancellation follows the same rule as the deposit |
 | Where does an advance for an operation go? | Book the operation, then "Record the payment" on that booking with any amount up to its price. It counts for the price, and the rest is paid later |
+| What if a wallet or InstaPay reaches its limit? | The doctor can pause an account with one press, and can write a monthly limit for it. Nabda adds up the transfers that the clinic confirmed this month, warns from 80%, and hides the account from patients until the next month when the limit is reached. Receipts that wait do not count, so an account can go a little over. While patients see no account, they book without a deposit. **To decide:** whether the doctor also gets a notification |
 | Does Nabda take part in the transfer? | No. Patients pay the doctor directly |
 
 ## 20. Patient accounts

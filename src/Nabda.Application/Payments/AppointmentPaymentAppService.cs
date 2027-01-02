@@ -36,6 +36,7 @@ public class AppointmentPaymentAppService : NabdaAppServiceBase, IAppointmentPay
     private readonly IRepository<PaymentRefund, long> _refunds;
     private readonly IRepository<AppointmentCharge, long> _charges;
     private readonly IRepository<User, long> _users;
+    private readonly IRepository<ClinicPaymentAccount> _accounts;
 
     public AppointmentPaymentAppService(
         AppointmentPaymentManager manager,
@@ -46,7 +47,8 @@ public class AppointmentPaymentAppService : NabdaAppServiceBase, IAppointmentPay
         IRepository<AppointmentPayment, long> payments,
         IRepository<PaymentRefund, long> refunds,
         IRepository<AppointmentCharge, long> charges,
-        IRepository<User, long> users)
+        IRepository<User, long> users,
+        IRepository<ClinicPaymentAccount> accounts)
     {
         _manager = manager;
         _transaction = transaction;
@@ -57,6 +59,7 @@ public class AppointmentPaymentAppService : NabdaAppServiceBase, IAppointmentPay
         _refunds = refunds;
         _charges = charges;
         _users = users;
+        _accounts = accounts;
     }
 
     [AbpAuthorize(PermissionNames.Clinic_Payments_View)]
@@ -116,11 +119,25 @@ public class AppointmentPaymentAppService : NabdaAppServiceBase, IAppointmentPay
     }
 
     [AbpAuthorize(PermissionNames.Clinic_Payments_Verify)]
+    public async Task<ListResultDto<PaymentAccountOptionDto>> GetAccountsAsync()
+    {
+        await _doctorAccess.CheckAsync(PermissionNames.Clinic_Payments_Verify);
+
+        return new ListResultDto<PaymentAccountOptionDto>(await (await _accounts.GetAllAsync()).AsNoTracking()
+            .OrderBy(a => a.Id).Take(ClinicPaymentAccount.MaxCount)
+            .Select(a => new PaymentAccountOptionDto
+            {
+                Id = a.Id, Method = a.Method, AccountNumber = a.AccountNumber, AccountName = a.AccountName
+            })
+            .ToListAsync());
+    }
+
+    [AbpAuthorize(PermissionNames.Clinic_Payments_Verify)]
     [UnitOfWork(IsDisabled = true)]
     public async Task AcceptAsync(AcceptPaymentDto input)
     {
         await CheckAsync(PermissionNames.Clinic_Payments_Verify);
-        await _manager.AcceptAsync(input.Id, input.Amount, input.ReferenceNumber);
+        await _manager.AcceptAsync(input.Id, input.Amount, input.ReferenceNumber, input.PaymentAccountId);
     }
 
     [AbpAuthorize(PermissionNames.Clinic_Payments_Verify)]
@@ -137,7 +154,8 @@ public class AppointmentPaymentAppService : NabdaAppServiceBase, IAppointmentPay
     {
         await CheckAsync(PermissionNames.Clinic_Payments_Verify);
         await _manager.RecordAsync(
-            input.Key.Value, input.AppointmentId, new PaidMoney(input.Method, input.Amount, input.ReferenceNumber));
+            input.Key.Value, input.AppointmentId,
+            new PaidMoney(input.Method, input.Amount, input.ReferenceNumber, input.PaymentAccountId));
     }
 
     [AbpAuthorize(PermissionNames.Clinic_Payments_Verify)]
@@ -211,6 +229,7 @@ public class AppointmentPaymentAppService : NabdaAppServiceBase, IAppointmentPay
                 ServiceName = appointment.ServiceName,
                 TotalPrice = appointment.Price + appointment.ExtraCharges,
                 Method = payment.Method,
+                PaymentAccountId = payment.PaymentAccountId,
                 Amount = payment.Amount,
                 Status = payment.Status,
                 ReferenceNumber = payment.ReferenceNumber,

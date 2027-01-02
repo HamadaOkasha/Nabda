@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject, Injector, OnInit, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, Injector, OnInit, signal } from '@angular/core';
 import { Observable } from 'rxjs';
 import { AbpModalFooterComponent } from '@shared/components/modal/abp-modal-footer.component';
 import { AbpModalHeaderComponent } from '@shared/components/modal/abp-modal-header.component';
@@ -9,6 +9,7 @@ import {
     AcceptPaymentDto,
     AppointmentPaymentServiceProxy,
     ClinicPaymentMethod,
+    PaymentAccountOptionDto,
     PaymentDto,
     RecordPaymentDto,
     RefundPaymentDto,
@@ -35,10 +36,15 @@ export class MoneyDialogComponent extends SetupDialog implements OnInit {
     readonly ClinicPaymentMethod = ClinicPaymentMethod;
     readonly methods = [ClinicPaymentMethod.Cash, ClinicPaymentMethod.Wallet, ClinicPaymentMethod.InstaPay];
     readonly method = signal<ClinicPaymentMethod | null>(null);
+    /** Of the chosen method. */
+    readonly accounts = computed(() => this.allAccounts().filter((account) => account.method === this.method()));
+    accountId: number | null = null;
+    readonly isAccountSaid = signal(false);
     amount: number | null = null;
     referenceNumber = '';
     reason = '';
 
+    private readonly allAccounts = signal<PaymentAccountOptionDto[]>([]);
     private readonly key = new RequestKey();
     private readonly service = inject(AppointmentPaymentServiceProxy);
 
@@ -58,11 +64,31 @@ export class MoneyDialogComponent extends SetupDialog implements OnInit {
         }
         // Money goes back the way it came, if it can
         this.method.set(this.payment?.method ?? ClinicPaymentMethod.Cash);
+        if (this.kind !== 'refund') {
+            this.service.getAccounts().subscribe((result) => {
+                this.allAccounts.set(result.items);
+                this.pickAccount();
+            });
+        }
+    }
+
+    setMethod(method: ClinicPaymentMethod): void {
+        this.method.set(method);
+        this.pickAccount();
     }
 
     save(): void {
         const messages = { accept: 'PaymentAccepted', record: 'PaymentRecorded', refund: 'RefundRecorded' };
         this.submit(this.send(), messages[this.kind]);
+    }
+
+    /** What the patient said. If they did not, or it was deleted, staff choose: a guess could fill up a wrong account. */
+    private pickAccount(): void {
+        const accounts = this.accounts();
+        const said = accounts.find((account) => account.id === this.payment?.paymentAccountId);
+        const only = this.kind === 'record' && accounts.length === 1 ? accounts[0] : null;
+        this.accountId = (said ?? only)?.id ?? null;
+        this.isAccountSaid.set(!!said);
     }
 
     private send(): Observable<void> {
@@ -71,7 +97,8 @@ export class MoneyDialogComponent extends SetupDialog implements OnInit {
             amount: this.amount,
             referenceNumber: this.method() === ClinicPaymentMethod.Cash ? undefined : this.referenceNumber,
         };
-        const key = this.key.for({ ...content, reason: this.reason });
+        const paymentAccountId = this.accountId ?? undefined;
+        const key = this.key.for({ ...content, paymentAccountId, reason: this.reason });
         switch (this.kind) {
             case 'accept':
                 return this.service.accept(
@@ -79,11 +106,12 @@ export class MoneyDialogComponent extends SetupDialog implements OnInit {
                         id: this.payment.id,
                         amount: this.amount,
                         referenceNumber: this.referenceNumber,
+                        paymentAccountId,
                     })
                 );
             case 'record':
                 return this.service.record(
-                    new RecordPaymentDto({ ...content, key, appointmentId: this.appointmentId })
+                    new RecordPaymentDto({ ...content, paymentAccountId, key, appointmentId: this.appointmentId })
                 );
             case 'refund':
                 return this.service.refund(

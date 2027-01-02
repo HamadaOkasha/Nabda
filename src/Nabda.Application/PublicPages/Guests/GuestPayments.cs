@@ -1,6 +1,4 @@
 using Abp.Dependency;
-using Abp.Domain.Repositories;
-using Microsoft.EntityFrameworkCore;
 using Nabda.Bookings;
 using Nabda.Payments;
 using Nabda.PublicPages.Dto;
@@ -14,9 +12,9 @@ namespace Nabda.PublicPages.Guests;
 public class GuestPayments : ITransientDependency
 {
     private readonly BookingTransaction _transaction;
-    private readonly IRepository<ClinicPaymentAccount> _accounts;
+    private readonly PaymentAccountUsage _accounts;
 
-    public GuestPayments(BookingTransaction transaction, IRepository<ClinicPaymentAccount> accounts)
+    public GuestPayments(BookingTransaction transaction, PaymentAccountUsage accounts)
     {
         _transaction = transaction;
         _accounts = accounts;
@@ -24,16 +22,14 @@ public class GuestPayments : ITransientDependency
 
     public Task<List<GuestPaymentAccountDto>> GetAccountsAsync()
     {
-        return _transaction.ReadAsync(async () => await (await _accounts.GetAllAsync()).AsNoTracking()
-            .Where(a => a.IsActive)
-            .OrderBy(a => a.Id)
-            .Take(ClinicPaymentAccount.MaxCount)
+        return _transaction.ReadAsync(async () => (await _accounts.GetVisibleAsync())
             .Select(a => new GuestPaymentAccountDto
             {
+                Id = a.Id,
                 Method = a.Method,
                 AccountNumber = a.AccountNumber,
                 AccountName = a.AccountName
             })
-            .ToListAsync());
+            .ToList());
     }
 }

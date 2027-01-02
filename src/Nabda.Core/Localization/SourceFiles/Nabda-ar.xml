@@ -984,7 +984,7 @@
     <text name="PublicWallet" value="محفظة موبايل" />
     <text name="PublicInstaPay" value="إنستاباي" />
     <text name="PublicReceiptTitle" value="بعد التحويل" />
-    <text name="PublicTransferMethod" value="كيف حوّلت المبلغ؟" />
+    <text name="PublicTransferMethod" value="إلى أي حساب حوّلت المبلغ؟" />
     <text name="PublicTransferAmount" value="المبلغ الذي حوّلته بالجنيه" />
     <text name="PublicTransferReference" value="رقم عملية التحويل" />
     <text name="PublicTransferReferenceHint" value="تجده في رسالة تأكيد التحويل أو في شاشة التأكيد." />
@@ -1043,7 +1043,24 @@
     <text name="PaymentAccountNumber" value="رقم المحفظة أو عنوان إنستاباي" />
     <text name="PaymentAccountName" value="اسم صاحب الحساب" />
     <text name="NoPaymentAccounts" value="لا توجد حسابات بعد. حتى تضيف حسابًا يكون الدفع في العيادة." />
-    <text name="Hidden" value="مخفي" />
+    <text name="PaymentAccountNotFound" value="لم نجد هذا الحساب في العيادة. اختر حسابًا آخر." />
+    <text name="PublicOtherAccount" value="{0} - حساب آخر" />
+    <text name="PauseAccount" value="إيقاف مؤقت" />
+    <text name="ResumeAccount" value="تشغيل" />
+    <text name="AccountPaused" value="متوقف مؤقتًا" />
+    <text name="AccountPausedNow" value="توقف الحساب، ولن يراه المرضى." />
+    <text name="AccountResumedNow" value="عاد الحساب للعمل." />
+    <text name="MonthlyLimit" value="الحد الشهري بالجنيه" />
+    <text name="MonthlyLimitHint" value="اختياري. عند وصول التحويلات المؤكدة إليه يختفي الحساب عن المرضى حتى أول الشهر التالي." />
+    <text name="AccountUsed" value="استُخدم هذا الشهر {0} من {1} جنيه" />
+    <text name="AccountNearLimit" value="اقترب من الحد" />
+    <text name="AccountLimitReached" value="وصل إلى الحد، ولا يراه المرضى هذا الشهر" />
+    <text name="AccountLimitNote" value="يحسب الحد التحويلات التي أكدتها في نبضة فقط، ولا يعرف نبضة رصيد محفظتك الفعلي." />
+    <text name="NoVisibleAccount" value="لا يرى المرضى أي حساب الآن، لذلك يحجزون بدون عربون." />
+    <text name="ReceivedOnAccount" value="الحساب الذي وصل عليه المبلغ" />
+    <text name="AccountNotKnown" value="غير معروف" />
+    <text name="EditAccountHint" value="لتصحيح البيانات فقط. لاستخدام محفظة أو حساب آخر أضف حسابًا جديدًا، حتى يبدأ حسابه الشهري من الصفر." />
+    <text name="PublicChooseAccount" value="اختر الحساب" />
     <text name="ReviewReceiptFirst" value="أرسل المريض إيصالًا ينتظر مراجعتك. اقبله أو ارفضه أولًا." />
     <text name="PatientMessage_DepositIncomplete" value="نبضة: وصل إلى العيادة جزء فقط من المبلغ المطلوب للموعد رقم {0} مع {1} يوم {2} {3}. لمعرفة الباقي وإرسال إيصاله: {4}" />
     <text name="PublicDepositLeft" value="وصل إلى العيادة جزء من المبلغ المطلوب. حوّل الباقي وأرسل إيصاله من هنا لإتمام الحجز." />

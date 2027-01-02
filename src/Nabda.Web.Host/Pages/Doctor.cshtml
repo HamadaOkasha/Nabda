@@ -2,9 +2,11 @@
 @model Nabda.Web.Host.Pages.DoctorModel
 @{
     var doctor = Model.Doctor;
+    var canBook = Model.BookingMessage == null && doctor.Services.Any(s => s.CanBook);
 }
 
 <article class="doctor">
+    <p><a class="button back" href="@PublicSiteAddress.SearchPath(Model.Language)">@Model.L("PublicAllDoctors")</a></p>
     <header class="doctor-head @(Model.PhotoPath == null ? null : "with-photo")">
         @if (Model.PhotoPath != null)
         {
@@ -17,7 +19,7 @@
             {
                 <p>@Model.Format("PublicYearsOfExperience", doctor.YearsOfExperience)</p>
             }
-            @if (Model.BookingMessage == null && doctor.Services.Any(s => s.CanBook))
+            @if (canBook)
             {
                 <p class="actions"><a class="action primary" href="@PublicSiteAddress.BookPath(Model.Language, doctor.Slug)" rel="nofollow">@Model.L("PublicBook")</a></p>
             }
@@ -96,7 +98,7 @@
                             {
                                 <p class="hint">@Model.Format("PublicOnlyIn", string.Join(Model.L("PublicListSeparator"), service.OnlyInBranches))</p>
                             }
-                            @if (service.NeedsConsultation && Model.BookingMessage == null && doctor.Services.Any(s => s.CanBook))
+                            @if (service.NeedsConsultation && canBook)
                             {
                                 <p class="hint">@Model.L("PublicProcedureByClinic")</p>
                             }
@@ -123,15 +125,20 @@
     {
         <section>
             <h2>@Model.L("PublicAbout")</h2>
-            <p class="text">@doctor.Bio</p>
+            <p class="card text">@doctor.Bio</p>
         </section>
     }
     @if (!string.IsNullOrWhiteSpace(doctor.Qualifications))
     {
         <section>
             <h2>@Model.L("PublicQualifications")</h2>
-            <p class="text">@doctor.Qualifications</p>
+            <p class="card text">@doctor.Qualifications</p>
         </section>
     }
-    <p><a class="action" href="@PublicSiteAddress.ReportPath(Model.Language, doctor.Slug)" rel="nofollow">@Model.L("PublicReportLink")</a></p>
+    <p class="hint"><a class="action" href="@PublicSiteAddress.ReportPath(Model.Language, doctor.Slug)" rel="nofollow">@Model.L("PublicReportLink")</a></p>
+    @if (canBook)
+    {
+        @* Phones: always within reach *@
+        <p class="book-bar"><a class="button primary" href="@PublicSiteAddress.BookPath(Model.Language, doctor.Slug)" rel="nofollow">@Model.L("PublicBook")</a></p>
+    }
 </article>

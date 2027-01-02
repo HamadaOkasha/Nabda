@@ -79,19 +79,6 @@ namespace Nabda.Web.Host.Pages.Account
             return HomePath + FormattableString.Invariant($"?{UpcomingKey}={upcoming}&{PreviousKey}={previous}");
         }
 
-        /// <returns>A class of site.css. The words say the same, so the colour is only a help.</returns>
-        public static string StatusTone(AppointmentStatus status)
-        {
-            switch (status)
-            {
-                case AppointmentStatus.Confirmed:
-                case AppointmentStatus.Completed: return "good";
-                case AppointmentStatus.Pending:
-                case AppointmentStatus.ReschedulingPending: return "waiting";
-                default: return "bad";
-            }
-        }
-
         /// <returns>Null if there is nothing to say.</returns>
         public string PaymentText(AccountBooking booking)
         {

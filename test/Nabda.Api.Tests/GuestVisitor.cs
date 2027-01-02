@@ -38,9 +38,11 @@ public class GuestVisitor
         times.ShouldContain("السبت");
         var links = Regex.Matches(times, "href=\"(/ar/book/details/[^\"]+)\"").Select(m => WebUtility.HtmlDecode(m.Groups[1].Value)).ToList();
         links.Count.ShouldBeGreaterThan(10);
+        ShouldBeAtStep(times, 1);
 
         // Everything missing: every field says so, and nothing is sent
         var details = await GetAsync(links[3]);
+        ShouldBeAtStep(details, 2);
         details.ShouldContain("200 جنيه");
         details.ShouldContain("نص مؤقت");
         details.ShouldNotContain("checked");
@@ -73,6 +75,7 @@ public class GuestVisitor
 
         // Another time instead: the first is free again, and its form cannot bring it back
         var code = await GetAsync("/ar/book/code");
+        ShouldBeAtStep(code, 3);
         (await PostAsync("/ar/book/code?handler=Other", code, new())).StatusCode.ShouldBe(HttpStatusCode.Redirect);
         (await GetAsync("/ar/book/times/" + slug)).ShouldContain(WebUtility.HtmlEncode(links[3]));
         details = await ReadAsync(await PostAsync(links[3], details, new(form)));
@@ -392,6 +395,7 @@ public class GuestVisitor
         }
 
         var pay = await GetAsync("/en/book/pay");
+        ShouldBeAtStep(pay, 4);
         pay.ShouldContain("clinic@instapay");
         pay.ShouldNotContain("[P"); // A missing text
         Value(pay, "Receipt.Amount").ShouldBe("50");
@@ -500,6 +504,13 @@ public class GuestVisitor
     private static string Value(string html, string name)
     {
         return Regex.Match(html, $"name=\"{name}\"[^>]*? value=\"([^\"]*)\"").Groups[1].Value;
+    }
+
+    /// <summary>The page says which step of the booking this is, and only one.</summary>
+    private static void ShouldBeAtStep(string html, int step)
+    {
+        var steps = Regex.Matches(Regex.Match(html, "<ol class=\"progress\".*?</ol>", RegexOptions.Singleline).Value, "<li[^>]*>");
+        steps.Select((item, index) => item.Value.Contains("aria-current=\"step\"") ? index + 1 : 0).Where(number => number > 0).ShouldBe([step]);
     }
 
     private static void ShouldLeadTo(HttpResponseMessage response, string path)

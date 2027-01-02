@@ -1,24 +1,36 @@
 @page
 @model Nabda.Web.Host.Pages.Book.PayModel
 
-<h1>@Model.Title</h1>
-<partial name="_Problem" model="Model" />
-<dl class="summary">
-    <div><dt>@Model.L("PublicDoctor")</dt><dd>@Model.Pending.DoctorName</dd></div>
-    <div><dt>@Model.L("PublicDate")</dt><dd>@Model.Day(Model.Pending.Date)</dd></div>
-    @if (Model.Pending.Time != null)
-    {
-        <div><dt>@Model.L("PublicTime")</dt><dd>@Model.Time(Model.Pending.Time.Value)</dd></div>
-    }
-    <div><dt>@Model.L("PublicDepositLabel")</dt><dd><strong>@Model.Price(Model.Pending.DepositDue)</strong></dd></div>
-</dl>
 @if (!Model.IsClosed)
 {
-    <p class="notice">@Model.Format("PublicPayUntil", Model.Until)</p>
-    <partial name="_ReceiptForm" model="Model.ReceiptView" />
+    <partial name="_BookSteps" model="@(new BookSteps { Page = Model, Current = 4, HasDeposit = true })" />
 }
-<p class="hint">@Model.L("PublicPayLate")</p>
-@if (Model.IsClosed)
-{
-    <p><a class="button back" href="@Nabda.PublicPages.PublicSiteAddress.DoctorPath(Model.Language, Model.Pending.Slug)">@Model.L("PublicBackToDoctor")</a></p>
-}
+<h1>@Model.Title</h1>
+<partial name="_Problem" model="Model" />
+<div class="split aside-first">
+    <aside class="card">
+        <dl class="summary">
+            <div><dt>@Model.L("PublicDoctor")</dt><dd>@Model.Pending.DoctorName</dd></div>
+            <div><dt>@Model.L("PublicDate")</dt><dd>@Model.Day(Model.Pending.Date)</dd></div>
+            @if (Model.Pending.Time != null)
+            {
+                <div><dt>@Model.L("PublicTime")</dt><dd>@Model.Time(Model.Pending.Time.Value)</dd></div>
+            }
+            <div><dt>@Model.L("PublicDepositLabel")</dt><dd><strong>@Model.Price(Model.Pending.DepositDue)</strong></dd></div>
+        </dl>
+        <p class="hint">@Model.L("PublicPayLate")</p>
+    </aside>
+    <section>
+        @if (Model.IsClosed)
+        {
+            <p><a class="button back" href="@PublicSiteAddress.DoctorPath(Model.Language, Model.Pending.Slug)">@Model.L("PublicBackToDoctor")</a></p>
+        }
+        else
+        {
+            <p class="notice">@Model.Format("PublicPayUntil", Model.Until)</p>
+            <div class="card">
+                <partial name="_ReceiptForm" model="Model.ReceiptView" />
+            </div>
+        }
+    </section>
+</div>

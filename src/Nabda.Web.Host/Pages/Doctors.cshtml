@@ -2,15 +2,20 @@
 @model Nabda.Web.Host.Pages.DoctorsModel
 
 <h1>@Model.L("PublicSearchTitle")</h1>
-<partial name="_SearchForm" model="Model.Form" />
+<div class="card">
+    <partial name="_SearchForm" model="Model.Form" />
+</div>
 
 @if (Model.Result.TotalCount == 0)
 {
-    <p class="notice" role="status">@Model.L(Model.IsFiltered ? "PublicNoneFound" : "PublicNoDoctors")</p>
-    @if (Model.IsFiltered)
-    {
-        <p><a class="action" href="@PublicSiteAddress.SearchPath(Model.Language)">@Model.L("PublicAllDoctors")</a></p>
-    }
+    <div class="empty after">
+        <partial name="_Icon" model="@("search")" />
+        <p role="status">@Model.L(Model.IsFiltered ? "PublicNoneFound" : "PublicNoDoctors")</p>
+        @if (Model.IsFiltered)
+        {
+            <p><a class="button" href="@PublicSiteAddress.SearchPath(Model.Language)">@Model.L("PublicAllDoctors")</a></p>
+        }
+    </div>
 }
 else
 {

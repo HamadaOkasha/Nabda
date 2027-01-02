@@ -5,24 +5,35 @@
 }
 
 <h1>@Model.Title</h1>
-<p>@Model.L("PublicContactAppointment")</p>
-<p><a class="action" href="@PublicSiteAddress.TrackingPath(Model.Language)" rel="nofollow">@Model.L("PublicTrackLink")</a></p>
-<p>@Model.L("PublicContactReport")</p>
+<div class="card prose">
+    <p>@Model.L("PublicContactAppointment")</p>
+    <p><a class="button" href="@PublicSiteAddress.TrackingPath(Model.Language)" rel="nofollow">@Model.L("PublicTrackLink")</a></p>
+    <p>@Model.L("PublicContactReport")</p>
+</div>
 @if (!contact.IsEmpty)
 {
     <h2>@Model.L("PublicContactNabda")</h2>
-    <ul class="links">
+    <div class="shortcuts">
         @if (!string.IsNullOrWhiteSpace(contact.Phone))
         {
-            <li><a class="action" href="tel:@contact.Phone">@Model.L("PublicContactPhone") <bdi dir="ltr">@Model.LocalPhone(contact.Phone)</bdi></a></li>
+            <a class="shortcut" href="tel:@contact.Phone">
+                <partial name="_Icon" model="@("phone")" />
+                <span><strong>@Model.L("PublicContactPhone")</strong><span><bdi dir="ltr">@Model.LocalPhone(contact.Phone)</bdi></span></span>
+            </a>
         }
         @if (!string.IsNullOrWhiteSpace(contact.WhatsApp))
         {
-            <li><a class="action" href="https://wa.me/@contact.WhatsApp.TrimStart('+')" rel="noopener">@Model.L("PublicContactWhatsApp") <bdi dir="ltr">@Model.LocalPhone(contact.WhatsApp)</bdi></a></li>
+            <a class="shortcut" href="https://wa.me/@contact.WhatsApp.TrimStart('+')" rel="noopener">
+                <partial name="_Icon" model="@("message")" />
+                <span><strong>@Model.L("PublicContactWhatsApp")</strong><span><bdi dir="ltr">@Model.LocalPhone(contact.WhatsApp)</bdi></span></span>
+            </a>
         }
         @if (!string.IsNullOrWhiteSpace(contact.Email))
         {
-            <li><a class="action" href="mailto:@contact.Email">@Model.L("PublicContactEmail") <bdi dir="ltr">@contact.Email</bdi></a></li>
+            <a class="shortcut" href="mailto:@contact.Email">
+                <partial name="_Icon" model="@("mail")" />
+                <span><strong>@Model.L("PublicContactEmail")</strong><span><bdi dir="ltr">@contact.Email</bdi></span></span>
+            </a>
         }
-    </ul>
+    </div>
 }

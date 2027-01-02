@@ -2,8 +2,10 @@
 @model Nabda.Web.Host.Pages.Book.TimesModel
 @{
     var doctor = Model.Doctor;
+    var chosen = Model.Services.SingleOrDefault(s => s.Id == Model.Service);
 }
 
+<partial name="_BookSteps" model="@(new BookSteps { Page = Model, Current = 1, HasDeposit = chosen?.DepositDue > 0 })" />
 <p><a class="button back" href="@PublicSiteAddress.DoctorPath(Model.Language, doctor.Slug)">@Model.L("PublicBackToDoctor")</a></p>
 <h1>@Model.Title</h1>
 <partial name="_Problem" model="Model" />
@@ -16,7 +18,7 @@ else
 {
     @if (doctor.Branches.Count > 1 || Model.Services.Count > 1)
     {
-        <form method="get" class="form">
+        <form method="get" class="form card choose">
             @if (doctor.Branches.Count > 1)
             {
                 <div class="field">
@@ -54,7 +56,7 @@ else
         }
         @foreach (var day in Model.Days)
         {
-            <section>
+            <section class="card day">
                 <h3>@Model.Day(day.Key)</h3>
                 <ul class="times">
                     @foreach (var slot in day)

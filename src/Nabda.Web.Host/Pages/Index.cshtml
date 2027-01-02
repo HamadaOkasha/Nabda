@@ -17,11 +17,28 @@
     </ul>
 </section>
 
+<nav class="shortcuts" aria-label="@Model.L("PublicHaveBooking")">
+    <a class="shortcut" href="@PublicSiteAddress.TrackingPath(Model.Language)" rel="nofollow">
+        <partial name="_Icon" model="@("calendar")" />
+        <span>
+            <strong>@Model.L("PublicHaveBooking")</strong>
+            <span>@Model.L("PublicTrackDescription")</span>
+        </span>
+    </a>
+    <a class="shortcut" href="@PublicSiteAddress.AccountPath(Model.Language)" rel="nofollow">
+        <partial name="_Icon" model="@("user")" />
+        <span>
+            <strong>@Model.L("PublicMyAccount")</strong>
+            <span>@Model.L("PublicAccountOptional")</span>
+        </span>
+    </a>
+</nav>
+
 @if (Model.Directory.Specialties.Count > 0)
 {
     <nav class="band" aria-labelledby="specialties">
         <h2 id="specialties">@Model.L("PublicSpecialties")</h2>
-        <ul class="tiles">
+        <ul class="tiles specialties">
             @foreach (var specialty in Model.Directory.Specialties)
             {
                 <li>

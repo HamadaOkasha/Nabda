@@ -7,8 +7,12 @@
             {
                 <img class="doctor-photo" src="@PublicSiteAddress.PhotoPath(doctor.PhotoId.Value)" alt="" width="72" height="72" loading="lazy" />
             }
+            else
+            {
+                <span class="doctor-photo no-photo"><partial name="_Icon" model="@("user")" /></span>
+            }
             <div>
-                <h3><a class="action" href="@PublicSiteAddress.DoctorPath(Model.Language, doctor.Slug)">@doctor.Name</a></h3>
+                <h3 id="name-@doctor.Slug"><a class="action" href="@PublicSiteAddress.DoctorPath(Model.Language, doctor.Slug)">@doctor.Name</a></h3>
                 <p>@Model.SpecialtyOf(doctor)</p>
                 @foreach (var place in Model.PlacesOf(doctor))
                 {
@@ -18,8 +22,16 @@
                 {
                     <p>@Model.Format("PublicYearsOfExperience", doctor.YearsOfExperience)</p>
                 }
-                <p class="hint">@Model.StateOf(doctor)</p>
+                <p><span class="state @(doctor.BookingState == PublicBookingState.Open ? "good" : null)">@Model.StateOf(doctor)</span></p>
             </div>
+            @if (doctor.BookingState == PublicBookingState.Open)
+            {
+                <a class="button primary" rel="nofollow" href="@PublicSiteAddress.BookPath(Model.Language, doctor.Slug)" id="go-@doctor.Slug" aria-labelledby="go-@doctor.Slug name-@doctor.Slug">@Model.L("PublicBook")</a>
+            }
+            else
+            {
+                <a class="button" href="@PublicSiteAddress.DoctorPath(Model.Language, doctor.Slug)" id="go-@doctor.Slug" aria-labelledby="go-@doctor.Slug name-@doctor.Slug">@Model.L("PublicSeeDoctor")</a>
+            }
         </li>
     }
 </ul>

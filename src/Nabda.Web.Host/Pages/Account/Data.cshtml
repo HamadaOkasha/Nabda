@@ -14,25 +14,27 @@
 else
 {
     <p>@Model.L("PublicDataRequestHint")</p>
-    <partial name="_Problem" model="Model" />
-    <form method="post" class="form">
-        <div class="field">
-            <label for="Kind">@Model.L("PublicDataRequestKind") <span aria-hidden="true">*</span></label>
-            <select id="Kind" name="Kind" required aria-invalid="@(kind == null ? "false" : "true")" aria-describedby="KindError">
-                <option value="">@Model.L("PublicReportChoose")</option>
-                @foreach (var option in Model.Kinds)
-                {
-                    <option value="@((byte)option)" selected="@(option == Model.Kind)">@Model.L("PersonalDataRequestKind_" + option)</option>
-                }
-            </select>
-            <p class="field-error" id="KindError">@kind</p>
-        </div>
-        <div class="field">
-            <label for="Details">@Model.L("PublicReportDetails")</label>
-            <textarea id="Details" name="Details" rows="4" maxlength="@Nabda.Privacy.PersonalDataRequest.MaxDetailsLength" aria-invalid="@(details == null ? "false" : "true")" aria-describedby="DetailsHint DetailsError">@Model.Details</textarea>
-            <p class="hint" id="DetailsHint">@Model.L("PublicDataRequestDetailsHint")</p>
-            <p class="field-error" id="DetailsError">@details</p>
-        </div>
-        <button class="button primary">@Model.L("PublicReportSend")</button>
-    </form>
+    <section class="card narrow">
+        <partial name="_Problem" model="Model" />
+        <form method="post" class="form">
+            <div class="field">
+                <label for="Kind">@Model.L("PublicDataRequestKind") <span aria-hidden="true">*</span></label>
+                <select id="Kind" name="Kind" required aria-invalid="@(kind == null ? "false" : "true")" aria-describedby="KindError">
+                    <option value="">@Model.L("PublicReportChoose")</option>
+                    @foreach (var option in Model.Kinds)
+                    {
+                        <option value="@((byte)option)" selected="@(option == Model.Kind)">@Model.L("PersonalDataRequestKind_" + option)</option>
+                    }
+                </select>
+                <p class="field-error" id="KindError">@kind</p>
+            </div>
+            <div class="field">
+                <label for="Details">@Model.L("PublicReportDetails")</label>
+                <textarea id="Details" name="Details" rows="4" maxlength="@Nabda.Privacy.PersonalDataRequest.MaxDetailsLength" aria-invalid="@(details == null ? "false" : "true")" aria-describedby="DetailsHint DetailsError">@Model.Details</textarea>
+                <p class="hint" id="DetailsHint">@Model.L("PublicDataRequestDetailsHint")</p>
+                <p class="field-error" id="DetailsError">@details</p>
+            </div>
+            <button class="button primary">@Model.L("PublicDataSend")</button>
+        </form>
+    </section>
 }

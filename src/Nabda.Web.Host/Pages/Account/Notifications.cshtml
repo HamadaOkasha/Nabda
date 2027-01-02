@@ -5,7 +5,10 @@
 <h1>@Model.Title</h1>
 @if (Model.Notices.Items.Count == 0)
 {
-    <p>@Model.L("NoNotifications")</p>
+    <div class="empty">
+        <partial name="_Icon" model="@("bell")" />
+        <p>@Model.L("NoNotifications")</p>
+    </div>
 }
 @if (Model.Unread > 0)
 {
@@ -13,14 +16,14 @@
         <button class="button" asp-page-handler="ReadAll">@Model.L("MarkAllRead")</button>
     </form>
 }
-<div class="cards">
+<div class="bookings">
     @foreach (var notice in Model.Notices.Items)
     {
-        <section class="card">
+        <section class="card message@(notice.IsRead ? null : " is-new")">
             <h2>@notice.Title</h2>
             @if (!notice.IsRead)
             {
-                <p><strong>@Model.L("NotificationNew")</strong></p>
+                <p><strong class="state good">@Model.L("NotificationNew")</strong></p>
             }
             @foreach (var line in Model.Details(notice))
             {

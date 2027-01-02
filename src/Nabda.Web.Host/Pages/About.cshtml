@@ -2,9 +2,13 @@
 @model Nabda.Web.Host.Pages.AboutModel
 
 <h1>@Model.Title</h1>
-<p>@Model.L("PublicAboutWhat")</p>
-<h2>@Model.L("PublicAboutPatients")</h2>
-<p>@Model.L("PublicAboutFree")</p>
-<p>@Model.L("PublicAboutReviewed")</p>
-<p class="notice">@Model.L("PublicAboutNotMedical")</p>
-<partial name="_ForDoctors" model="Model" />
+<div class="card prose">
+    <p>@Model.L("PublicAboutWhat")</p>
+    <h2>@Model.L("PublicAboutPatients")</h2>
+    <p>@Model.L("PublicAboutFree")</p>
+    <p>@Model.L("PublicAboutReviewed")</p>
+    <p class="notice">@Model.L("PublicAboutNotMedical")</p>
+</div>
+<section class="for-doctors">
+    <partial name="_ForDoctors" model="Model" />
+</section>

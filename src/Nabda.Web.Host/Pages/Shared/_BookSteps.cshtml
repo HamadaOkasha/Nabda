@@ -1,0 +1,18 @@
+@model Nabda.Web.Host.Pages.BookSteps
+@{
+    var names = new System.Collections.Generic.List<string>
+    {
+        Model.Page.L("PublicChooseTime"), Model.Page.L("PublicYourDetails"), Model.Page.L("PublicConfirmBooking")
+    };
+    if (Model.HasDeposit)
+    {
+        names.Add(Model.Page.L("PublicBookStepTransfer"));
+    }
+}
+@* Words, not links: going back has to give the kept time back, which the buttons of the pages do. *@
+<ol class="progress" aria-label="@Model.Page.L("PublicBookSteps")">
+    @for (var i = 1; i <= names.Count; i++)
+    {
+        <li class="@(i < Model.Current ? "done" : null)" aria-current="@(i == Model.Current ? "step" : null)"><span>@names[i - 1]</span></li>
+    }
+</ol>

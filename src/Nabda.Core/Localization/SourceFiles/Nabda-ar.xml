@@ -338,6 +338,8 @@
     <text name="PatientMessageFrom" value="من الساعة {0}" />
     <text name="PublicBook" value="احجز موعدًا" />
     <text name="PublicBookTitle" value="حجز موعد مع {0}" />
+    <text name="PublicBookStepTransfer" value="حوّل المبلغ" />
+    <text name="PublicBookSteps" value="خطوات الحجز" />
     <text name="PublicBranch" value="الفرع" />
     <text name="PublicService" value="الخدمة" />
     <text name="PublicShowTimes" value="اعرض المواعيد" />
@@ -870,6 +872,7 @@
     <text name="PublicReportChoose" value="اختر السبب" />
     <text name="PublicReportDetails" value="تفاصيل أكثر" />
     <text name="PublicReportDetailsHint" value="مطلوبة إذا اخترت سببًا آخر. من فضلك لا تكتب معلومات طبية." />
+    <text name="PublicDataSend" value="أرسل الطلب" />
     <text name="PublicReportSend" value="إرسال البلاغ" />
     <text name="PublicReportSent" value="شكرًا لك. وصلنا بلاغك." />
     <text name="PublicTooLong" value="اكتب {0} حرف بحد أقصى." />
@@ -1670,6 +1673,8 @@
     <text name="PublicPromiseNoAccount" value="من غير حساب" />
     <text name="PublicDoctorCount" value="عدد الأطباء: {0}" />
     <text name="PublicHomeDoctors" value="أطباء على نبضة" />
+    <text name="PublicHaveBooking" value="لديك حجز بالفعل؟" />
+    <text name="PublicSeeDoctor" value="عرض صفحة الطبيب" />
     <text name="PublicHow" value="كيف تحجز؟" />
     <text name="PublicHowSearch" value="ابحث عن الطبيب" />
     <text name="PublicHowSearchText" value="بالاسم أو التخصص أو المكان، وشاهد السعر ومواعيد العمل." />

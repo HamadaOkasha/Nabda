@@ -13,7 +13,7 @@
         <p>@site.Day(Model.Date) - @site.TimeOr(Model.Time, Model.SessionStart)</p>
         <p>@Model.ServiceName - @Model.PatientName</p>
         <p class="booking-state">
-            <strong class="state @Nabda.Web.Host.Pages.Account.IndexModel.StatusTone(Model.Status)">@site.StatusText(Model.Status)</strong>
+            <strong class="state @GuestPageModel.StatusTone(Model.Status)">@site.StatusText(Model.Status)</strong>
             @if (payment != null)
             {
                 <span class="state">@payment</span>

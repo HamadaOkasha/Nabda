@@ -123,10 +123,15 @@ public abstract class PaidClinicSqlTestBase : DoctorSqlTestBase
             await (await ContextAsync()).Subscriptions.AsNoTracking().SingleAsync(s => s.TenantId == tenantId));
     }
 
+    /// <summary>The next period starts the day after, so the day of the month moves with the end.</summary>
     protected Task SetPeriodEndAsync(int subscriptionId, DateOnly date)
     {
         return InUnitOfWorkAsync(async () =>
-            (await Resolve<IRepository<Subscription>>().GetAsync(subscriptionId)).PeriodEnd = date);
+        {
+            var subscription = await Resolve<IRepository<Subscription>>().GetAsync(subscriptionId);
+            subscription.PeriodEnd = date;
+            subscription.AnchorDay = date.AddDays(1).Day;
+        });
     }
 
     protected async Task<List<(DateOnly, DateOnly)>> PeriodsAsync(int subscriptionId)

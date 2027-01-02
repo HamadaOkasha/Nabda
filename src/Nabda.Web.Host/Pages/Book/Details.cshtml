@@ -10,100 +10,108 @@
     var requirements = Model.ServiceDetails.Requirements;
 }
 
+@if (Model.Offer != null)
+{
+    <partial name="_BookSteps" model="@(new BookSteps { Page = Model, Current = 2, HasDeposit = Model.Offer.DepositDue > 0 })" />
+    <p><a class="button back" href="@Model.TimesPath">@Model.L("PublicOtherTime")</a></p>
+}
 <h1>@Model.Title</h1>
 <partial name="_Problem" model="Model" />
 
 @if (Model.Offer == null)
 {
-    <p><a class="action primary" href="@Model.TimesPath">@Model.L("PublicOtherTime")</a></p>
+    <p class="actions"><a class="action primary" href="@Model.TimesPath">@Model.L("PublicOtherTime")</a></p>
 }
 else
 {
-    <dl class="summary">
-        <div><dt>@Model.L("PublicDate")</dt><dd>@Model.Day(Model.Offer.Slot.Date)</dd></div>
-        <div><dt>@Model.L("PublicTime")</dt><dd>@Model.TimeOr(Model.Offer.Slot.Time, Model.Offer.Slot.SessionStart)</dd></div>
-        <div><dt>@Model.L("PublicBranch")</dt><dd>@Model.BranchDetails.Name<br />@Model.BranchDetails.Address</dd></div>
-        <div><dt>@Model.L("PublicService")</dt><dd>@Model.ServiceDetails.Name</dd></div>
-        <div><dt>@Model.L("PublicPriceLabel")</dt><dd>@Model.Price(Model.Offer.Price)</dd></div>
-    </dl>
-    @if (Model.Offer.DepositDue > 0)
-    {
-        <p class="notice">@Model.Format("PublicDepositFirst", Model.Price(Model.Offer.DepositDue))</p>
-        <p>@Model.Policy(Model.Offer.CancellationDeadlineHours) @Model.DepositPolicy(Model.Offer.KeepDeposit)</p>
-    }
-    else
-    {
-        <p>@Model.L("PublicPayAtClinic") @Model.Policy(Model.Offer.CancellationDeadlineHours)</p>
-    }
-    <p><a class="action" href="@Model.TimesPath">@Model.L("PublicOtherTime")</a></p>
-
-    @if (Model.RequirementLines(requirements).Count > 0)
-    {
-        <h2>@Model.L("ProcedureRequirements")</h2>
-        <partial name="_Requirements" model="Model.RequirementLines(requirements)" />
-    }
-
-    <h2>@Model.L("PublicYourDetails")</h2>
-    <p class="hint">@Model.L("PublicRequiredHint")</p>
-    <form method="post" class="form">
-        <input type="hidden" name="Key" value="@Model.Key" />
-        <div class="field">
-            <label for="FullName">@Model.L("PublicFullName") <span aria-hidden="true">*</span></label>
-            <input id="FullName" name="FullName" type="text" autocomplete="name" maxlength="@Nabda.Patients.Patient.MaxNameLength" required value="@Model.FullName"
-                   aria-invalid="@(name == null ? "false" : "true")" aria-describedby="FullNameError" />
-            <p class="field-error" id="FullNameError">@name</p>
-        </div>
-        <div class="field">
-            <label for="Phone">@Model.L("PublicPhone") <span aria-hidden="true">*</span></label>
-            <input id="Phone" name="Phone" type="tel" autocomplete="tel" maxlength="20" required dir="ltr" value="@Model.Phone"
-                   aria-invalid="@(phone == null ? "false" : "true")" aria-describedby="PhoneHint PhoneError" />
-            <p class="hint" id="PhoneHint">@Model.L("PublicPhoneHint")</p>
-            <p class="field-error" id="PhoneError">@phone</p>
-        </div>
-        @if (Model.AsksAge)
-        {
-            <div class="field">
-                <label for="Age">@Model.L("PatientAge") <span aria-hidden="true">*</span></label>
-                <input id="Age" name="Age" type="number" inputmode="numeric" min="0" max="@Nabda.Services.ProcedureRequirement.MaxPatientAge" step="1" required dir="ltr" value="@Model.Age"
-                       aria-invalid="@(age == null ? "false" : "true")" aria-describedby="AgeError" />
-                <p class="field-error" id="AgeError">@age</p>
-            </div>
-        }
-        @if (requirements?.Gender != null)
-        {
-            <div class="field">
-                <label for="Gender">@Model.L("PatientGender") <span aria-hidden="true">*</span></label>
-                <select id="Gender" name="Gender" required aria-invalid="@(gender == null ? "false" : "true")" aria-describedby="GenderError">
-                    <option value="">@Model.L("Choose")</option>
-                    <option value="1" selected="@(Model.Gender == "1")">@Model.L("Gender_Male")</option>
-                    <option value="2" selected="@(Model.Gender == "2")">@Model.L("Gender_Female")</option>
-                </select>
-                <p class="field-error" id="GenderError">@gender</p>
-            </div>
-        }
-        @if (requirements?.ReferralRequired == true)
-        {
-            <div class="field">
-                <label class="check">
-                    <input name="HasReferral" type="checkbox" value="true" required checked="@Model.HasReferral"
-                           aria-invalid="@(referral == null ? "false" : "true")" aria-describedby="ReferralError" />
-                    <span>@Model.L("HasReferral") <span aria-hidden="true">*</span></span>
-                </label>
-                <p class="field-error" id="ReferralError">@referral</p>
-            </div>
-        }
-        <details class="fold">
-            <summary>@Model.L("PublicConsentRead")</summary>
-            <p class="text">@Model.ConsentWords</p>
-        </details>
-        <div class="field">
-            <label class="check">
-                <input name="Consent" type="checkbox" value="@Model.ConsentVersion" required
-                       aria-invalid="@(consent == null ? "false" : "true")" aria-describedby="ConsentError" />
-                <span>@Model.L("PublicConsent") <span aria-hidden="true">*</span></span>
-            </label>
-            <p class="field-error" id="ConsentError">@consent</p>
-        </div>
-        <button class="button primary">@Model.L("PublicSendCode")</button>
-    </form>
+    <div class="split aside-first">
+        <aside class="card">
+            <dl class="summary">
+                <div><dt>@Model.L("PublicDate")</dt><dd>@Model.Day(Model.Offer.Slot.Date)</dd></div>
+                <div><dt>@Model.L("PublicTime")</dt><dd>@Model.TimeOr(Model.Offer.Slot.Time, Model.Offer.Slot.SessionStart)</dd></div>
+                <div><dt>@Model.L("PublicBranch")</dt><dd>@Model.BranchDetails.Name<br />@Model.BranchDetails.Address</dd></div>
+                <div><dt>@Model.L("PublicService")</dt><dd>@Model.ServiceDetails.Name</dd></div>
+                <div><dt>@Model.L("PublicPriceLabel")</dt><dd>@Model.Price(Model.Offer.Price)</dd></div>
+            </dl>
+            @if (Model.Offer.DepositDue > 0)
+            {
+                <p class="notice">@Model.Format("PublicDepositFirst", Model.Price(Model.Offer.DepositDue))</p>
+                <p>@Model.Policy(Model.Offer.CancellationDeadlineHours) @Model.DepositPolicy(Model.Offer.KeepDeposit)</p>
+            }
+            else
+            {
+                <p>@Model.L("PublicPayAtClinic") @Model.Policy(Model.Offer.CancellationDeadlineHours)</p>
+            }
+            @if (Model.RequirementLines(requirements).Count > 0)
+            {
+                <h2>@Model.L("ProcedureRequirements")</h2>
+                <partial name="_Requirements" model="Model.RequirementLines(requirements)" />
+            }
+        </aside>
+        <section class="card">
+            <h2>@Model.L("PublicYourDetails")</h2>
+            <p class="hint">@Model.L("PublicRequiredHint")</p>
+            <form method="post" class="form">
+                <input type="hidden" name="Key" value="@Model.Key" />
+                <div class="field">
+                    <label for="FullName">@Model.L("PublicFullName") <span aria-hidden="true">*</span></label>
+                    <input id="FullName" name="FullName" type="text" autocomplete="name" maxlength="@Nabda.Patients.Patient.MaxNameLength" required value="@Model.FullName"
+                           aria-invalid="@(name == null ? "false" : "true")" aria-describedby="FullNameError" />
+                    <p class="field-error" id="FullNameError">@name</p>
+                </div>
+                <div class="field">
+                    <label for="Phone">@Model.L("PublicPhone") <span aria-hidden="true">*</span></label>
+                    <input id="Phone" name="Phone" type="tel" autocomplete="tel" maxlength="20" required dir="ltr" value="@Model.Phone"
+                           aria-invalid="@(phone == null ? "false" : "true")" aria-describedby="PhoneHint PhoneError" />
+                    <p class="hint" id="PhoneHint">@Model.L("PublicPhoneHint")</p>
+                    <p class="field-error" id="PhoneError">@phone</p>
+                </div>
+                @if (Model.AsksAge)
+                {
+                    <div class="field">
+                        <label for="Age">@Model.L("PatientAge") <span aria-hidden="true">*</span></label>
+                        <input id="Age" name="Age" type="number" inputmode="numeric" min="0" max="@Nabda.Services.ProcedureRequirement.MaxPatientAge" step="1" required dir="ltr" value="@Model.Age"
+                               aria-invalid="@(age == null ? "false" : "true")" aria-describedby="AgeError" />
+                        <p class="field-error" id="AgeError">@age</p>
+                    </div>
+                }
+                @if (requirements?.Gender != null)
+                {
+                    <div class="field">
+                        <label for="Gender">@Model.L("PatientGender") <span aria-hidden="true">*</span></label>
+                        <select id="Gender" name="Gender" required aria-invalid="@(gender == null ? "false" : "true")" aria-describedby="GenderError">
+                            <option value="">@Model.L("Choose")</option>
+                            <option value="1" selected="@(Model.Gender == "1")">@Model.L("Gender_Male")</option>
+                            <option value="2" selected="@(Model.Gender == "2")">@Model.L("Gender_Female")</option>
+                        </select>
+                        <p class="field-error" id="GenderError">@gender</p>
+                    </div>
+                }
+                @if (requirements?.ReferralRequired == true)
+                {
+                    <div class="field">
+                        <label class="check">
+                            <input name="HasReferral" type="checkbox" value="true" required checked="@Model.HasReferral"
+                                   aria-invalid="@(referral == null ? "false" : "true")" aria-describedby="ReferralError" />
+                            <span>@Model.L("HasReferral") <span aria-hidden="true">*</span></span>
+                        </label>
+                        <p class="field-error" id="ReferralError">@referral</p>
+                    </div>
+                }
+                <details class="fold">
+                    <summary>@Model.L("PublicConsentRead")</summary>
+                    <p class="text">@Model.ConsentWords</p>
+                </details>
+                <div class="field">
+                    <label class="check">
+                        <input name="Consent" type="checkbox" value="@Model.ConsentVersion" required
+                               aria-invalid="@(consent == null ? "false" : "true")" aria-describedby="ConsentError" />
+                        <span>@Model.L("PublicConsent") <span aria-hidden="true">*</span></span>
+                    </label>
+                    <p class="field-error" id="ConsentError">@consent</p>
+                </div>
+                <button class="button primary">@Model.L("PublicSendCode")</button>
+            </form>
+        </section>
+    </div>
 }

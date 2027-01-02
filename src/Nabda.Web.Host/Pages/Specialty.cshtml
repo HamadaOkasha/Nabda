@@ -8,7 +8,10 @@
 
 @if (Model.Result.TotalCount == 0)
 {
-    <p class="notice">@Model.L("PublicNoDoctors")</p>
+    <div class="empty">
+        <partial name="_Icon" model="@("search")" />
+        <p>@Model.L("PublicNoDoctors")</p>
+    </div>
 }
 else
 {
@@ -19,7 +22,7 @@ else
 {
     <nav aria-labelledby="places">
         <h2 id="places">@Model.L(Model.List.Place == null ? "PublicPlaces" : "PublicOtherPlaces")</h2>
-        <ul class="links">
+        <ul class="links chips">
             @foreach (var place in places)
             {
                 <li><a class="action" href="@Model.PathOfPlace(place)">@place.Name (@place.DoctorCount)</a></li>
@@ -27,7 +30,7 @@ else
         </ul>
     </nav>
 }
-<p class="actions">
+<p class="actions after">
     @if (Model.List.Place != null)
     {
         <a class="action" href="@Model.PathOfPlace(null)">@Model.Format("PublicListTitle", Model.List.Specialty.Name)</a>

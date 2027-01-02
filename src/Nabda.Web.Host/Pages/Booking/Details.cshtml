@@ -2,6 +2,8 @@
 @model Nabda.Web.Host.Pages.Booking.DetailsModel
 @{
     var appointment = Model.Appointment;
+    var hasActions = appointment.CanMove || appointment.CanCancel || appointment.FollowUpUntil != null || appointment.BranchPhone != null
+        || appointment.DoctorSlug != null || (Model.IsOpen && !appointment.IsDoctorAway);
 }
 
 @if (Model.IsInAccount)
@@ -10,38 +12,25 @@
 }
 <h1>@Model.Title</h1>
 <partial name="_Problem" model="Model" />
+<section class="card booking booking-head">
+    <p class="booking-date" aria-hidden="true">
+        <strong>@appointment.Date.Day</strong>
+        <span>@appointment.Date.ToString("MMM", System.Globalization.CultureInfo.CurrentCulture)</span>
+    </p>
+    <div class="booking-text">
+        <h2>@appointment.DoctorName</h2>
+        <p>@Model.Day(appointment.Date) - @Model.TimeOr(appointment.Time, appointment.SessionStart)</p>
+        <p class="booking-state"><strong class="state @GuestPageModel.StatusTone(appointment.Status)">@Model.Status</strong></p>
+    </div>
+</section>
+@if (appointment.IsDoctorAway)
+{
+    <p class="problem">@Model.Format("PublicDoctorAway", appointment.DoctorName)</p>
+    <p><a class="button primary" href="/@Model.Language/booking/away">@Model.L("PublicAwayChoose")</a></p>
+}
 @if (Model.Message != null)
 {
     <p class="notice">@Model.Message</p>
-}
-<dl class="summary">
-    <div><dt>@Model.L("PublicNumber")</dt><dd><strong><bdi dir="ltr">@appointment.Number</bdi></strong></dd></div>
-    <div><dt>@Model.L("PublicStatus")</dt><dd>@Model.Status</dd></div>
-    <div><dt>@Model.L("PublicDate")</dt><dd>@Model.Day(appointment.Date)</dd></div>
-    <div><dt>@Model.L("PublicTime")</dt><dd>@Model.TimeOr(appointment.Time, appointment.SessionStart)</dd></div>
-    <div><dt>@Model.L("PublicDoctor")</dt><dd>@appointment.DoctorName</dd></div>
-    <div><dt>@Model.L("PublicBranch")</dt><dd>@appointment.BranchName<br />@appointment.Address</dd></div>
-    <div><dt>@Model.L("PublicService")</dt><dd>@appointment.ServiceName</dd></div>
-    <div><dt>@Model.L("PublicPriceLabel")</dt><dd>@Model.Price(appointment.Price)</dd></div>
-    @if (appointment.ExtraCharges > 0)
-    {
-        <div><dt>@Model.L("PublicExtraCharges")</dt><dd>@Model.Price(appointment.ExtraCharges)</dd></div>
-        <div><dt>@Model.L("PublicTotal")</dt><dd><strong>@Model.Price(appointment.Price + appointment.ExtraCharges)</strong></dd></div>
-    }
-    @if (Model.Paid > 0)
-    {
-        <div><dt>@Model.L("PublicPaid")</dt><dd>@Model.Price(Model.Paid)</dd></div>
-    }
-    @if (appointment.Refunded > 0)
-    {
-        <div><dt>@Model.L("PublicRefunded")</dt><dd>@Model.Price(appointment.Refunded)</dd></div>
-    }
-    <div><dt>@Model.L("PublicPatient")</dt><dd>@appointment.PatientName</dd></div>
-</dl>
-@if (Model.IsOpen && Model.RequirementLines(appointment.Requirements).Count > 0)
-{
-    <h2>@Model.L("ProcedureRequirements")</h2>
-    <partial name="_Requirements" model="Model.RequirementLines(appointment.Requirements)" />
 }
 @if (Model.LastPayment?.Status == Nabda.Payments.AppointmentPaymentReview.Rejected)
 {
@@ -51,62 +40,94 @@
 {
     <p class="notice">@Model.L("PublicRefundDue")</p>
 }
-@if (appointment.PaymentAccounts != null)
-{
-    <partial name="_ReceiptForm" model="Model.ReceiptView" />
-}
 @if (appointment.FollowUpUntil != null)
 {
     <p class="notice">@Model.Format("PublicFollowUpGiven", Model.Day(appointment.FollowUpUntil.Value))</p>
 }
-@if (appointment.IsDoctorAway)
-{
-    <p class="problem">@Model.Format("PublicDoctorAway", appointment.DoctorName)</p>
-}
-<p class="actions">
-    @if (appointment.IsDoctorAway)
-    {
-        <a class="button" href="/@Model.Language/booking/away">@Model.L("PublicAwayChoose")</a>
-    }
-    @if (appointment.CanMove)
-    {
-        <a class="action" href="/@Model.Language/booking/move">@Model.L("PublicMoveAppointment")</a>
-    }
-    @if (appointment.FollowUpUntil != null)
-    {
-        <a class="action" href="/@Model.Language/booking/followup">@Model.L("PublicFollowUpBook")</a>
-    }
-    @if (appointment.BranchPhone != null)
-    {
-        <a class="action" href="tel:@appointment.BranchPhone">@Model.L("PublicCall")&nbsp;<bdi dir="ltr">@Model.LocalPhone(appointment.BranchPhone)</bdi></a>
-    }
-    @if (appointment.DoctorSlug != null)
-    {
-        <a class="action" href="@PublicSiteAddress.DoctorPath(Model.Language, appointment.DoctorSlug)">@Model.L("PublicBackToDoctor")</a>
-    }
-</p>
-@if (appointment.CanCancel)
-{
-    <p>
-        @Model.Policy(appointment.CancellationDeadlineHours)
-        @if (appointment.DepositDue > 0)
+<div class="split">
+    <div class="stack">
+        <section class="card">
+            <dl class="summary">
+                <div><dt>@Model.L("PublicNumber")</dt><dd><strong><bdi dir="ltr">@appointment.Number</bdi></strong></dd></div>
+                <div><dt>@Model.L("PublicBranch")</dt><dd>@appointment.BranchName<br />@appointment.Address</dd></div>
+                <div><dt>@Model.L("PublicService")</dt><dd>@appointment.ServiceName</dd></div>
+                <div><dt>@Model.L("PublicPriceLabel")</dt><dd>@Model.Price(appointment.Price)</dd></div>
+                @if (appointment.ExtraCharges > 0)
+                {
+                    <div><dt>@Model.L("PublicExtraCharges")</dt><dd>@Model.Price(appointment.ExtraCharges)</dd></div>
+                    <div><dt>@Model.L("PublicTotal")</dt><dd><strong>@Model.Price(appointment.Price + appointment.ExtraCharges)</strong></dd></div>
+                }
+                @if (Model.Paid > 0)
+                {
+                    <div><dt>@Model.L("PublicPaid")</dt><dd>@Model.Price(Model.Paid)</dd></div>
+                }
+                @if (appointment.Refunded > 0)
+                {
+                    <div><dt>@Model.L("PublicRefunded")</dt><dd>@Model.Price(appointment.Refunded)</dd></div>
+                }
+                <div><dt>@Model.L("PublicPatient")</dt><dd>@appointment.PatientName</dd></div>
+            </dl>
+        </section>
+        @if (Model.IsOpen && Model.RequirementLines(appointment.Requirements).Count > 0)
         {
-            @Model.DepositPolicy(appointment.KeepDeposit)
+            <h2>@Model.L("ProcedureRequirements")</h2>
+            <partial name="_Requirements" model="Model.RequirementLines(appointment.Requirements)" />
         }
-    </p>
-    <details class="fold">
-        <summary>@Model.L("PublicCancelAppointment")</summary>
-        <p>@Model.L("PublicCancelQuestion")</p>
-        <form method="post">
-            <button class="button danger" asp-page-handler="Cancel">@Model.L("PublicCancelConfirm")</button>
-        </form>
-    </details>
-}
-else if (Model.IsOpen && !appointment.IsDoctorAway)
-{
-    <p>@Model.L("PublicCallToChange")</p>
-}
-@if (!Model.IsInAccount)
-{
-    <p class="hint"><a class="action" href="@PublicSiteAddress.AccountPath(Model.Language)/start">@Model.L("PublicAccountInvite")</a></p>
-}
+        @if (appointment.PaymentAccounts != null)
+        {
+            <section class="card">
+                <partial name="_ReceiptForm" model="Model.ReceiptView" />
+            </section>
+        }
+    </div>
+    <aside class="stack">
+        @if (hasActions)
+        {
+            <section class="card">
+                <p class="actions column">
+                    @if (appointment.CanMove)
+                    {
+                        <a class="action" href="/@Model.Language/booking/move">@Model.L("PublicMoveAppointment")</a>
+                    }
+                    @if (appointment.FollowUpUntil != null)
+                    {
+                        <a class="action" href="/@Model.Language/booking/followup">@Model.L("PublicFollowUpBook")</a>
+                    }
+                    @if (appointment.BranchPhone != null)
+                    {
+                        <a class="action" href="tel:@appointment.BranchPhone">@Model.L("PublicCall")&nbsp;<bdi dir="ltr">@Model.LocalPhone(appointment.BranchPhone)</bdi></a>
+                    }
+                    @if (appointment.DoctorSlug != null)
+                    {
+                        <a class="action" href="@PublicSiteAddress.DoctorPath(Model.Language, appointment.DoctorSlug)">@Model.L("PublicBackToDoctor")</a>
+                    }
+                </p>
+                @if (appointment.CanCancel)
+                {
+                    <p>
+                        @Model.Policy(appointment.CancellationDeadlineHours)
+                        @if (appointment.DepositDue > 0)
+                        {
+                            @Model.DepositPolicy(appointment.KeepDeposit)
+                        }
+                    </p>
+                    <details class="fold">
+                        <summary>@Model.L("PublicCancelAppointment")</summary>
+                        <p>@Model.L("PublicCancelQuestion")</p>
+                        <form method="post">
+                            <button class="button danger" asp-page-handler="Cancel">@Model.L("PublicCancelConfirm")</button>
+                        </form>
+                    </details>
+                }
+                else if (Model.IsOpen && !appointment.IsDoctorAway)
+                {
+                    <p>@Model.L("PublicCallToChange")</p>
+                }
+            </section>
+        }
+        @if (!Model.IsInAccount)
+        {
+            <p class="hint"><a class="action" href="@PublicSiteAddress.AccountPath(Model.Language)/start">@Model.L("PublicAccountInvite")</a></p>
+        }
+    </aside>
+</div>

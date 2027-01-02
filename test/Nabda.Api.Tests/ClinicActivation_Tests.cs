@@ -164,6 +164,11 @@ public class ClinicActivation_Tests : ApiTestBase
         page = await ShouldHavePageAsync(userId, "احجز موعدًا", "<p class=\"lead\">أخصائي ");
         page.ShouldNotContain("الاعتماد النهائي لم يكتمل بعد");
 
+        // From tomorrow: a time of today may be too near to move or cancel
+        var tomorrow = EgyptTime.Today(DateTime.UtcNow).AddDays(1);
+        (await InUnitOfWorkAsync(services => services.GetRequiredService<IRepository<ScheduleSession>>().GetAll()
+            .IgnoreQueryFilters().Where(s => s.BranchId == branchId).ExecuteUpdateAsync(s => s
+                .SetProperty(x => x.ValidFrom, tomorrow)))).ShouldBe(1);
         await new GuestVisitor(Api).BookAsync(slug);
         await TakeDepositAsync(clinicToken, serviceId, slug);
         await ShouldHaveDashboardsAsync(clinicToken, staff, name);
@@ -412,6 +417,11 @@ public class ClinicActivation_Tests : ApiTestBase
 
         await CallAsync(clinic, "Appointment/Cancel", new { id, isForPatient = false, reason = "Away" });
         (await ListedAsync()).GetArrayLength().ShouldBe(0);
+
+        // The day is open again: on a Saturday the follow-up is booked on it
+        leaveId = (await GetAsync(clinic, "ScheduleException/GetAll")).GetProperty("items")[0].GetProperty("id").GetInt32();
+        (await SendAsync(HttpMethod.Delete, Services + "ScheduleException/Delete?id=" + leaveId, clinic)).StatusCode.ShouldBe(HttpStatusCode.OK);
+
         var log = await ScalarTextAsync("SELECT STRING_AGG(CAST(Parameters AS nvarchar(max)), '|') FROM AbpAuditLogs");
         log.ShouldContain("scheduleSessionId");
         log.ShouldNotContain("نور علي");
@@ -571,7 +581,7 @@ public class ClinicActivation_Tests : ApiTestBase
         // Always open now
         (await InUnitOfWorkAsync(services => services.GetRequiredService<IRepository<ScheduleSession>>().GetAll()
             .IgnoreQueryFilters().Where(s => s.BranchId == branchId).ExecuteUpdateAsync(s => s
-                .SetProperty(x => x.DayOfWeek, today.DayOfWeek)
+                .SetProperty(x => x.DayOfWeek, today.DayOfWeek).SetProperty(x => x.ValidFrom, today)
                 .SetProperty(x => x.StartTime, new TimeOnly(0, 0)).SetProperty(x => x.EndTime, new TimeOnly(23, 59)))))
             .ShouldBe(1);
         var queue = await GetAsync(reception, "Queue/Get");

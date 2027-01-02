@@ -1,15 +1,22 @@
 @page
 @model Nabda.Web.Host.Pages.Book.CodeModel
 
+<partial name="_BookSteps" model="@(new BookSteps { Page = Model, Current = 3, HasDeposit = Model.Pending.DepositDue > 0 })" />
+<p><a class="button back" href="@Model.DetailsPath">@Model.L("PublicChangeDetails")</a></p>
 <h1>@Model.Title</h1>
-<dl class="summary">
-    <div><dt>@Model.L("PublicDoctor")</dt><dd>@Model.Pending.DoctorName</dd></div>
-    <div><dt>@Model.L("PublicTime")</dt><dd>@Model.When</dd></div>
-    <div><dt>@Model.L("PublicPatient")</dt><dd>@Model.Pending.FullName</dd></div>
-</dl>
-<p class="notice">@Model.L("PublicCodeTimeKept")</p>
-<partial name="_CodeForm" model="Model" />
-<form method="post" class="actions">
-    <a class="action" href="@Model.DetailsPath">@Model.L("PublicChangeDetails")</a>
-    <button class="button" asp-page-handler="Other">@Model.L("PublicOtherTime")</button>
-</form>
+<div class="split aside-first">
+    <aside class="card">
+        <dl class="summary">
+            <div><dt>@Model.L("PublicDoctor")</dt><dd>@Model.Pending.DoctorName</dd></div>
+            <div><dt>@Model.L("PublicTime")</dt><dd>@Model.When</dd></div>
+            <div><dt>@Model.L("PublicPatient")</dt><dd>@Model.Pending.FullName</dd></div>
+        </dl>
+        <p class="hint">@Model.L("PublicCodeTimeKept")</p>
+    </aside>
+    <section class="card">
+        <partial name="_CodeForm" model="Model" />
+        <form method="post" class="actions">
+            <button class="button" asp-page-handler="Other">@Model.L("PublicOtherTime")</button>
+        </form>
+    </section>
+</div>

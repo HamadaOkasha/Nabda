@@ -128,6 +128,19 @@ namespace Nabda.Web.Host.Pages
             return time == null ? Format("PublicWithoutTimeShort", Time(sessionStart)) : Time(time.Value);
         }
 
+        /// <returns>A class of site.css. The words say the same, so the colour is only a help.</returns>
+        public static string StatusTone(AppointmentStatus status)
+        {
+            switch (status)
+            {
+                case AppointmentStatus.Confirmed:
+                case AppointmentStatus.Completed: return "good";
+                case AppointmentStatus.Pending:
+                case AppointmentStatus.ReschedulingPending: return "waiting";
+                default: return "bad";
+            }
+        }
+
         public string StatusText(AppointmentStatus status)
         {
             // Written out, so that the test of the texts sees each key

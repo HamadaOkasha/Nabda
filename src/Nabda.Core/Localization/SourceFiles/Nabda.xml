@@ -338,6 +338,8 @@
     <text name="PatientMessageFrom" value="from {0}" />
     <text name="PublicBook" value="Book an appointment" />
     <text name="PublicBookTitle" value="Book an appointment with {0}" />
+    <text name="PublicBookStepTransfer" value="Transfer the amount" />
+    <text name="PublicBookSteps" value="Steps of the booking" />
     <text name="PublicBranch" value="Branch" />
     <text name="PublicService" value="Service" />
     <text name="PublicShowTimes" value="Show the times" />
@@ -870,6 +872,7 @@
     <text name="PublicReportChoose" value="Choose a reason" />
     <text name="PublicReportDetails" value="More details" />
     <text name="PublicReportDetailsHint" value="Required if you choose another reason. Please do not write medical information." />
+    <text name="PublicDataSend" value="Send the request" />
     <text name="PublicReportSend" value="Send the report" />
     <text name="PublicReportSent" value="Thank you. We have received your report." />
     <text name="PublicTooLong" value="Write {0} characters at most." />
@@ -1670,6 +1673,8 @@
     <text name="PublicPromiseNoAccount" value="No account needed" />
     <text name="PublicDoctorCount" value="Doctors: {0}" />
     <text name="PublicHomeDoctors" value="Doctors on Nabda" />
+    <text name="PublicHaveBooking" value="Already have a booking?" />
+    <text name="PublicSeeDoctor" value="See the doctor's page" />
     <text name="PublicHow" value="How to book" />
     <text name="PublicHowSearch" value="Find the doctor" />
     <text name="PublicHowSearchText" value="By name, specialty or place. You see the price and the working hours." />

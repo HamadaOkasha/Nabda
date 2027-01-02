@@ -10,7 +10,7 @@
 }
 @foreach (var day in System.Linq.Enumerable.GroupBy(Model.Times.Slots, s => s.Date))
 {
-    <section>
+    <section class="card day">
         <h2>@site.Day(day.Key)</h2>
         <ul class="times">
             @foreach (var slot in day)

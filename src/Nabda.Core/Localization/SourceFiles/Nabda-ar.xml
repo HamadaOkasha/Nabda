@@ -505,7 +505,7 @@
     <text name="QueueNumber" value="رقم الدور" />
     <text name="CallNext" value="نداء المريض التالي" />
     <text name="CallAgain" value="إعادة النداء" />
-    <text name="CallSpeech" value="رقم {0}، تفضل بالدخول." />
+    <text name="CallSpeech" value="رقم {0}، اتفضل." />
     <text name="CallSoundOn" value="صوت النداء يعمل" />
     <text name="CallSoundOff" value="صوت النداء مغلق" />
     <text name="CallSoundBlocked" value="اضغط لتشغيل صوت النداء" />

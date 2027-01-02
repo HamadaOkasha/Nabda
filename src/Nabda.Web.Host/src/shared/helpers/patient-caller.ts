@@ -6,9 +6,12 @@ const CHIME = [
     [659, 0],
     [523, 0.35],
 ];
+const HOME_ACCENTS = ['ar-EG', 'en-US'];
 const CHIME_LENGTH = 1100;
 /** Some browsers never say that a voice has finished. */
 const LONGEST_SPEECH = 10000;
+/** A voice made on the internet can stay silent, without an error, when the connection is bad. */
+const LONGEST_SILENCE = 4000;
 
 /**
  * Calls a patient aloud: a chime, then the queue number if this computer has a voice in the language of the page. Never
@@ -104,13 +107,30 @@ function speak(text: string, voice: SpeechSynthesisVoice): Promise<boolean> {
     const speech = new SpeechSynthesisUtterance(text);
     speech.voice = voice;
     speech.lang = voice.lang;
-    speech.rate = 0.9;
-    const ended = new Promise<boolean>((resolve) => {
-        speech.onend = () => resolve(true);
-        speech.onerror = () => resolve(false);
+    // The voices of Windows itself are hard to follow at their own speed
+    speech.rate = isNatural(voice) ? 1 : 0.9;
+    return new Promise((resolve) => {
+        const silence = setTimeout(() => {
+            window.speechSynthesis.cancel();
+            resolve(false);
+        }, LONGEST_SILENCE);
+        const finish = (isSaid: boolean) => {
+            clearTimeout(silence);
+            resolve(isSaid);
+        };
+        speech.onstart = () => {
+            clearTimeout(silence);
+            setTimeout(() => resolve(true), LONGEST_SPEECH);
+        };
+        speech.onend = () => finish(true);
+        speech.onerror = () => finish(false);
+        window.speechSynthesis.speak(speech);
     });
-    window.speechSynthesis.speak(speech);
-    return Promise.race([ended, wait(LONGEST_SPEECH).then(() => true)]);
+}
+
+/** The voices of Edge that sound like a person. They need internet. */
+function isNatural(voice: SpeechSynthesisVoice): boolean {
+    return /natural/i.test(voice.name);
 }
 
 /** The best one, and one of this computer in case the best one needs internet that is not there. */
@@ -118,7 +138,10 @@ function findVoices(language: string): SpeechSynthesisVoice[] {
     const voices = (window.speechSynthesis?.getVoices() ?? []).filter((voice) =>
         voice.lang.toLowerCase().startsWith(language.slice(0, 2))
     );
-    const best = voices.find((voice) => voice.lang.replace('_', '-') === 'ar-EG') ?? voices[0];
+    // A natural voice from another country is better than a robot from this one
+    const score = (voice: SpeechSynthesisVoice) =>
+        (isNatural(voice) ? 2 : 0) + (HOME_ACCENTS.includes(voice.lang.replace('_', '-')) ? 1 : 0);
+    const best = [...voices].sort((a, b) => score(b) - score(a))[0];
     const local = voices.find((voice) => voice.localService);
     const choices = navigator.onLine ? [best, local] : [local];
     return [...new Set(choices)].filter((voice) => !!voice);

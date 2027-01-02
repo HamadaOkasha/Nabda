@@ -60,6 +60,11 @@
                     <img src="~/public/img/logo-white.svg" alt="@view.L("PublicProductName")" width="139" height="36" loading="lazy" />
                 </a>
                 <p>@view.L("PublicFooterText")</p>
+                @* Not on a page about a failure: these are read from the database, which may be what failed *@
+                @if (!(view is ErrorModel))
+                {
+                    <partial name="_ContactLinks" model="view" />
+                }
             </div>
             <nav aria-labelledby="footer-patients">
                 <h2 id="footer-patients">@view.L("PublicForPatients")</h2>

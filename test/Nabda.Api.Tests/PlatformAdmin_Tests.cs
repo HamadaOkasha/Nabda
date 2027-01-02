@@ -36,6 +36,7 @@ public class PlatformAdmin_Tests : PublishedDoctorTestBase
     [Theory]
     [InlineData("GET", "MessageText/GetAll")]
     [InlineData("GET", "PlatformSettings/Get")]
+    [InlineData("GET", "PlatformSettings/GetContactLinks")]
     [InlineData("GET", "AuditLog/GetStaffActions?From=2026-01-01&To=2026-01-02")]
     [InlineData("GET", "AuditLog/GetFileAccess?From=2026-01-01&To=2026-01-02")]
     [InlineData("GET", "RevenueReport/Get?Year=2026")]
@@ -92,6 +93,50 @@ public class PlatformAdmin_Tests : PublishedDoctorTestBase
         (await ResultAsync(admin, "PlatformSettings/Get")).GetProperty("items").EnumerateArray()
             .Single(s => s.GetProperty("name").GetString() == hours).GetProperty("value").GetInt32().ShouldBe(15);
         (await SetAsync(admin, hours, 24)).StatusCode.ShouldBe(HttpStatusCode.OK);
+    }
+
+    [Fact]
+    public async Task The_Footer_Shows_The_Contact_Links_That_Are_Set()
+    {
+        var admin = await AdminAsync();
+        try
+        {
+            (await SetLinksAsync((await CreateDoctorAsync()).Token, new { phone = "19123" })).StatusCode.ShouldBe(HttpStatusCode.Forbidden);
+            (await PageAsync("/en")).ShouldNotContain("footer-links");
+
+            // One of them is wrong: it is named, and nothing is saved
+            var refused = await SetLinksAsync(admin, new { phone = "19123", tikTok = "https://evil.com/@nabda" });
+            refused.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
+            (await refused.Content.ReadAsStringAsync()).ShouldContain("tikTok", Case.Insensitive);
+            (await PageAsync("/en")).ShouldNotContain("19123");
+
+            (await SetLinksAsync(admin, new
+            {
+                phone = "01098765432", whatsApp = "01198765432", facebook = "facebook.com/nabda", youTube = "https://www.youtube.com/@nabda"
+            })).StatusCode.ShouldBe(HttpStatusCode.OK);
+            (await ResultAsync(admin, "PlatformSettings/GetContactLinks")).GetProperty("facebook").GetString()
+                .ShouldBe("https://facebook.com/nabda");
+
+            var english = await PageAsync("/en/about");
+            english.ShouldContain("href=\"tel:+201098765432\" aria-label=\"Phone 01098765432\"");
+            english.ShouldContain("href=\"https://wa.me/201198765432\" rel=\"noopener\" aria-label=\"WhatsApp\"");
+            english.ShouldContain("href=\"https://facebook.com/nabda\" rel=\"noopener\" aria-label=\"Facebook\"");
+            english.ShouldContain("href=\"https://www.youtube.com/@nabda\"");
+            english.ShouldNotContain("aria-label=\"TikTok\"");
+            english.ShouldNotContain("style=\"");
+            (await PageAsync("/ar")).ShouldContain("aria-label=\"فيسبوك\"");
+            (await PageAsync("/en/contact")).ShouldContain("<bdi dir=\"ltr\">01198765432</bdi>");
+
+            // A page about a failure reads nothing
+            (await PageAsync("/en/nothing", HttpStatusCode.NotFound)).ShouldNotContain("footer-links");
+        }
+        finally
+        {
+            // The other tests use the same database
+            (await SetLinksAsync(admin, new { })).StatusCode.ShouldBe(HttpStatusCode.OK);
+        }
+
+        (await PageAsync("/en")).ShouldNotContain("footer-links");
     }
 
     [Fact]
@@ -212,6 +257,18 @@ public class PlatformAdmin_Tests : PublishedDoctorTestBase
     {
         return SendAsync(HttpMethod.Put, Root + "PlatformSettings/Update", token,
             JsonContent.Create(new { settings = new[] { new { name, value } } }));
+    }
+
+    private Task<HttpResponseMessage> SetLinksAsync(string token, object links)
+    {
+        return SendAsync(HttpMethod.Put, Root + "PlatformSettings/UpdateContactLinks", token, JsonContent.Create(links));
+    }
+
+    private async Task<string> PageAsync(string path, HttpStatusCode status = HttpStatusCode.OK)
+    {
+        var response = await Api.Client.GetAsync(path);
+        response.StatusCode.ShouldBe(status, path);
+        return WebUtility.HtmlDecode(await response.Content.ReadAsStringAsync());
     }
 
     private Task<HttpResponseMessage> SaveBreachAsync(string token, object input)

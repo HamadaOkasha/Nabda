@@ -51,6 +51,7 @@ namespace Nabda.Web.Host.Startup
             services.AddSingleton(new PublicSiteAddress(
                 configuration.GetRequired("App:ServerRootAddress"), configuration.GetRequired("App:ClientRootAddress")));
             services.Configure<ContactOptions>(configuration.GetSection("App:Contact"));
+            services.AddTransient<PublicContacts>();
             var protection = services.AddDataProtection().SetApplicationName("Nabda");
             // Without a folder that outlives the process, patients lose a booking they have not confirmed at each restart
             var keysPath = configuration["DataProtection:KeysPath"];

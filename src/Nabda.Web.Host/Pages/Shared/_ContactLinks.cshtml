@@ -1,0 +1,24 @@
+@model Nabda.Web.Host.Pages.PublicPageModel
+@inject Nabda.PublicPages.IPublicDirectoryAppService Directory
+@{
+    var contact = await Directory.GetContactLinksAsync();
+    var links = new[]
+    {
+        (Name: "WhatsApp", Address: contact.WhatsApp), (Name: "Facebook", Address: contact.Facebook),
+        (Name: "Instagram", Address: contact.Instagram), (Name: "TikTok", Address: contact.TikTok),
+        (Name: "YouTube", Address: contact.YouTube)
+    }.Where(l => !string.IsNullOrWhiteSpace(l.Address)).ToList();
+}
+@if (!string.IsNullOrWhiteSpace(contact.Phone))
+{
+    <p><a class="footer-phone" href="tel:@contact.Phone" aria-label="@Model.L("PublicContactPhone") @Model.LocalPhone(contact.Phone)"><partial name="_Icon" model="@("phone")" /><bdi dir="ltr">@Model.LocalPhone(contact.Phone)</bdi></a></p>
+}
+@if (links.Count > 0)
+{
+    <ul class="footer-links" aria-label="@Model.L("PublicFollowNabda")">
+        @foreach (var link in links)
+        {
+            <li><a href="@link.Address" rel="noopener" aria-label="@Model.L("Public" + link.Name)"><partial name="_BrandIcon" model="@link.Name" /></a></li>
+        }
+    </ul>
+}

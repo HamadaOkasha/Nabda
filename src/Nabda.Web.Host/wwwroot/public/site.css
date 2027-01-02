@@ -234,6 +234,41 @@ main {
     margin: 0.5rem 0 0;
 }
 
+.footer-brand .footer-phone {
+    gap: 0.5rem;
+    color: #fff;
+    font-weight: 500;
+}
+
+.footer-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.site-footer .footer-links {
+    margin-block-start: 0.75rem;
+}
+
+.footer-links a {
+    justify-content: center;
+    inline-size: 2.75rem;
+    border: 1px solid rgb(255 255 255 / 24%);
+    border-radius: 50%;
+    color: #fff;
+}
+
+.footer-links a:hover {
+    color: var(--deep);
+    background: #fff;
+}
+
+.brand-icon {
+    inline-size: 1.25rem;
+    block-size: 1.25rem;
+    fill: currentColor;
+}
+
 .footer-end {
     display: flex;
     flex-wrap: wrap;

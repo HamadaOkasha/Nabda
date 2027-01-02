@@ -58,6 +58,9 @@ export class AbpValidationSummaryComponent extends AppComponentBase implements O
             name: 'anyPhone',
             localizationKey: 'BranchPhoneInvalid',
         },
+        { name: 'contactPhone', localizationKey: 'ContactPhoneInvalid' },
+        { name: 'contactWhatsApp', localizationKey: 'ContactWhatsAppInvalid' },
+        { name: 'contactLink', localizationKey: 'ContactLinkInvalid', propertyKey: 'network' },
         {
             name: 'whole',
             localizationKey: 'ValidationWhole',

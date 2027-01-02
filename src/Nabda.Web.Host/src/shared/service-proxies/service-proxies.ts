@@ -8159,6 +8159,109 @@ export class PlatformSettingsServiceProxy {
         }
         return _observableOf(null as any);
     }
+
+    /**
+     * @return OK
+     */
+    getContactLinks(): Observable<ContactLinksDto> {
+        let url_ = this.baseUrl + "/api/services/app/PlatformSettings/GetContactLinks";
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_ : any = {
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Accept": "text/plain"
+            })
+        };
+
+        return this.http.request("get", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processGetContactLinks(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processGetContactLinks(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<ContactLinksDto>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<ContactLinksDto>;
+        }));
+    }
+
+    protected processGetContactLinks(response: HttpResponseBase): Observable<ContactLinksDto> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result200 = ContactLinksDto.fromJS(resultData200);
+            return _observableOf(result200);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    /**
+     * @param body (optional) 
+     * @return OK
+     */
+    updateContactLinks(body: ContactLinksDto | undefined): Observable<void> {
+        let url_ = this.baseUrl + "/api/services/app/PlatformSettings/UpdateContactLinks";
+        url_ = url_.replace(/[?&]$/, "");
+
+        const content_ = JSON.stringify(body);
+
+        let options_ : any = {
+            body: content_,
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Content-Type": "application/json",
+            })
+        };
+
+        return this.http.request("put", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processUpdateContactLinks(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processUpdateContactLinks(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<void>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<void>;
+        }));
+    }
+
+    protected processUpdateContactLinks(response: HttpResponseBase): Observable<void> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return _observableOf(null as any);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
 }
 
 @Injectable()
@@ -16646,6 +16749,69 @@ export class ConflictsAppliedDto implements IConflictsAppliedDto {
 export interface IConflictsAppliedDto {
     applied: number;
     message: string | undefined;
+}
+
+export class ContactLinksDto implements IContactLinksDto {
+    phone: string | undefined;
+    whatsApp: string | undefined;
+    facebook: string | undefined;
+    instagram: string | undefined;
+    tikTok: string | undefined;
+    youTube: string | undefined;
+
+    constructor(data?: IContactLinksDto) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.phone = _data["phone"];
+            this.whatsApp = _data["whatsApp"];
+            this.facebook = _data["facebook"];
+            this.instagram = _data["instagram"];
+            this.tikTok = _data["tikTok"];
+            this.youTube = _data["youTube"];
+        }
+    }
+
+    static fromJS(data: any): ContactLinksDto {
+        data = typeof data === 'object' ? data : {};
+        let result = new ContactLinksDto();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["phone"] = this.phone;
+        data["whatsApp"] = this.whatsApp;
+        data["facebook"] = this.facebook;
+        data["instagram"] = this.instagram;
+        data["tikTok"] = this.tikTok;
+        data["youTube"] = this.youTube;
+        return data;
+    }
+
+    clone(): ContactLinksDto {
+        const json = this.toJSON();
+        let result = new ContactLinksDto();
+        result.init(json);
+        return result;
+    }
+}
+
+export interface IContactLinksDto {
+    phone: string | undefined;
+    whatsApp: string | undefined;
+    facebook: string | undefined;
+    instagram: string | undefined;
+    tikTok: string | undefined;
+    youTube: string | undefined;
 }
 
 export class CreateAppointmentDto implements ICreateAppointmentDto {

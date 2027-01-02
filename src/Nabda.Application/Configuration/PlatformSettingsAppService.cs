@@ -1,9 +1,12 @@
 using Abp.Application.Services.Dto;
 using Abp.Authorization;
+using Abp.Runtime.Validation;
 using Abp.UI;
 using Nabda.Authorization;
 using Nabda.Configuration.Dto;
+using Nabda.PublicPages;
 using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
 using System.Globalization;
 using System.Linq;
 using System.Threading.Tasks;
@@ -11,8 +14,8 @@ using System.Threading.Tasks;
 namespace Nabda.Configuration;
 
 /// <summary>
-/// The limits that platform staff may change, each within safe bounds: no setting here can turn a protection off. The rest
-/// of the settings stay with the developers.
+/// The limits that platform staff may change, each within safe bounds: no setting here can turn a protection off. Also how
+/// visitors reach Nabda. The rest of the settings stay with the developers.
 /// </summary>
 [AbpAuthorize(PermissionNames.Platform_Settings)]
 public class PlatformSettingsAppService : NabdaAppServiceBase, IPlatformSettingsAppService
@@ -68,5 +71,57 @@ public class PlatformSettingsAppService : NabdaAppServiceBase, IPlatformSettings
             await SettingManager.ChangeSettingForApplicationAsync(
                 name, setting.Value.ToString(CultureInfo.InvariantCulture));
         }
+    }
+
+    public Task<ContactLinksDto> GetContactLinksAsync()
+    {
+        return SettingManager.GetContactLinksAsync();
+    }
+
+    public async Task UpdateContactLinksAsync(ContactLinksDto input)
+    {
+        var links = new (ContactLink Link, string Member, string Setting, string Value)[]
+        {
+            (ContactLink.Phone, nameof(input.Phone), AppSettingNames.ContactPhone, input.Phone),
+            (ContactLink.WhatsApp, nameof(input.WhatsApp), AppSettingNames.ContactWhatsApp, input.WhatsApp),
+            (ContactLink.Facebook, nameof(input.Facebook), AppSettingNames.ContactFacebook, input.Facebook),
+            (ContactLink.Instagram, nameof(input.Instagram), AppSettingNames.ContactInstagram, input.Instagram),
+            (ContactLink.TikTok, nameof(input.TikTok), AppSettingNames.ContactTikTok, input.TikTok),
+            (ContactLink.YouTube, nameof(input.YouTube), AppSettingNames.ContactYouTube, input.YouTube)
+        };
+        var values = new Dictionary<string, string>();
+        var errors = new List<ValidationResult>();
+        foreach (var (link, member, setting, value) in links)
+        {
+            if (ContactLinks.TryNormalize(link, value, out var normalized))
+            {
+                values[setting] = normalized;
+            }
+            else
+            {
+                errors.Add(new ValidationResult(GetError(link), [member]));
+            }
+        }
+
+        // Nothing is saved while one of them is wrong
+        if (errors.Count > 0)
+        {
+            throw new AbpValidationException(errors[0].ErrorMessage, errors);
+        }
+
+        foreach (var (setting, value) in values)
+        {
+            await SettingManager.ChangeSettingForApplicationAsync(setting, value);
+        }
+    }
+
+    private string GetError(ContactLink link)
+    {
+        return link switch
+        {
+            ContactLink.Phone => L("ContactPhoneInvalid"),
+            ContactLink.WhatsApp => L("ContactWhatsAppInvalid"),
+            _ => L("ContactLinkInvalid", L("Public" + link))
+        };
     }
 }

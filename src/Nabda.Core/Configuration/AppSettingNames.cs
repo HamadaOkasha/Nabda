@@ -45,4 +45,12 @@ public static class AppSettingNames
     // Where doctors transfer the price of a plan to. Empty until the platform's staff write it.
     public const string PaymentInstructionsAr = "App.PlatformPayments.InstructionsAr";
     public const string PaymentInstructionsEn = "App.PlatformPayments.InstructionsEn";
+
+    // In the footer of the public site. An empty one is not shown. ContactLinks says what they may hold
+    public const string ContactPhone = "App.Contact.Phone";
+    public const string ContactWhatsApp = "App.Contact.WhatsApp";
+    public const string ContactFacebook = "App.Contact.Facebook";
+    public const string ContactInstagram = "App.Contact.Instagram";
+    public const string ContactTikTok = "App.Contact.TikTok";
+    public const string ContactYouTube = "App.Contact.YouTube";
 }

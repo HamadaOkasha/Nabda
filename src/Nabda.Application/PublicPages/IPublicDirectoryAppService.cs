@@ -1,4 +1,5 @@
 using Abp.Application.Services;
+using Nabda.Configuration.Dto;
 using Nabda.PublicPages.Dto;
 using System.Collections.Generic;
 using System.Threading.Tasks;
@@ -17,4 +18,7 @@ public interface IPublicDirectoryAppService : IApplicationService
 
     /// <summary>The lists with enough doctors for search engines.</summary>
     Task<List<PublicListPageDto>> GetListPagesAsync();
+
+    /// <summary>For the footer of every page.</summary>
+    Task<ContactLinksDto> GetContactLinksAsync();
 }

@@ -537,6 +537,38 @@ h3,
     justify-content: flex-start;
 }
 
+.doctors .doctor-specialty {
+    margin-block-end: 0.5rem;
+    font-weight: 500;
+}
+
+.fact {
+    display: flex;
+    gap: 0.5rem;
+    color: var(--muted);
+    font-size: 0.9375rem;
+}
+
+.fact .icon {
+    flex: none;
+    inline-size: 1.125rem;
+    block-size: 1.125rem;
+    margin-block-start: 0.2rem;
+    color: var(--brand);
+}
+
+.doctors .card:hover {
+    border-color: var(--brand);
+}
+
+.results-head {
+    margin-block: 2rem 1rem;
+}
+
+.results-head h2 {
+    margin: 0;
+}
+
 .doctors .state {
     display: inline-block;
     margin-block-start: 0.5rem;
@@ -1434,6 +1466,39 @@ main > .hero {
     /* Over the edge of the panel */
     main > .hero + .shortcuts {
         margin-block-start: -3rem;
+    }
+}
+
+/* Above a list of doctors: shorter, so that the doctors are not far down */
+main > .hero.compact {
+    padding-block: 1.5rem;
+}
+
+.compact > :last-child {
+    margin-block-end: 0;
+}
+
+@media (max-width: 47.99rem) {
+    main > .hero.compact {
+        background: var(--panel);
+    }
+
+    .compact .search {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .compact .search > :is(:first-child, .button) {
+        grid-column: 1 / -1;
+    }
+}
+
+@media (min-width: 48rem) {
+    main > .hero.compact {
+        padding-block: 2.5rem;
+    }
+
+    main > .hero.compact h1 {
+        font-size: 2.5rem;
     }
 }
 

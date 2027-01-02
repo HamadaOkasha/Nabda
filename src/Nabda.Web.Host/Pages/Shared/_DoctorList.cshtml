@@ -13,14 +13,14 @@
             }
             <div>
                 <h3 id="name-@doctor.Slug"><a class="action" href="@PublicSiteAddress.DoctorPath(Model.Language, doctor.Slug)">@doctor.Name</a></h3>
-                <p>@Model.SpecialtyOf(doctor)</p>
+                <p class="doctor-specialty">@Model.SpecialtyOf(doctor)</p>
                 @foreach (var place in Model.PlacesOf(doctor))
                 {
-                    <p>@place</p>
+                    <p class="fact"><partial name="_Icon" model="@("pin")" /><span>@place</span></p>
                 }
                 @if (doctor.YearsOfExperience > 0)
                 {
-                    <p>@Model.Format("PublicYearsOfExperience", doctor.YearsOfExperience)</p>
+                    <p class="fact"><partial name="_Icon" model="@("award")" /><span>@Model.Format("PublicYearsOfExperience", doctor.YearsOfExperience)</span></p>
                 }
                 <p><span class="state @(doctor.BookingState == PublicBookingState.Open ? "good" : null)">@Model.StateOf(doctor)</span></p>
             </div>

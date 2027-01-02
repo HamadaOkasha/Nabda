@@ -1,10 +1,13 @@
 @page
 @model Nabda.Web.Host.Pages.DoctorsModel
 
-<h1>@Model.L("PublicSearchTitle")</h1>
-<div class="card">
-    <partial name="_SearchForm" model="Model.Form" />
-</div>
+<section class="hero compact">
+    <h1>@Model.L("PublicSearchTitle")</h1>
+    <p class="lead">@Model.L("PublicSearchDescription")</p>
+    <div class="hero-search">
+        <partial name="_SearchForm" model="Model.Form" />
+    </div>
+</section>
 
 @if (Model.Result.TotalCount == 0)
 {
@@ -19,6 +22,12 @@
 }
 else
 {
-    <h2 role="status">@Model.Format("PublicFoundCount", Model.Result.TotalCount)</h2>
+    <div class="band-head results-head">
+        <h2 role="status">@Model.Format("PublicFoundCount", Model.Result.TotalCount)</h2>
+        @if (Model.IsFiltered)
+        {
+            <a class="action" href="@PublicSiteAddress.SearchPath(Model.Language)">@Model.L("PublicAllDoctors")</a>
+        }
+    </div>
     <partial name="_DoctorList" model="Model" />
 }

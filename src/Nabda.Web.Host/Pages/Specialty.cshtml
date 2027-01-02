@@ -4,18 +4,23 @@
     var places = Model.OtherPlaces.ToList();
 }
 
-<h1>@Model.Heading</h1>
+<section class="hero compact">
+    <h1>@Model.Heading</h1>
+    <p class="lead">@Model.L("PublicDoctorDescription")</p>
+</section>
 
 @if (Model.Result.TotalCount == 0)
 {
-    <div class="empty">
+    <div class="empty after">
         <partial name="_Icon" model="@("search")" />
         <p>@Model.L("PublicNoDoctors")</p>
     </div>
 }
 else
 {
-    <partial name="_DoctorList" model="Model" />
+    <div class="after">
+        <partial name="_DoctorList" model="Model" />
+    </div>
 }
 
 @if (places.Count > 0)

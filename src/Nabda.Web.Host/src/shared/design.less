@@ -70,11 +70,12 @@ label:not(.form-check-label):not(.custom-file-label) {
 .main-sidebar.sidebar-dark-primary {
     background: @side-bg;
     box-shadow: none !important;
-    border-start-end-radius: 16px;
     .sidebar {
         // Scrolls inside when the menu is taller than the screen
         min-height: 0;
         overflow-y: auto;
+        scrollbar-color: fade(#fff, 25%) transparent;
+        scrollbar-width: thin;
     }
 }
 .sidebar-dark-primary .brand-link {
@@ -86,25 +87,87 @@ label:not(.form-check-label):not(.custom-file-label) {
     letter-spacing: 0.01em;
 }
 .sidebar-dark-primary .user-panel {
+    align-items: center;
     border-bottom: 1px solid fade(#fff, 10%);
+    .image img {
+        box-shadow: 0 0 0 2px fade(#fff, 25%) !important;
+    }
+    .info {
+        font-weight: 500;
+        min-width: 0;
+        > * {
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+    }
+    small {
+        color: fade(#fff, 75%);
+    }
 }
 .sidebar-dark-primary .sidebar a {
-    color: fade(#fff, 92%);
+    color: fade(#fff, 88%);
+}
+.sidebar-dark-primary .nav-sidebar > .nav-header {
+    color: fade(#fff, 72%);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    padding: 1.125rem 0.875rem 0.375rem;
 }
 .sidebar-dark-primary .nav-sidebar .nav-link {
+    align-items: center;
     border-radius: @radius;
+    display: flex;
+    gap: 0.625rem;
+    min-height: 2.625rem;
+    padding: 0.5rem 0.875rem;
+    transition: background-color 0.15s;
+    > .nav-icon {
+        color: fade(#fff, 72%);
+        flex: 0 0 1.5rem;
+        font-size: 1.05rem;
+        margin: 0;
+        text-align: center;
+        width: 1.5rem;
+    }
+    // A long name goes on beside its icon, not under it
+    > p {
+        flex: 1 1 auto;
+        line-height: 1.35;
+        min-width: 0;
+        white-space: normal;
+    }
 }
-.sidebar-dark-primary .nav-sidebar > .nav-item:hover > .nav-link,
+.sidebar-dark-primary .nav-sidebar .nav-item > .nav-link:hover,
 .sidebar-dark-primary .nav-sidebar > .nav-item.menu-open > .nav-link {
-    background-color: fade(#fff, 9%);
+    background-color: fade(#fff, 7%);
     color: #fff;
 }
-.sidebar-dark-primary .nav-sidebar > .nav-item > .nav-link.active,
-.sidebar-dark-primary .nav-sidebar > .nav-item > .nav-link.active:hover {
-    background-color: fade(#fff, 12%);
-    color: #fff;
-    font-weight: 600;
-    box-shadow: inset -4px 0 0 @mint;
+// The page that is open. Its group is only brighter, so that one thing is selected and not two
+.sidebar-dark-primary .nav-sidebar .nav-item:not(.has-treeview) > .nav-link.active {
+    &,
+    &:hover,
+    &:focus {
+        background-color: fade(@mint, 16%);
+        box-shadow: inset 3px 0 0 @mint;
+        color: #fff;
+        font-weight: 600;
+    }
+    > .nav-icon {
+        color: @mint;
+    }
+}
+[dir='rtl'] .sidebar-dark-primary .nav-sidebar .nav-item:not(.has-treeview) > .nav-link.active {
+    box-shadow: inset -3px 0 0 @mint;
+}
+.sidebar-dark-primary .nav-sidebar .has-treeview > .nav-link.active {
+    &,
+    &:hover,
+    &:focus {
+        background-color: fade(#fff, 7%);
+        box-shadow: none;
+        color: #fff;
+        font-weight: 600;
+    }
 }
 
 // Cards
@@ -455,21 +518,7 @@ label:not(.form-check-label):not(.custom-file-label) {
 
 // Corrections where AdminLTE is more specific or uses fixed corners
 .sidebar-dark-primary .nav-treeview > .nav-item > .nav-link {
-    color: fade(#fff, 92%);
-}
-.sidebar-dark-primary .nav-treeview > .nav-item > .nav-link.active {
-    &,
-    &:hover,
-    &:focus {
-        background-color: fade(#fff, 12%);
-        box-shadow: inset -4px 0 0 @mint;
-        color: #fff;
-        font-weight: 600;
-    }
-}
-[dir='rtl'] .sidebar-dark-primary .nav-sidebar > .nav-item > .nav-link.active,
-[dir='rtl'] .sidebar-dark-primary .nav-treeview > .nav-item > .nav-link.active {
-    box-shadow: inset 4px 0 0 @mint;
+    color: fade(#fff, 88%);
 }
 .main-sidebar.sidebar-dark-primary a:focus-visible {
     outline: 2px solid #fff;
@@ -563,7 +612,9 @@ label:not(.form-check-label):not(.custom-file-label) {
 }
 // Leaves room for the arrow on nested menu items
 .nav-sidebar.nav-child-indent .nav-treeview {
-    padding-inline-start: 0.5rem;
+    border-inline-start: 1px solid fade(#fff, 18%);
+    margin-inline-start: 1.625rem;
+    padding-inline-start: 0.375rem;
 }
 .nav-sidebar .nav-treeview .nav-link {
     font-size: 0.9375rem;
@@ -636,6 +687,21 @@ label:not(.form-check-label):not(.custom-file-label) {
         outline-offset: -2px;
     }
 }
+// With a mouse, only the chosen ones and the one under it: a star on each line is noise
+@media (hover: hover) {
+    .favorite-toggle {
+        width: 2rem;
+    }
+    .nav-sidebar .has-favorite-toggle > .nav-link {
+        padding-inline-end: 1.875rem;
+    }
+    .favorite-toggle:not([aria-pressed='true'], :focus-visible) {
+        opacity: 0;
+    }
+    .has-favorite-toggle:hover > .favorite-toggle {
+        opacity: 1;
+    }
+}
 @media (min-width: 992px) {
     .sidebar-mini.sidebar-collapse .main-sidebar:not(:hover) .favorite-toggle {
         display: none;
@@ -644,6 +710,11 @@ label:not(.form-check-label):not(.custom-file-label) {
     .sidebar-mini.sidebar-collapse .main-sidebar:not(:hover) .has-favorite-toggle > .nav-link {
         padding-inline-end: 1rem;
     }
+    .sidebar-mini.sidebar-collapse .main-sidebar:not(:hover) .nav-treeview {
+        border: 0;
+        margin: 0;
+        padding: 0;
+    }
     // As wide as the links above it, or the bar of the selected page is cut off
     .sidebar-mini.sidebar-collapse .main-sidebar:not(:hover) .nav-treeview .nav-link {
         width: calc(4.6rem - 1rem) !important;
@@ -651,7 +722,7 @@ label:not(.form-check-label):not(.custom-file-label) {
 }
 
 .sidebar-dark-primary .user-panel .info {
-    color: fade(#fff, 92%);
+    color: #fff;
 }
 
 // Responsive tables. Each td needs role="cell" and data-label; the actions td needs class="row-actions"
@@ -1991,8 +2062,100 @@ label:not(.form-check-label):not(.custom-file-label) {
         padding: 0 0 0.375rem;
     }
 }
+// Writing about a visit: who it is about, then one card for each step of the doctor's work
+.visit-patient {
+    align-items: center;
+    background-color: @nabda-50;
+    border: 1px solid @nabda-200;
+    border-radius: @radius;
+    display: flex;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+    overflow-wrap: anywhere;
+    padding: 0.75rem 1rem;
+    > i {
+        background-color: @nabda-primary;
+        border-radius: 50%;
+        color: #fff;
+        display: grid;
+        flex-shrink: 0;
+        height: 2.5rem;
+        place-items: center;
+        width: 2.5rem;
+    }
+    strong {
+        font-size: 1.1rem;
+    }
+}
+.visit-section {
+    border: 1px solid @line;
+    border-radius: @radius;
+    margin-bottom: 1rem;
+    padding: 1rem;
+    &:last-child {
+        margin-bottom: 0;
+    }
+    h5 {
+        font-size: 1.05rem;
+        margin-bottom: 0.875rem;
+        i {
+            color: @nabda-primary;
+            margin-inline-end: 0.375rem;
+        }
+    }
+    .form-group {
+        margin: 0;
+        min-width: 0;
+    }
+}
+.visit-fields {
+    display: grid;
+    gap: 0.875rem 1rem;
+    @media (min-width: 768px) {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+// Fields start at the top, so that a message under one does not move the others
 .medicine-row {
-    align-items: flex-end;
+    align-items: start;
+    background-color: @canvas;
+    border-radius: @radius;
+    display: grid;
+    gap: 0.625rem 0.75rem;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    margin-bottom: 0.75rem;
+    padding: 0.75rem;
+    > .form-group {
+        grid-column: 1 / -1;
+    }
+    > .btn {
+        grid-column: 3;
+        grid-row: 1;
+    }
+    @media (min-width: 768px) {
+        grid-template-columns: auto minmax(0, 2fr) minmax(0, 3fr) auto;
+        > .form-group {
+            grid-column: auto;
+        }
+        > .btn {
+            grid-column: 4;
+        }
+        // Beside the fields, not beside their labels
+        > .medicine-number,
+        > .btn {
+            margin-top: 2rem;
+        }
+    }
+}
+.medicine-number {
+    background-color: #fff;
+    border: 1px solid @line;
+    border-radius: 50%;
+    display: grid;
+    font-weight: 600;
+    height: 2.5rem;
+    place-items: center;
+    width: 2.5rem;
 }
 // Shown with the lines it was written with
 .typed-text {

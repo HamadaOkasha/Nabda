@@ -8,6 +8,8 @@ export class MenuItem {
     isActive?: boolean;
     isCollapsed = true;
     children: MenuItem[];
+    /** The heading above it in the side menu, shared with the items beside it. */
+    section?: string;
 
     constructor(
         label: string,

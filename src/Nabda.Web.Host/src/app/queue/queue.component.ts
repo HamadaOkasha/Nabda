@@ -15,8 +15,10 @@ import { EMPTY, exhaustMap, filter, fromEvent, interval, merge, Observable, Subj
 import { catchError, finalize } from 'rxjs/operators';
 import { appModuleAnimation } from '@shared/animations/routerTransition';
 import { AppComponentBase } from '@shared/app-component-base';
+import { CallSoundComponent } from '@shared/components/call-sound/call-sound.component';
 import { PulseLoaderComponent } from '@shared/components/loader/pulse-loader.component';
 import { formatDay } from '@shared/helpers/dates';
+import { PatientCaller } from '@shared/helpers/patient-caller';
 import { ClockPipe, DayPipe, InstantPipe } from '@shared/pipes/dates.pipe';
 import { LocalizePipe } from '@shared/pipes/localize.pipe';
 import {
@@ -40,6 +42,8 @@ import { SetupDialogs } from '../setup/setup-dialogs.service';
 import { UrgentDialogComponent } from './urgent-dialog.component';
 
 const REFRESH_EVERY = 15000;
+/** A call that is found later than this is not news any more. Browsers ask only once a minute in a hidden tab. */
+const OLD_ANSWER = 150000;
 const BRANCH_KEY = 'nabda.queueBranch';
 
 interface SessionView {
@@ -58,7 +62,15 @@ interface SessionView {
     animations: [appModuleAnimation()],
     changeDetection: ChangeDetectionStrategy.OnPush,
     standalone: true,
-    imports: [ClockPipe, DayPipe, InstantPipe, LocalizePipe, NgTemplateOutlet, PulseLoaderComponent],
+    imports: [
+        CallSoundComponent,
+        ClockPipe,
+        DayPipe,
+        InstantPipe,
+        LocalizePipe,
+        NgTemplateOutlet,
+        PulseLoaderComponent,
+    ],
 })
 export class QueueComponent extends AppComponentBase implements OnInit {
     readonly queue = signal<DailyQueueDto | null>(null);
@@ -90,8 +102,12 @@ export class QueueComponent extends AppComponentBase implements OnInit {
     private readonly dialogs = inject(AppointmentDialogs);
     private readonly setupDialogs = inject(SetupDialogs);
     private readonly modals = inject(BsModalService);
+    private readonly caller = inject(PatientCaller);
     private readonly destroyRef = inject(DestroyRef);
     private changes = 0;
+    private answeredAt = 0;
+    /** Called from this page: to be heard, however old the answer before is. */
+    private ownCall: number | undefined;
 
     constructor(injector: Injector) {
         super(injector);
@@ -103,7 +119,8 @@ export class QueueComponent extends AppComponentBase implements OnInit {
             this.reload,
             // Other devices change the queue too
             merge(interval(REFRESH_EVERY), fromEvent(document, 'visibilitychange')).pipe(
-                filter(() => !document.hidden && !this.busy())
+                // Calls are heard from a hidden tab too
+                filter(() => (!document.hidden || this.caller.isOn()) && !this.busy())
             )
         )
             .pipe(
@@ -155,10 +172,16 @@ export class QueueComponent extends AppComponentBase implements OnInit {
 
     callNext(session: QueueSessionDto): void {
         this.run(this.service.callNext(this.inputOf(session)), (result) => {
+            this.ownCall = result.entryId;
             if (!result.entryId) {
                 this.notify.info(this.l('NobodyWaiting'));
             }
         });
+    }
+
+    /** Only the sound: the patient has been called already. */
+    callAgain(item: QueueItemDto): void {
+        this.caller.call(item.queueNumber);
     }
 
     start(item: QueueItemDto): void {
@@ -259,10 +282,24 @@ export class QueueComponent extends AppComponentBase implements OnInit {
                 .subscribe((queue) => {
                     if (started === this.changes) {
                         this.failed.set(false);
+                        this.announce(this.queue(), queue);
                         this.queue.set(queue);
                     }
                 })
         );
+    }
+
+    /** Also calls from other devices: the doctor calls, and the computer at the reception is heard. */
+    private announce(before: DailyQueueDto | null, after: DailyQueueDto): void {
+        const isRecent = !!before && Date.now() - this.answeredAt < OLD_ANSWER;
+        const known = new Set(callsOf(before).map(keyOf));
+        for (const item of callsOf(after)) {
+            if (!known.has(keyOf(item)) && (isRecent || item.entryId === this.ownCall)) {
+                this.caller.call(item.queueNumber);
+            }
+        }
+        this.ownCall = undefined;
+        this.answeredAt = Date.now();
     }
 
     /** One change at a time, then the queue as it is now: also after a refusal, which means that it had changed. */
@@ -305,4 +342,13 @@ export class QueueComponent extends AppComponentBase implements OnInit {
             return null;
         }
     }
+}
+
+function callsOf(queue: DailyQueueDto | null): QueueItemDto[] {
+    return (queue?.sessions ?? []).flatMap((s) => s.patients.filter((item) => item.status === QueueStatus.Called));
+}
+
+/** Somebody who is called a second time is a new call. */
+function keyOf(item: QueueItemDto): string {
+    return `${item.entryId} ${item.calledTime?.valueOf()}`;
 }

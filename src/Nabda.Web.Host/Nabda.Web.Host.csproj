@@ -11,6 +11,9 @@
     <GenerateBindingRedirectsOutputType>true</GenerateBindingRedirectsOutputType>
     <LangVersion>7.2</LangVersion>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <!-- Database connections are opened synchronously, so each waiting request holds a thread. With the few threads of
+         a fresh start, a sudden rush stopped the API for minutes (test/load, 3,000 people). -->
+    <ThreadPoolMinThreads>1024</ThreadPoolMinThreads>
   </PropertyGroup>
   <ItemGroup>
     <Content Remove="wwwroot\swagger\ui\index.html" />
